@@ -11,7 +11,7 @@ function extractNamedExports(source) {
 
 describe('src/features/character/spellbookApi.js', () => {
   it('defines spellbook API surface', () => {
-    const source = readFileSync('src/features/character/spellbookApi.js', 'utf8');
+    const source = readFileSync('src/features/character/data/spellbook.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(exports).toEqual([
       'searchSharedSpells',
@@ -28,7 +28,7 @@ describe('src/features/character/spellbookApi.js', () => {
   });
 
   it('paginates shared spells on Supabase before returning results', () => {
-    const source = readFileSync('src/features/character/spellbookApi.js', 'utf8');
+    const source = readFileSync('src/features/character/data/spellbook.repository.js', 'utf8');
     expect(source).toContain(".select('*', { count: 'exact' })");
     expect(source).toContain('.range(from, to)');
     expect(source).toContain('page: safePage');

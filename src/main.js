@@ -42,23 +42,23 @@ registerRoute('login', async (container) => {
   await renderLogin(container);
 });
 registerRoute('home', async (container) => {
-  const { renderHome } = await import('./features/character/home.js');
+  const { renderHome } = await import('./features/character/index.js');
   await renderHome(container);
 });
 registerRoute('characters', async (container) => {
-  const { renderCharacterSelect } = await import('./features/character/select.js');
+  const { renderCharacterSelect } = await import('./features/character/index.js');
   await renderCharacterSelect(container);
 });
 registerRoute('inventory', async (container) => {
-  const { renderInventory } = await import('./features/inventory/inventory.js');
+  const { renderInventory } = await import('./features/inventory/index.js');
   await renderInventory(container);
 });
 registerRoute('familiars', async (container) => {
-  const { renderFamiliars } = await import('./features/familiars/familiars.js');
+  const { renderFamiliars } = await import('./features/familiars/index.js');
   await renderFamiliars(container);
 });
 registerRoute('journal', async (container) => {
-  const { renderJournal } = await import('./features/journal/journal.js');
+  const { renderJournal } = await import('./features/journal/index.js');
   await renderJournal(container);
 });
 registerRoute('settings', async (container) => {
@@ -66,27 +66,27 @@ registerRoute('settings', async (container) => {
   await renderSettings(container);
 });
 registerRoute('library', async (container) => {
-  const { renderLibrary } = await import('./features/library/library.js');
+  const { renderLibrary } = await import('./features/library/index.js');
   await renderLibrary(container);
 });
 registerRoute('dnd-catalog', async (container) => {
-  const { renderDndCatalog } = await import('./features/dndCatalog/dndCatalog.js');
+  const { renderDndCatalog } = await import('./features/dndCatalog/index.js');
   await renderDndCatalog(container);
 });
 registerRoute('character-builder', async (container) => {
-  const { renderCharacterBuilder } = await import('./features/characterBuilder/characterBuilder.js');
+  const { renderCharacterBuilder } = await import('./features/characterBuilder/index.js');
   await renderCharacterBuilder(container);
 });
 registerRoute('item-aliases', async (container) => {
-  const { renderItemAliases } = await import('./features/itemAliases/itemAliases.js');
+  const { renderItemAliases } = await import('./features/itemAliases/index.js');
   await renderItemAliases(container);
 });
 registerRoute('spell-aliases', async (container) => {
-  const { renderSpellAliases } = await import('./features/spellReferences/spellAliases.js');
+  const { renderSpellAliases } = await import('./features/spellReferences/index.js');
   await renderSpellAliases(container);
 });
 registerRoute('game-rooms', async (container) => {
-  const { renderGameRooms } = await import('./features/gameRooms/gameRooms.js');
+  const { renderGameRooms } = await import('./features/gameRooms/index.js');
   await renderGameRooms(container);
 });
 

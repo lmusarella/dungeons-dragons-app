@@ -12,14 +12,12 @@ function extractNamedExports(source) {
 }
 
 describe('src/features/character/characterApi.js', () => {
-  it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/character/characterApi.js', 'utf8');
-    const exports = extractNamedExports(source);
-    expect(source.trim().length).toBeGreaterThan(40);
-    expect(exports.length).toBeGreaterThan(0);
-    exports.forEach((name) => {
-      expect(source).toContain(`export`);
-      expect(source).toContain(name);
-    });
+  it('mantiene una facade stabile sul repository principale', () => {
+    const facade = readFileSync('src/features/character/characterApi.js', 'utf8');
+    const repository = readFileSync('src/features/character/data/character.repository.js', 'utf8');
+    expect(facade).toContain("./data/character.repository.js");
+    expect(facade).not.toContain('supabase');
+    expect(extractNamedExports(repository)).toContain('fetchCharacters');
+    expect(extractNamedExports(repository)).toContain('deleteCharacterCascade');
   });
 });

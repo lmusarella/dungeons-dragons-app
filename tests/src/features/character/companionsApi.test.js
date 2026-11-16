@@ -1,23 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-function extractNamedExports(source) {
-  const names = new Set();
-  const functionRegex = /export\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
-  let match;
-  while ((match = functionRegex.exec(source)) !== null) names.add(match[1]);
-  return [...names];
-}
-
 describe('src/features/character/companionsApi.js', () => {
-  it('defines companions API surface', () => {
-    const source = readFileSync('src/features/character/companionsApi.js', 'utf8');
-    const exports = extractNamedExports(source);
-    expect(exports).toEqual([
-      'fetchCompanions',
-      'createCompanion',
-      'updateCompanion',
-      'deleteCompanion'
-    ]);
+  it('mantiene la facade legacy sul repository di familiars', () => {
+    const facade = readFileSync('src/features/character/companionsApi.js', 'utf8');
+    const repository = readFileSync('src/features/familiars/data/familiars.repository.js', 'utf8');
+    expect(facade).toContain('fetchCompanions');
+    expect(facade).toContain('createCompanion');
+    expect(facade).toContain('updateCompanion');
+    expect(facade).toContain('deleteCompanion');
+    expect(facade).toContain("../familiars/data/familiars.repository.js");
+    expect(repository).toContain("const COMPANIONS_TABLE = 'character_companions'");
   });
 });

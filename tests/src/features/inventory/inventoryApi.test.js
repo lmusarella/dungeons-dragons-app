@@ -12,14 +12,15 @@ function extractNamedExports(source) {
 }
 
 describe('src/features/inventory/inventoryApi.js', () => {
-  it('defines module-level API surface', () => {
+  it('mantiene una facade pubblica e isola Supabase nel repository', () => {
     const source = readFileSync('src/features/inventory/inventoryApi.js', 'utf8');
+    const repository = readFileSync('src/features/inventory/data/inventory.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
-    expect(exports.length).toBeGreaterThan(0);
-    exports.forEach((name) => {
-      expect(source).toContain(`export`);
-      expect(source).toContain(name);
-    });
+    expect(exports).toHaveLength(0);
+    expect(source).toContain("from './data/inventory.repository.js'");
+    expect(source).not.toContain('supabase');
+    expect(repository).toContain('client = supabase');
+    expect(repository).toContain(".from('items')");
   });
 });

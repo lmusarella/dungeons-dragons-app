@@ -1,10 +1,8 @@
-import { supabase } from '../../lib/supabase.js';
+import { catalogPermissionsRepository } from './data/catalogPermissions.repository.js';
 
 export async function canManageSharedCatalog() {
   try {
-    const { data, error } = await supabase.rpc('is_catalog_admin');
-    if (error) return false;
-    return data === true;
+    return await catalogPermissionsRepository.canManage();
   } catch {
     return false;
   }

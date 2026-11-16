@@ -1,13 +1,12 @@
-import { supabase } from '../../lib/supabase.js';
 import { fetchItems } from '../inventory/inventoryApi.js';
 import { addSharedItemsToInventory } from '../inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
 import { createTransaction, fetchTransactions } from '../wallet/walletApi.js';
 import { updateCharacter } from '../character/characterApi.js';
 import { fetchBundleContents } from './bundleApi.js';
+import { fetchStartingEquipmentRows } from './data/startingEquipment.repository.js';
 import { buildSources, cpToCoins } from './startingEquipmentModel.js';
 
-const VIEW = 'shared_starting_equipment_catalog';
 const cache = new Map();
 export const STARTING_EQUIPMENT_REASON = 'Equipaggiamento iniziale';
 
@@ -17,11 +16,9 @@ export function fetchStartingEquipment({ classId = null, backgroundId = null } =
   const key = requests.map(([column, id]) => `${column}:${id}`).join('|');
   if (!key) return Promise.resolve([]);
   if (!cache.has(key)) {
-    cache.set(key, Promise.all(requests.map(async ([column, id]) => {
-      const { data, error } = await supabase.from(VIEW).select('*').eq(column, id);
-      if (error) throw error;
-      return data || [];
-    })).then((lists) => attachBundleContents(buildSources(lists.flat()))).catch((error) => { cache.delete(key); throw error; }));
+    cache.set(key, Promise.all(requests.map(([column, id]) => fetchStartingEquipmentRows(column, id)))
+      .then((lists) => attachBundleContents(buildSources(lists.flat())))
+      .catch((error) => { cache.delete(key); throw error; }));
   }
   return cache.get(key);
 }

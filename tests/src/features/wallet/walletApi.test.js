@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createWalletRepository } from '../../../../src/features/wallet/data/wallet.repository.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -23,10 +24,16 @@ describe('src/features/wallet/walletApi.js', () => {
     });
   });
 
-  it('uses database RPCs for atomic ledger mutations', () => {
-    const source = readFileSync('src/features/wallet/walletApi.js', 'utf8');
-    expect(source).toContain(".rpc('apply_money_transaction'");
-    expect(source).toContain(".rpc('update_money_transaction_atomic'");
-    expect(source).toContain(".rpc('delete_money_transaction_atomic'");
+  it('uses database RPCs for atomic ledger mutations', async () => {
+    const single = vi.fn(async () => ({ data: { ok: true }, error: null }));
+    const rpc = vi.fn(() => ({ single }));
+    const repository = createWalletRepository({ rpc });
+    await repository.createTransaction({ character_id: 7, direction: 'credit', amount: { gp: 2 }, reason: '' });
+    await repository.updateTransaction(8, { direction: 'debit', amount: { gp: 1 } });
+    await repository.deleteTransaction(9);
+    expect(rpc.mock.calls.map(([name]) => name)).toEqual([
+      'apply_money_transaction', 'update_money_transaction_atomic', 'delete_money_transaction_atomic'
+    ]);
+    expect(rpc.mock.calls[0][1]).toMatchObject({ p_character_id: '7', p_reason: null });
   });
 });

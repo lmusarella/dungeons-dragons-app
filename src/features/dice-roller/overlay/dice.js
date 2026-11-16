@@ -1,6 +1,10 @@
 import { normalizeCharacterId } from '../../../app/state.js';
 import { attachNumberStepper } from '../../../ui/components.js';
 import { ensureLegacyDiceAssets } from '../legacyLoader.js';
+import { CRITICAL_AUDIO_FILES } from '../audio/diceAudioAssets.js';
+import { getDiceOutcomeTier } from '../engine/diceOutcome.js';
+
+export { getDiceOutcomeTier } from '../engine/diceOutcome.js';
 
 let overlayEl = null;
 let activeOverlaySessionCleanup = null;
@@ -255,41 +259,6 @@ function formatModifier(value) {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
-const OUTCOME_AUDIO_FILES = {
-  criticalFailure: 'audio/fallimento_critico.mp3',
-  poor: 'audio/tiro_pessimo.mp3',
-  veryPoor: 'audio/tiro_poco_pessimo.mp3',
-  mediocreVeryNegative: 'audio/tiro_mediocre_molto_negativo.mp3',
-  mediocreNegative: 'audio/tiro_mediocre_negativo.mp3',
-  mediocre: 'audio/tiro_medriocre.mp3',
-  mediocrePositive: 'audio/tiro_mediocre_positivo.mp3',
-  mediocreVeryPositive: 'audio/tiro_medriocre_molto_positivo.mp3',
-  good: 'audio/tiro_ottimo.mp3',
-  excellent: 'audio/tiro_molto_ottimo.mp3',
-  criticalSuccess: 'audio/successo_critico.mp3'
-};
-
-const CRITICAL_AUDIO_FILES = {
-  TS: OUTCOME_AUDIO_FILES,
-  TA: OUTCOME_AUDIO_FILES,
-  TC: OUTCOME_AUDIO_FILES
-};
-
-export function getDiceOutcomeTier(picked, rollType) {
-  if (!['TS', 'TA', 'TC'].includes(rollType) || typeof picked !== 'number') return null;
-  if (picked === 1) return 'criticalFailure';
-  if (picked >= 2 && picked <= 3) return 'poor';
-  if (picked >= 4 && picked <= 5) return 'veryPoor';
-  if (picked >= 6 && picked <= 7) return 'mediocreVeryNegative';
-  if (picked >= 8 && picked <= 9) return 'mediocreNegative';
-  if (picked >= 10 && picked <= 11) return 'mediocre';
-  if (picked >= 12 && picked <= 13) return 'mediocrePositive';
-  if (picked >= 14 && picked <= 15) return 'mediocreVeryPositive';
-  if (picked >= 16 && picked <= 17) return 'good';
-  if (picked >= 18 && picked <= 19) return 'excellent';
-  if (picked === 20) return 'criticalSuccess';
-  return null;
-}
 const AUDIO_POOL_SIZE = 3;
 const criticalAudioPool = new Map();
 const criticalAudioCursor = new Map();

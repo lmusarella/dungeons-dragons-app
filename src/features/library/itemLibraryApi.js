@@ -1,6 +1,4 @@
-import { supabase } from '../../lib/supabase.js';
-
-const SHARED_ITEMS_TABLE = 'shared_items';
+import { itemLibraryRepository } from './data/itemLibrary.repository.js';
 
 function normalizeSharedItem(row = {}) {
   const details = row.item_data && typeof row.item_data === 'object' ? row.item_data : {};
@@ -41,66 +39,38 @@ export async function searchSharedItems({ query = '', category = '', categories 
   const safePageSize = Math.min(100, Math.max(1, Number(pageSize) || 50));
   const from = (safePage - 1) * safePageSize;
   const to = from + safePageSize - 1;
-  let request = supabase
-    .from(SHARED_ITEMS_TABLE)
-    .select('*', { count: 'exact' })
-    .order('name', { ascending: true })
-    .range(from, to);
-
-  if (query.trim()) request = request.ilike('name', `%${query.trim()}%`);
   const normalizedCategories = Array.isArray(categories)
     ? [...new Set(categories.map((entry) => String(entry).trim()).filter(Boolean))]
     : [];
-  if (normalizedCategories.length) request = request.in('category', normalizedCategories);
-  else if (category) request = request.eq('category', category);
-  if (rulesVersion) request = request.eq('rules_version', rulesVersion);
-
-  const { data, error, count } = await request;
-  if (error) throw error;
+  const { rows, count } = await itemLibraryRepository.search({
+    query: query.trim(), category, categories: normalizedCategories, rulesVersion, from, to
+  });
   return {
-    items: (data || []).map(normalizeSharedItem),
-    total: count ?? data?.length ?? 0,
+    items: rows.map(normalizeSharedItem),
+    total: count ?? rows.length,
     page: safePage,
     pageSize: safePageSize
   };
 }
 
 export async function createSharedItem(payload) {
-  const { data, error } = await supabase
-    .from(SHARED_ITEMS_TABLE)
-    .insert(buildSharedItemPayload(payload))
-    .select('*')
-    .single();
-  if (error) throw error;
-  return normalizeSharedItem(data);
+  return normalizeSharedItem(await itemLibraryRepository.insert(buildSharedItemPayload(payload)));
 }
 
 export async function createSharedItems(payloads = []) {
   if (!Array.isArray(payloads) || !payloads.length) return [];
-  const { data, error } = await supabase
-    .from(SHARED_ITEMS_TABLE)
-    .insert(payloads.map(buildSharedItemPayload))
-    .select('*');
-  if (error) throw error;
-  return (data || []).map(normalizeSharedItem);
+  const rows = await itemLibraryRepository.insert(payloads.map(buildSharedItemPayload));
+  return rows.map(normalizeSharedItem);
 }
 
 export async function updateSharedItem(id, payload) {
   const nextPayload = buildSharedItemPayload(payload);
   delete nextPayload.created_by;
-  const { data, error } = await supabase
-    .from(SHARED_ITEMS_TABLE)
-    .update(nextPayload)
-    .eq('id', id)
-    .select('*')
-    .single();
-  if (error) throw error;
-  return normalizeSharedItem(data);
+  return normalizeSharedItem(await itemLibraryRepository.update(id, nextPayload));
 }
 
 export async function deleteSharedItem(id) {
-  const { error } = await supabase.from(SHARED_ITEMS_TABLE).delete().eq('id', id);
-  if (error) throw error;
+  await itemLibraryRepository.delete(id);
 }
 
 /** Dettaglio completo degli oggetti tramite UUID: gli oggetti sono trasversali alle edizioni, nessun filtro sulla versione. */
@@ -109,9 +79,7 @@ export async function getSharedItemsByIds(ids = []) {
   if (!unique.length) return [];
   const rows = [];
   for (let index = 0; index < unique.length; index += 80) {
-    const { data, error } = await supabase.from(SHARED_ITEMS_TABLE).select('*').in('id', unique.slice(index, index + 80));
-    if (error) throw error;
-    rows.push(...(data || []));
+    rows.push(...await itemLibraryRepository.getByIds(unique.slice(index, index + 80)));
   }
   return rows.map(normalizeSharedItem);
 }

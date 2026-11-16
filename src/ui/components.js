@@ -1,5 +1,17 @@
 let globalLoadingDepth = 0;
 
+// Compatibilita': le feature esistenti possono continuare a importare i field
+// factory da components.js mentre la migrazione passa gradualmente a ui/fields.
+export {
+  buildInput,
+  buildSelect,
+  buildTextarea,
+  createInputField,
+  createSelectControl,
+  createSelectField,
+  createTextareaField
+} from './fields/index.js';
+
 function getTopOpenDialog() {
   return [...document.querySelectorAll('dialog[open]')].at(-1) || null;
 }
@@ -124,33 +136,6 @@ export function closeDrawer() {
   }
 }
 
-export function buildSelect(options, value) {
-  const select = document.createElement('select');
-  options.forEach((opt) => {
-    const option = document.createElement('option');
-    option.value = opt.value;
-    option.textContent = opt.label;
-    if (opt.value === value) option.selected = true;
-    select.appendChild(option);
-  });
-  return select;
-}
-
-export function buildInput({ label, name, type = 'text', value = '', placeholder = '' }) {
-  const wrapper = document.createElement('label');
-  wrapper.className = 'field';
-  const span = document.createElement('span');
-  span.textContent = label;
-  const input = document.createElement('input');
-  input.type = type;
-  input.name = name;
-  input.value = value;
-  input.placeholder = placeholder;
-  wrapper.appendChild(span);
-  wrapper.appendChild(input);
-  return wrapper;
-}
-
 export function attachNumberStepper(input, {
   decrementLabel = 'Diminuisci valore',
   incrementLabel = 'Aumenta valore'
@@ -252,20 +237,6 @@ export function attachNumberSteppers(root, labels = {}) {
     });
   });
 }
-export function buildTextarea({ label, name, value = '', placeholder = '' }) {
-  const wrapper = document.createElement('label');
-  wrapper.className = 'field';
-  const span = document.createElement('span');
-  span.textContent = label;
-  const input = document.createElement('textarea');
-  input.name = name;
-  input.value = value;
-  input.placeholder = placeholder;
-  wrapper.appendChild(span);
-  wrapper.appendChild(input);
-  return wrapper;
-}
-
 export function openConfirmModal({
   title = 'Conferma',
   message,

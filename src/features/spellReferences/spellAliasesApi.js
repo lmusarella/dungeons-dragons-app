@@ -1,27 +1,14 @@
-import { supabase } from '../../lib/supabase.js';
 import { searchSharedSpells } from '../character/spellbookApi.js';
 import { clearCatalogRelationsCache } from '../dndCatalog/catalogRelations.js';
+import { spellAliasesRepository } from './data/spellAliases.repository.js';
 import { extractFromRecord } from './spellReferenceExtractor.js';
 import { SPELL_ALIAS_TABLE, SPELL_VIEW, aliasKeyOf } from './spellSchema.js';
 import { groupSpellReferences, referencesFromCatalog } from './spellAliasesModel.js';
 
-const PAGE = 1000;
-
-async function fetchAll(table) {
-  const rows = [];
-  for (let page = 0; page < 30; page += 1) {
-    const { data, error } = await supabase.from(table).select('*').order('id', { ascending: true }).range(page * PAGE, page * PAGE + PAGE - 1);
-    if (error) throw error;
-    rows.push(...(data || []));
-    if ((data || []).length < PAGE) break;
-  }
-  return rows;
-}
-
 export async function loadSpellGroups() {
   const [rows, aliases] = await Promise.all([
-    fetchAll(SPELL_VIEW),
-    fetchAll(SPELL_ALIAS_TABLE).catch((error) => { console.warn('Alias degli incantesimi non disponibili', error); return []; })
+    spellAliasesRepository.fetchAll(SPELL_VIEW),
+    spellAliasesRepository.fetchAll(SPELL_ALIAS_TABLE).catch((error) => { console.warn('Alias degli incantesimi non disponibili', error); return []; })
   ]);
   const references = referencesFromCatalog(rows);
   return { groups: groupSpellReferences(references, aliases), aliases, viewRows: rows.length, usableRows: references.length, columns: Object.keys(rows[0] || {}) };
@@ -42,8 +29,7 @@ export async function searchSpellsForAlias(query, { rulesVersion = null, include
 }
 
 async function callRpc(name, args) {
-  const { data, error } = await supabase.rpc(name, args);
-  if (error) throw error;
+  const data = await spellAliasesRepository.callRpc(name, args);
   clearCatalogRelationsCache();
   return data;
 }
@@ -102,7 +88,7 @@ async function collectReferences({ slugs = [] } = {}) {
   const errors = [];
   for (const [ownerType, table] of OWNER_TABLES) {
     let records = [];
-    try { records = await fetchAll(table); } catch (error) { errors.push(`${table}: ${error?.message || error?.code || 'errore'}`); continue; }
+    try { records = await spellAliasesRepository.fetchAll(table); } catch (error) { errors.push(`${table}: ${error?.message || error?.code || 'errore'}`); continue; }
     byOwner[ownerType] = { records: records.length, withSpells: 0, references: 0 };
     records.forEach((record) => {
       const references = extractFromRecord(ownerType, record);

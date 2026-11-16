@@ -1,0 +1,63 @@
+name: itemAliases
+route: item-aliases
+owner: shared-catalog
+
+actors:
+  - catalog_admin
+
+user_goals:
+  - vedere i riferimenti oggetto non risolti
+  - associare un riferimento a uno shared_item
+  - modificare o rimuovere un'associazione
+  - vedere lo stato aggiornato senza ricaricare manualmente
+
+entities:
+  - reference_group
+  - item_alias
+  - shared_item
+
+queries:
+  - load_reference_groups
+  - search_shared_items
+
+commands:
+  - save_alias
+  - delete_alias
+  - set_entry_item
+  - clear_entry_item
+
+permissions:
+  - can_manage_shared_catalog
+  - authenticated_can_read_shared_aliases
+
+external_dependencies:
+  - supabase
+  - shared_item_aliases
+  - shared_item_bundle_catalog
+  - shared_starting_equipment_catalog
+
+local_state:
+  - groups
+  - saved_alias_overrides
+  - filters
+  - expanded_groups
+
+global_state: []
+
+failure_modes:
+  - permission_denied
+  - rpc_not_found
+  - alias_hidden_by_rls
+  - catalog_view_stale_or_unresolved
+  - shared_item_search_failed
+
+lifecycle_resources:
+  - picker_input_debounce_timer
+  - dom_event_handlers
+
+acceptance_criteria:
+  - saving_an_alias_uses_a_normalized_source_key
+  - aliases_that_differ_only_by_case_are_not_duplicated
+  - a_successful_save_changes_the_group_to_linked_immediately
+  - a_refresh_preserves_the_linked_state_from_the_database
+  - deleting_an_alias_returns_the_group_to_missing

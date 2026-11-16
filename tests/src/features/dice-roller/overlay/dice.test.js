@@ -14,7 +14,10 @@ function extractNamedExports(source) {
 
 describe('src/features/dice-roller/overlay/dice.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/dice-roller/overlay/dice.js', 'utf8');
+    const source = [
+      readFileSync('src/features/dice-roller/overlay/dice.js', 'utf8'),
+      readFileSync('src/features/dice-roller/audio/diceAudioAssets.js', 'utf8')
+    ].join('\n');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -56,7 +59,7 @@ describe('src/features/dice-roller/overlay/dice.js', () => {
       'excellent', 'excellent',
       'criticalSuccess'
     ]);
-    const source = readFileSync('src/features/dice-roller/overlay/dice.js', 'utf8');
+    const source = readFileSync('src/features/dice-roller/audio/diceAudioAssets.js', 'utf8');
     [
       'tiro_mediocre_molto_negativo.mp3',
       'tiro_mediocre_negativo.mp3',

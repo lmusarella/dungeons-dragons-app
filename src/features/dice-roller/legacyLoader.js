@@ -10,7 +10,7 @@ const legacyScripts = [
 
 function appendScript(src) {
   return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[data-legacy-dice=\"${src}\"]`);
+    const existing = document.querySelector(`script[data-legacy-dice="${src}"]`);
     if (existing?.dataset.loaded === 'true') return resolve();
     if (existing) {
       existing.addEventListener('load', () => resolve(), { once: true });
