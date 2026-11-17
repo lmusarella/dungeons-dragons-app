@@ -1,7 +1,7 @@
-import { supabase } from '../../lib/supabase.js';
-import { createToast } from '../../ui/components.js';
-import { ensureProfile } from '../../app/session.js';
-import { setState } from '../../app/state.js';
+import { supabase } from '../lib/supabase.js';
+import { createToast } from '../ui/components.js';
+import { ensureProfile } from '../app/session.js';
+import { setState } from '../app/state.js';
 
 export function renderLogin(container) {
   const baseUrl = import.meta.env.BASE_URL;
@@ -89,9 +89,7 @@ export function renderLogin(container) {
       const response = signup
         ? await supabase.auth.signUp({ email, password })
         : await supabase.auth.signInWithPassword({ email, password });
-      if (response.error) {
-        throw response.error;
-      }
+      if (response.error) throw response.error;
 
       if (signup) {
         const identities = response.data.user?.identities;
@@ -99,7 +97,6 @@ export function renderLogin(container) {
           showDuplicateAccountToast();
           return;
         }
-
         showConfirmEmailToast();
         form.reset();
         syncSubmitLabel();

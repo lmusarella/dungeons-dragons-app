@@ -1,7 +1,7 @@
 import { createItem, updateItem } from './inventoryApi.js';
 import { buildInput, buildSelect, buildTextarea, createToast, openFormModal, setGlobalLoading, attachNumberStepper } from '../../ui/components.js';
 import { ammunitionTypes, armorTypes, damageTypeOptions, itemCategories, weaponAbilities, weaponRanges, weaponTypes } from './constants.js';
-import { weaponMasteryOptions } from '../rules/weaponMasteries.js';
+import { weaponMasteryOptions } from './weaponProperties.js';
 import { combineCoinValue, getCompatibleEquipSlots, getEquipSlots, splitCopperValue } from './utils.js';
 import { buildEquipmentCompatibilityPicker3D } from '../character/home/equipmentMannequin.js';
 import { normalizeWeaponProperties, weaponPropertyOptions } from './weaponProperties.js';

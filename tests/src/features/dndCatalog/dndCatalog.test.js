@@ -27,7 +27,6 @@ describe('catalogo D&D condiviso', () => {
     expect(source).toContain('Catalogo in consultazione');
     expect(source).toContain('searchCatalog(catalog');
     expect(source).toContain('normalizeCatalogError');
-    expect(source).toContain('getClassFeatureGrants');
     expect(source).toContain('getCharacterProgression');
     expect(source).toContain('getClassDetails');
     expect(source).toContain('Scelte per livello');
@@ -40,8 +39,6 @@ describe('catalogo D&D condiviso', () => {
     expect(source).toContain('data-class-detail-panel="subclasses"');
     expect(source).toContain('catalogName');
     expect(source).toContain('catalogDescription');
-    expect(source).toContain('catalogStatBlock');
-    expect(source).toContain('getFeatureOrigins');
     expect(source).toContain('Privilegi e abilità collegate');
     expect(source).toContain('Livello ${escapeHtml(grant.unlock_level');
     expect(config).toContain("table: 'shared_classes'");
@@ -76,9 +73,8 @@ describe('catalogo D&D condiviso', () => {
     expect(api).toContain("error?.code === '23505'");
     expect(api).toContain("error?.code === '23503'");
     expect(api).toContain('delete row.created_by');
-    expect(api).toContain(".from('shared_grants')");
-    expect(api).toContain(".eq('source_class_id', classId)");
-    expect(api).toContain(".from('shared_features').select('*').in('id', featureIds)");
+    expect(api).toContain("selectColumnValues('shared_grants'");
+    expect(api).toContain("['source_class_id', classIds]");
     expect(api).toContain("catalog.key === 'creatures'");
     expect(api).toContain(".eq('challenge_rating', challengeRating.trim())");
     expect(api).toContain('name_it.ilike');
@@ -91,7 +87,7 @@ describe('catalogo D&D condiviso', () => {
     expect(source).toContain("import '../library/library.css'");
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');
-    expect(source).toContain('dataRows(item, catalog)');
+    expect(source).toContain('renderCatalogAdvancedDetails(catalog, item)');
     expect(styles).toContain("Allineamento visivo con l'Archivio centralizzato");
     expect(styles).toContain('.dnd-catalog-level-list');
   });

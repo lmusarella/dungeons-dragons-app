@@ -31,6 +31,7 @@ import {
   setGlobalLoading
 } from '../../ui/components.js';
 import { attachUnifiedDetailActions } from '../character/home/detailManagement.js';
+import { escapeHtml, renderSimpleMarkup } from '../../lib/html.js';
 
 export async function renderJournal(container) {
   const state = getState();
@@ -397,44 +398,6 @@ function getContentPreview(rawText) {
   return cleaned.length > 150 ? `${cleaned.slice(0, 150)}…` : cleaned;
 }
 
-function renderPrettyContent(rawText) {
-  const escaped = escapeHtml(rawText || '');
-  const lines = escaped.split('\n');
-  const rendered = lines.map((line) => {
-    let html = line;
-    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
-    if (html.startsWith('# ')) return `<h4>${html.slice(2)}</h4>`;
-    if (html.startsWith('- ')) return `<li>${html.slice(2)}</li>`;
-    if (html.startsWith('&gt; ')) return `<blockquote>${html.slice(5)}</blockquote>`;
-    return `<p>${html || '<br />'}</p>`;
-  });
-
-  let inList = false;
-  return rendered.map((chunk) => {
-    if (chunk.startsWith('<li>')) {
-      if (!inList) {
-        inList = true;
-        return `<ul>${chunk}`;
-      }
-      return chunk;
-    }
-    if (inList) {
-      inList = false;
-      return `</ul>${chunk}`;
-    }
-    return chunk;
-  }).join('') + (inList ? '</ul>' : '');
-}
-
-function escapeHtml(text) {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;');
-}
-
 function buildFileList(files) {
   return `
     <ul class="journal-entry-list">
@@ -498,7 +461,7 @@ async function openEntryDetailModal({ character, entry, tags, selectedTags, tagM
     </header>
     ${tagNames.length ? `<div class="tag-row journal-entry-detail__tags">${tagNames.map((name) => `<span class="chip">${escapeHtml(String(name))}</span>`).join('')}</div>` : ''}
     <section class="journal-entry-detail__content">
-      ${renderPrettyContent(entry.content || '') || '<p class="muted">Nessun contenuto per questa sessione.</p>'}
+      ${renderSimpleMarkup(entry.content || '') || '<p class="muted">Nessun contenuto per questa sessione.</p>'}
     </section>
     <div class="journal-entry-detail__actions">
       <button type="submit" class="ghost-button journal-entry-detail__append" name="detail_action" value="append">Aggiungi nota</button>

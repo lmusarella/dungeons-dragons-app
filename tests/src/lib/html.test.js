@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, sanitizeExternalUrl, sanitizeImageUrl } from '../../../src/lib/html.js';
+import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl, sanitizeImageUrl } from '../../../src/lib/html.js';
 
 describe('safe HTML helpers', () => {
   it('escapes text and attribute delimiters', () => {
@@ -18,5 +18,10 @@ describe('safe HTML helpers', () => {
     expect(sanitizeExternalUrl('https://5e-spellbook.app/spells/fireball')).toBe('https://5e-spellbook.app/spells/fireball');
     expect(sanitizeExternalUrl('javascript:alert(1)')).toBe('');
     expect(sanitizeExternalUrl('/relative/source')).toBe('');
+  });
+
+  it('renders the shared safe markup subset', () => {
+    expect(renderSimpleMarkup('# Titolo\n- **Voce**\n- `<script>`'))
+      .toBe('<h4>Titolo</h4><ul><li><strong>Voce</strong></li><li><code>&lt;script&gt;</code></li></ul>');
   });
 });

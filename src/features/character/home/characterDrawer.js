@@ -2,7 +2,6 @@ import { createCharacter, deleteCharacterCascade, updateCharacter } from '../cha
 import { navigate } from '../../../app/router.js';
 import { getState, setActiveCharacter, setState } from '../../../app/state.js';
 import { cacheSnapshot } from '../../../lib/offline/cache.js';
-import { escapeHtml } from '../../../lib/html.js';
 import {
   buildInput,
   buildSelect,
@@ -18,7 +17,7 @@ import {
   savingThrowList,
   skillList
 } from './constants.js';
-import { weaponMasteries2024 } from '../../rules/weaponMasteries.js';
+import { weaponMasteries2024 } from '../../inventory/weaponProperties.js';
 import { getAbilityModifier, normalizeNumber } from './utils.js';
 import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../spellPreparation.js';
 

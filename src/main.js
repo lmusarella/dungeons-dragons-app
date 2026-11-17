@@ -38,7 +38,7 @@ document.addEventListener('click', async (event) => {
 });
 
 registerRoute('login', async (container) => {
-  const { renderLogin } = await import('./features/auth/login.js');
+  const { renderLogin } = await import('./auth/login.js');
   await renderLogin(container);
 });
 registerRoute('home', async (container) => {

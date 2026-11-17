@@ -30,13 +30,29 @@ import { bindMoneyReasonPicker, moneyBundleFields } from '../inventory/render.js
 import { openItemModal } from '../inventory/modals.js';
 import { addSharedItemsToInventory, openSharedItemPicker } from '../inventory/catalogPicker.js';
 import { getWeightUnit } from '../inventory/utils.js';
-import { ammunitionTypeLabels, itemCategories } from '../inventory/constants.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../rules/weaponMasteries.js';
+import { ammunitionTypeLabels } from '../inventory/constants.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../inventory/weaponProperties.js';
 import { fetchWallet, createTransaction } from '../wallet/walletApi.js';
 import { buildCoinBundleMovement } from '../wallet/coinMovements.js';
 import { fetchCompanions } from './companionsApi.js';
 import { assignSharedSpellToCharacter, fetchCharacterSpells, fetchSharedSpellSources, removeCharacterSpell, searchSharedSpells } from './spellbookApi.js';
-import { dedupeCharacterSpells, normalizeSpellPreparationState } from './spellPreparation.js';
+import { dedupeCharacterSpells } from './spellPreparation.js';
+import { getActiveWildShape } from './statBlocks.js';
+import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './home/flows/wildShapeFlow.js';
+import { chooseSpellSlotLevel, mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from './home/flows/spellCastingFlow.js';
+import {
+  getAttackRollAdjustmentEntries,
+  getAutomaticAttackRollEffects,
+  getAutomaticRollEffects,
+  getAutomaticSavingThrowRollEffects,
+  getAutomaticSkillRollEffects,
+  getAutomaticSpecialSkillRollEffects,
+  getConditionState,
+  getManualRollAdjustment,
+  getSavingThrowEffects,
+  resolveRollModeEffects,
+  rollAdjustmentSourceOptions
+} from './home/flows/rollRules.js';
 import {
   openAvatarModal,
   openBackgroundModal,
@@ -53,7 +69,7 @@ import {
 } from './home/modals.js';
 import { consumeSpellSlot, restoreSpellSlot, saveCharacterData } from './home/data.js';
 import { attachModalValueStepper, buildHpActionFields } from './home/hpModal.js';
-import { abilityShortLabel, conditionList, damageTypeList, savingThrowList, skillList } from './home/constants.js';
+import { abilityShortLabel, damageTypeList, savingThrowList, skillList } from './home/constants.js';
 import { normalizeSpellSchool } from './spellSchools.js';
 import { expandSpellSourceSelection, groupSpellSources } from './spellSources.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
@@ -69,7 +85,6 @@ import {
   calculateUnarmedAttackBonuses,
   formatSigned,
   getAbilityModifier,
-  getCastableSpellSlotLevels,
   getEquipSlots,
   getHitDiceSides,
   normalizeNumber,
@@ -78,19 +93,6 @@ import {
 } from './home/utils.js';
 
 const homeRenderSequences = new WeakMap();
-
-function normalizeWildShapeStatBlock(raw) {
-  const source = raw && typeof raw === 'object' ? raw : {};
-  return {
-    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10, ...(source.abilities || {}) },
-    armor_class: source.armor_class ?? null,
-    initiative: source.initiative ?? null,
-    darkvision_range_m: source.darkvision_range_m ?? null,
-    hp: { current: 1, max: 1, ...(source.hp || {}) },
-    speeds: { walk: null, fly: null, climb: null, burrow: null, ...(source.speeds || {}) },
-    attacks: Array.isArray(source.attacks) ? source.attacks : []
-  };
-}
 
 function bindProficiencyTabs(root) {
   root?.querySelectorAll('[data-proficiency-tabs]').forEach((tabGroup) => {
@@ -141,125 +143,6 @@ function buildDeathSaveManagerContent(deathSaves = {}) {
     </div>`;
 }
 
-function getActiveWildShapeDetails(character, companions = []) {
-  const data = character?.data || {};
-  if (!data.wild_shape_enabled) return null;
-  const wildShape = data.wild_shape || {};
-  if (!wildShape.active_companion_id) return null;
-  const companion = (companions || []).find((entry) => String(entry.id) === String(wildShape.active_companion_id));
-  if (!companion) return null;
-  const statBlock = normalizeWildShapeStatBlock(companion.stat_block);
-  const hpMax = Math.max(Number(statBlock.hp.max) || Number(statBlock.hp.current) || 1, 1);
-  const hpCurrent = Math.max(0, Math.min(Number(wildShape.hp_current ?? statBlock.hp.current ?? hpMax) || 0, hpMax));
-  return { companion, statBlock, hpCurrent, hpMax };
-}
-
-function buildWildShapeAdjustedCharacter(character, companions = []) {
-  const activeWildShape = getActiveWildShapeDetails(character, companions);
-  if (!character || !activeWildShape) return character;
-  const data = character.data || {};
-  const abilities = data.abilities || {};
-  return {
-    ...character,
-    data: {
-      ...data,
-      abilities: {
-        ...abilities,
-        str: Number(activeWildShape.statBlock.abilities.str) || 10,
-        dex: Number(activeWildShape.statBlock.abilities.dex) || 10,
-        con: Number(activeWildShape.statBlock.abilities.con) || 10
-      },
-      initiative: activeWildShape.statBlock.initiative ?? getAbilityModifier(activeWildShape.statBlock.abilities.dex),
-      speed: activeWildShape.statBlock.speeds.walk ?? data.speed
-    }
-  };
-}
-
-function getWildShapeForms(companions = []) {
-  return (companions || []).filter((entry) => ['familiar', 'summon', 'transformation', 'animal'].includes(entry.kind || 'familiar'));
-}
-
-async function openWildShapePicker(character, companions, container) {
-  if (!character?.data?.wild_shape_enabled) return;
-  const forms = getWildShapeForms(companions);
-  const activeWildShape = getActiveWildShapeDetails(character, companions);
-  if (activeWildShape) {
-    const content = document.createElement('div');
-    content.className = 'wild-shape-picker wild-shape-picker--active';
-    content.innerHTML = `
-      <section class="wild-shape-picker__active-card">
-        <span class="wild-shape-picker__icon" aria-hidden="true">♞</span>
-        <span class="wild-shape-picker__copy">
-          <small>Trasformazione attiva</small>
-          <strong>${escapeHtml(activeWildShape.companion.name)}</strong>
-          <span>PF ${activeWildShape.hpCurrent}/${activeWildShape.hpMax}</span>
-        </span>
-        <span class="wild-shape-picker__health" role="meter" aria-label="Punti ferita forma selvatica ${activeWildShape.hpCurrent} su ${activeWildShape.hpMax}" aria-valuemin="0" aria-valuemax="${activeWildShape.hpMax}" aria-valuenow="${activeWildShape.hpCurrent}"><i style="width:${Math.min((activeWildShape.hpCurrent / activeWildShape.hpMax) * 100, 100)}%"></i></span>
-      </section>
-      <p class="wild-shape-picker__active-hint">Termina la trasformazione per tornare alle statistiche del personaggio.</p>`;
-    const confirmed = await openFormModal({
-      title: 'Forma selvatica attiva',
-      submitLabel: 'Termina trasformazione',
-      content,
-      cardClass: ['modal-card--form', 'modal-card--wild-shape']
-    });
-    if (confirmed) await endWildShape(character, container);
-    return;
-  }
-  if (!forms.length) {
-    createToast('Crea prima una forma nella sezione Famigli', 'error');
-    return;
-  }
-  const currentWildShape = character.data?.wild_shape || {};
-  const content = document.createElement('div');
-  content.className = 'wild-shape-picker';
-  content.innerHTML = `
-    <p class="wild-shape-picker__intro">Scegli la forma da assumere. La trasformazione partirà con tutti i suoi punti ferita.</p>
-    <div class="wild-shape-picker__grid" role="radiogroup" aria-label="Forme selvatiche disponibili">
-      ${forms.map((form, index) => {
-    const statBlock = normalizeWildShapeStatBlock(form.stat_block);
-    const hpMax = Math.max(Number(statBlock.hp.max) || Number(statBlock.hp.current) || 1, 1);
-    const armorClass = statBlock.armor_class ?? (10 + (getAbilityModifier(statBlock.abilities.dex) || 0));
-    const selected = String(currentWildShape.active_companion_id || forms[0]?.id || '') === String(form.id);
-    return `
-        <label class="wild-shape-picker__choice">
-          <input type="radio" name="wild_shape_companion_id" value="${escapeHtml(form.id)}" ${selected || (!currentWildShape.active_companion_id && index === 0) ? 'checked' : ''} />
-          <span class="wild-shape-picker__icon" aria-hidden="true">♞</span>
-          <span class="wild-shape-picker__copy"><strong>${escapeHtml(form.name)}</strong><small>${hpMax} PF · CA ${armorClass}</small></span>
-          <i aria-hidden="true">✓</i>
-        </label>`;
-  }).join('')}
-    </div>`;
-  const formData = await openFormModal({
-    title: 'Scegli forma selvatica',
-    submitLabel: 'Trasformati',
-    content,
-    cardClass: ['modal-card--form', 'modal-card--wild-shape']
-  });
-  if (!formData) return;
-  const companionId = String(formData.get('wild_shape_companion_id') || '');
-  const selected = forms.find((entry) => String(entry.id) === companionId);
-  if (!selected) return;
-  const statBlock = normalizeWildShapeStatBlock(selected.stat_block);
-  const hpMax = Math.max(Number(statBlock.hp.max) || Number(statBlock.hp.current) || 1, 1);
-  await saveCharacterData(character, {
-    ...(character.data || {}),
-    wild_shape: {
-      active_companion_id: selected.id,
-      hp_current: hpMax,
-      activated_at: new Date().toISOString()
-    }
-  }, `Forma selvatica: ${selected.name}`, () => renderHome(container));
-}
-
-async function endWildShape(character, container) {
-  await saveCharacterData(character, {
-    ...(character.data || {}),
-    wild_shape: null
-  }, 'Forma selvatica terminata', () => renderHome(container));
-}
-
-
 let fabHandlersBound = false;
 let lastHomeContainer = null;
 
@@ -294,83 +177,6 @@ function restoreHomeScrollState(container, scrollState) {
   } else {
     setTimeout(restore, 0);
   }
-}
-
-function mapSharedSpellToCharacterSpell(sharedSpell, { prepState = 'prepared' } = {}) {
-  if (!sharedSpell) return null;
-  return {
-    id: `spell-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    shared_spell_id: sharedSpell.id,
-    name: sharedSpell.name,
-    level: sharedSpell.level,
-    kind: Number(sharedSpell.level) === 0 ? 'cantrip' : 'spell',
-    cast_time: sharedSpell.cast_time,
-    duration: sharedSpell.duration,
-    range: sharedSpell.range,
-    components: sharedSpell.components,
-    material: sharedSpell.material || null,
-    concentration: Boolean(sharedSpell.concentration),
-    attack_roll: Boolean(sharedSpell.attack_roll),
-    saving_throw_ability: sharedSpell.saving_throw_ability || null,
-    attack_range_type: sharedSpell.attack_range_type || null,
-    is_ritual: Boolean(sharedSpell.ritual),
-    damage_die: sharedSpell.damage_die,
-    damage_modifier: sharedSpell.damage_modifier,
-    damage_type: sharedSpell.damage_type || null,
-    upcast_damage_die: sharedSpell.upcast_damage_die,
-    upcast_damage_modifier: sharedSpell.upcast_damage_modifier,
-    upcast_start_level: sharedSpell.upcast_start_level,
-    upcast_description: sharedSpell.upcast_description || null,
-    description: sharedSpell.description,
-    source: sharedSpell.source || null,
-    source_url: sharedSpell.source_url || null,
-    source_key: sharedSpell.source_key || null,
-    school: sharedSpell.school || null,
-    caster_classes: sharedSpell.caster_classes || [],
-    rules_version: sharedSpell.rules_version,
-    prep_state: normalizeSpellPreparationState(prepState)
-  };
-}
-
-function mapCharacterSpellRowToSpell(row) {
-  const sharedSpell = row?.shared_spell || {};
-  const customSpell = row?.custom_spell || {};
-  const source = row?.shared_spell_id ? sharedSpell : customSpell;
-  if (!source?.name) return null;
-  const level = Number(source.level) || 0;
-  const prepState = normalizeSpellPreparationState(row.prep_state);
-  return {
-    id: row.id || `spell-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    shared_spell_id: row.shared_spell_id || null,
-    name: source.name,
-    level,
-    kind: source.kind || (level === 0 ? 'cantrip' : 'spell'),
-    cast_time: source.cast_time || null,
-    duration: source.duration || null,
-    range: source.range || null,
-    components: source.components || null,
-    material: source.material || null,
-    concentration: Boolean(source.concentration),
-    attack_roll: Boolean(source.attack_roll),
-    saving_throw_ability: source.saving_throw_ability || null,
-    attack_range_type: source.attack_range_type || null,
-    is_ritual: Boolean(source.ritual ?? source.is_ritual),
-    damage_die: source.damage_die || null,
-    damage_modifier: source.damage_modifier ?? null,
-    damage_type: source.damage_type || null,
-    upcast_damage_die: source.upcast_damage_die || null,
-    upcast_damage_modifier: source.upcast_damage_modifier ?? null,
-    upcast_start_level: source.upcast_start_level ?? null,
-    upcast_description: source.upcast_description || null,
-    description: source.description || null,
-    source: source.source || null,
-    source_url: source.source_url || null,
-    source_key: source.source_key || null,
-    school: source.school || null,
-    caster_classes: source.caster_classes || [],
-    rules_version: source.rules_version || null,
-    prep_state: prepState
-  };
 }
 
 export async function openSharedSpellPicker(present = openFormModal, { defaultRulesVersion = '2014', canPrepare = true, onCreateSpell = null } = {}) {
@@ -803,49 +609,6 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
   if (!formData) return null;
   const assignmentState = formData.get('assignment_prep_state') === 'prepared' ? 'prepared' : 'always';
   return [...selectedSpells.values()].map((spell) => ({ ...spell, assignment_prep_state: assignmentState }));
-}
-
-function getAvailableSpellSlotLevels(character, spellLevel) {
-  return getCastableSpellSlotLevels(character?.data?.spellcasting?.slots, spellLevel);
-}
-
-async function chooseSpellSlotLevel(character, spell) {
-  const baseLevel = Math.max(1, Number(spell?.level) || 1);
-  const options = getAvailableSpellSlotLevels(character, baseLevel);
-  if (!options.length) {
-    createToast('Slot incantesimo esauriti', 'error');
-    return null;
-  }
-  const hasHigherLevelOption = options.some((option) => option.level > baseLevel);
-  if (options.length === 1 && !hasHigherLevelOption) {
-    return options[0].level;
-  }
-  const field = document.createElement('label');
-  field.className = 'field';
-  field.innerHTML = '<span>Seleziona slot da consumare</span>';
-  const select = document.createElement('select');
-  select.name = 'cast_slot_level';
-  select.className = 'input';
-  options.forEach((option) => {
-    const choice = document.createElement('option');
-    choice.value = String(option.level);
-    choice.textContent = `${option.level}° livello (${option.available} slot)`;
-    select.appendChild(choice);
-  });
-  field.appendChild(select);
-  const content = document.createElement('div');
-  content.className = 'modal-form-grid';
-  content.appendChild(field);
-  const formData = await openFormModal({
-    title: spell?.name ? `Lancia ${spell.name}` : 'Scegli slot incantesimo',
-    submitLabel: 'Conferma',
-    cancelLabel: 'Annulla',
-    content,
-    cardClass: 'modal-card--form'
-  });
-  if (!formData) return null;
-  const selected = Math.max(baseLevel, Number(formData.get('cast_slot_level')) || baseLevel);
-  return selected;
 }
 
 export async function renderHome(container) {
@@ -1412,7 +1175,11 @@ export async function renderHome(container) {
   container.querySelectorAll('[data-open-wild-shape]')
     .forEach((button) => button.addEventListener('click', () => {
       if (!activeCharacter || !canEditCharacter) return;
-      void openWildShapePicker(activeCharacter, companions, container);
+      void openWildShapePicker({
+        character: activeCharacter,
+        companions,
+        onRefresh: () => renderHome(container)
+      });
     }));
 
   container.querySelectorAll('[data-open-dice]')
@@ -1561,7 +1328,7 @@ export async function renderHome(container) {
       if (!rollKey) return;
       if (rollKey.startsWith('wildshape:')) {
         const attackIndex = Number(rollKey.replace('wildshape:', '')) || 0;
-        const activeWildShape = getActiveWildShapeDetails(activeCharacter, companions);
+        const activeWildShape = getActiveWildShape(activeCharacter, companions);
         const attack = activeWildShape?.statBlock.attacks?.[attackIndex];
         const damageNotation = String(attack?.damage || '').trim();
         if (!damageNotation || damageNotation === '-') {
@@ -2547,208 +2314,6 @@ async function handleMoneyAction(direction, container) {
   }
 }
 
-const conditionLabels = conditionList.reduce((acc, condition) => {
-  acc[condition.key] = condition.label;
-  return acc;
-}, {});
-
-const attackRollEffects = {
-  advantage: ['invisibile'],
-  disadvantage: ['accecato', 'avvelenato', 'intralciato', 'prono', 'spaventato']
-};
-
-const savingThrowEffects = {
-  disadvantage: {
-    dex: ['intralciato']
-  },
-  autoFail: {
-    str: ['paralizzato', 'privo_di_sensi', 'stordito'],
-    dex: ['paralizzato', 'privo_di_sensi', 'stordito']
-  }
-};
-
-const rollAdjustmentSourceOptions = [
-  { value: '', label: 'Seleziona fonte' },
-  { value: 'situational', label: 'Situazionale' },
-  { value: 'effect', label: 'Effetto temporaneo' },
-  { value: 'condition', label: 'Condizione' },
-  { value: 'armor', label: 'Armatura' },
-  { value: 'racial', label: 'Abilità razziale' },
-  { value: 'class', label: 'Privilegio di classe' },
-  { value: 'spell', label: 'Incantesimo' },
-  { value: 'item', label: 'Oggetto magico/equipaggiamento' },
-  { value: 'other', label: 'Altro' }
-];
-
-
-function getConditionState(character) {
-  const data = character?.data || {};
-  if (Array.isArray(data.conditions)) return data.conditions;
-  if (data.condition) return [data.condition];
-  return [];
-}
-
-function formatConditionList(keys) {
-  return keys
-    .map((key) => conditionLabels[key] || key)
-    .filter(Boolean);
-}
-
-function hasEquippedHeavyArmor(items = []) {
-  return (items || []).some((item) => item.category === 'armor'
-    && item.armor_type === 'heavy'
-    && item.equipable
-    && getEquipSlots(item).length);
-}
-
-function hasEquippedStealthDisadvantage(items = []) {
-  return (items || []).some((item) => item.category === 'armor'
-    && (item.stealth_disadvantage ?? item.armor_type === 'heavy')
-    && item.equipable
-    && getEquipSlots(item).length);
-}
-
-function getAttackRollAdjustmentEntries(character, items = []) {
-  const data = character?.data || {};
-  const equippedWeapons = (items || []).filter((item) => item.category === 'weapon' && item.equipable && getEquipSlots(item).length);
-  const weaponEntries = equippedWeapons.map((weapon) => ({
-    key: `weapon:${weapon.id ?? weapon.name}`,
-    label: weapon.name || 'Arma'
-  }));
-  const spells = Array.isArray(data.spells) ? data.spells : [];
-  const spellEntries = spells
-    .filter((spell) => {
-      const isCantrip = spell.kind === 'cantrip' || Number(spell.level) === 0;
-      return isCantrip && spell.attack_roll && spell.damage_die;
-    })
-    .map((spell) => ({
-      key: `spell:${spell.id}`,
-      label: spell.name || 'Incantesimo'
-    }));
-  const spellcasting = data.spellcasting || {};
-  const hasSpellAttack = Boolean(spellcasting.ability && normalizeNumber(data.proficiency_bonus) !== null);
-  const genericSpellEntry = hasSpellAttack
-    ? [{ key: 'spell-attack', label: 'Incantesimi' }]
-    : [];
-  return [...weaponEntries, ...spellEntries, ...genericSpellEntry];
-}
-
-function getAutomaticAttackRollEffects(character) {
-  const conditionState = getConditionState(character);
-  const advantageKeys = attackRollEffects.advantage.filter((key) => conditionState.includes(key));
-  const disadvantageKeys = attackRollEffects.disadvantage.filter((key) => conditionState.includes(key));
-  const effects = [];
-  if (advantageKeys.length) {
-    effects.push({ mode: 'advantage', source: 'condition', reason: `Vantaggio: condizioni ${formatConditionList(advantageKeys).join(', ')}.` });
-  }
-  if (disadvantageKeys.length) {
-    effects.push({ mode: 'disadvantage', source: 'condition', reason: `Svantaggio: condizioni ${formatConditionList(disadvantageKeys).join(', ')}.` });
-  }
-  return effects;
-}
-
-function getAutomaticSkillRollEffects(character, items, skill) {
-  const conditionState = getConditionState(character);
-  const poisonedConditions = conditionState.includes('avvelenato') ? ['avvelenato'] : [];
-  const hasStealthDisadvantage = hasEquippedStealthDisadvantage(items);
-  const effects = [];
-  if (poisonedConditions.length) {
-    effects.push({ mode: 'disadvantage', source: 'condition', reason: `Svantaggio: condizioni ${formatConditionList(poisonedConditions).join(', ')}.` });
-  }
-  if (skill.key === 'stealth' && hasStealthDisadvantage) {
-    effects.push({ mode: 'disadvantage', source: 'armor', reason: 'Svantaggio automatico: l’armatura equipaggiata penalizza le prove di Furtività.' });
-  }
-  return effects;
-}
-
-function isInitiativeSpecialSkill(skill) {
-  const id = String(skill?.id ?? '').toLowerCase();
-  const name = String(skill?.name ?? '').trim().toLowerCase();
-  return id === 'initiative' || id === 'default_initiative' || name === 'iniziativa';
-}
-
-function getAutomaticSpecialSkillRollEffects(character, items, abilityKey, skill = null) {
-  const conditionState = getConditionState(character);
-  const poisonedConditions = conditionState.includes('avvelenato') ? ['avvelenato'] : [];
-  const hasHeavyArmor = hasEquippedHeavyArmor(items);
-  const effects = [];
-  if (poisonedConditions.length) {
-    effects.push({ mode: 'disadvantage', source: 'condition', reason: `Svantaggio: condizioni ${formatConditionList(poisonedConditions).join(', ')}.` });
-  }
-  if (abilityKey === 'dex' && hasHeavyArmor && !isInitiativeSpecialSkill(skill)) {
-    effects.push({ mode: 'disadvantage', source: 'armor', reason: 'Svantaggio automatico: armatura pesante su tiri speciali basati su DES.' });
-  }
-  return effects;
-}
-
-function getAutomaticSavingThrowRollEffects(character, save) {
-  const effects = getSavingThrowEffects(getConditionState(character), save.key);
-  if (!effects.rollMode) return [];
-  return [{ mode: effects.rollMode, source: 'condition', reason: effects.rollModeReason }];
-}
-
-function getAutomaticRollEffects(character, items, scope, entry) {
-  if (scope === 'attack_rolls') return getAutomaticAttackRollEffects(character, entry);
-  if (scope === 'skills') return getAutomaticSkillRollEffects(character, items, entry);
-  if (scope === 'saving_throws') return getAutomaticSavingThrowRollEffects(character, entry);
-  return [];
-}
-
-function getRollAdjustmentSourceLabel(source) {
-  return rollAdjustmentSourceOptions.find((option) => option.value === source)?.label || source;
-}
-
-function getManualRollAdjustment(character, scope, key, label) {
-  const entry = character?.data?.roll_adjustments?.[scope]?.[key];
-  if (!entry || (entry.mode !== 'advantage' && entry.mode !== 'disadvantage')) return null;
-  const modeLabel = entry.mode === 'advantage' ? 'Vantaggio' : 'Svantaggio';
-  const source = entry.source?.toString().trim();
-  const sourceLabel = source ? getRollAdjustmentSourceLabel(source) : 'Situazionale';
-  return {
-    mode: entry.mode,
-    reason: `${modeLabel}: ${label} (${sourceLabel}).`
-  };
-}
-
-function resolveRollModeEffects(effects) {
-  const validEffects = effects.filter(Boolean);
-  const advantageReasons = validEffects.filter((effect) => effect.mode === 'advantage').map((effect) => effect.reason).filter(Boolean);
-  const disadvantageReasons = validEffects.filter((effect) => effect.mode === 'disadvantage').map((effect) => effect.reason).filter(Boolean);
-  if (advantageReasons.length && disadvantageReasons.length) {
-    return {
-      rollMode: null,
-      rollModeReason: `Vantaggio e svantaggio si annullano. ${[...advantageReasons, ...disadvantageReasons].join(' ')}`
-    };
-  }
-  if (advantageReasons.length) {
-    return { rollMode: 'advantage', rollModeReason: advantageReasons.join(' ') };
-  }
-  if (disadvantageReasons.length) {
-    return { rollMode: 'disadvantage', rollModeReason: disadvantageReasons.join(' ') };
-  }
-  return { rollMode: null, rollModeReason: null };
-}
-
-function getSavingThrowEffects(conditionState, saveKey) {
-  const autoFailKeys = savingThrowEffects.autoFail[saveKey] || [];
-  const autoFailConditions = autoFailKeys.filter((key) => conditionState.includes(key));
-  if (autoFailConditions.length) {
-    return {
-      disabled: true,
-      disabledReason: `Condizioni: ${formatConditionList(autoFailConditions).join(', ')}`
-    };
-  }
-  const disadvantageKeys = savingThrowEffects.disadvantage[saveKey] || [];
-  const disadvantageConditions = disadvantageKeys.filter((key) => conditionState.includes(key));
-  if (disadvantageConditions.length) {
-    return {
-      rollMode: 'disadvantage',
-      rollModeReason: `Svantaggio: condizioni ${formatConditionList(disadvantageConditions).join(', ')}.`
-    };
-  }
-  return {};
-}
-
 function buildSkillRollOptions(character, items = []) {
   const data = character.data || {};
   const abilities = data.abilities || {};
@@ -2926,7 +2491,7 @@ function buildAttackRollOptions(character, items = [], companions = []) {
     });
   });
 
-  const activeWildShape = getActiveWildShapeDetails(character, companions);
+  const activeWildShape = getActiveWildShape(character, companions);
   if (activeWildShape?.statBlock.attacks.length) {
     activeWildShape.statBlock.attacks.forEach((attack, index) => {
       const value = `wildshape:${index}`;
@@ -3004,27 +2569,6 @@ function buildSpellAttackRollOptions(character) {
   }];
 }
 
-
-function getDamageTypeLabel(typeKey) {
-  return damageTypeList.find((type) => type.key === typeKey)?.label || typeKey;
-}
-
-function calculateEffectiveDamage(character, rawAmount, damageType) {
-  const amount = Math.max(Number(rawAmount) || 0, 0);
-  if (!damageType) {
-    return { amount, reason: null };
-  }
-  const defenses = character?.data?.damage_defenses || {};
-  const resistances = Array.isArray(defenses.resistances) ? defenses.resistances : [];
-  const immunities = Array.isArray(defenses.immunities) ? defenses.immunities : [];
-  if (immunities.includes('all') || immunities.includes(damageType)) {
-    return { amount: 0, reason: `immunità a ${getDamageTypeLabel(damageType)}` };
-  }
-  if (resistances.includes('all') || resistances.includes(damageType)) {
-    return { amount: Math.floor(amount / 2), reason: `resistenza a ${getDamageTypeLabel(damageType)}` };
-  }
-  return { amount, reason: null };
-}
 
 function findAmmunitionForWeapon(items, weapon) {
   if (!weapon?.consumes_ammunition) return null;
@@ -3344,7 +2888,7 @@ async function handleHpAction(action, container) {
     submitLabel,
     cardClass: ['modal-card--quick-action', 'modal-card--hp-action'],
     content: buildHpActionFields(activeCharacter, action, {
-      wildShape: getActiveWildShapeDetails(activeCharacter, companions)
+      wildShape: getActiveWildShape(activeCharacter, companions)
     })
   });
   if (!formData) return;
@@ -3387,7 +2931,7 @@ async function handleHpAction(action, container) {
   const currentHp = Number(activeCharacter.data?.hp?.current) || 0;
   const currentTempHp = Number(activeCharacter.data?.hp?.temp) || 0;
   const maxHp = activeCharacter.data?.hp?.max;
-  const activeWildShape = getActiveWildShapeDetails(activeCharacter, companions);
+  const activeWildShape = getActiveWildShape(activeCharacter, companions);
   const maxOverrideRaw = formData.get('hp_max_override');
   const maxOverrideValue = maxOverrideRaw === null || maxOverrideRaw === '' ? null : Number(maxOverrideRaw);
   if (action === 'damage' && maxOverrideValue !== null && (!Number.isFinite(maxOverrideValue) || maxOverrideValue <= 0)) {

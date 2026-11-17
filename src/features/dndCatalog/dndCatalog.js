@@ -2,7 +2,7 @@ import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
 import { CATALOG_GROUPS, FIELD_META, RULES_VERSIONS, getCatalog } from './catalogConfig.js';
-import { catalogDescription, catalogName, catalogSourceLabel, catalogStatBlock } from './catalogLocale.js';
+import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 import { renderAsiSummary } from './asiSummary.js';
 import { getCatalogRecord } from './catalogApi.js';
 import { fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
@@ -11,10 +11,8 @@ import { labelIt, renderCatalogAdvancedDetails, renderCatalogDescription } from 
 import {
   createCatalogRecord,
   deleteCatalogRecord,
-  getClassFeatureGrants,
   getFeatureFacets,
   getFeatureOriginOptions,
-  getFeatureOrigins,
   normalizeCatalogError,
   searchCatalog,
   updateCatalogRecord
@@ -39,41 +37,8 @@ function slugify(value = '') {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function displayValue(value) {
-  if (value === null || value === undefined || value === '') return '—';
-  if (typeof value === 'boolean') return value ? 'Sì' : 'No';
-  if (Array.isArray(value)) return value.map((entry) => displayValue(entry)).join('\n') || '—';
-  if (typeof value === 'object') return Object.entries(value)
-    .map(([key, entry]) => `${fieldLabel(key)}: ${displayValue(entry)}`).join('\n') || '—';
-  return String(value);
-}
-
 function fieldLabel(key) {
   return FIELD_META[key]?.label || key.replaceAll('_', ' ');
-}
-
-const TECHNICAL_FIELDS = new Set(['id', 'created_by', 'created_at', 'updated_at', 'slug', 'name', 'name_it', 'rules_version', 'description', 'description_it', 'image_url']);
-
-function flattenStructuredData(value, prefix = '') {
-  if (!value || typeof value !== 'object') return [];
-  return Object.entries(value).flatMap(([key, entry]) => {
-    const label = prefix ? `${prefix} · ${fieldLabel(key)}` : fieldLabel(key);
-    if (entry && typeof entry === 'object' && !Array.isArray(entry)) return flattenStructuredData(entry, label);
-    return [[label, displayValue(entry)]];
-  });
-}
-
-function dataRows(item, catalog) {
-  const preferred = (catalog.fields || []).filter((key) => !['description', 'image_url'].includes(key));
-  const remaining = Object.keys(item).filter((key) => !TECHNICAL_FIELDS.has(key) && !preferred.includes(key)
-    && !(catalog.key === 'classes' && key === 'data')
-    && !(key === 'stat_block' && item.stat_block_it));
-  return [...preferred, ...remaining].flatMap((key) => {
-    const value = key === 'stat_block_it' ? catalogStatBlock(item) : item[key];
-    if (value === null || value === undefined || value === '') return [];
-    if (value && typeof value === 'object' && !Array.isArray(value)) return flattenStructuredData(value, fieldLabel(key));
-    return [[fieldLabel(key), displayValue(value)]];
-  });
 }
 
 function progressionCell(value) {

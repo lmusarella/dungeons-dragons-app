@@ -1,3 +1,7 @@
+import { getEquipSlots } from '../../../lib/items.js';
+
+export { getEquipSlots };
+
 export function parseProficiencyNotes(notes) {
   if (!notes) return [];
   return notes
@@ -228,23 +232,6 @@ export function calculateArmorClass(data = {}, abilities = {}, items = []) {
   const fallbackBase = normalizeNumber(data.ac);
   const base = armorValue ?? fallbackBase ?? (10 + dexMod + extraMods);
   return base + shieldBonus + acBonus;
-}
-
-export function getEquipSlots(item) {
-  if (!item) return [];
-  if (Array.isArray(item.equip_slots)) {
-    return item.equip_slots.filter(Boolean);
-  }
-  if (typeof item.equip_slots === 'string' && item.equip_slots.trim()) {
-    try {
-      const parsed = JSON.parse(item.equip_slots);
-      if (Array.isArray(parsed)) return parsed.filter(Boolean);
-    } catch (error) {
-      return [item.equip_slots];
-    }
-  }
-  if (item.equip_slot) return [item.equip_slot];
-  return [];
 }
 
 export function sortSpellsByLevel(spells) {

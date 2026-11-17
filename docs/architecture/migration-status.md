@@ -18,7 +18,7 @@
 
 ## Verifica baseline
 
-- Suite: 468 test superati dopo la migrazione (inclusi i test dei nuovi confini).
+- Suite: 475 test superati dopo la migrazione e l'audit JavaScript (inclusi i test dei nuovi confini).
 - Build Vite/PWA: completata.
 - Route migrate: item aliases, spell aliases, journal, library, inventory, familiars, dnd catalog, character builder, game rooms e character.
 - Compatibilita': mantenute le facade API storiche.

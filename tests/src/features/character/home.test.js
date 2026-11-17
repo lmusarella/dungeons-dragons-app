@@ -25,10 +25,11 @@ describe('src/features/character/home.js', () => {
 
   it('adds catalog spells with the assignment state explicitly chosen by the user', () => {
     const source = readFileSync('src/features/character/home.js', 'utf8');
+    const spellFlow = readFileSync('src/features/character/home/flows/spellCastingFlow.js', 'utf8');
     const catalogPicker = readFileSync('src/features/inventory/catalogPicker.js', 'utf8');
     expect(source).toContain("prepState: sharedSpell.assignment_prep_state === 'always' ? 'always' : 'prepared'");
     expect(source).toContain("nextSpells[index].prep_state === 'always' ? 'always_prepared' : 'prepared'");
-    expect(source).toContain('const prepState = normalizeSpellPreparationState(row.prep_state)');
+    expect(spellFlow).toContain('const prepState = normalizeSpellPreparationState(row.prep_state)');
   });
 
   it('reconnects an edited archive snapshot through its source key', () => {
@@ -49,7 +50,7 @@ describe('src/features/character/home.js', () => {
   });
 
   it('uses the selected wild shape physical scores instead of the highest values', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/character/home/flows/wildShapeFlow.js', 'utf8');
     const adjustedCharacter = source.slice(
       source.indexOf('function buildWildShapeAdjustedCharacter'),
       source.indexOf('function getWildShapeForms')
@@ -67,7 +68,7 @@ describe('src/features/character/home.js', () => {
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const picker = source.slice(
       source.indexOf('async function openSharedSpellPicker('),
-      source.indexOf('function getAvailableSpellSlotLevels')
+      source.indexOf('export async function renderHome')
     );
 
     expect(picker).toContain("content.className = 'shared-spell-picker'");
@@ -185,10 +186,9 @@ describe('src/features/character/home.js', () => {
   });
 
   it('asks for confirmation when only a higher-level spell slot remains', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/character/home/flows/spellCastingFlow.js', 'utf8');
     const slotPicker = source.slice(
-      source.indexOf('async function chooseSpellSlotLevel'),
-      source.indexOf('export async function renderHome')
+      source.indexOf('async function chooseSpellSlotLevel')
     );
     expect(slotPicker).toContain('options.some((option) => option.level > baseLevel)');
     expect(slotPicker).toContain('options.length === 1 && !hasHigherLevelOption');
@@ -295,7 +295,7 @@ describe('src/features/character/home.js', () => {
   });
 
   it('carries imported spellbook metadata into character spell details', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/character/home/flows/spellCastingFlow.js', 'utf8');
     expect(source).toContain('material: sharedSpell.material || null');
     expect(source).toContain('upcast_description: sharedSpell.upcast_description || null');
     expect(source).toContain('source_url: sharedSpell.source_url || null');

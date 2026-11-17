@@ -25,7 +25,7 @@ import {
   normalizeSpellPreparationState
 } from '../spellPreparation.js';
 import { attachUnifiedDetailActions } from './detailManagement.js';
-import { sanitizeExternalUrl, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl, sanitizeImageUrl } from '../../../lib/html.js';
 import { normalizeSpellSchool, spellSchoolLabels } from '../spellSchools.js';
 import { normalizeSpellSource } from '../spellSources.js';
 import { showShortcutLoader } from './shortcutViews.js';
@@ -431,7 +431,7 @@ export function openResourceDetail(resource, {
             </div>
           </div>
         ` : ''}
-        <div class="detail-rich-text">${renderDetailText(description)}</div>
+        <div class="detail-rich-text">${renderSimpleMarkup(description)}</div>
       </div>
     </section>
     ${showChildSection ? `
@@ -1184,14 +1184,14 @@ export function openSpellQuickDetailModal(character, spell, onRender, { present 
       ` : ''}
       <section class="spell-manual__body">
         <h4>Effetto</h4>
-        <div class="detail-rich-text spell-manual__description">${renderDetailText(effectDescription)}</div>
+        <div class="detail-rich-text spell-manual__description">${renderSimpleMarkup(effectDescription)}</div>
       </section>
       ${upcastDescription ? `
         <section class="spell-manual__upcast">
           <span class="spell-manual__upcast-mark" aria-hidden="true">↑</span>
           <div>
             <h4>${level === 0 ? 'Potenziamento del trucchetto' : 'Ai livelli superiori'}</h4>
-            <div class="detail-rich-text">${renderDetailText(upcastDescription)}</div>
+            <div class="detail-rich-text">${renderSimpleMarkup(upcastDescription)}</div>
           </div>
         </section>
       ` : ''}
@@ -1239,45 +1239,6 @@ function hasUsableDetailImage(imageUrl) {
   if (!value) return false;
   const normalized = value.toLowerCase();
   return !normalized.endsWith('/icons/icon.svg') && !normalized.endsWith('icons/icon.svg');
-}
-
-function renderDetailText(text) {
-  const escaped = escapeHtml(String(text || ''));
-  const lines = escaped.split('\n');
-  const rendered = lines.map((line) => {
-    let html = line;
-    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
-    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-    html = html.replace(/_([^_]+)_/g, '<em>$1</em>');
-    if (html.startsWith('# ')) return `<h4>${html.slice(2)}</h4>`;
-    if (html.startsWith('- ')) return `<li>${html.slice(2)}</li>`;
-    if (html.startsWith('&gt; ')) return `<blockquote>${html.slice(5)}</blockquote>`;
-    return `<p>${html || '<br />'}</p>`;
-  });
-
-  let inList = false;
-  return rendered.map((chunk) => {
-    if (chunk.startsWith('<li>')) {
-      if (!inList) {
-        inList = true;
-        return `<ul>${chunk}`;
-      }
-      return chunk;
-    }
-    if (inList) {
-      inList = false;
-      return `</ul>${chunk}`;
-    }
-    return chunk;
-  }).join('') + (inList ? '</ul>' : '');
-}
-
-function escapeHtml(value) {
-  return String(value || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
 }
 
 export function openPreparedSpellsModal(character, onSave) {

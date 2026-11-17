@@ -2,11 +2,12 @@ import { createCompanion, deleteCompanion, fetchCompanions, updateCompanion } fr
 import { getState, normalizeCharacterId } from '../../app/state.js';
 import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../ui/components.js';
 import { openDiceOverlay } from '../dice-roller/overlay/dice.js';
-import { getAbilityModifier } from '../character/home/utils.js';
+import { formatSigned, getAbilityModifier } from '../character/home/utils.js';
 import { buildHpActionFields } from '../character/home/hpModal.js';
 import { openAvatarModal } from '../character/home/modals.js';
+import { escapeHtml } from '../../lib/html.js';
+import { ABILITY_KEYS } from '../character/speciesAsiConfig.js';
 
-const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
 const ABILITY_LABELS = { str: 'FOR', dex: 'DES', con: 'COS', wis: 'SAG', int: 'INT', cha: 'CAR' };
 const KIND_OPTIONS = [
   { value: 'familiar', label: 'Famiglio' },
@@ -22,20 +23,6 @@ const SPEED_LABELS = {
   climb: { label: 'Scalata', icon: '🧗' },
   burrow: { label: 'Scavare', icon: '⛏️' }
 };
-
-function escapeHtml(value) {
-  return String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function formatSigned(value) {
-  const n = Number(value) || 0;
-  return n >= 0 ? `+${n}` : `${n}`;
-}
 
 function formatKind(kind) {
   return KIND_OPTIONS.find((option) => option.value === kind)?.label || kind || 'Famiglio';

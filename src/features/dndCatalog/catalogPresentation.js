@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../lib/html.js';
 import { findFeatureRollTables, mechanicsText, resolveAdditionalSpells } from '../character/featureMechanicsResolver.js';
-import { catalogDescription, catalogName, catalogSourceLabel, catalogStatBlock } from './catalogLocale.js';
+import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 
 export const CATALOG_LABELS_IT = {
   str: 'Forza', dex: 'Destrezza', con: 'Costituzione', int: 'Intelligenza', wis: 'Saggezza', cha: 'Carisma',
@@ -70,12 +70,6 @@ function dataSource(item, ...keys) {
 
 function selectedStructuredProperties(data, keys) {
   return properties(keys.map(([key, label]) => property(label, data?.[key])));
-}
-
-function normalizeHitDie(value) {
-  if (!value) return '';
-  const text = String(value).toLowerCase().trim();
-  return text.startsWith('d') ? text : `d${text.replace(/\D/g, '')}`;
 }
 
 function formatChallengeRating(value) {

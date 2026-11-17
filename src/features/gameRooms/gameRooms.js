@@ -172,17 +172,6 @@ function roomTokenParticipants(lobby, state) {
   ].filter(Boolean);
 }
 
-async function openTokenPicker(participants) {
-  const data = await openFormModal({
-    title: 'Posiziona una pedina',
-    submitLabel: 'Scegli posizione',
-    cardClass: 'modal-card--game-room-map',
-    content: `<div class="game-token-picker"><p>Seleziona un personaggio, poi tocca la casella della mappa in cui vuoi posizionarlo.</p><div class="game-map-participant-picker">${participants.map((participant, index) => `<label><input type="radio" name="token_participant" value="${index}" required><span>${participant.imageUrl ? `<img src="${escapeHtml(participant.imageUrl)}" alt="">` : '<i aria-hidden="true">♟</i>'}<b>${escapeHtml(participant.name)}</b><small>${participant.isMaster ? 'Dungeon Master' : 'Giocatore'}</small></span></label>`).join('')}</div></div>`
-  });
-  if (!data) return null;
-  return participants[Number(data.get('token_participant'))] || null;
-}
-
 function renderRoomList(container, rooms) {
   container.innerHTML = `<section class="game-rooms-page"><header class="game-rooms-hero"><div><span class="eyebrow">Multiplayer</span><h1>Stanze di gioco</h1><p>Crea una sessione come Dungeon Master oppure raggiungi il tuo gruppo con un codice d’invito.</p></div><div class="game-rooms-primary-actions"><button class="ghost-button" type="button" data-join-room>Entra in una stanza</button><button class="primary" type="button" data-create-room>+ Crea stanza</button></div></header><section class="game-room-collection"><header><div><h2>Le tue sessioni</h2><small>${rooms.length} ${rooms.length === 1 ? 'stanza disponibile' : 'stanze disponibili'}</small></div></header>${rooms.length ? `<div class="game-room-grid">${rooms.map((room) => `<article class="game-room-card"><header><span class="game-room-role">${room.isMaster ? 'Dungeon Master' : 'Giocatore'}</span><span class="game-room-status game-room-status--${room.status}">${STATUS_LABELS[room.status] || room.status}</span></header><h3>${escapeHtml(room.title)}</h3><p>${escapeHtml(room.description || 'Nessuna descrizione')}</p><dl><div><dt>Partecipanti</dt><dd>${room.participantCount}/${room.max_players}</dd></div><div><dt>Master</dt><dd>${room.isMaster ? 'Tu' : 'Dungeon Master'}</dd></div></dl><button class="primary game-room-card__open" type="button" data-open-room="${escapeHtml(room.id)}">Accedi alla stanza <span aria-hidden="true">→</span></button></article>`).join('')}</div>` : '<div class="game-room-empty"><span aria-hidden="true">⌗</span><h3>Nessuna stanza disponibile</h3><p>Crea la tua prima sessione oppure usa il codice ricevuto dal Dungeon Master.</p></div>'}</section></section>`;
 }

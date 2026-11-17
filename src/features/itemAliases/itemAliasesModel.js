@@ -1,5 +1,6 @@
 import { normalizeRow } from '../startingEquipment/startingEquipmentModel.js';
 import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
+import { firstPresent } from '../../lib/objects.js';
 
 /**
  * Raggruppa i riferimenti originali non (o già) collegati. Il riferimento resta completo (`dagger|xphb`):
@@ -13,7 +14,6 @@ import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
 export const SOURCE_LABELS = { class: 'Classe', background: 'Background', bundle: 'Contenuto di dotazione' };
 export const STATUS_LABELS = { linked: 'Collegato', missing: 'Mancante', ambiguous: 'Ambiguo' };
 
-const pick = (row, ...keys) => keys.map((key) => row?.[key]).find((value) => value !== undefined && value !== null && value !== '');
 export const normalizeSourceId = (value) => String(value ?? '').trim().toLowerCase();
 const refKey = (system, sourceId) => `${system}|${normalizeSourceId(sourceId)}`;
 const REFERENCE_KINDS = new Set(['item', 'missing', 'ambiguous', 'unresolved']);
@@ -54,7 +54,7 @@ export function referencesFromBundles(rows = []) {
       sourceId: normalizeSourceId(entry.sourceId || entry.sourceRef),
       ref: entry.sourceRef,
       origin: {
-        kind: 'bundle', ownerName: String(pick(row, 'bundle_name_it', 'bundle_name', 'owner_name') || entry.bundleId), entryId: null, itemId: entry.itemId,
+        kind: 'bundle', ownerName: String(firstPresent(row, 'bundle_name_it', 'bundle_name', 'owner_name') || entry.bundleId), entryId: null, itemId: entry.itemId,
         status: entry.matchStatus === 'ambiguous' ? 'ambiguous' : entry.linked ? 'linked' : 'missing'
       },
       itemName: entry.name,

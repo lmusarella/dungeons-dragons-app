@@ -36,7 +36,7 @@ describe('src/features/character/home/characterDrawer.js', () => {
 
   it('reveals the verified 2024 mastery choices only when the feature is enabled', () => {
     const source = readFileSync('src/features/character/home/characterDrawer.js', 'utf8');
-    const masteries = readFileSync('src/features/rules/weaponMasteries.js', 'utf8');
+    const masteries = readFileSync('src/features/inventory/weaponProperties.js', 'utf8');
     expect(source).toContain('weaponMasterySection.hidden = !enabled');
     expect(source).toContain("weaponMasterySection.setAttribute('aria-hidden', String(!enabled))");
     expect(source).toContain("name=\"weapon_mastery_enabled\"");

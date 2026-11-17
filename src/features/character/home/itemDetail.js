@@ -6,7 +6,7 @@ import { getWeaponDamageModes } from './utils.js';
 import { attachUnifiedDetailActions } from './detailManagement.js';
 import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from '../../inventory/constants.js';
 import { normalizeWeaponProperties, weaponPropertyOptions } from '../../inventory/weaponProperties.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../rules/weaponMasteries.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../inventory/weaponProperties.js';
 import { calcItemWeight } from '../../../lib/calc.js';
 import { formatWeight } from '../../../lib/format.js';
 import { fetchBundleContents } from '../../startingEquipment/bundleApi.js';
