@@ -147,7 +147,7 @@ describe('src/features/character/home/modals.js', () => {
 
   it('adds an explicit parent ability flag and hides child management for non-parents', () => {
     const source = readFileSync('src/features/character/home/modals.js', 'utf8');
-    const home = readFileSync('src/features/character/home.js', 'utf8');
+    const home = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
     const migration = readFileSync('db/add_resource_parent.sql', 'utf8');
     expect(source).toContain('name="can_have_children"');
     expect(source).toContain('Può avere sotto-abilità');

@@ -10,9 +10,11 @@ import {
   openFormModal,
   attachNumberStepper
 } from '../../../ui/components.js';
-import { consumeSpellSlot, saveCharacterData } from './data.js';
+import { saveCharacterData } from './data.js';
+import { consumeSpellSlot } from '../../homeShortcuts/spells/data.js';
 import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
-import { buildSpellDamageOverlayConfig, getCastableSpellSlotLevels, sortSpellsByLevel } from './utils.js';
+import { getCastableSpellSlotLevels, sortSpellsByLevel } from './utils.js';
+import { buildSpellDamageOverlayConfig } from '../../homeShortcuts/spells/utils.js';
 import { conditionList, damageTypeList, savingThrowList, weaknessLevelList } from './constants.js';
 import { attachModalValueStepper } from './hpModal.js';
 import { assignSharedSpellToCharacter, fetchCharacterSpells, removeCharacterSpell, searchSharedSpells, updateCharacterSpellAssignment } from '../spellbookApi.js';
@@ -23,12 +25,12 @@ import {
   inferCharacterCasterClasses,
   mapSharedSpellForPreparation,
   normalizeSpellPreparationState
-} from '../spellPreparation.js';
+} from '../../homeShortcuts/spells/preparation.js';
 import { attachUnifiedDetailActions } from './detailManagement.js';
 import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl, sanitizeImageUrl } from '../../../lib/html.js';
-import { normalizeSpellSchool, spellSchoolLabels } from '../spellSchools.js';
-import { normalizeSpellSource } from '../spellSources.js';
-import { showShortcutLoader } from './shortcutViews.js';
+import { normalizeSpellSchool, spellSchoolLabels } from '../../homeShortcuts/spells/schools.js';
+import { normalizeSpellSource } from '../../homeShortcuts/spells/sources.js';
+import { showShortcutLoader } from '../../homeShortcuts/shared/shortcutUi.js';
 
 const SPELL_CAST_TIME_OPTIONS = ['Azione', 'Azione Bonus', 'Reazione', 'Azione Gratuita', 'Durata'];
 const SPELL_SCHOOL_OPTIONS = ['', ...spellSchoolLabels];

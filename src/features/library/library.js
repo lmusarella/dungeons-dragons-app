@@ -5,9 +5,9 @@ import {
   searchSharedSpells,
   updateSharedSpell
 } from '../character/spellbookApi.js';
-import { itemCategories } from '../inventory/constants.js';
-import { getCategoryLabel } from '../inventory/utils.js';
-import { openItemModal } from '../inventory/modals.js';
+import { itemCategories } from '../homeShortcuts/inventory/constants.js';
+import { getCategoryLabel } from '../homeShortcuts/inventory/utils.js';
+import { openItemModal } from '../homeShortcuts/inventory/modals.js';
 import { openEquipmentItemDetail } from '../character/home/itemDetail.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
 import { getState } from '../../app/state.js';
@@ -16,9 +16,9 @@ import { openSpellDrawer, openSpellQuickDetailModal } from '../character/home/mo
 import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
 import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './itemLibraryApi.js';
 import { canManageSharedCatalog } from './catalogPermissions.js';
-import { normalizeSpellSchool, spellSchoolLabels, spellSchoolsEqual } from '../character/spellSchools.js';
-import { groupSpellSources, normalizeSpellSource, spellSourceKey } from '../character/spellSources.js';
-import { normalizeSpellPreparationState } from '../character/spellPreparation.js';
+import { normalizeSpellSchool, spellSchoolLabels, spellSchoolsEqual } from '../homeShortcuts/spells/schools.js';
+import { groupSpellSources, normalizeSpellSource, spellSourceKey } from '../homeShortcuts/spells/sources.js';
+import { normalizeSpellPreparationState } from '../homeShortcuts/spells/preparation.js';
 import './library.css';
 
 const SPELL_SCHOOLS = spellSchoolLabels;

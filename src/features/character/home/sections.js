@@ -9,27 +9,26 @@ import {
   skillList,
   weaknessLevelList
 } from './constants.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../inventory/weaponProperties.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
 import {
   calculateArmorClass,
   calculatePassivePerception,
   calculateSkillModifier,
-  calculateUnarmedAttackBonuses,
-  buildSpellDamageOverlayConfig,
   formatHitDice,
   formatModifier,
   formatSigned,
   getAbilityModifier,
   getEquipSlots,
   getUnarmedAttackAbility,
-  getWeaponDamageModes,
   normalizeNumber,
   parseProficiencyNotes,
   parseProficiencyNotesSections,
   sortSpellsByLevel
 } from './utils.js';
-import { normalizeSpellSchool } from '../spellSchools.js';
-import { ammunitionTypeLabels } from '../../inventory/constants.js';
+import { calculateUnarmedAttackBonuses, getWeaponDamageModes } from '../../homeShortcuts/attacks/utils.js';
+import { buildSpellDamageOverlayConfig } from '../../homeShortcuts/spells/utils.js';
+import { normalizeSpellSchool } from '../../homeShortcuts/spells/schools.js';
+import { ammunitionTypeLabels } from '../../homeShortcuts/inventory/constants.js';
 import { getActiveWildShape } from '../statBlocks.js';
 
 const DAMAGE_ACTION_ICON = `

@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { homeFooterShortcuts } from '../../../src/features/homeFooterShortcuts/registry.js';
+import { homeShortcuts } from '../../../src/features/homeShortcuts/registry.js';
+
+describe('home shortcut architecture', () => {
+  it('registers every lateral shortcut in its own feature folder', () => {
+    expect(homeShortcuts.map(({ key }) => key)).toEqual([
+      'attacks', 'spells', 'skills', 'saves', 'resources', 'equipment', 'inventory', 'familiars', 'journal'
+    ]);
+    homeShortcuts.forEach(({ key }) => {
+      expect(existsSync(`src/features/homeShortcuts/${key === 'saves' ? 'savingThrows' : key}/index.js`)).toBe(true);
+    });
+  });
+
+  it('keeps migrated operational flows inside their shortcut domains', () => {
+    ['attacks', 'spells', 'savingThrows', 'resources', 'inventory', 'familiars', 'journal']
+      .forEach((domain) => expect(existsSync(`src/features/homeShortcuts/${domain}/controller.js`)).toBe(true));
+    expect(existsSync('src/features/homeShortcuts/spells/data.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/spells/utils.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/savingThrows/model.js')).toBe(true);
+  });
+
+  it('registers footer actions by operational domain', () => {
+    expect(homeFooterShortcuts.map(({ key }) => key)).toEqual([
+      'dice', 'short-rest', 'long-rest', 'pay', 'receive', 'loot'
+    ]);
+    ['dice', 'rest', 'wallet', 'loot'].forEach((domain) => {
+      expect(existsSync(`src/features/homeFooterShortcuts/${domain}/index.js`)).toBe(true);
+      expect(existsSync(`src/features/homeFooterShortcuts/${domain}/actions.js`)).toBe(true);
+    });
+  });
+});

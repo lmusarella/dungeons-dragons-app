@@ -11,10 +11,10 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/inventory/inventoryApi.js', () => {
+describe('src/features/homeShortcuts/inventory/inventoryApi.js', () => {
   it('mantiene una facade pubblica e isola Supabase nel repository', () => {
-    const source = readFileSync('src/features/inventory/inventoryApi.js', 'utf8');
-    const repository = readFileSync('src/features/inventory/data/inventory.repository.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/inventoryApi.js', 'utf8');
+    const repository = readFileSync('src/features/homeShortcuts/inventory/data/inventory.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports).toHaveLength(0);

@@ -12,9 +12,9 @@ describe('inventory equipment management', () => {
   });
 
   it('moves equip and unequip controls into inventory without a duplicate carried-load card', () => {
-    const inventory = readFileSync('src/features/inventory/inventory.js', 'utf8');
-    const containers = readFileSync('src/features/inventory/containerCatalog.js', 'utf8');
-    const tables = readFileSync('src/features/inventory/compactTables.js', 'utf8');
+    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
+    const containers = readFileSync('src/features/homeShortcuts/inventory/containerCatalog.js', 'utf8');
+    const tables = readFileSync('src/features/homeShortcuts/inventory/compactTables.js', 'utf8');
     expect(containers).not.toContain('Carico trasportato');
     expect(containers).toContain('data-equip-container');
     expect(tables).toContain('data-unequip-item');

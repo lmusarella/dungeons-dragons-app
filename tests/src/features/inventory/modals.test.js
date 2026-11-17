@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/inventory/modals.js', () => {
+describe('src/features/homeShortcuts/inventory/modals.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/inventory/modals.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,8 +24,8 @@ describe('src/features/inventory/modals.js', () => {
   });
 
   it('groups item editor fields in the requested rows', () => {
-    const source = readFileSync('src/features/inventory/modals.js', 'utf8');
-    const constants = readFileSync('src/features/inventory/constants.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
+    const constants = readFileSync('src/features/homeShortcuts/inventory/constants.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const theme = readFileSync('src/styles/theme.css', 'utf8');
 
@@ -129,8 +129,8 @@ describe('src/features/inventory/modals.js', () => {
   });
 
   it('stores allowed body parts without equipping a newly saved item', () => {
-    const source = readFileSync('src/features/inventory/modals.js', 'utf8');
-    const mannequinSource = readFileSync('src/features/character/home/equipmentMannequin.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
+    const mannequinSource = readFileSync('src/features/homeShortcuts/equipment/equipmentMannequin.js', 'utf8');
     expect(mannequinSource).toContain("input.name = 'compatible_equip_slots'");
     expect(source).toContain('buildEquipmentCompatibilityPicker3D(selectedSlots)');
     expect(source).toContain('disposeEquipPicker = mountEquipPicker()');
@@ -141,7 +141,7 @@ describe('src/features/inventory/modals.js', () => {
   });
 
   it('accepts arbitrary decimal weights in the item editor', () => {
-    const source = readFileSync('src/features/inventory/modals.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
     expect(source).toContain("weightInput.step = 'any'");
     expect(source).not.toContain("weightInput.step = unit === 'kg' ? '0.1' : '1'");
   });

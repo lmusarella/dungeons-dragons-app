@@ -6,12 +6,14 @@ import {
   formatAbility,
   calculateArmorClass,
   rollDie,
-  buildSpellDamageOverlayConfig,
   getCastableSpellSlotLevels,
-  applyDeathSaveRoll,
-  getWeaponDamageModes,
-  calculateUnarmedAttackBonuses
+  applyDeathSaveRoll
 } from '../../../../../src/features/character/home/utils.js';
+import { buildSpellDamageOverlayConfig } from '../../../../../src/features/homeShortcuts/spells/utils.js';
+import {
+  calculateUnarmedAttackBonuses,
+  getWeaponDamageModes
+} from '../../../../../src/features/homeShortcuts/attacks/utils.js';
 
 describe('src/features/character/home/utils.js', () => {
   it('parses damage dice expressions', () => {

@@ -1,5 +1,8 @@
-import { createInventoryShortcut } from './inventoryShortcut.js';
-import { createCharacterShortcuts } from './shortcutViews.js';
+import { embeddedHomePanelShortcuts } from '../../homeShortcuts/registry.js';
+import { mountInventoryShortcut } from '../../homeShortcuts/inventory/index.js';
+import { mountFamiliarsShortcut } from '../../homeShortcuts/familiars/index.js';
+import { mountJournalShortcut } from '../../homeShortcuts/journal/index.js';
+import { homeFooterShortcuts } from '../../homeFooterShortcuts/registry.js';
 import { polishEquipmentCards } from './itemDetail.js';
 import { installSavingThrowFilters, installSkillRankFilters, mergeSkillRolls } from './skillGroups.js';
 import { installResourceFilters } from './resourceFilters.js';
@@ -102,14 +105,6 @@ export function mountTabletLayout(container, configuration = {}) {
   const shortcuts = document.createElement('nav');
   shortcuts.className = 'sheet-shortcuts';
   shortcuts.setAttribute('aria-label', 'Azioni della scheda');
-  const panels = [
-    ['attacks', '⚔', 'Attacchi', 'Armi e danni'],
-    ['spells', '✦', 'Lista incantesimi', 'Incantesimi e preparazione'],
-    ['skills', '◇', 'Tiri Abilità', 'Prove e modificatori'],
-    ['saves', '◈', 'Tiri salvezza', 'Resisti agli effetti'],
-    ['resources', '◉', 'Abilità & Poteri', 'Poteri e utilizzi'],
-
-  ];
   function addPanel(node, icon, title, hint) {
     if (!node) return;
     const button = document.createElement('button');
@@ -229,7 +224,9 @@ export function mountTabletLayout(container, configuration = {}) {
     shortcuts.append(button);
     return button;
   }
-  panels.forEach(([key, icon, title, hint]) => addPanel(layout.querySelector(`.home-feature-panel--${key}`), icon, title, hint));
+  embeddedHomePanelShortcuts.forEach(({ panelSelector, icon, title, hint }) => {
+    addPanel(layout.querySelector(panelSelector), icon, title, hint);
+  });
   layout.querySelector('[data-open-spell-catalog]')?.addEventListener('click', () => {
     [...layout.querySelectorAll('.sheet-shortcut')].find(button => button.querySelector('strong')?.textContent === 'Lista incantesimi')?.click();
   });
@@ -254,9 +251,9 @@ export function mountTabletLayout(container, configuration = {}) {
     addResourceControl.setAttribute('aria-label', 'Aggiungi abilità');
     addResourceControl.innerHTML = '<span aria-hidden="true">+</span><span>Aggiungi Abilità</span>';
   }
-  addPanel(layout.querySelector('.home-column--center > :nth-child(2)'), '♙', 'Equipaggiamento', 'Oggetti e dotazioni');
-  createInventoryShortcut(addPanel, configuration);
-  createCharacterShortcuts(addPanel, configuration);
+  mountInventoryShortcut(addPanel, configuration);
+  mountFamiliarsShortcut(addPanel, configuration);
+  mountJournalShortcut(addPanel, configuration);
   const unusedRetainedDialog = retainedDialogs.get(container);
   if (unusedRetainedDialog) {
     retainedDialogs.delete(container);
@@ -276,21 +273,13 @@ export function mountTabletLayout(container, configuration = {}) {
   toolbar.className = 'sheet-quickbar sheet-action-footer';
   toolbar.dataset.sheetActionFooter = '';
   toolbar.setAttribute('aria-label', 'Azioni rapide di gioco');
-  const actions = [
-    ['◆', 'Dadi', 'openDice', 'roller', 'dice'],
-    ['◐', 'Riposo breve', 'rest', 'short_rest', 'short-rest'],
-    ['☾', 'Riposo lungo', 'rest', 'long_rest', 'long-rest'],
-    ['↑', 'Paga', 'moneyAction', 'pay', 'pay'],
-    ['↓', 'Ricevi', 'moneyAction', 'receive', 'receive'],
-    ['◇', 'Loot rapido', 'addLoot', '', 'loot'],
-  ];
-  actions.forEach(([icon, label, dataKey, dataValue, tone]) => {
+  homeFooterShortcuts.forEach(({ icon, label, dataset, tone }) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `sheet-action-footer__button sheet-action-footer__button--${tone}`;
     button.innerHTML = `<span class="sheet-action-footer__icon" aria-hidden="true">${icon}</span><strong>${label}</strong>`;
     button.dataset.gameAction = '';
-    button.dataset[dataKey] = dataValue;
+    Object.assign(button.dataset, dataset);
     toolbar.append(button);
   });
   layout.after(toolbar);

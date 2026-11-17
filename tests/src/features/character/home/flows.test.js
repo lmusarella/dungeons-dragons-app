@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from '../../../../../src/features/character/home/flows/spellCastingFlow.js';
+import { mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from '../../../../../src/features/homeShortcuts/spells/model.js';
 import { buildWildShapeAdjustedCharacter } from '../../../../../src/features/character/home/flows/wildShapeFlow.js';
 import { getAutomaticSkillRollEffects, resolveRollModeEffects } from '../../../../../src/features/character/home/flows/rollRules.js';
 

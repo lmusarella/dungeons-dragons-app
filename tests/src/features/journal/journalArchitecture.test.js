@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createJournalRepository } from '../../../../src/features/journal/data/journal.repository.js';
+import { createJournalRepository } from '../../../../src/features/homeShortcuts/journal/data/journal.repository.js';
 
 describe('journal repository', () => {
   it('non interroga il database quando non ci sono entry id', async () => {

@@ -1,5 +1,5 @@
-import { fetchItems } from '../inventory/inventoryApi.js';
-import { addSharedItemsToInventory } from '../inventory/catalogPicker.js';
+import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
+import { addSharedItemsToInventory } from '../homeShortcuts/inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
 import { createTransaction, fetchTransactions } from '../wallet/walletApi.js';
 import { updateCharacter } from '../character/characterApi.js';

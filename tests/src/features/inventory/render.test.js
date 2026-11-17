@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildInventoryTree, moneyBundleFields, moneyFields, buildLootFields } from '../../../../src/features/inventory/render.js';
+import { buildInventoryTree, moneyBundleFields, moneyFields, buildLootFields } from '../../../../src/features/homeShortcuts/inventory/render.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,9 +12,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/inventory/render.js', () => {
+describe('src/features/homeShortcuts/inventory/render.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/inventory/render.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/render.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

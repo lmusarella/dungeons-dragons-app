@@ -50,20 +50,16 @@ registerRoute('characters', async (container) => {
   await renderCharacterSelect(container);
 });
 registerRoute('inventory', async (container) => {
-  const { renderInventory } = await import('./features/inventory/index.js');
+  const { renderInventory } = await import('./features/homeShortcuts/inventory/index.js');
   await renderInventory(container);
 });
 registerRoute('familiars', async (container) => {
-  const { renderFamiliars } = await import('./features/familiars/index.js');
+  const { renderFamiliars } = await import('./features/homeShortcuts/familiars/index.js');
   await renderFamiliars(container);
 });
 registerRoute('journal', async (container) => {
-  const { renderJournal } = await import('./features/journal/index.js');
+  const { renderJournal } = await import('./features/homeShortcuts/journal/index.js');
   await renderJournal(container);
-});
-registerRoute('settings', async (container) => {
-  const { renderSettings } = await import('./features/character/settings.js');
-  await renderSettings(container);
 });
 registerRoute('library', async (container) => {
   const { renderLibrary } = await import('./features/library/index.js');

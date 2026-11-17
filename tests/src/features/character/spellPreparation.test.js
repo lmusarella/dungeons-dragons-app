@@ -5,7 +5,7 @@ import {
   getCharacterMaxSpellLevel,
   getCharacterRulesVersion,
   inferCharacterCasterClasses
-} from '../../../../src/features/character/spellPreparation.js';
+} from '../../../../src/features/homeShortcuts/spells/preparation.js';
 
 describe('spell preparation helpers', () => {
   it('keeps always-ready spells out of the preparation catalog and relies on level filters only', () => {
@@ -15,8 +15,9 @@ describe('spell preparation helpers', () => {
   });
 
   it('asks how selected catalog spells are assigned and reuses preparation card styling', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
-    expect(source).not.toContain('data-spell-assignment-state');
+    const home = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
+    expect(home).not.toContain('data-spell-assignment-state');
     expect(source).toContain("preparedButton.name = 'assignment_prep_state'");
     expect(source).toContain("preparedButton.value = 'prepared'");
     expect(source).toContain("alwaysButton.value = 'always'");
@@ -34,7 +35,7 @@ describe('spell preparation helpers', () => {
   });
 
   it('keeps the acquisition picker compact and makes selected cards legible', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
 
     expect(source).toContain('class="shared-spell-picker__property-filter" role="group" aria-label="Proprietà incantesimo"');

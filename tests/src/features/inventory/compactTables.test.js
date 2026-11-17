@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildCompactItemList, buildCompactTransactionList } from '../../../../src/features/inventory/compactTables.js';
+import { buildCompactItemList, buildCompactTransactionList } from '../../../../src/features/homeShortcuts/inventory/compactTables.js';
 describe('compact shortcut tables', () => {
   it('keeps item preview and operations in a table while escaping custom names', () => {
     const html = buildCompactItemList([{ id: 'item', name: '<Arma>', category: 'weapon', qty: 2, weight: 1 }]);

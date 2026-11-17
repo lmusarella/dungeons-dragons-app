@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { weaponAttackVariants, weaponForAttackRange } from '../../../../src/features/character/home/attackRanges.js';
+import { weaponAttackVariants, weaponForAttackRange } from '../../../../src/features/homeShortcuts/attacks/attackRanges.js';
 import { buildAttackSection, buildSpellSection } from '../../../../src/features/character/home/sections.js';
 describe('hybrid weapon categories', () => {
   const dagger = { id: 'dagger', name: 'Pugnale', category: 'weapon', equipable: true, equip_slots: ['hand'], weapon_range: 'melee', is_thrown: true, damage_die: '1d4' };

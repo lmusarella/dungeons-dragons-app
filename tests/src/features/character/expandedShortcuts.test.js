@@ -36,21 +36,22 @@ describe('expanded shortcut reference',()=>{
     const character={data:{extra_attacks:2,abilities:{str:16}}};
     const html=buildAttackSection(character,[]);
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const spellsShortcut=readFileSync('src/features/homeShortcuts/spells/index.js','utf8');
     const sections=readFileSync('src/features/character/home/sections.js','utf8');
     expect(html).toContain('<strong>3</strong>');
     expect(html).not.toContain('Attacco Extra');
-    expect(layout).toContain("['spells', '✦', 'Lista incantesimi'");
+    expect(spellsShortcut).toContain("title: 'Lista incantesimi'");
     expect(layout).not.toContain("'Lancia incantesimi', 'Magie e slot'");
     expect(sections).not.toContain('buildCompactSpellSlots(character)');
   });
   it('opens a dedicated attack configurator for unarmed attacks and inventory weapons',()=>{
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
-    const home=readFileSync('src/features/character/home.js','utf8');
-    const editor=readFileSync('src/features/character/home/quickRollEditor.js','utf8');
+    const attackController=readFileSync('src/features/homeShortcuts/attacks/controller.js','utf8');
+    const editor=readFileSync('src/features/homeShortcuts/attacks/quickAttacks.js','utf8');
     expect(layout).toContain("configure.textContent = 'Configura attacco'");
     expect(layout).toContain('configuration.onConfigureAttack()');
-    expect(home).toContain('openAttackConfigurator(activeCharacter, items');
-    expect(home).toContain('openEquipmentMannequin({');
+    expect(attackController).toContain('openAttackConfigurator(character, items');
+    expect(attackController).toContain('openEquipmentMannequin({');
     expect(editor).toContain('export async function openAttackConfigurator');
     expect(editor).toContain('Aggiungi attacco senz’armi');
     expect(editor).toContain("item.category === 'weapon' && item.equipable");
@@ -58,10 +59,15 @@ describe('expanded shortcut reference',()=>{
   it('keeps parent ability cards option-first and exposes the eight-action footer',()=>{
     const cards=readFileSync('src/features/character/home/playCards.js','utf8');
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const footer=readFileSync('src/features/homeFooterShortcuts/registry.js','utf8')
+      + readFileSync('src/features/homeFooterShortcuts/dice/index.js','utf8')
+      + readFileSync('src/features/homeFooterShortcuts/rest/index.js','utf8')
+      + readFileSync('src/features/homeFooterShortcuts/wallet/index.js','utf8')
+      + readFileSync('src/features/homeFooterShortcuts/loot/index.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(cards).toContain('if (dice && !options)');
     expect(cards).toContain("options ? 'Scegli opzione'");
-    ['Dadi','Riposo breve','Riposo lungo','Paga','Ricevi','Loot rapido'].forEach(label=>expect(layout).toContain(`'${label}'`));
+    ['Dadi','Riposo breve','Riposo lungo','Paga','Ricevi','Loot rapido'].forEach(label=>expect(footer).toContain(`'${label}'`));
     expect(layout).not.toContain("['−', 'Danno'");
     expect(layout).not.toContain("['+', 'Cura'");
     expect(layout).toContain("toolbar.className = 'sheet-quickbar sheet-action-footer'");
@@ -139,17 +145,18 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('border-radius: 20px');
   });
   it('uses contextual loaders and integrates the transaction ledger below coins',()=>{
-    const inventory=readFileSync('src/features/character/home/inventoryShortcut.js','utf8');
-    const views=readFileSync('src/features/character/home/shortcutViews.js','utf8');
-    const inventoryFeature=readFileSync('src/features/inventory/inventory.js','utf8');
-    const familiars=readFileSync('src/features/familiars/familiars.js','utf8');
-    const journal=readFileSync('src/features/journal/journal.js','utf8');
+    const inventory=readFileSync('src/features/homeShortcuts/inventory/index.js','utf8');
+    const views=readFileSync('src/features/homeShortcuts/shared/shortcutUi.js','utf8');
+    const familiarsShortcut=readFileSync('src/features/homeShortcuts/familiars/index.js','utf8');
+    const inventoryFeature=readFileSync('src/features/homeShortcuts/inventory/controller.js','utf8');
+    const familiars=readFileSync('src/features/homeShortcuts/familiars/controller.js','utf8');
+    const journal=readFileSync('src/features/homeShortcuts/journal/controller.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(inventory).toContain("showShortcutLoader(host, 'Caricamento inventario')");
     expect(views).toContain('export function showShortcutLoader');
     expect(views).toContain("host.closest('.modal-body') || host");
-    expect(views).toContain("moneyPage.append(wallet, transactions)");
-    expect(views).not.toContain("{ key: 'transactions', label: 'Transazioni'");
+    expect(inventory).toContain("moneyPage.append(wallet, transactions)");
+    expect(inventory).not.toContain("{ key: 'transactions', label: 'Transazioni'");
     expect(styles).toContain('.shortcut-context-loader__spinner');
     expect(styles).toContain('.sheet-detail .modal-body.is-context-loading');
     expect(styles).not.toContain('.sheet-detail > .shortcut-context-loader { border-radius: inherit; }');
@@ -159,13 +166,13 @@ describe('expanded shortcut reference',()=>{
     expect(views).toContain("loader.classList.add('is-leaving')");
     expect(styles).toContain('.shortcut-context-loader.is-leaving { opacity: 0; pointer-events: none; }');
     expect(inventory).toContain("host.dataset.shortcutChanged !== 'true'");
-    expect(views).toContain("host.dataset.shortcutChanged !== 'true'");
+    expect(familiarsShortcut).toContain("host.dataset.shortcutChanged !== 'true'");
     expect(inventoryFeature).toContain("container.dataset.shortcutChanged = 'true'");
     expect(familiars).toContain("container.dataset.shortcutChanged = 'true'");
     expect(journal).toContain("container.dataset.shortcutChanged = 'true'");
   });
   it('keeps preparation scrollable and restores tablet recovery gestures',()=>{
-    const home=readFileSync('src/features/character/home.js','utf8');
+    const home=readFileSync('src/features/homeFooterShortcuts/rest/actions.js','utf8');
     const detail=readFileSync('src/features/character/home/sheetDetail.js','utf8');
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');

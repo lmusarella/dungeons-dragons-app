@@ -1,12 +1,12 @@
 import { openFormModal } from '../../../ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
-import { getEquipSlots, getBodyPartLabels, getCategoryLabel } from '../../inventory/utils.js';
-import { mountEquipmentMannequin } from './equipmentMannequin.js';
-import { getWeaponDamageModes } from './utils.js';
+import { getEquipSlots, getBodyPartLabels, getCategoryLabel } from '../../homeShortcuts/inventory/utils.js';
+import { mountEquipmentMannequin } from '../../homeShortcuts/equipment/equipmentMannequin.js';
+import { getWeaponDamageModes } from '../../homeShortcuts/attacks/utils.js';
 import { attachUnifiedDetailActions } from './detailManagement.js';
-import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from '../../inventory/constants.js';
-import { normalizeWeaponProperties, weaponPropertyOptions } from '../../inventory/weaponProperties.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../inventory/weaponProperties.js';
+import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from '../../homeShortcuts/inventory/constants.js';
+import { normalizeWeaponProperties, weaponPropertyOptions } from '../../homeShortcuts/inventory/weaponProperties.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
 import { calcItemWeight } from '../../../lib/calc.js';
 import { formatWeight } from '../../../lib/format.js';
 import { fetchBundleContents } from '../../startingEquipment/bundleApi.js';
