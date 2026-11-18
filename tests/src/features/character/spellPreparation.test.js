@@ -59,7 +59,7 @@ describe('spell preparation helpers', () => {
     const layout = readFileSync('src/features/character/home/tabletLayout.js', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 
-    expect(home).toContain("activeCharacter?.data?.spellcasting?.can_prepare ? `");
+    expect(home).toContain('canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare)');
     expect(layout).toContain("prepareControl.classList.add('sheet-spell-action', 'sheet-spell-action--prepare')");
     expect(layout).toContain("addSpellControl.classList.add('sheet-spell-action', 'sheet-spell-action--add')");
     expect(layout).toContain('<span aria-hidden="true">+</span><span>Aggiungi incantesimi</span>');

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { buildHomeLayout } from '../../../../../src/features/character/home/layoutView.js';
+import { buildHomeShortcutSources } from '../../../../../src/features/homeShortcuts/view.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -9,6 +11,17 @@ function extractNamedExports(source) {
   while ((match = functionRegex.exec(source)) !== null) names.add(match[1]);
   while ((match = constRegex.exec(source)) !== null) names.add(match[1]);
   return [...names];
+}
+
+function readShortcutViews() {
+  const views = [
+    'attacks',
+    'spells',
+    'savingThrows',
+    'skills',
+    'resources'
+  ].map((domain) => readFileSync(`src/features/homeShortcuts/${domain}/view.js`, 'utf8')).join('\n');
+  return `${views}\n${readFileSync('src/features/homeShortcuts/shared/actionIcons.js', 'utf8')}`;
 }
 
 describe('src/features/character/home/sections.js', () => {
@@ -62,7 +75,7 @@ describe('src/features/character/home/sections.js', () => {
   });
 
   it('renders proficiency summaries without decorative diamonds', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8');
     const attackSummary = source.slice(
       source.indexOf('<section class="attack-turn-summary"'),
       source.indexOf('<div class="attack-turn-summary__primary"')
@@ -73,6 +86,7 @@ describe('src/features/character/home/sections.js', () => {
 
   it('renders the combat vitals panel with readable stats and preserved controls', () => {
     const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const resourceSource = readFileSync('src/features/homeShortcuts/resources/view.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).not.toContain('Difesa e vitalità');
     expect(source).toContain('class="combat-vitals-grid"');
@@ -91,11 +105,9 @@ describe('src/features/character/home/sections.js', () => {
     expect(source).toContain('Scurovisione');
     expect(source).toContain('Dadi vita');
     expect(source).not.toContain('character-hp-actions character-hp-actions--inline');
-    expect(source).toContain('buildResourcePool(res)');
-    expect(source).not.toContain('data-edit-resource="${res.id}"');
-    expect(source).not.toContain('data-delete-resource="${res.id}"');
-    expect(source).not.toContain('data-edit-spell="${spell.id}"');
-    expect(source).not.toContain('data-delete-spell="${spell.id}"');
+    expect(resourceSource).toContain('buildResourcePool(res)');
+    expect(resourceSource).not.toContain('data-edit-resource="${res.id}"');
+    expect(resourceSource).not.toContain('data-delete-resource="${res.id}"');
     expect(source).toContain('wild-shape-card__main');
     expect(source).toContain('${wildShapeForms.length} forme disponibili');
     expect(source).toContain('PF ${activeWildShape.hpCurrent}/${activeWildShape.hpMax}');
@@ -110,7 +122,7 @@ describe('src/features/character/home/sections.js', () => {
   });
 
   it('groups linked ability options under their parent resource', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/resources/view.js', 'utf8');
     expect(source).toContain('resources.filter((resource) => !resource.parent_resource_id)');
     expect(source).toContain('child_resource_count');
     expect(source).toContain('opzioni');
@@ -118,17 +130,36 @@ describe('src/features/character/home/sections.js', () => {
 
 
   it('renders distinct visual hierarchies for skills, attacks, and spells', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
-    const homeSource = readFileSync('src/features/character/home.js', 'utf8');
+    const source = `${readFileSync('src/features/character/home/sections.js', 'utf8')}\n${readShortcutViews()}`;
     const styles = readFileSync('src/styles/base.css', 'utf8');
+    const shortcutSources = buildHomeShortcutSources({
+      savingThrows: 'saves',
+      skills: 'skills',
+      specialSkills: 'special',
+      attacks: 'attacks',
+      spells: 'spells',
+      resources: 'resources',
+      canPrepareSpells: true,
+      canAddSpells: true,
+      canSyncResources: true,
+      canAddResources: true
+    });
+    const layout = buildHomeLayout('overview', shortcutSources);
 
-    expect(homeSource).toContain('home-feature-panel--skills');
-    expect(homeSource).toContain('home-feature-panel--attacks');
-    expect(homeSource).not.toContain('home-feature-panel--cantrips');
-    expect(homeSource).toContain('home-feature-panel--spells');
-    expect(homeSource).toContain('home-feature-panel--saves');
-    expect(homeSource).toContain('home-feature-panel--special-skills');
-    expect(homeSource).toContain('home-feature-panel--resources');
+    expect(layout).toContain('data-home-shortcut-sources');
+    expect(layout).not.toContain('home-column--left');
+    expect(layout).not.toContain('home-column--right');
+    expect(layout).toContain('home-feature-panel--skills');
+    expect(layout).toContain('home-feature-panel--attacks');
+    expect(layout).not.toContain('home-feature-panel--cantrips');
+    expect(layout).toContain('home-feature-panel--spells');
+    expect(layout).toContain('home-feature-panel--saves');
+    expect(layout).toContain('home-feature-panel--special-skills');
+    expect(layout).toContain('home-feature-panel--resources');
+    expect(layout).toContain('data-open-prepared-spells');
+    expect(layout).toContain('data-add-spell');
+    expect(layout).toContain('data-sync-catalog-resources');
+    expect(layout).toContain('data-add-resource');
     expect(source).toContain('class="modifier-card modifier-card--interactive skill-card');
     expect(source).toContain("mastery ? 'Maestria' : proficient ? 'Competenza' : 'Prova base'");
     expect(source).toContain('class="spell-card__sigil attack-card__sigil"');
@@ -193,7 +224,7 @@ describe('src/features/character/home/sections.js', () => {
   });
 
   it('renders unarmed attacks alongside equipped weapons', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8');
     expect(source).toContain('const unarmedAttacks = Array.isArray(data.unarmed_attacks)');
     expect(source).toContain('data-roll-attack="unarmed:${index}"');
     expect(source).toContain('data-roll-damage="unarmed:${index}"');
@@ -203,7 +234,11 @@ describe('src/features/character/home/sections.js', () => {
   });
 
   it('shows editable general modifiers in the related play shortcuts', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = [
+      readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8'),
+      readFileSync('src/features/homeShortcuts/skills/view.js', 'utf8'),
+      readFileSync('src/features/homeShortcuts/savingThrows/view.js', 'utf8')
+    ].join('\n');
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
     expect(source).toContain('const generalBonus = Number(data.saving_throw_bonus) || 0');

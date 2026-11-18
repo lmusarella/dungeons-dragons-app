@@ -6,3 +6,4 @@ export const createTransaction = (payload) => walletRepository.createTransaction
 export const fetchTransactions = (characterId) => walletRepository.fetchTransactions(characterId);
 export const updateTransaction = (id, payload) => walletRepository.updateTransaction(id, payload);
 export const deleteTransaction = (id) => walletRepository.deleteTransaction(id);
+

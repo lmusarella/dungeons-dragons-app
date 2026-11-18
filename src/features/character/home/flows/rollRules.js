@@ -1,4 +1,4 @@
-import { getEquipSlots, normalizeNumber } from '../utils.js';
+import { getEquipSlots, isInitiativeSpecialSkill, normalizeNumber } from '../utils.js';
 import { conditionList } from '../constants.js';
 
 const conditionLabels = Object.fromEntries(conditionList.map(({ key, label }) => [key, label]));
@@ -85,12 +85,6 @@ export function getAutomaticSkillRollEffects(character, items, skill) {
     effects.push({ mode: 'disadvantage', source: 'armor', reason: 'Svantaggio automatico: l’armatura equipaggiata penalizza le prove di Furtività.' });
   }
   return effects;
-}
-
-function isInitiativeSpecialSkill(skill) {
-  const id = String(skill?.id ?? '').toLowerCase();
-  const name = String(skill?.name ?? '').trim().toLowerCase();
-  return id === 'initiative' || id === 'default_initiative' || name === 'iniziativa';
 }
 
 export function getAutomaticSpecialSkillRollEffects(character, items, abilityKey, skill = null) {

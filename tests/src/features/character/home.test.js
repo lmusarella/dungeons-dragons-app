@@ -245,7 +245,7 @@ describe('src/features/character/home.js', () => {
 
   it('routes footer game actions directly and uses aligned compact dialogs', () => {
     const source = readFileSync('src/features/character/home.js', 'utf8');
-    const fab = readFileSync('src/features/character/home/footerActions.js', 'utf8');
+    const fab = readFileSync('src/features/homeFooterShortcuts/footerActions.js', 'utf8');
     const catalogPicker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
     const walletActions = readFileSync('src/features/homeFooterShortcuts/wallet/actions.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');

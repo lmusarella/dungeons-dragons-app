@@ -1,8 +1,8 @@
-import { openFormModal } from '../../../ui/components.js';
-import { bodyPartLabels } from '../inventory/constants.js';
-import { getCategoryLabel, getCompatibleEquipSlots } from '../inventory/utils.js';
-import { ensureLegacyThree } from '../../../lib/legacyThree.js';
-import { getEquipSlots } from '../../../lib/items.js';
+import { openFormModal } from '../../../../ui/components.js';
+import { bodyPartLabels } from '../constants.js';
+import { getCategoryLabel, getCompatibleEquipSlots } from '../utils.js';
+import { ensureLegacyThree } from '../../../../lib/legacyThree.js';
+import { getEquipSlots } from '../../../../lib/items.js';
 
 const node = (shape, size, position, rotation = null, color = null) => ({
   shape,
@@ -1358,4 +1358,5 @@ export function mountEquipmentMannequin(host, options = {}) {
   });
   return () => { closed = true; dispose(); content.remove(); };
 }
+
 

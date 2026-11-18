@@ -47,7 +47,7 @@ export function relocateSheetNode(parent, node) {
   }
 }
 
-function installTabletPullToRefresh(scroller) {
+function installSheetPullToRefresh(scroller) {
   if (!scroller) return;
   const indicator = document.createElement('div');
   indicator.className = 'sheet-pull-refresh';
@@ -102,9 +102,7 @@ export function mountTabletLayout(container, configuration = {}) {
   layout.dataset.tabletLayoutMounted = 'true';
   layout.classList.add('sheet-dashboard');
   mergeSkillRolls(layout);
-  const shortcuts = document.createElement('nav');
-  shortcuts.className = 'sheet-shortcuts';
-  shortcuts.setAttribute('aria-label', 'Azioni della scheda');
+  const shortcutButtons = document.createDocumentFragment();
   function addPanel(node, icon, title, hint) {
     if (!node) return;
     const button = document.createElement('button');
@@ -120,7 +118,6 @@ export function mountTabletLayout(container, configuration = {}) {
     if (canReuseRetained) retainedDialogs.delete(container);
     const characterName = String(configuration.characterName || '').trim();
     const dialogTitle = characterName ? `${title} di ${characterName}` : title;
-    const dice = dialog.querySelector('#dice-overlay');
     dialog._sheetEvents?.abort();
     const events = new AbortController();
     dialog._sheetEvents = events;
@@ -133,7 +130,7 @@ export function mountTabletLayout(container, configuration = {}) {
       dialog.classList.add('sheet-detail--rolls');
       node.classList.add('sheet-roll-options');
     }
-    if (node.matches('.home-feature-panel--attacks, .home-feature-panel--resources, .sheet-preparation, .home-feature-panel--spells')) {
+    if (node.matches('.home-feature-panel--attacks, .home-feature-panel--resources, .home-feature-panel--spells')) {
       dialog.classList.add('sheet-detail--catalog');
     }
     const close = document.createElement('button');
@@ -161,7 +158,6 @@ export function mountTabletLayout(container, configuration = {}) {
       originalHeader.remove();
     }
     if (['Attacchi', 'Tiri Abilità', 'Tiri salvezza'].includes(title)) {
-      headerActions.querySelectorAll('[data-open-dice]').forEach(control => control.remove());
       if (title === 'Attacchi' && configuration.onConfigureAttack) {
         const configure = document.createElement('button');
         configure.type = 'button';
@@ -200,7 +196,6 @@ export function mountTabletLayout(container, configuration = {}) {
     if (title === 'Tiri Abilità') installSkillRankFilters(node, configuration.proficiencyBonus, configuration.abilityModifiers);
     if (title === 'Tiri salvezza') installSavingThrowFilters(node, configuration.proficiencyBonus, configuration.abilityModifiers);
     relocateSheetNode(layout, dialog);
-    if (dice) dialog.append(dice);
     button.addEventListener('click', () => { delete dialog.dataset.resumePanel; dialog.showModal(); });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
@@ -221,15 +216,13 @@ export function mountTabletLayout(container, configuration = {}) {
         });
       }, 0);
     }, { signal: events.signal });
-    shortcuts.append(button);
+    shortcutButtons.append(button);
     return button;
   }
   embeddedHomePanelShortcuts.forEach(({ panelSelector, icon, title, hint }) => {
     addPanel(layout.querySelector(panelSelector), icon, title, hint);
   });
-  layout.querySelector('[data-open-spell-catalog]')?.addEventListener('click', () => {
-    [...layout.querySelectorAll('.sheet-shortcut')].find(button => button.querySelector('strong')?.textContent === 'Lista incantesimi')?.click();
-  });
+  layout.querySelector('[data-home-shortcut-sources]')?.remove();
   const spellPanel = layout.querySelector('.home-feature-panel--spells');
   const spellDialog = spellPanel?.closest('dialog');
   const addSpellControl = spellDialog?.querySelector('[data-add-spell]');
@@ -259,16 +252,12 @@ export function mountTabletLayout(container, configuration = {}) {
     retainedDialogs.delete(container);
     unusedRetainedDialog.remove?.();
   }
-  const skillsTitle = layout.querySelector('.home-feature-panel--skills .eyebrow');
-  if (skillsTitle) skillsTitle.textContent = 'Tiri Abilità';
-  layout.querySelector('.home-column--left')?.remove();
-  layout.querySelector('.home-column--right')?.remove();
   const leftRail = document.createElement('nav');
   leftRail.className = 'sheet-shortcuts sheet-shortcuts--left';
   leftRail.setAttribute('aria-label', 'Scorciatoie della scheda');
-  [...shortcuts.children].forEach((button) => leftRail.append(button));
+  leftRail.append(shortcutButtons);
   layout.prepend(leftRail);
-  installTabletPullToRefresh(layout);
+  installSheetPullToRefresh(layout);
   const toolbar = document.createElement('footer');
   toolbar.className = 'sheet-quickbar sheet-action-footer';
   toolbar.dataset.sheetActionFooter = '';
@@ -284,17 +273,6 @@ export function mountTabletLayout(container, configuration = {}) {
   });
   layout.after(toolbar);
 }
-
-
-
-
-
-
-
-
-
-
-
 
 
 

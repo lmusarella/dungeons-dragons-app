@@ -5,3 +5,4 @@ export const savingThrowsShortcut = {
 
 export { bindSavingThrowsShortcut } from './controller.js';
 export { buildSavingThrowRollOptions } from './model.js';
+export { buildSavingThrowSection } from './view.js';

@@ -16,21 +16,21 @@ import {
   bindGlobalFabHandlers,
   getHomeContext,
   openDiceRollerModal,
-  openHomeDiceShortcut,
   setLastHomeContainer
-} from './home/footerActions.js';
-export { bindGlobalFabHandlers } from './home/footerActions.js';
+} from '../homeFooterShortcuts/footerActions.js';
+export { bindGlobalFabHandlers } from '../homeFooterShortcuts/footerActions.js';
 import {
-  buildAttackSection,
   buildCharacterOverview,
   buildEmptyState,
-  buildProficiencyOverview,
-  buildResourceSections,
-  buildSavingThrowSection,
-  buildSkillList,
-  buildSpecialSkillList,
-  buildSpellSection
+  buildProficiencyOverview
 } from './home/sections.js';
+import { buildHomeLayout } from './home/layoutView.js';
+import { buildHomeShortcutSources } from '../homeShortcuts/view.js';
+import { buildAttackSection } from '../homeShortcuts/attacks/index.js';
+import { buildSpellSection } from '../homeShortcuts/spells/index.js';
+import { buildResourceSections } from '../homeShortcuts/resources/index.js';
+import { buildSavingThrowSection } from '../homeShortcuts/savingThrows/index.js';
+import { buildSkillList, buildSpecialSkillList } from '../homeShortcuts/skills/index.js';
 import { openItemModal } from '../homeShortcuts/inventory/modals.js';
 import { getWeightUnit } from '../homeShortcuts/inventory/utils.js';
 import { fetchCompanions } from '../homeShortcuts/familiars/api.js';
@@ -68,12 +68,13 @@ import { buildHpActionFields } from './home/hpModal.js';
 import { abilityShortLabel, damageTypeList, savingThrowList, skillList } from './home/constants.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
 import { resolveCharacterFeatureMechanics } from './featureMechanicsResolver.js';
-import { buildFeatureRollTables } from './home/featureRollTables.js';
+import { buildFeatureRollTables } from '../homeShortcuts/resources/view.js';
 import {
   calculateSkillModifier,
   formatSigned,
   getAbilityModifier,
   getHitDiceSides,
+  isInitiativeSpecialSkill,
   normalizeNumber,
   rollDie
 } from './home/utils.js';
@@ -105,7 +106,7 @@ function captureHomeScrollState(container) {
   return {
     windowX: window.scrollX || 0,
     windowY: window.scrollY || 0,
-    panels: Array.from(container.querySelectorAll('.home-scroll-body, .home-scroll-panel'))
+    panels: Array.from(container.querySelectorAll('.home-scroll-body'))
       .map((element, index) => ({
         index,
         top: element.scrollTop || 0,
@@ -117,7 +118,7 @@ function captureHomeScrollState(container) {
 function restoreHomeScrollState(container, scrollState) {
   if (!container || !scrollState) return;
   const restore = () => {
-    const panels = Array.from(container.querySelectorAll('.home-scroll-body, .home-scroll-panel'));
+    const panels = Array.from(container.querySelectorAll('.home-scroll-body'));
     scrollState.panels.forEach((entry) => {
       const panel = panels[entry.index];
       if (!panel) return;
@@ -132,8 +133,6 @@ function restoreHomeScrollState(container, scrollState) {
     setTimeout(restore, 0);
   }
 }
-
-
 export async function renderHome(container) {
   const renderSequence = (homeRenderSequences.get(container) || 0) + 1;
   homeRenderSequences.set(container, renderSequence);
@@ -150,9 +149,9 @@ export async function renderHome(container) {
     let characters = state.characters;
     if (!offline && user) {
       try {
-      characters = await fetchCharacters(user.id);
-      setState({ characters });
-      await cacheSnapshot({ characters });
+        characters = await fetchCharacters(user.id);
+        setState({ characters });
+        await cacheSnapshot({ characters });
       } catch (error) {
         console.warn('Aggiornamento personaggi non riuscito, uso i dati locali', error);
         if (!characters.length) loadingErrors.push('Errore caricamento personaggi');
@@ -160,40 +159,40 @@ export async function renderHome(container) {
     }
 
     const activeId = normalizeCharacterId(state.activeCharacterId);
-  const hasActive = characters.some((char) => normalizeCharacterId(char.id) === activeId);
-  if (!hasActive && characters.length) {
-    setActiveCharacter(characters[0].id);
-  }
+    const hasActive = characters.some((char) => normalizeCharacterId(char.id) === activeId);
+    if (!hasActive && characters.length) {
+      setActiveCharacter(characters[0].id);
+    }
 
-  const resolvedActiveId = normalizeCharacterId(getState().activeCharacterId);
-  const activeCharacter = characters.find((char) => normalizeCharacterId(char.id) === resolvedActiveId);
-  const canCreateCharacter = Boolean(user) && !offline;
-  const canManageResources = Boolean(user) && !offline;
-  const canEditCharacter = Boolean(user) && !offline;
+    const resolvedActiveId = normalizeCharacterId(getState().activeCharacterId);
+    const activeCharacter = characters.find((char) => normalizeCharacterId(char.id) === resolvedActiveId);
+    const canCreateCharacter = Boolean(user) && !offline;
+    const canManageResources = Boolean(user) && !offline;
+    const canEditCharacter = Boolean(user) && !offline;
 
-  let resources = Array.isArray(state.cache.resources) ? state.cache.resources : [];
-  let items = Array.isArray(state.cache.items) ? state.cache.items : [];
-  let companions = Array.isArray(state.cache.companions) ? state.cache.companions : [];
-  let featureMechanics = [];
-  if (!offline && activeCharacter) {
-    const characterLevel = Number(activeCharacter.data?.level) || 1;
-    const catalogProgressionRequest = activeCharacter.data?.shared_class_id || activeCharacter.data?.shared_subclass_id
-      ? getCharacterProgression({
-        classId: activeCharacter.data?.shared_class_id,
-        subclassId: activeCharacter.data?.shared_subclass_id,
-        level: characterLevel,
-        classLevel: characterLevel,
-        rulesVersion: String(activeCharacter.data?.rules_version || activeCharacter.system || '2014').replace(/\D/g, '') || '2014'
-      })
-      : Promise.resolve({ automaticGrants: [], choiceGroups: [] });
-    const [resourcesResult, itemsResult, characterSpellsResult, companionsResult, progressionResult] = await Promise.allSettled([
-      fetchResources(activeCharacter.id),
-      fetchItems(activeCharacter.id),
-      fetchCharacterSpells(activeCharacter.id),
-      fetchCompanions(activeCharacter.id),
-      catalogProgressionRequest
-    ]);
-    const snapshot = {};
+    let resources = Array.isArray(state.cache.resources) ? state.cache.resources : [];
+    let items = Array.isArray(state.cache.items) ? state.cache.items : [];
+    let companions = Array.isArray(state.cache.companions) ? state.cache.companions : [];
+    let featureMechanics = [];
+    if (!offline && activeCharacter) {
+      const characterLevel = Number(activeCharacter.data?.level) || 1;
+      const catalogProgressionRequest = activeCharacter.data?.shared_class_id || activeCharacter.data?.shared_subclass_id
+        ? getCharacterProgression({
+          classId: activeCharacter.data?.shared_class_id,
+          subclassId: activeCharacter.data?.shared_subclass_id,
+          level: characterLevel,
+          classLevel: characterLevel,
+          rulesVersion: String(activeCharacter.data?.rules_version || activeCharacter.system || '2014').replace(/\D/g, '') || '2014'
+        })
+        : Promise.resolve({ automaticGrants: [], choiceGroups: [] });
+      const [resourcesResult, itemsResult, characterSpellsResult, companionsResult, progressionResult] = await Promise.allSettled([
+        fetchResources(activeCharacter.id),
+        fetchItems(activeCharacter.id),
+        fetchCharacterSpells(activeCharacter.id),
+        fetchCompanions(activeCharacter.id),
+        catalogProgressionRequest
+      ]);
+      const snapshot = {};
     if (resourcesResult.status === 'fulfilled') {
       resources = resourcesResult.value;
       updateCache('resources', resources);
@@ -252,131 +251,35 @@ export async function renderHome(container) {
   const sheetCharacter = buildWildShapeAdjustedCharacter(activeCharacter, companions);
 
   retainOpenSheetPanel(container);
-  container.innerHTML = `
-    <div class="home-layout">
-      <div class="home-column home-column--left">
-        <section class="card home-card home-section home-feature-panel home-feature-panel--saves">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Tiri salvezza</p>
-              <h3></h3>
-            </div>
-            <div class="actions">
-              <button class="icon-button" data-open-dice="saving-throws" aria-label="Lancia dadi tiri salvezza">
-                <span aria-hidden="true">🎲</span>
-              </button>
-            </div>
-          </header>
-          ${sheetCharacter ? buildSavingThrowSection(sheetCharacter, canEditCharacter) : '<p>Nessun personaggio selezionato.</p>'}
-        </section>
-        <section class="card home-card home-section home-scroll-panel home-feature-panel home-feature-panel--skills">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Abilità</p>            
-            </div>
-            <div class="actions">
-              <button class="icon-button" data-open-dice="skills" aria-label="Lancia dadi abilità">
-                <span aria-hidden="true">🎲</span>
-              </button>
-            </div>
-          </header>
-          <div class="home-scroll-body">
-            ${sheetCharacter ? buildSkillList(sheetCharacter, canEditCharacter) : '<p>Nessun personaggio selezionato.</p>'}
-          </div>
-        </section>
-        <section class="card home-card home-section home-scroll-panel home-feature-panel home-feature-panel--special-skills">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Tiri abilità speciali</p>
-            </div>
-            <div class="actions">
-              <button class="icon-button" data-open-dice="special-skills" aria-label="Lancia dadi abilità speciali">
-                <span aria-hidden="true">🎲</span>
-              </button>
-            </div>
-          </header>
-          <div class="home-scroll-body">
-            ${sheetCharacter ? buildSpecialSkillList(sheetCharacter) : '<p>Nessun personaggio selezionato.</p>'}
-          </div>
-        </section>
-      </div>
-      <div class="home-column home-column--center">
-        <section class="card home-card home-section character-sheet-card">
-          ${sheetCharacter ? buildCharacterOverview(sheetCharacter, canEditCharacter, items, companions) : buildEmptyState(canCreateCharacter, offline)}
-        </section>
-      </div>
-      <div class="home-column home-column--right">
-        <section class="card home-card home-section home-scroll-panel home-feature-panel home-feature-panel--attacks">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Attacchi</p>
-            </div>
-            <div class="actions">
-              <button class="icon-button icon-button--dice" data-open-dice="attack-roll" aria-label="Lancia dadi attacchi">
-                <span aria-hidden="true">🎲</span>
-              </button>
-            </div>
-          </header>
-          <div class="home-scroll-body">
-            ${activeCharacter
-    ? buildAttackSection(sheetCharacter, items || [], companions, canEditCharacter)
-    : '<p>Nessun personaggio selezionato.</p>'}
-          </div>
-        </section>
-        ${activeCharacter?.data?.is_spellcaster ? `
-        <section class="card home-card home-section home-scroll-panel home-feature-panel home-feature-panel--spells">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Incantesimi</p>
-            </div>
-            <div class="actions">
-              ${activeCharacter?.data?.spellcasting?.can_prepare ? `
-                <button class="icon-button icon-button--spell-prepare" type="button" data-open-prepared-spells aria-label="Prepara incantesimi" title="Prepara incantesimi">
-                  <span aria-hidden="true">📖</span>
-                </button>
-              ` : ''}
-              ${activeCharacter && canEditCharacter ? `
-                <button class="icon-button icon-button--add icon-button--section-add" type="button" data-add-spell aria-label="Aggiungi incantesimo">
-                  <span aria-hidden="true">+</span>
-                </button>
-              ` : ''}
-            </div>
-          </header>
-          <div class="home-scroll-body">
-            ${buildSpellSection(activeCharacter, canEditCharacter)}
-          </div>
-        </section>
-        ` : ''}
-        <section class="card home-card home-section home-scroll-panel home-feature-panel home-feature-panel--resources">
-          <header class="card-header home-feature-header">
-            <div>
-              <p class="eyebrow">Risorse</p>           
-            </div>
-            ${activeCharacter && canManageResources && hasCatalogSelection(activeCharacter) ? `
-              <button class="icon-button" data-sync-catalog-resources aria-label="Sincronizza risorse dal catalogo" title="Sincronizza risorse dal catalogo">
-                <span aria-hidden="true">⟳</span>
-              </button>
-            ` : ''}
-            ${activeCharacter && canManageResources ? `
-              <button class="icon-button icon-button--add" data-add-resource aria-label="Nuova risorsa">
-                <span aria-hidden="true">+</span>
-              </button>
-            ` : ''}
-          </header>
-          <div class="home-scroll-body home-scroll-body--resources">
-            ${buildFeatureRollTables(featureMechanics)}
-            ${activeCharacter
+  const noCharacterMessage = '<p>Nessun personaggio selezionato.</p>';
+  const resourceContent = `
+    ${buildFeatureRollTables(featureMechanics)}
+    ${activeCharacter
     ? buildResourceSections(resources.map((resource) => ({
       ...resource,
       child_resource_count: resources.filter((entry) => String(entry.parent_resource_id) === String(resource.id)).length
     })), canManageResources)
-    : '<p>Nessun personaggio selezionato.</p>'}
-            ${activeCharacter && !canManageResources ? '<p class="muted">Connettiti per aggiungere nuove risorse.</p>' : ''}
-          </div>
-        </section>
-      </div>
-    </div>
+    : noCharacterMessage}
+    ${activeCharacter && !canManageResources ? '<p class="muted">Connettiti per aggiungere nuove risorse.</p>' : ''}
   `;
+  const overview = sheetCharacter
+    ? buildCharacterOverview(sheetCharacter, canEditCharacter, items, companions)
+    : buildEmptyState(canCreateCharacter, offline);
+  const shortcutSources = buildHomeShortcutSources({
+    savingThrows: sheetCharacter ? buildSavingThrowSection(sheetCharacter, canEditCharacter) : noCharacterMessage,
+    skills: sheetCharacter ? buildSkillList(sheetCharacter, canEditCharacter) : noCharacterMessage,
+    specialSkills: sheetCharacter ? buildSpecialSkillList(sheetCharacter) : noCharacterMessage,
+    attacks: activeCharacter
+      ? buildAttackSection(sheetCharacter, items || [], companions, canEditCharacter)
+      : noCharacterMessage,
+    spells: activeCharacter?.data?.is_spellcaster ? buildSpellSection(activeCharacter, canEditCharacter) : '',
+    resources: resourceContent,
+    canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare),
+    canAddSpells: Boolean(activeCharacter && canEditCharacter),
+    canSyncResources: Boolean(activeCharacter && canManageResources && hasCatalogSelection(activeCharacter)),
+    canAddResources: Boolean(activeCharacter && canManageResources)
+  });
+  container.innerHTML = buildHomeLayout(overview, shortcutSources);
 
   let attackShortcut = null;
   mountTabletLayout(container, {
@@ -556,11 +459,6 @@ export async function renderHome(container) {
         companions,
         onRefresh: () => renderHome(container)
       });
-    }));
-
-  container.querySelectorAll('[data-open-dice]')
-    .forEach((button) => button.addEventListener('click', () => {
-      openHomeDiceShortcut(button.dataset.openDice);
     }));
 
   bindSavingThrowsShortcut({
@@ -1026,11 +924,7 @@ export function buildSpecialSkillRollOptions(character, items = []) {
   const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
   const generalBonus = Number(data.skill_check_bonus) || 0;
   const configuredSpecialSkills = Array.isArray(data.special_skill_rolls) ? data.special_skill_rolls : [];
-  const hasInitiative = configuredSpecialSkills.some((skill) => {
-    const id = String(skill?.id ?? '').toLowerCase();
-    const name = String(skill?.name ?? '').trim().toLowerCase();
-    return id === 'initiative' || id === 'default_initiative' || name === 'iniziativa';
-  });
+  const hasInitiative = configuredSpecialSkills.some(isInitiativeSpecialSkill);
   const specialSkills = hasInitiative
     ? configuredSpecialSkills
     : [{ id: 'default_initiative', name: 'Iniziativa', ability: 'dex', proficient: false, mastery: false, bonus: 0 }, ...configuredSpecialSkills];

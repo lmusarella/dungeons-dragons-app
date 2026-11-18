@@ -130,7 +130,7 @@ describe('applicazione unica nell’inventario', () => {
       addSharedItemsToInventory: async (items) => { items.forEach((item) => { added.push({ id: item.id, qty: item.selected_quantity }); inventory.push({ shared_item_id: item.id, qty: item.selected_quantity }); }); }
     }));
     vi.doMock('../../../../src/features/library/itemLibraryApi.js', () => ({ getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id })) }));
-    vi.doMock('../../../../src/features/wallet/walletApi.js', () => ({
+    vi.doMock('../../../../src/features/homeShortcuts/inventory/wallet/walletApi.js', () => ({
       fetchTransactions: async () => transactions,
       createTransaction: async (payload) => { transactions.push(payload); }
     }));

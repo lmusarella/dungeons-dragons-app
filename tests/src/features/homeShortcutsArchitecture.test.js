@@ -6,7 +6,7 @@ import { homeShortcuts } from '../../../src/features/homeShortcuts/registry.js';
 describe('home shortcut architecture', () => {
   it('registers every lateral shortcut in its own feature folder', () => {
     expect(homeShortcuts.map(({ key }) => key)).toEqual([
-      'attacks', 'spells', 'skills', 'saves', 'resources', 'equipment', 'inventory', 'familiars', 'journal'
+      'attacks', 'spells', 'skills', 'saves', 'resources', 'inventory', 'familiars', 'journal'
     ]);
     homeShortcuts.forEach(({ key }) => {
       expect(existsSync(`src/features/homeShortcuts/${key === 'saves' ? 'savingThrows' : key}/index.js`)).toBe(true);
@@ -19,6 +19,12 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/features/homeShortcuts/spells/data.js')).toBe(true);
     expect(existsSync('src/features/homeShortcuts/spells/utils.js')).toBe(true);
     expect(existsSync('src/features/homeShortcuts/savingThrows/model.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/resources/view.js')).toBe(true);
+    ['attacks', 'spells', 'savingThrows', 'skills', 'resources']
+      .forEach((domain) => expect(existsSync(`src/features/homeShortcuts/${domain}/view.js`)).toBe(true));
+    expect(existsSync('src/features/homeShortcuts/resources/characterResourceResolver.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/inventory/equipment/index.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/inventory/wallet/index.js')).toBe(true);
   });
 
   it('registers footer actions by operational domain', () => {
@@ -29,5 +35,6 @@ describe('home shortcut architecture', () => {
       expect(existsSync(`src/features/homeFooterShortcuts/${domain}/index.js`)).toBe(true);
       expect(existsSync(`src/features/homeFooterShortcuts/${domain}/actions.js`)).toBe(true);
     });
+    expect(existsSync('src/features/homeFooterShortcuts/footerActions.js')).toBe(true);
   });
 });

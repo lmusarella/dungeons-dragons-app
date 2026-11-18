@@ -1,6 +1,6 @@
-import { openFormModal } from '../../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
-import { getEquipSlots, getCategoryLabel } from '../inventory/utils.js';
+import { openFormModal } from '../../../../ui/components.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../../lib/html.js';
+import { getEquipSlots, getCategoryLabel } from '../utils.js';
 import { openEquipmentMannequin } from './equipmentMannequin.js';
 
 export async function openEquipmentPicker(configuration = {}) {
@@ -34,4 +34,5 @@ export async function openEquipmentPicker(configuration = {}) {
     if (result?.changed) return result;
   }
 }
+
 

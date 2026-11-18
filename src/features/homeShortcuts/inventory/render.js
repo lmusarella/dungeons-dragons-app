@@ -1,4 +1,4 @@
-import { isCoinExchange } from '../../wallet/coinMovements.js';
+import { isCoinExchange } from './wallet/coinMovements.js';
 import { buildCompactItemList } from './compactTables.js';
 import { formatWeight } from '../../../lib/format.js';
 import { calcItemWeight } from '../../../lib/calc.js';

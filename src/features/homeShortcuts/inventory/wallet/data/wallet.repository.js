@@ -1,4 +1,4 @@
-import { supabase } from '../../../lib/supabase.js';
+import { supabase } from '../../../../../lib/supabase.js';
 
 export function createWalletRepository(client = supabase) {
   return {
@@ -56,3 +56,4 @@ export function createWalletRepository(client = supabase) {
 }
 
 export const walletRepository = createWalletRepository();
+

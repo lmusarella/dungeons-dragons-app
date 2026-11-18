@@ -4,7 +4,7 @@ import { getEquipSlots } from '../../../lib/items.js';
 import { createToast } from '../../../ui/components.js';
 import { getActiveWildShape } from '../../character/statBlocks.js';
 import { weaponForAttackRange } from './attackRanges.js';
-import { openEquipmentMannequin } from '../equipment/equipmentMannequin.js';
+import { openEquipmentMannequin } from '../inventory/equipment/equipmentMannequin.js';
 import { openAttackConfigurator, openQuickAttackDetail } from './quickAttacks.js';
 import {
   buildWeaponDamageOverlayConfig,

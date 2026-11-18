@@ -94,3 +94,5 @@ export function mountInventoryShortcut(addPanel, configuration = {}) {
 }
 
 export * from './inventoryApi.js';
+export * from './wallet/index.js';
+export * from './equipment/index.js';

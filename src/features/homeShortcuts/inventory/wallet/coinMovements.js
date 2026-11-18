@@ -31,3 +31,4 @@ export function buildCoinExchange(wallet, source, target, quantity) {
   if (!amount) throw new Error('Importo troppo basso per il cambio.');
   return { amount, targetAmount, delta: Object.fromEntries(COIN_KEYS.map(key => [key, key === source ? -amount : key === target ? targetAmount : 0])) };
 }
+

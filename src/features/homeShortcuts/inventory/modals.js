@@ -3,7 +3,7 @@ import { buildInput, buildSelect, buildTextarea, createToast, openFormModal, set
 import { ammunitionTypes, armorTypes, damageTypeOptions, itemCategories, weaponAbilities, weaponRanges, weaponTypes } from './constants.js';
 import { weaponMasteryOptions } from './weaponProperties.js';
 import { combineCoinValue, getCompatibleEquipSlots, getEquipSlots, splitCopperValue } from './utils.js';
-import { buildEquipmentCompatibilityPicker3D } from '../equipment/equipmentMannequin.js';
+import { buildEquipmentCompatibilityPicker3D } from './equipment/equipmentMannequin.js';
 import { normalizeWeaponProperties, weaponPropertyOptions } from './weaponProperties.js';
 
 export async function openItemModal(character, item, items = [], onSave, options = {}) {

@@ -2,6 +2,12 @@ import { getEquipSlots } from '../../../lib/items.js';
 
 export { getEquipSlots };
 
+export function isInitiativeSpecialSkill(skill) {
+  const id = String(skill?.id ?? '').toLowerCase();
+  const name = String(skill?.name ?? '').trim().toLowerCase();
+  return id === 'initiative' || id === 'default_initiative' || name === 'iniziativa';
+}
+
 export function parseProficiencyNotes(notes) {
   if (!notes) return [];
   return notes

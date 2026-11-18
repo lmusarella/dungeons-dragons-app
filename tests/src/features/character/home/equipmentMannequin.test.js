@@ -5,7 +5,7 @@ import {
   getCompatibleMannequinPartIds,
   getItemsForMannequinPart,
   getMannequinEquipSlot
-} from '../../../../../src/features/homeShortcuts/equipment/equipmentMannequin.js';
+} from '../../../../../src/features/homeShortcuts/inventory/equipment/equipmentMannequin.js';
 
 describe('equipment mannequin slot mapping', () => {
   it('maps generic and side-specific slots to the same visible body part', () => {
@@ -66,7 +66,7 @@ describe('equipment mannequin slot mapping', () => {
   });
 
   it('keeps destination selection clear and supports replacing equipped items in place', () => {
-    const source = readFileSync('src/features/homeShortcuts/equipment/equipmentMannequin.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/equipment/equipmentMannequin.js', 'utf8');
     expect(source).not.toContain("slotTitle.textContent = 'Parti del corpo'");
     expect(source).toContain("image.className = 'equipment-mannequin__item-image'");
     expect(source).not.toContain("loadLabel.textContent = 'Carico trasportato'");

@@ -11,6 +11,7 @@ export { consumeSpellSlot, restoreSpellSlot } from './data.js';
 export { chooseSpellSlotLevel, mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from './model.js';
 export { openSharedSpellPicker } from './picker.js';
 export { buildSpellDamageOverlayConfig } from './utils.js';
+export { buildSpellSection } from './view.js';
 export * from './preparation.js';
 export * from './schools.js';
 export * from './sources.js';

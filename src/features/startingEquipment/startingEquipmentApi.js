@@ -1,7 +1,7 @@
 import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
 import { addSharedItemsToInventory } from '../homeShortcuts/inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
-import { createTransaction, fetchTransactions } from '../wallet/walletApi.js';
+import { createTransaction, fetchTransactions } from '../homeShortcuts/inventory/wallet/walletApi.js';
 import { updateCharacter } from '../character/characterApi.js';
 import { fetchBundleContents } from './bundleApi.js';
 import { fetchStartingEquipmentRows } from './data/startingEquipment.repository.js';

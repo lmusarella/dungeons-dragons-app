@@ -7,6 +7,7 @@ export const attacksShortcut = {
 };
 
 export { bindAttackShortcut, buildAttackRollOptions, createAttackConfigurator } from './controller.js';
+export { buildAttackSection } from './view.js';
 export {
   buildWeaponDamageOverlayConfig,
   calculateUnarmedAttackBonuses,

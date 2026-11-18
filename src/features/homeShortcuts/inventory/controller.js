@@ -1,9 +1,9 @@
 import { getContainerView, buildContainerCatalog } from './containerCatalog.js';
 import { buildCompactTransactionList } from './compactTables.js';
-import { buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from '../../wallet/coinMovements.js';
+import { buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from './wallet/coinMovements.js';
 import { openEquipmentItemDetail } from '../../character/home/itemDetail.js';
-import { openEquipmentPicker } from '../equipment/equipmentPicker.js';
-import { openEquipmentMannequin } from '../equipment/equipmentMannequin.js';
+import { openEquipmentPicker } from './equipment/equipmentPicker.js';
+import { openEquipmentMannequin } from './equipment/equipmentMannequin.js';
 import { fetchItems, updateItem, deleteItem } from './inventoryApi.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../app/state.js';
 import { cacheSnapshot } from '../../../lib/offline/cache.js';
@@ -14,8 +14,8 @@ import {
   fetchTransactions,
   updateTransaction,
   deleteTransaction
-} from '../../wallet/walletApi.js';
-import { renderWalletSummary } from '../../wallet/wallet.js';
+} from './wallet/walletApi.js';
+import { renderWalletSummary } from './wallet/wallet.js';
 import { categories } from './constants.js';
 import { openItemModal } from './modals.js';
 import { addSharedItemsToInventory, openItemSourceModal, openSharedItemPicker } from './catalogPicker.js';

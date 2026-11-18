@@ -1,12 +1,12 @@
-import { getState, normalizeCharacterId } from '../../../app/state.js';
-import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
-import { saveCharacterData } from './data.js';
-import { buildWildShapeAdjustedCharacter } from './flows/wildShapeFlow.js';
-import { handleDiceShortcut } from '../../homeFooterShortcuts/dice/actions.js';
-import { handleLootShortcut } from '../../homeFooterShortcuts/loot/actions.js';
-import { handleRestShortcut } from '../../homeFooterShortcuts/rest/actions.js';
-import { handleWalletShortcut } from '../../homeFooterShortcuts/wallet/actions.js';
-import { buildAttackRollOptions } from '../../homeShortcuts/attacks/controller.js';
+import { getState, normalizeCharacterId } from '../../app/state.js';
+import { openDiceOverlay } from '../dice-roller/overlay/dice.js';
+import { saveCharacterData } from '../character/home/data.js';
+import { buildWildShapeAdjustedCharacter } from '../character/home/flows/wildShapeFlow.js';
+import { handleDiceShortcut } from './dice/actions.js';
+import { handleLootShortcut } from './loot/actions.js';
+import { handleRestShortcut } from './rest/actions.js';
+import { handleWalletShortcut } from './wallet/actions.js';
+import { buildAttackRollOptions } from '../homeShortcuts/attacks/controller.js';
 import {
   buildSkillRollOptions,
   buildSpecialSkillRollOptions,
@@ -16,8 +16,8 @@ import {
   handleResistancesAction,
   handleRollAdjustmentsAction,
   renderHome
-} from '../home.js';
-import { buildSavingThrowRollOptions } from '../../homeShortcuts/savingThrows/model.js';
+} from '../character/home.js';
+import { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
 
 let fabHandlersBound = false;
 let lastHomeContainer = null;
@@ -178,3 +178,4 @@ export function openDiceRollerModal({
     onRollComplete
   });
 }
+

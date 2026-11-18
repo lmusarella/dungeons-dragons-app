@@ -3,29 +3,7 @@ import { getRollTableEntry } from '../featureMechanicsResolver.js';
 
 const rangeLabel = (entry) => entry.minRoll === entry.maxRoll ? String(entry.minRoll) : `${entry.minRoll}–${entry.maxRoll}`;
 
-export function buildFeatureRollTables(features = []) {
-  const interactive = features.filter((feature) => feature.tables.length || feature.diceFormulas.length);
-  if (!interactive.length) return '';
-  return `<section class="feature-mechanics" aria-label="Meccaniche speciali">
-    <header><span class="eyebrow">Capacità speciali</span><strong>Effetti e tabelle</strong></header>
-    ${interactive.map((feature) => `<article class="feature-mechanics__card" data-feature-mechanic="${escapeHtml(feature.id)}">
-      <div class="feature-mechanics__heading"><div><small>Livello ${feature.unlockLevel}${feature.activationType ? ` · ${escapeHtml(feature.activationType)}` : ''}</small><h4>${escapeHtml(feature.name)}</h4></div></div>
-      ${feature.description ? `<p>${escapeHtml(feature.description)}</p>` : ''}
-      ${feature.tables.map((table) => `<div class="feature-roll-table" data-feature-table="${escapeHtml(table.id)}">
-        <div class="feature-roll-table__actions">
-          <button class="primary feature-roll-table__roll" type="button" data-roll-feature-table="${escapeHtml(table.id)}">🎲 Tira ${escapeHtml(table.diceFormula)}</button>
-          ${feature.capabilities.reactionRoll ? `<button class="ghost-button" type="button" data-roll-feature-reaction="${escapeHtml(table.id)}">Reazione</button>` : ''}
-          <button class="ghost-button" type="button" data-toggle-feature-table="${escapeHtml(table.id)}">Consulta tabella</button>
-        </div>
-        <div class="feature-roll-table__result" data-feature-result="${escapeHtml(table.id)}" aria-live="polite" hidden></div>
-        <div class="feature-roll-table__complete" data-feature-table-content="${escapeHtml(table.id)}" hidden>
-          ${table.entries.map((entry) => `<div data-feature-table-entry="${rangeLabel(entry)}"><strong>${rangeLabel(entry)}</strong><span>${escapeHtml(entry.description)}</span></div>`).join('')}
-        </div>
-      </div>`).join('')}
-      ${feature.tables.length ? '' : feature.diceFormulas.map((formula) => `<button class="ghost-button feature-mechanics__formula" type="button" data-roll-feature-formula="${escapeHtml(formula)}" data-feature-name="${escapeHtml(feature.name)}">🎲 Tira ${escapeHtml(formula)}</button>`).join('')}
-    </article>`).join('')}
-  </section>`;
-}
+
 
 function showResults(root, table, rolls, { duplicateChoice = false } = {}) {
   const output = root.querySelector(`[data-feature-result="${CSS.escape(table.id)}"]`);

@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {buildResourceFacts} from '../../../../src/features/character/home/resourceFacts.js';
-import {buildAttackSection} from '../../../../src/features/character/home/sections.js';
+import {buildAttackSection} from '../../../../src/features/homeShortcuts/attacks/view.js';
 import {readFileSync} from 'node:fs';
 describe('expanded shortcut reference',()=>{
   it('summarizes actual resource values and recovery without assuming missing data',()=>{
@@ -37,7 +37,7 @@ describe('expanded shortcut reference',()=>{
     const html=buildAttackSection(character,[]);
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
     const spellsShortcut=readFileSync('src/features/homeShortcuts/spells/index.js','utf8');
-    const sections=readFileSync('src/features/character/home/sections.js','utf8');
+    const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
     expect(html).toContain('<strong>3</strong>');
     expect(html).not.toContain('Attacco Extra');
     expect(spellsShortcut).toContain("title: 'Lista incantesimi'");
@@ -79,7 +79,8 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('grid-column: 1 !important; grid-row: 2');
   });
   it('surfaces saving throws and labeled weapon facts in shortcut card footers',()=>{
-    const sections=readFileSync('src/features/character/home/sections.js','utf8');
+    const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8')
+      + readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
     const cards=readFileSync('src/features/character/home/playCards.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-resource-saving-throw');
@@ -93,7 +94,7 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('.play-card__weapon-fact');
   });
   it('unifies consumable and always-active powers under one sticky filter',()=>{
-    const sections=readFileSync('src/features/character/home/sections.js','utf8');
+    const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8');
     const cards=readFileSync('src/features/character/home/playCards.js','utf8');
     const catalog=readFileSync('src/features/character/home/catalogLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
@@ -111,7 +112,7 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('.play-card__button-damage-type');
   });
   it('keeps saving throws only in the spell footer, not in facts or detail metadata',()=>{
-    const sections=readFileSync('src/features/character/home/sections.js','utf8');
+    const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
     const cards=readFileSync('src/features/character/home/playCards.js','utf8');
     const modals=readFileSync('src/features/character/home/modals.js','utf8');
     expect(sections).toContain("[['Tempo', spell.cast_time], ['Gittata', spell.range], ['Componenti', spell.components], ['Durata', spell.duration]]");
@@ -185,7 +186,7 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain(".sheet-detail--preparing .sheet-modal-actions > [data-add-spell] { display: none !important; }");
     expect(styles).toContain('.sheet-detail--preparing .prepared-spells-modal__catalog');
     expect(styles).toContain('touch-action: pan-y; -webkit-overflow-scrolling: touch;');
-    expect(layout).toContain('function installTabletPullToRefresh(scroller)');
+    expect(layout).toContain('function installSheetPullToRefresh(scroller)');
     expect(layout).toContain('pullDistance >= 96');
     expect(layout).toContain('window.location.reload()');
     expect(layout).toContain("document.querySelector('#dice-overlay:not([hidden])')");
@@ -198,7 +199,7 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('border-radius: 50% !important');
   });
   it('filters skill cards by proficiency rank without a redundant hint',()=>{
-    const sections=readFileSync('src/features/character/home/sections.js','utf8');
+    const sections=readFileSync('src/features/homeShortcuts/skills/view.js','utf8');
     const groups=readFileSync('src/features/character/home/skillGroups.js','utf8');
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');

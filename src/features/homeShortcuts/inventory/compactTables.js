@@ -2,7 +2,7 @@ import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
 import { getCategoryLabel, getInventoryItemValueDisplay, normalizeTransactionAmount } from './utils.js';
 import { formatWeight } from '../../../lib/format.js';
 import { calcItemWeight } from '../../../lib/calc.js';
-import { COIN_KEYS, isCoinExchange } from '../../wallet/coinMovements.js';
+import { COIN_KEYS, isCoinExchange } from './wallet/coinMovements.js';
 
 const coinIcons = {
   pp: `${import.meta.env.BASE_URL}icons/moneta_platino.png`,

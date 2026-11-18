@@ -130,7 +130,7 @@ describe('src/features/homeShortcuts/inventory/modals.js', () => {
 
   it('stores allowed body parts without equipping a newly saved item', () => {
     const source = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
-    const mannequinSource = readFileSync('src/features/homeShortcuts/equipment/equipmentMannequin.js', 'utf8');
+    const mannequinSource = readFileSync('src/features/homeShortcuts/inventory/equipment/equipmentMannequin.js', 'utf8');
     expect(mannequinSource).toContain("input.name = 'compatible_equip_slots'");
     expect(source).toContain('buildEquipmentCompatibilityPicker3D(selectedSlots)');
     expect(source).toContain('disposeEquipPicker = mountEquipPicker()');

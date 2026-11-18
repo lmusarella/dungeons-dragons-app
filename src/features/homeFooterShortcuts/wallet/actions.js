@@ -2,8 +2,8 @@ import { getState, updateCache } from '../../../app/state.js';
 import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openFormModal } from '../../../ui/components.js';
 import { bindMoneyReasonPicker, moneyBundleFields } from '../../homeShortcuts/inventory/render.js';
-import { buildCoinBundleMovement } from '../../wallet/coinMovements.js';
-import { createTransaction, fetchWallet } from '../../wallet/walletApi.js';
+import { buildCoinBundleMovement } from '../../homeShortcuts/inventory/wallet/coinMovements.js';
+import { createTransaction, fetchWallet } from '../../homeShortcuts/inventory/wallet/walletApi.js';
 import { attachModalValueStepper } from '../../character/home/hpModal.js';
 
 export async function handleWalletShortcut(direction, { activeCharacter, canEditCharacter, onRefresh }) {
