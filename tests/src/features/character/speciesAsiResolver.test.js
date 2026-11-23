@@ -5,7 +5,7 @@ import {
   evaluateAsiChoice,
   reconcileAsiChoice,
   resolveSpeciesAsi
-} from '../../../../src/features/character/speciesAsiResolver.js';
+} from '../../../../src/features/characterBuilder/speciesAsiResolver.js';
 
 const species = (slug, source, data, extra = {}) => ({ id: slug, slug, name: slug, source, rules_version: '2014', species_data: { '5etools': { source, ...data } }, ...extra });
 const ALL = { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 };

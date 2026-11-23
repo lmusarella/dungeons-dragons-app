@@ -1,5 +1,5 @@
 import { deleteResource, updateResource } from '../../character/characterApi.js';
-import { getFeatureDiceAdapter } from '../../character/featureMechanicsResolver.js';
+import { getFeatureDiceAdapter } from '../../../shared/utils/featureMechanicsResolver.js';
 import { installFeatureRollTables } from '../../character/home/featureRollTables.js';
 import {
   openResourceDetail,
@@ -7,13 +7,39 @@ import {
   openVariableResourceCostModal,
   openResourceOptionModal,
   openResourceDrawer
-} from '../../character/home/modals.js';
-import { presentSheetDetail } from '../../character/home/sheetDetail.js';
-import { parseDamageDice } from '../../character/home/utils.js';
+} from './modals.js';
+import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
+import { parseDamageDice } from '../../../shared/utils/character.js';
 import { openDiceOverlay, updateDiceOverlayWarning } from '../../dice-roller/overlay/dice.js';
 import { createToast, openConfirmModal } from '../../../ui/components.js';
+import { syncCatalogResources } from './catalogResourceSync.js';
 
 export function bindResourcesShortcut({ container, character, resources = [], canManageResources, featureMechanics = [], onRefresh }) {
+  const syncResourcesButton = container.querySelector('[data-sync-catalog-resources]');
+  syncResourcesButton?.addEventListener('click', async () => {
+    syncResourcesButton.disabled = true;
+    try {
+      const result = await syncCatalogResources(character);
+      const details = [
+        `${result.created} create`, `${result.updated} aggiornate`,
+        result.review.length ? `${result.review.length} con costo da revisionare` : '',
+        result.unresolved.length ? `${result.unresolved.length} non automatizzabili` : '',
+        result.skipped.length ? `${result.skipped.length} già presenti manualmente` : ''
+      ].filter(Boolean).join(' · ');
+      createToast(`Risorse dal catalogo: ${details}`, result.unresolved.length ? 'error' : 'success');
+      if (result.unresolved.length) console.info('Risorse del catalogo non automatizzabili', result.unresolved);
+      onRefresh?.();
+    } catch (error) {
+      console.warn('Sincronizzazione risorse del catalogo non riuscita', error);
+      createToast(error?.message || 'Sincronizzazione risorse non riuscita', 'error');
+      syncResourcesButton.disabled = false;
+    }
+  });
+
+  container.querySelector('[data-add-resource]')?.addEventListener('click', () => {
+    openResourceDrawer(character, () => onRefresh?.());
+  });
+
   container.querySelectorAll('[data-edit-resource]')
   .forEach((button) => button.addEventListener('click', () => {
   const resource = resources.find((entry) => entry.id === button.dataset.editResource);

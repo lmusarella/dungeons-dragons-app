@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../lib/html.js';
 import { catalogName } from './catalogLocale.js';
-import { getCopyReference, resolveSpeciesAsi } from '../character/speciesAsiResolver.js';
+import { getCopyReference, resolveSpeciesAsi } from '../characterBuilder/speciesAsiResolver.js';
 
 const KIND_LABELS = {
   fixed: 'Definiti', flexible: 'Liberi', variant: 'Definiti dalla variante', inherited: 'Ereditati', special: 'Con scelta', unresolved: 'Non risolti'

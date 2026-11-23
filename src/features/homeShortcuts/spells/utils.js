@@ -1,4 +1,4 @@
-import { parseDamageDice } from '../../character/home/utils.js';
+import { parseDamageDice } from '../../../shared/utils/character.js';
 
 function scaleDamageDiceNotation(damageDie, multiplier) {
   const parsed = parseDamageDice(damageDie);

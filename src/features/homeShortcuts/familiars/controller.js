@@ -2,11 +2,11 @@ import { createCompanion, deleteCompanion, fetchCompanions, updateCompanion } fr
 import { getState, normalizeCharacterId } from '../../../app/state.js';
 import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../ui/components.js';
 import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
-import { formatSigned, getAbilityModifier } from '../../character/home/utils.js';
+import { formatSigned, getAbilityModifier } from '../../../shared/utils/character.js';
 import { buildHpActionFields } from '../../character/home/hpModal.js';
 import { openAvatarModal } from '../../character/home/modals.js';
 import { escapeHtml } from '../../../lib/html.js';
-import { ABILITY_KEYS } from '../../character/speciesAsiConfig.js';
+import { ABILITY_KEYS } from '../../characterBuilder/speciesAsiConfig.js';
 
 const ABILITY_LABELS = { str: 'FOR', dex: 'DES', con: 'COS', wis: 'SAG', int: 'INT', cha: 'CAR' };
 const KIND_OPTIONS = [

@@ -1,6 +1,6 @@
 import { createToast, openFormModal } from '../../../ui/components.js';
 import { normalizeSpellPreparationState } from './preparation.js';
-import { getCastableSpellSlotLevels } from '../../character/home/utils.js';
+import { getCastableSpellSlotLevels } from '../../../shared/utils/character.js';
 
 function baseSpell(source, level) {
   return {

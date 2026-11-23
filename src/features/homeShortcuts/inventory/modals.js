@@ -5,6 +5,7 @@ import { weaponMasteryOptions } from './weaponProperties.js';
 import { combineCoinValue, getCompatibleEquipSlots, getEquipSlots, splitCopperValue } from './utils.js';
 import { buildEquipmentCompatibilityPicker3D } from './equipment/equipmentMannequin.js';
 import { normalizeWeaponProperties, weaponPropertyOptions } from './weaponProperties.js';
+import { buildModalRow as buildRow, validateModalWizardStep } from '../../../shared/modal/modalForm.js';
 
 export async function openItemModal(character, item, items = [], onSave, options = {}) {
   const catalogMode = Boolean(options.catalogMode);
@@ -48,12 +49,6 @@ export async function openItemModal(character, item, items = [], onSave, options
     section.appendChild(header);
     elements.filter(Boolean).forEach((element) => section.appendChild(element));
     return section;
-  };
-  const buildRow = (elements, variant = 'balanced') => {
-    const row = document.createElement('div');
-    row.className = `modal-form-row modal-form-row--${variant}`;
-    elements.filter(Boolean).forEach((element) => row.appendChild(element));
-    return row;
   };
   const localizeRequiredField = (input, message) => {
     if (!input) return;
@@ -642,13 +637,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   let disposeEquipPicker = null;
   let equipPickerMounted = false;
 
-  const validateWizardStep = (index) => {
-    const invalid = wizardSteps[index]?.panel.querySelector('input:invalid, select:invalid, textarea:invalid');
-    if (!invalid) return true;
-    invalid.reportValidity?.();
-    invalid.focus?.();
-    return false;
-  };
+  const validateWizardStep = (index) => validateModalWizardStep(wizardSteps, index);
   const getVisibleWizardStepIndexes = () => wizardSteps
     .map((step, index) => (!step.combatOnly || ['weapon', 'armor'].includes(categorySelect.value) ? index : -1))
     .filter((index) => index >= 0);

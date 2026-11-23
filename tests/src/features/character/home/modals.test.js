@@ -1,6 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
+function readModalSources() {
+  return `${readFileSync('src/features/homeShortcuts/resources/modals.js', 'utf8')}\n${readFileSync('src/features/character/home/modals.js', 'utf8')}`;
+}
+
 function extractNamedExports(source) {
   const names = new Set();
   const functionRegex = /export\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
@@ -13,7 +17,7 @@ function extractNamedExports(source) {
 
 describe('src/features/character/home/modals.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,19 +28,19 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('keeps recharge type and rest recovery fields in one row', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
 
     expect(source).toContain("buildRow([resetField, inputRiposoCorto, inputRiposoLungo], 'compact')");
     expect(source).toContain("recoveryRow.classList.add('ability-modal-row--recovery')");
   });
 
   it('supports character and companion images in the avatar preview', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     expect(source).toContain('subject?.data?.avatar_url || subject?.stat_block?.image_url');
     expect(source).toContain('alt="Foto di ${subjectName}"');
   });
   it('uploads and optimizes a custom character image instead of asking for a URL', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const drawer = readFileSync('src/features/character/home/characterDrawer.js', 'utf8');
     expect(source).toContain('async function prepareAvatarImage(file)');
     expect(source).toContain("canvas.toDataURL('image/webp', 0.82)");
@@ -46,7 +50,7 @@ describe('src/features/character/home/modals.js', () => {
     expect(drawer).toContain('avatar_url: characterData.avatar_url ?? null');
   });
   it('uses a compact pool consumption modal without repeating the resource detail', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const compactModal = source.slice(
       source.indexOf('export async function openResourcePoolConsumeModal'),
       source.indexOf('export function openResourceDetail')
@@ -63,8 +67,8 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('aligns detail actions in the modal header row', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
-    const management = readFileSync('src/features/character/home/detailManagement.js', 'utf8');
+    const source = readModalSources();
+    const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
     const layout = readFileSync('src/ui/layout.js', 'utf8');
     const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
@@ -79,7 +83,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('supports linked ability options that consume the parent resource', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     expect(source).toContain('export async function openResourceOptionModal');
     expect(source).toContain('name="resource_option_id"');
     expect(source).toContain("parentSelect.name = 'parent_resource_id'");
@@ -88,7 +92,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('opens linked child abilities through their full-width detail cards', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const detailModal = source.slice(
       source.indexOf('export function openResourceDetail'),
       source.indexOf('export function openSpellDrawer')
@@ -100,16 +104,14 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
+    const spellSource = readFileSync('src/features/character/home/modals.js', 'utf8');
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
     );
-    const preparedModal = source.slice(
-      source.indexOf('export function openPreparedSpellsModal'),
-      source.indexOf('export function openResourceDrawer')
-    );
+    const preparedModal = spellSource.slice(spellSource.indexOf('export function openPreparedSpellsModal'));
     expect(optionModal).toContain('data-resource-option-roll');
     expect(optionModal).toContain('onRollOption?.(child)');
     expect(optionModal).toContain('present = openFormModal');
@@ -131,7 +133,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('renders a structured parent overview and linked ability cards', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
       + readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('resource-parent-overview');
@@ -146,7 +148,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('adds an explicit parent ability flag and hides child management for non-parents', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const home = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
     const migration = readFileSync('db/add_resource_parent.sql', 'utf8');
     expect(source).toContain('name="can_have_children"');
@@ -159,7 +161,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('only renders the detail progress bar for pool abilities', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const detailModal = source.slice(
       source.indexOf('export function openResourceDetail'),
       source.indexOf('export function openSpellDrawer')
@@ -169,7 +171,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('configures child resource costs and disables unaffordable options', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const picker = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
@@ -185,7 +187,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('renders the parent capability control as a selectable card', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
     expect(editor).toContain("canHaveChildrenField.className = 'ability-parent-choice'");
     expect(editor).toContain('class="ability-parent-choice__card"');
@@ -193,7 +195,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('uses a guided create and edit flow for abilities', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
 
@@ -220,8 +222,8 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('keeps child navigation separate from parent detail management', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
-    const detailActions = readFileSync('src/features/character/home/detailManagement.js', 'utf8');
+    const source = readModalSources();
+    const detailActions = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
     const detailModal = source.slice(
       source.indexOf('export function openResourceDetail'),
       source.indexOf('export function openSpellDrawer')
@@ -234,7 +236,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('keeps the variable child cost as a compact toggle', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
     expect(editor).toContain("variableResourceCostField.className = 'field ability-parent-toggle condition-modal__item'");
@@ -246,7 +248,7 @@ describe('src/features/character/home/modals.js', () => {
 
 
   it('configures and requests a variable child-resource cost', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     expect(source).toContain('export async function openVariableResourceCostModal');
     expect(source).toContain('name="resource_cost_variable"');
     expect(source).toContain("resource_cost_variable: Boolean(parentId && formData.get('resource_cost_variable') === '1')");
@@ -254,7 +256,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('uses descriptive radio cards to choose how to add a spell', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const sourceModal = source.slice(
       source.indexOf('export async function openSpellSourceModal'),
@@ -274,14 +276,14 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('allows catalog editors to update and normalize the spell manual', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     expect(source).toContain("label: 'Manuale / fonte'");
     expect(source).toContain("name: 'spell_source'");
     expect(source).toContain("source: normalizeSpellSource(formData.get('spell_source')) || null");
   });
 
   it('opens the character story as a wide background document', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const backgroundModal = source.slice(
       source.indexOf('export function openBackgroundModal'),
       source.indexOf('export async function openConditionsModal')
@@ -292,7 +294,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('renders an accessible preparation workflow with live selection feedback', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
       + readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     const preparedModal = source.slice(
@@ -354,7 +356,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('keeps spell range classification out of the manual detail', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const detail = source.slice(
       source.indexOf('export function openSpellQuickDetailModal'),
       source.indexOf('export function openPreparedSpellsModal')
@@ -365,7 +367,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('renders imported material, upcast and source metadata in spell details', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     const detail = source.slice(
       source.indexOf('export function openSpellQuickDetailModal'),
@@ -387,7 +389,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('captures spell damage type without the redundant cantrip attack category control', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const editor = source.slice(
       source.indexOf('export function openSpellDrawer'),
       source.indexOf('export async function openSpellSourceModal')
@@ -403,7 +405,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('uses a guided create and edit flow for spells', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     const editor = source.slice(
       source.indexOf('export function openSpellDrawer'),
@@ -441,7 +443,7 @@ describe('src/features/character/home/modals.js', () => {
   });
 
   it('captures saving throw abilities for spells and powers', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readModalSources();
     const migration = readFileSync('db/add_saving_throw_ability.sql', 'utf8');
     expect(source).toContain("savingThrowAbilitySelect.name = 'spell_saving_throw_ability'");
     expect(source).toContain("saving_throw_ability: formData.get('spell_saving_throw_ability')?.toString() || null");

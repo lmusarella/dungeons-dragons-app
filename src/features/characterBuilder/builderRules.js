@@ -1,8 +1,8 @@
-import { ABILITY_KEYS } from '../character/speciesAsiConfig.js';
-import { abilityModifier, proficiencyBonusForLevel } from '../character/resourceFormula.js';
-import { skillList } from '../character/home/constants.js';
+import { ABILITY_KEYS } from './speciesAsiConfig.js';
+import { abilityModifier, proficiencyBonusForLevel } from '../../shared/utils/resourceFormula.js';
+import { skillList } from '../../shared/constants/character.js';
 import { catalogName } from '../dndCatalog/catalogLocale.js';
-import { emptyAsi, rulesData } from '../character/speciesAsiResolver.js';
+import { emptyAsi, rulesData } from './speciesAsiResolver.js';
 
 export const POINT_BUY_BUDGET = 27;
 export const POINT_BUY_MIN = 8;

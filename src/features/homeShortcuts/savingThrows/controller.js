@@ -1,6 +1,6 @@
 import { createToast, openFormModal } from '../../../ui/components.js';
 import { saveCharacterData } from '../../character/home/data.js';
-import { applyDeathSaveRoll } from '../../character/home/utils.js';
+import { applyDeathSaveRoll } from '../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
 import { buildSavingThrowRollOptions } from './model.js';
 

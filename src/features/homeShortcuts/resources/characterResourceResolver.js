@@ -1,5 +1,5 @@
 import { catalogDescription, catalogName } from '../../dndCatalog/catalogLocale.js';
-import { buildFormulaContext, evaluateFormula, resolveProgression, resolveRecovery } from '../../character/resourceFormula.js';
+import { buildFormulaContext, evaluateFormula, resolveProgression, resolveRecovery } from '../../../shared/utils/resourceFormula.js';
 
 /**
  * Risolutore delle risorse condivise D&D. Funzioni pure: producono un piano di operazioni da eseguire

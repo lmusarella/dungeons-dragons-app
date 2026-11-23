@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {buildResourceFacts} from '../../../../src/features/character/home/resourceFacts.js';
+import {buildResourceFacts} from '../../../../src/features/homeShortcuts/resources/resourceFacts.js';
 import {buildAttackSection} from '../../../../src/features/homeShortcuts/attacks/view.js';
 import {readFileSync} from 'node:fs';
 describe('expanded shortcut reference',()=>{
@@ -174,7 +174,7 @@ describe('expanded shortcut reference',()=>{
   });
   it('keeps preparation scrollable and restores tablet recovery gestures',()=>{
     const home=readFileSync('src/features/homeFooterShortcuts/rest/actions.js','utf8');
-    const detail=readFileSync('src/features/character/home/sheetDetail.js','utf8');
+    const detail=readFileSync('src/shared/modal/sheetDetail.js','utf8');
     const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     const diceStyles=readFileSync('src/features/dice-roller/styles.css','utf8');

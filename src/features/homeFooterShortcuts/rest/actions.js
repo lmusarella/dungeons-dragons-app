@@ -4,7 +4,7 @@ import { createToast, openConfirmModal, openFormModal } from '../../../ui/compon
 import { fetchResources, updateResourcesReset } from '../../character/characterApi.js';
 import { saveCharacterData } from '../../character/home/data.js';
 import { openPreparedSpellsModal } from '../../character/home/modals.js';
-import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../character/home/utils.js';
+import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
 

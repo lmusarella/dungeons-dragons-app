@@ -1,4 +1,4 @@
-import { openFormModal } from '../../../ui/components.js';
+import { openFormModal } from '../../ui/components.js';
 
 // The existing resource view supplies its content and actions; this presenter
 // puts them in the catalog dialog instead of opening a second modal.

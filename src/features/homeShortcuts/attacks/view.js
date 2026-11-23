@@ -1,6 +1,6 @@
 import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
-import { abilityShortLabel, damageTypeList } from '../../character/home/constants.js';
-import { formatSigned, getAbilityModifier, getEquipSlots, getUnarmedAttackAbility, normalizeNumber } from '../../character/home/utils.js';
+import { abilityShortLabel, damageTypeList } from '../../../shared/constants/character.js';
+import { formatSigned, getAbilityModifier, getEquipSlots, getUnarmedAttackAbility, normalizeNumber } from '../../../shared/utils/character.js';
 import { getActiveWildShape } from '../../character/statBlocks.js';
 import { ammunitionTypeLabels } from '../inventory/constants.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../inventory/weaponProperties.js';

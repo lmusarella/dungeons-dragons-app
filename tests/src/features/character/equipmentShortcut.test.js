@@ -23,7 +23,7 @@ describe('inventory equipment management', () => {
 
   it('uses the shared, non-nested management menu in item details', () => {
     const detail = readFileSync('src/features/character/home/itemDetail.js', 'utf8');
-    const management = readFileSync('src/features/character/home/detailManagement.js', 'utf8');
+    const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
     expect(detail).toContain('attachUnifiedDetailActions(modal, formEl');
     expect(detail).toContain("actionName: 'item_detail_action'");
     expect(management).toContain("actions.closest('.sheet-management-menu')");

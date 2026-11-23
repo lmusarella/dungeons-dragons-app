@@ -1,10 +1,10 @@
-import { abilityShortLabel, skillList } from '../../character/home/constants.js';
+import { abilityShortLabel, skillList } from '../../../shared/constants/character.js';
 import {
   calculateSkillModifier,
   formatSigned,
   isInitiativeSpecialSkill,
   normalizeNumber
-} from '../../character/home/utils.js';
+} from '../../../shared/utils/character.js';
 
 export function buildSkillList(character, canEditCharacter = false) {
   const data = character.data || {};

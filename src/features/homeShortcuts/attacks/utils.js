@@ -3,9 +3,9 @@ import {
   getUnarmedAttackAbility,
   normalizeNumber,
   parseDamageDice
-} from '../../character/home/utils.js';
+} from '../../../shared/utils/character.js';
 
-export { formatSigned } from '../../character/home/utils.js';
+export { formatSigned } from '../../../shared/utils/character.js';
 export { getAbilityModifier, normalizeNumber };
 
 export function calculateUnarmedAttackBonuses(characterData = {}, attack = {}) {

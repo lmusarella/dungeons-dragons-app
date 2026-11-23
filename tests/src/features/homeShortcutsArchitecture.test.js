@@ -23,6 +23,15 @@ describe('home shortcut architecture', () => {
     ['attacks', 'spells', 'savingThrows', 'skills', 'resources']
       .forEach((domain) => expect(existsSync(`src/features/homeShortcuts/${domain}/view.js`)).toBe(true));
     expect(existsSync('src/features/homeShortcuts/resources/characterResourceResolver.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/resources/modals.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/resources/resourceFacts.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/shared/catalogFilters.js')).toBe(true);
+    expect(existsSync('src/features/homeShortcuts/shared/quickRollEditor.js')).toBe(true);
+    expect(existsSync('src/shared/modal/sheetDetail.js')).toBe(true);
+    expect(existsSync('src/features/character/home/resourceFacts.js')).toBe(false);
+    expect(existsSync('src/features/character/home/resourceFilters.js')).toBe(false);
+    expect(existsSync('src/features/character/home/quickRollEditor.js')).toBe(false);
+    expect(existsSync('src/features/character/home/sheetDetail.js')).toBe(false);
     expect(existsSync('src/features/homeShortcuts/inventory/equipment/index.js')).toBe(true);
     expect(existsSync('src/features/homeShortcuts/inventory/wallet/index.js')).toBe(true);
   });

@@ -1,4 +1,4 @@
-import { RESOURCE_CAST_TIME_ORDER } from '../../character/home/constants.js';
+import { RESOURCE_CAST_TIME_ORDER } from '../../../shared/constants/character.js';
 
 export function normalizeCastTimeLabel(castTime) {
   const rawValue = castTime?.toString().trim();

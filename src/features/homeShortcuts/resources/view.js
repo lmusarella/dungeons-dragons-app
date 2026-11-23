@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../../lib/html.js';
-import { damageTypeList } from '../../character/home/constants.js';
+import { damageTypeList } from '../../../shared/constants/character.js';
 import { getResourceCastTimeClass, getResourceCastTimeRank, normalizeCastTimeLabel } from '../shared/actionTime.js';
 
 const rangeLabel = (entry) => (

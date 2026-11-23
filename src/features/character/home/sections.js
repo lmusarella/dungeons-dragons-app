@@ -4,7 +4,7 @@ import {
   damageTypeList,
   equipmentProficiencyList,
   weaknessLevelList
-} from './constants.js';
+} from '../../../shared/constants/character.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
 import {
   calculateArmorClass,
@@ -17,7 +17,7 @@ import {
   normalizeNumber,
   parseProficiencyNotes,
   parseProficiencyNotesSections
-} from './utils.js';
+} from '../../../shared/utils/character.js';
 import { getActiveWildShape } from '../statBlocks.js';
 
 export function buildEmptyState(canCreateCharacter, offline) {

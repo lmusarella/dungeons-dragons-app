@@ -3,7 +3,7 @@ import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
 import { saveCharacterData } from '../../character/home/data.js';
 import { getEquipSlots } from '../../../lib/items.js';
 import { calculateUnarmedAttackBonuses } from './utils.js';
-import { openQuickRollEditor } from '../../character/home/quickRollEditor.js';
+import { openQuickRollEditor } from '../shared/quickRollEditor.js';
 
 export async function openAttackConfigurator(character, items = [], onRender, { onEquipWeapon } = {}) {
   if (!character) return;

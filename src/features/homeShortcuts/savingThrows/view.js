@@ -1,5 +1,5 @@
-import { abilityShortLabel, savingThrowList } from '../../character/home/constants.js';
-import { calculateSkillModifier, formatSigned, normalizeNumber } from '../../character/home/utils.js';
+import { abilityShortLabel, savingThrowList } from '../../../shared/constants/character.js';
+import { calculateSkillModifier, formatSigned, normalizeNumber } from '../../../shared/utils/character.js';
 
 export function buildSavingThrowSection(character, canEditCharacter = false) {
   const data = character.data || {};

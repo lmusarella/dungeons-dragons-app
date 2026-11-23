@@ -4,12 +4,12 @@ import { cacheSnapshot } from '../../lib/offline/cache.js';
 import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
 import { createToast, setGlobalLoading } from '../../ui/components.js';
 import { createCharacter } from '../character/characterApi.js';
-import { ABILITY_KEYS, ABILITY_LABELS_IT } from '../character/speciesAsiConfig.js';
-import { abilityModifier } from '../character/resourceFormula.js';
-import { skillList } from '../character/home/constants.js';
+import { ABILITY_KEYS, ABILITY_LABELS_IT } from './speciesAsiConfig.js';
+import { abilityModifier } from '../../shared/utils/resourceFormula.js';
+import { skillList } from '../../shared/constants/character.js';
 import {
   buildSpeciesAsiRecord, emptyAsi, evaluateAsiChoice, reconcileAsiChoice, resolveBackgroundAsi, resolveSpeciesAsi
-} from '../character/speciesAsiResolver.js';
+} from './speciesAsiResolver.js';
 import { getClassDetails, getClassFeatureLevels, getSpeciesAsiSources } from '../dndCatalog/catalogRelations.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from '../dndCatalog/catalogLocale.js';
 import { loadBackgroundRecord, loadBuilderOptions } from './builderData.js';

@@ -1,6 +1,6 @@
 import { attachNumberStepper, buildInput } from '../../../ui/components.js';
 import { escapeHtml } from '../../../lib/html.js';
-import { getHitDiceSides } from './utils.js';
+import { getHitDiceSides } from '../../../shared/utils/character.js';
 
 export function attachModalValueStepper(input, {
   min = null,

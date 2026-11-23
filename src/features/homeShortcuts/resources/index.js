@@ -7,3 +7,5 @@ export { bindResourcesShortcut } from './controller.js';
 export { buildFeatureRollTables } from './view.js';
 export { buildResourceSections } from './view.js';
 export * from './characterResourceResolver.js';
+export * from './catalogResourceSync.js';
+export * from './modals.js';

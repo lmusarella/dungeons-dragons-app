@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../../lib/html.js';
-import { getRollTableEntry } from '../featureMechanicsResolver.js';
+import { getRollTableEntry } from '../../../shared/utils/featureMechanicsResolver.js';
 
 const rangeLabel = (entry) => entry.minRoll === entry.maxRoll ? String(entry.minRoll) : `${entry.minRoll}–${entry.maxRoll}`;
 

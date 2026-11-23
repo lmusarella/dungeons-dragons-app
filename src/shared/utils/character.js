@@ -1,4 +1,4 @@
-import { getEquipSlots } from '../../../lib/items.js';
+import { getEquipSlots } from '../../lib/items.js';
 
 export { getEquipSlots };
 

@@ -30,7 +30,7 @@ import {
   openFormModal,
   setGlobalLoading
 } from '../../../ui/components.js';
-import { attachUnifiedDetailActions } from '../../character/home/detailManagement.js';
+import { attachUnifiedDetailActions } from '../../../shared/modal/detailManagement.js';
 import { escapeHtml, renderSimpleMarkup } from '../../../lib/html.js';
 
 export async function renderJournal(container) {

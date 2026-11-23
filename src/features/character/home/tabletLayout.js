@@ -5,10 +5,10 @@ import { mountJournalShortcut } from '../../homeShortcuts/journal/index.js';
 import { homeFooterShortcuts } from '../../homeFooterShortcuts/registry.js';
 import { polishEquipmentCards } from './itemDetail.js';
 import { installSavingThrowFilters, installSkillRankFilters, mergeSkillRolls } from './skillGroups.js';
-import { installResourceFilters } from './resourceFilters.js';
+import { installResourceFilters } from '../../homeShortcuts/shared/catalogFilters.js';
 import { buildPlayCards } from './playCards.js';
 import { optimizeCatalog, polishCatalogCards } from './catalogLayout.js';
-import { presentSheetDetail } from './sheetDetail.js';
+import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 
 const retainedDialogs = new WeakMap();
 

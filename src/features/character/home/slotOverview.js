@@ -1,4 +1,4 @@
-import { formatSigned, getAbilityModifier, normalizeNumber } from './utils.js';
+import { formatSigned, getAbilityModifier, normalizeNumber } from '../../../shared/utils/character.js';
 
 export function buildCompactSpellSlots(character) {
   const data = character?.data || {};

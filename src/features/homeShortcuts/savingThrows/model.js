@@ -1,4 +1,4 @@
-import { abilityShortLabel, savingThrowList } from '../../character/home/constants.js';
+import { abilityShortLabel, savingThrowList } from '../../../shared/constants/character.js';
 import {
   getAutomaticSavingThrowRollEffects,
   getConditionState,
@@ -6,7 +6,7 @@ import {
   getSavingThrowEffects,
   resolveRollModeEffects
 } from '../../character/home/flows/rollRules.js';
-import { calculateSkillModifier, formatSigned, normalizeNumber } from '../../character/home/utils.js';
+import { calculateSkillModifier, formatSigned, normalizeNumber } from '../../../shared/utils/character.js';
 
 export function buildSavingThrowRollOptions(character) {
   const data = character.data || {};

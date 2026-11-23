@@ -1,4 +1,4 @@
-import { catalogDescription, catalogName } from '../dndCatalog/catalogLocale.js';
+import { catalogDescription, catalogName } from '../../features/dndCatalog/catalogLocale.js';
 
 function asObject(value) {
   if (value && typeof value === 'object') return value;

@@ -46,7 +46,7 @@ registerRoute('home', async (container) => {
   await renderHome(container);
 });
 registerRoute('characters', async (container) => {
-  const { renderCharacterSelect } = await import('./features/character/index.js');
+  const { renderCharacterSelect } = await import('./features/characterSelection/index.js');
   await renderCharacterSelect(container);
 });
 registerRoute('inventory', async (container) => {

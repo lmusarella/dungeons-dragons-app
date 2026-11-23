@@ -1,9 +1,9 @@
-import { fetchCharacters } from './characterApi.js';
+import { fetchCharacters } from '../character/characterApi.js';
 import { navigate } from '../../app/router.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState } from '../../app/state.js';
 import { createToast, setGlobalLoading } from '../../ui/components.js';
 import { cacheSnapshot } from '../../lib/offline/cache.js';
-import { openCharacterDrawer } from './home/characterDrawer.js';
+import { openCharacterDrawer } from '../character/home/characterDrawer.js';
 import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
 
 export async function renderCharacterSelect(container) {

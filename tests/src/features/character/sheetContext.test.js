@@ -69,7 +69,7 @@ describe('sheet context after operations', () => {
     expect(f.card.click).not.toHaveBeenCalled();
   });
   it('treats the modal content as the catalog when sticky controls precede it', () => {
-    const source = readFileSync('src/features/character/home/sheetDetail.js', 'utf8');
+    const source = readFileSync('src/shared/modal/sheetDetail.js', 'utf8');
     expect(source).toContain("body.querySelector(':scope > .sheet-modal-content')");
     expect(source).toContain('catalogAccessories.forEach(([node]) => { node.hidden = true; })');
     expect(source).toContain('catalogAccessories.forEach(([node, hidden]) => { node.hidden = hidden; })');

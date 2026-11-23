@@ -1,14 +1,14 @@
 import { openEquipmentItemDetail } from './home/itemDetail.js';
-import { openQuickRollEditor } from './home/quickRollEditor.js';
+import { openQuickRollEditor } from '../homeShortcuts/shared/quickRollEditor.js';
 import { bindAttackShortcut } from '../homeShortcuts/attacks/controller.js';
 import { fetchCharacters, fetchResources } from './characterApi.js';
 import { fetchItems, updateItem } from '../homeShortcuts/inventory/inventoryApi.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../app/state.js';
 import { buildSelect, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../ui/components.js';
 import { cacheSnapshot } from '../../lib/offline/cache.js';
-import { hasCatalogSelection, syncCatalogResources } from './catalogResourceSync.js';
+import { hasCatalogSelection } from '../homeShortcuts/resources/catalogResourceSync.js';
 import { openCharacterDrawer } from './home/characterDrawer.js';
-import { presentSheetDetail } from './home/sheetDetail.js';
+import { presentSheetDetail } from '../../shared/modal/sheetDetail.js';
 import { openGeneralModifierEditor } from './home/generalModifiers.js';
 import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from './home/tabletLayout.js';
 import { handleHitDiceShortcut } from '../homeFooterShortcuts/rest/actions.js';
@@ -60,14 +60,13 @@ import {
   openAvatarModal,
   openBackgroundModal,
   openConditionsModal,
-  openWeaknessModal,
-  openResourceDrawer
+  openWeaknessModal
 } from './home/modals.js';
 import { saveCharacterData } from './home/data.js';
 import { buildHpActionFields } from './home/hpModal.js';
-import { abilityShortLabel, damageTypeList, savingThrowList, skillList } from './home/constants.js';
+import { abilityShortLabel, damageTypeList, savingThrowList, skillList } from '../../shared/constants/character.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
-import { resolveCharacterFeatureMechanics } from './featureMechanicsResolver.js';
+import { resolveCharacterFeatureMechanics } from '../../shared/utils/featureMechanicsResolver.js';
 import { buildFeatureRollTables } from '../homeShortcuts/resources/view.js';
 import {
   calculateSkillModifier,
@@ -77,7 +76,7 @@ import {
   isInitiativeSpecialSkill,
   normalizeNumber,
   rollDie
-} from './home/utils.js';
+} from '../../shared/utils/character.js';
 
 const homeRenderSequences = new WeakMap();
 
@@ -341,36 +340,6 @@ export async function renderHome(container) {
   if (editButton) {
     editButton.addEventListener('click', () => {
       openCharacterDrawer(user, () => renderHome(container), activeCharacter);
-    });
-  }
-
-  const syncResourcesButton = container.querySelector('[data-sync-catalog-resources]');
-  if (syncResourcesButton) {
-    syncResourcesButton.addEventListener('click', async () => {
-      syncResourcesButton.disabled = true;
-      try {
-        const result = await syncCatalogResources(activeCharacter);
-        const details = [
-          `${result.created} create`, `${result.updated} aggiornate`,
-          result.review.length ? `${result.review.length} con costo da revisionare` : '',
-          result.unresolved.length ? `${result.unresolved.length} non automatizzabili` : '',
-          result.skipped.length ? `${result.skipped.length} già presenti manualmente` : ''
-        ].filter(Boolean).join(' · ');
-        createToast(`Risorse dal catalogo: ${details}`, result.unresolved.length ? 'error' : 'success');
-        if (result.unresolved.length) console.info('Risorse del catalogo non automatizzabili', result.unresolved);
-        renderHome(container);
-      } catch (error) {
-        console.warn('Sincronizzazione risorse del catalogo non riuscita', error);
-        createToast(error?.message || 'Sincronizzazione risorse non riuscita', 'error');
-        syncResourcesButton.disabled = false;
-      }
-    });
-  }
-
-  const addResourceButton = container.querySelector('[data-add-resource]');
-  if (addResourceButton) {
-    addResourceButton.addEventListener('click', () => {
-      openResourceDrawer(activeCharacter, () => renderHome(container));
     });
   }
 

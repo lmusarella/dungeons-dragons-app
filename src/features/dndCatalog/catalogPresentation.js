@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../lib/html.js';
-import { findFeatureRollTables, mechanicsText, resolveAdditionalSpells } from '../character/featureMechanicsResolver.js';
+import { findFeatureRollTables, mechanicsText, resolveAdditionalSpells } from '../../shared/utils/featureMechanicsResolver.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 
 export const CATALOG_LABELS_IT = {

@@ -16,9 +16,9 @@ import {
   equipmentProficiencyList,
   savingThrowList,
   skillList
-} from './constants.js';
+} from '../../../shared/constants/character.js';
 import { weaponMasteries2024 } from '../../homeShortcuts/inventory/weaponProperties.js';
-import { getAbilityModifier, normalizeNumber } from './utils.js';
+import { getAbilityModifier, normalizeNumber } from '../../../shared/utils/character.js';
 import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../../homeShortcuts/spells/preparation.js';
 
 

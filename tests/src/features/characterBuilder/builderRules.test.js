@@ -4,7 +4,7 @@ import {
   defaultBaseScores, extractBackgroundSkills, extractClassSaves, extractClassSkills, hitPointsAtLevel, pointBuySpent,
   resolveSkillSelection, validatePointBuy, validateStandardArray
 } from '../../../../src/features/characterBuilder/builderRules.js';
-import { emptyAsi, resolveBackgroundAsi, evaluateAsiChoice } from '../../../../src/features/character/speciesAsiResolver.js';
+import { emptyAsi, resolveBackgroundAsi, evaluateAsiChoice } from '../../../../src/features/characterBuilder/speciesAsiResolver.js';
 
 describe('punteggi di caratteristica', () => {
   it('punto d’acquisto: costi, budget 27 e limiti 8-15', () => {

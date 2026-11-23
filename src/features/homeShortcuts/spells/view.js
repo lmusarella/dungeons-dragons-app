@@ -1,6 +1,6 @@
 import { escapeHtml } from '../../../lib/html.js';
-import { abilityShortLabel, damageTypeList } from '../../character/home/constants.js';
-import { formatSigned, getAbilityModifier, normalizeNumber, sortSpellsByLevel } from '../../character/home/utils.js';
+import { abilityShortLabel, damageTypeList } from '../../../shared/constants/character.js';
+import { formatSigned, getAbilityModifier, normalizeNumber, sortSpellsByLevel } from '../../../shared/utils/character.js';
 import { DAMAGE_ACTION_ICON } from '../shared/actionIcons.js';
 import { getResourceCastTimeClass, normalizeCastTimeLabel } from '../shared/actionTime.js';
 import { normalizeSpellSchool } from './schools.js';

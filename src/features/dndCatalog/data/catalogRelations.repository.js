@@ -1,6 +1,6 @@
 import { supabase } from '../../../lib/supabase.js';
 import { catalogName } from '../catalogLocale.js';
-import { getCopyReference, sourceCode } from '../../character/speciesAsiResolver.js';
+import { getCopyReference, sourceCode } from '../../characterBuilder/speciesAsiResolver.js';
 
 const cache = new Map();
 

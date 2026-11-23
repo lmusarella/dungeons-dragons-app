@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { evaluateFormula, resolveProgression, resolveRecovery, buildFormulaContext } from '../../../../src/features/character/resourceFormula.js';
+import { evaluateFormula, resolveProgression, resolveRecovery, buildFormulaContext } from '../../../../src/shared/utils/resourceFormula.js';
 import { planCatalogResources } from '../../../../src/features/homeShortcuts/resources/characterResourceResolver.js';
 
 const feature = (id, name, extra = {}) => ({ id, name, rules_version: '2014', activation_type: 'action', resource_model: null, ...extra });

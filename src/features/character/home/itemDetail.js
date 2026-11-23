@@ -3,7 +3,7 @@ import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
 import { getEquipSlots, getBodyPartLabels, getCategoryLabel } from '../../homeShortcuts/inventory/utils.js';
 import { mountEquipmentMannequin } from '../../homeShortcuts/inventory/equipment/equipmentMannequin.js';
 import { getWeaponDamageModes } from '../../homeShortcuts/attacks/utils.js';
-import { attachUnifiedDetailActions } from './detailManagement.js';
+import { attachUnifiedDetailActions } from '../../../shared/modal/detailManagement.js';
 import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from '../../homeShortcuts/inventory/constants.js';
 import { normalizeWeaponProperties, weaponPropertyOptions } from '../../homeShortcuts/inventory/weaponProperties.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
