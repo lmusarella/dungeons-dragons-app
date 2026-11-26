@@ -48,7 +48,7 @@ describe('src/app/features/home/modals.js', () => {
   });
   it('uploads and optimizes a custom character image instead of asking for a URL', () => {
     const source = readModalSources();
-    const drawer = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
+    const drawer = readFileSync('src/app/features/characterEditor/characterEditor.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.wizard.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.combat.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.model.js', 'utf8');
     expect(source).toContain('async function prepareAvatarImage(file)');
     expect(source).toContain("canvas.toDataURL('image/webp', 0.82)");
     expect(source).toContain('name="avatar_image"');
@@ -76,7 +76,7 @@ describe('src/app/features/home/modals.js', () => {
   it('aligns detail actions in the modal header row', () => {
     const source = readModalSources();
     const management = readFileSync('src/app/shared/modal/detailManagement.js', 'utf8');
-    const layout = readFileSync('src/app/shell/shell.js', 'utf8');
+    const layout = readFileSync('src/app/core/shell/shell.js', 'utf8');
     const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
     expect(management).toContain("modal.querySelector('[data-form-header-actions]')");

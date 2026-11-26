@@ -1,12 +1,12 @@
 import { abilityModifier } from '../../shared/utils/resourceFormula.js';
 import { ABILITY_KEYS, ABILITY_LABELS_IT, skillList } from '../../shared/constants/character.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
-import { catalogDescription, catalogName, catalogSourceLabel } from '../dndCatalog/catalogLocale.js';
+import { catalogDescription, catalogName, catalogSourceLabel } from '../../shared/domain/catalog.js';
 import { entryLabel } from '../startingEquipment/startingEquipment.view.js';
 import { renderBundleSection } from '../startingEquipment/bundle.view.js';
 import { averageGoldFromFormula, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipmentModel.js';
-import { ALIGNMENTS, BREAKDOWN_LABELS, POINT_BUY_BUDGET, POINT_BUY_COST, POINT_BUY_MIN, STANDARD_ARRAY } from './constants.js';
-import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, parseHitDie, pointBuySpent, validateBaseScores } from './builderRules.js';
+import { ALIGNMENTS, BREAKDOWN_LABELS, POINT_BUY_BUDGET, POINT_BUY_COST, POINT_BUY_MIN, STANDARD_ARRAY } from './characterBuilder.constants.js';
+import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, parseHitDie, pointBuySpent, validateBaseScores } from './characterBuilder.model.js';
 
 export function buildCharacterBuilderView() {
   return '<section class="cb"><header class="cb__header"><div><small>Creazione guidata</small><h1>Nuovo personaggio</h1></div><button type="button" class="cb__ghost" data-cb-cancel>Annulla</button></header><nav class="cb__steps" data-cb-steps></nav><div class="cb__body" data-cb-body></div><footer class="cb__footer"><button type="button" class="cb__ghost" data-cb-back>← Indietro</button><span class="cb__hint" data-cb-hint></span><button type="button" class="cb__primary" data-cb-next>Avanti →</button></footer></section>';

@@ -1,24 +1,23 @@
-import { PAGE_SIZE } from './constants.js';
+import { CATALOG_GROUPS, FIELD_META, PAGE_SIZE, RULES_VERSIONS } from './dndCatalog.constants.js';
 import { buildCatalogView, fieldInput, card, renderClassSummary, renderClassEquipment, renderClassTables, renderChoiceGroups, renderFeatureTimeline } from './dndCatalog.view.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { createToast, openConfirmModal } from '../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
-import { CATALOG_GROUPS, FIELD_META, RULES_VERSIONS, getCatalog } from './catalogConfig.js';
-import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
-import { renderAsiSummary } from './asiSummary.js';
-import { getCatalogRecord } from './catalogApi.js';
+import { getCatalog } from './dndCatalog.model.js';
+import { catalogDescription, catalogName, catalogSourceLabel } from '../../shared/domain/catalog.js';
 import { fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
 import { bindStartingEquipmentDetails, renderStartingEquipment } from '../startingEquipment/startingEquipment.view.js';
-import { labelIt, renderCatalogAdvancedDetails, renderCatalogDescription } from './catalogPresentation.js';
+import { labelIt, renderAsiSummary, renderCatalogAdvancedDetails, renderCatalogDescription } from './catalogDetail.view.js';
 import {
   createCatalogRecord,
   deleteCatalogRecord,
+  getCatalogRecord,
   getFeatureFacets,
   getFeatureOriginOptions,
   normalizeCatalogError,
   searchCatalog,
   updateCatalogRecord
-} from './catalogApi.js';
+} from './services/catalog.repository.js';
 import {
   getCharacterProgression,
   getCatalogParent,
@@ -28,7 +27,7 @@ import {
   getResolvedFeatureOrigins,
   getSubclassProgressions,
   getSpeciesDetails
-} from './catalogRelations.js';
+} from './services/catalogRelations.repository.js';
 import '../library/library.css';
 import './dndCatalog.css';
 
@@ -444,4 +443,5 @@ export async function openCatalogDetailById(catalogKey, id) {
   await openRecordDetail(catalog, record, false, { edit: () => {}, remove: async () => false });
 }
 
-export { renderClassSummary, renderClassEquipment, classProgressionTables } from './dndCatalog.view.js';
+export { renderClassSummary, renderClassEquipment } from './dndCatalog.view.js';
+export { classProgressionTables } from './dndCatalog.model.js';

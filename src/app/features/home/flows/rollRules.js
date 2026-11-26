@@ -1,10 +1,6 @@
-import { attackRollEffects, savingThrowEffects, rollAdjustmentSourceOptions } from './constants.js';
+import { attackRollEffects, conditionLabels, savingThrowEffects, rollAdjustmentSourceOptions } from '../home.constants.js';
 import { getEquipSlots, isInitiativeSpecialSkill, normalizeNumber } from '../../../shared/utils/character.js';
-import { conditionList } from '../../../shared/constants/character.js';
-
-const conditionLabels = Object.fromEntries(conditionList.map(({ key, label }) => [key, label]));
-
-
+import { savingThrowList, skillList } from '../../../shared/constants/character.js';
 
 export { rollAdjustmentSourceOptions };
 
@@ -130,4 +126,37 @@ export function resolveRollModeEffects(effects) {
   if (advantage.length) return { rollMode: 'advantage', rollModeReason: advantage.join(' ') };
   if (disadvantage.length) return { rollMode: 'disadvantage', rollModeReason: disadvantage.join(' ') };
   return { rollMode: null, rollModeReason: null };
+}
+
+export function getRollAdjustmentGroups(character, items) {
+  return [
+    { title: 'Tiri per colpire', scope: 'attack_rolls', entries: getAttackRollAdjustmentEntries(character, items) },
+    { title: 'Tiri salvezza', scope: 'saving_throws', entries: savingThrowList },
+    { title: 'Abilità', scope: 'skills', entries: skillList }
+  ];
+}
+
+export function getAutomaticRollAdjustment(character, items, scope, entry) {
+  const effects = getAutomaticRollEffects(character, items, scope, entry);
+  return {
+    effects,
+    mode: resolveRollModeEffects(effects).rollMode || '',
+    source: effects.length === 1 ? (effects[0].source || '') : ''
+  };
+}
+
+export function parseRollAdjustmentsForm(formData, character, items = []) {
+  const next = { attack_rolls: {}, saving_throws: {}, skills: {} };
+  getRollAdjustmentGroups(character, items).forEach(({ scope, entries }) => {
+    entries.forEach((entry) => {
+      const mode = formData.get(`roll_${scope}_${entry.key}_mode`)?.toString() || '';
+      const source = formData.get(`roll_${scope}_${entry.key}_source`)?.toString().trim() || '';
+      const automatic = getAutomaticRollAdjustment(character, items, scope, entry);
+      const matchesAutomatic = mode === automatic.mode && source === automatic.source;
+      if ((mode === 'advantage' || mode === 'disadvantage') && !matchesAutomatic) {
+        next[scope][entry.key] = { mode, source };
+      }
+    });
+  });
+  return next;
 }

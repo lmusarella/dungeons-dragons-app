@@ -1,12 +1,6 @@
-import { BASE_COLUMNS, MISSING_COLUMN, SOURCE_TABLES } from './builder.constants.js';
+import { BASE_COLUMNS, LIST_COLUMNS, MISSING_COLUMN, SOURCE_TABLES } from '../characterBuilder.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
-import { catalogName } from '../../dndCatalog/catalogLocale.js';
-
-const LIST_COLUMNS = {
-  shared_classes: `${BASE_COLUMNS},description,description_it,image_url,source,hit_die`,
-  shared_species: `${BASE_COLUMNS},description,description_it,image_url,source,size,speed`,
-  shared_backgrounds: `${BASE_COLUMNS},description,description_it,image_url,source`
-};
+import { catalogName } from '../../../shared/domain/catalog.js';
 
 function missingColumnName(error) {
   const text = String(error?.message || '');

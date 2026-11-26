@@ -1,4 +1,4 @@
-import { CHARACTER_CHILD_TABLES, IGNORABLE_CODES } from './character.constants.js';
+import { CHARACTER_CHILD_TABLES, IGNORABLE_CODES } from '../home.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
 export async function fetchCharacters(userId) {

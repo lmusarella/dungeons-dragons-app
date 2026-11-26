@@ -1,8 +1,8 @@
 import './styles/index.css';
-import { renderLayout, updateOfflineBanner } from './app/shell/shell.js';
-import { updateHeaderInfo } from './app/shell/header.js';
+import { renderLayout, updateOfflineBanner } from './app/core/shell/shell.js';
+import { updateHeaderInfo } from './app/core/shell/header.js';
 import { initRouter, registerRoute } from './app/core/router/router.js';
-import { renderRoute } from './app/shell/navigation/routeRenderer.js';
+import { renderRoute } from './app/core/shell/navigation/routeRenderer.js';
 import { initSession, ensureProfile, signOut } from './app/core/session/session.js';
 import { getState, setState, subscribe } from './app/core/state/state.js';
 import { registerSW } from 'virtual:pwa-register';

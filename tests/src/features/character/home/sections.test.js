@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildHomeLayout } from '../../../../../src/app/features/home/home.view.js';
+import { buildHomeLayout } from '../../../../../src/app/features/home/displayCharacter/displayCharacter.view.js';
 import { buildHomeShortcutSources } from '../../../../../src/app/features/home/shortcuts/shortcuts.view.js';
 
 function extractNamedExports(source) {
@@ -24,9 +24,9 @@ function readShortcutViews() {
   return `${views}\n${readFileSync('src/app/features/home/shortcuts/shared/actionIcons.js', 'utf8')}`;
 }
 
-describe('src/app/features/home/sections.view.js', () => {
+describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/home/sections.view.js', 'utf8');
+    const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('src/app/features/home/sections.view.js', () => {
     });
   });
   it('renders focused proficiency and death-save actions in the profile overview', () => {
-    const source = readFileSync('src/app/features/home/sections.view.js', 'utf8');
+    const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).toContain('data-manage-death-saves');
     expect(source).toContain('profile-status-card--proficiencies');
@@ -85,7 +85,7 @@ describe('src/app/features/home/sections.view.js', () => {
   });
 
   it('renders the combat vitals panel with readable stats and preserved controls', () => {
-    const source = readFileSync('src/app/features/home/sections.view.js', 'utf8');
+    const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     const resourceSource = readFileSync('src/app/features/home/shortcuts/resources/resources.view.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).not.toContain('Difesa e vitalità');
@@ -130,7 +130,7 @@ describe('src/app/features/home/sections.view.js', () => {
 
 
   it('renders distinct visual hierarchies for skills, attacks, and spells', () => {
-    const source = `${readFileSync('src/app/features/home/sections.view.js', 'utf8')}\n${readShortcutViews()}`;
+    const source = `${readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8')}\n${readShortcutViews()}`;
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const shortcutSources = buildHomeShortcutSources({
       savingThrows: 'saves',

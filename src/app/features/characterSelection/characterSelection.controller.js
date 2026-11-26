@@ -3,7 +3,7 @@ import { fetchCharacters } from '../home/services/character.repository.js';
 import { navigate } from '../../core/router/router.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState } from '../../core/state/state.js';
 import { createToast, setGlobalLoading } from '../../shared/ui/components.js';
-import { openCharacterDrawer } from '../home/characterDrawer.controller.js';
+import { openCharacterEditor } from '../characterEditor/index.js';
 
 export async function renderCharacterSelect(container) {
   const state = getState();
@@ -40,7 +40,7 @@ export async function renderCharacterSelect(container) {
   const createButton = container.querySelector('[data-create-character]');
     if (createButton) {
       createButton.addEventListener('click', () => {
-        openCharacterDrawer(user, () => renderCharacterSelect(container));
+        openCharacterEditor(user, () => renderCharacterSelect(container));
       });
     }
   } finally {

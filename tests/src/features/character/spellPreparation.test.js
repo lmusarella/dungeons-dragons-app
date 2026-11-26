@@ -15,7 +15,7 @@ describe('spell preparation helpers', () => {
   });
 
   it('asks how selected catalog spells are assigned and reuses preparation card styling', () => {
-    const home = readFileSync('src/app/features/home/home.controller.js', 'utf8');
+    const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
     const source = readFileSync('src/app/features/home/shortcuts/spells/picker.js', 'utf8');
     expect(home).not.toContain('data-spell-assignment-state');
     expect(source).toContain("preparedButton.name = 'assignment_prep_state'");
@@ -55,8 +55,8 @@ describe('spell preparation helpers', () => {
   });
 
   it('integrates preparation into the spell launch shortcut only for prepared casters', () => {
-    const home = readFileSync('src/app/features/home/home.controller.js', 'utf8');
-    const layout = readFileSync('src/app/features/home/layout/tabletLayout.js', 'utf8');
+    const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
+    const layout = readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 
     expect(home).toContain('canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare)');

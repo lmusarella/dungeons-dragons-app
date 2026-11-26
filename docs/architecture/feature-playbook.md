@@ -21,7 +21,13 @@ features/<feature>/
 ```
 
 Le feature piccole possono mantenere i file alla radice. Le cartelle si creano
-solo quando contengono responsabilita' reali.
+solo quando contengono responsabilita' reali. Il Character Builder usa un
+controller per il wizard e un solo modello per le regole pure. Il modello
+riunisce incrementi di specie, punteggi e competenze anche oltre le 400 righe
+per evitare di caricare il controller UI nel catalogo. Le costanti locali del
+builder sono raccolte in `characterBuilder.constants.js`. Il catalogo D&D usa
+la stessa convenzione, con una view per la schermata, una per il dettaglio
+dei record e due repository per interrogazioni del catalogo e relazioni.
 
 ## Responsabilita'
 

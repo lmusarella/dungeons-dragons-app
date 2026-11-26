@@ -1,7 +1,7 @@
 import { MISSING_TABLE } from './constants.js';
 import { supabase } from '../../../../core/database/supabase.js';
 import { getState } from '../../../../core/state/state.js';
-import { getCharacterProgression } from '../../../dndCatalog/catalogRelations.js';
+import { getCharacterProgression } from '../../../dndCatalog/services/catalogRelations.repository.js';
 import { createResource, fetchResources, updateResource } from '../../services/character.repository.js';
 import { planCatalogResources } from './characterResourceResolver.js';
 

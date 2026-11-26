@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { labelIt, renderCatalogAdvancedDetails, renderCatalogSource } from '../../../../src/app/features/dndCatalog/catalogPresentation.js';
+import { labelIt, renderAsiSummary, renderCatalogAdvancedDetails, renderCatalogSource } from '../../../../src/app/features/dndCatalog/catalogDetail.view.js';
 
 describe('presentazione avanzata catalogo D&D', () => {
+  it('mostra gli incrementi fissi della specie nella vista di dettaglio', () => {
+    const html = renderAsiSummary({
+      species: { source: 'PHB', species_data: { ability: [{ dex: 2, wis: 1 }] } },
+      rulesVersion: '2014'
+    });
+
+    expect(html).toContain('Incrementi di caratteristica');
+    expect(html).toContain('Destrezza +2');
+    expect(html).toContain('Saggezza +1');
+  });
+
   it('presenta il bestiario con statistiche, modificatori, metri e azioni localizzate', () => {
     const html = renderCatalogAdvancedDetails({ key: 'creatures' }, {
       rules_version: '2014', challenge_rating: 0.25, armor_class: 15, hit_points: 22,

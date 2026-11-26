@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { classProgressionTables } from '../../../../src/app/features/dndCatalog/dndCatalog.controller.js';
+import { classProgressionTables } from '../../../../src/app/features/dndCatalog/dndCatalog.model.js';
 
 describe('catalogo D&D condiviso', () => {
   it('deriva la progressione completa degli slot per un incantatore full', () => {
@@ -20,7 +20,7 @@ describe('catalogo D&D condiviso', () => {
 
   it('integra navigazione, cataloghi e modalità amministrativa', () => {
     const source = readFileSync('src/app/features/dndCatalog/dndCatalog.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.view.js', 'utf8');
-    const config = readFileSync('src/app/features/dndCatalog/catalog.constants.js', 'utf8');
+    const config = readFileSync('src/app/features/dndCatalog/dndCatalog.constants.js', 'utf8');
     const main = readFileSync('src/main.js', 'utf8');
     expect(main).toContain("registerRoute('dnd-catalog'");
     expect(source).toContain('await canManageSharedCatalog()');
@@ -48,8 +48,8 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('risolve grant, scelte e progressione usando UUID e foreign key reali', () => {
-    const resolver = readFileSync('src/app/features/dndCatalog/services/catalogRelations.repository.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/services/catalogRelations.constants.js', 'utf8');
-    const drawer = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
+    const resolver = readFileSync('src/app/features/dndCatalog/services/catalogRelations.repository.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.constants.js', 'utf8');
+    const drawer = readFileSync('src/app/features/characterEditor/characterEditor.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.wizard.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.combat.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.model.js', 'utf8');
     expect(resolver).toContain("classId: ['shared_class_id', 'source_class_id']");
     expect(resolver).toContain("subclassId: ['shared_subclass_id', 'source_subclass_id']");
     expect(resolver).toContain("speciesVariantId: ['shared_species_variant_id', 'source_species_variant_id']");

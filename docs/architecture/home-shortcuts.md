@@ -31,7 +31,7 @@ Ogni dominio vive in `src/app/features/home/footerShortcuts/<dominio>`:
 
 ## Regola di estensione
 
-Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `<dominio>.view.js`, gli handler in `<dominio>.controller.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/home.controller.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/sections.view.js` è riservato alla scheda centrale e alle sezioni generali del personaggio.
+Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `<dominio>.view.js`, gli handler in `<dominio>.controller.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/displayCharacter/displayCharacter.controller.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/displayCharacter/displayCharacter.view.js` compone la scheda centrale e le sezioni generali del personaggio. Le costanti della Home, dei suoi flussi e dei repository sono in `home/home.constants.js`.
 
 I domini migrati non mantengono copie o facade nelle vecchie cartelle di feature: gli import applicativi e i test devono puntare all'entrypoint o ai moduli interni di `home/shortcuts/<dominio>`.
 
@@ -42,3 +42,4 @@ Le utility realmente trasversali ai domini vivono in `src/app/shared/<ambito>`:
 - `shared/constants`: costanti del personaggio condivise da home, builder e shortcut.
 
 La selezione del personaggio è un dominio autonomo in `src/app/features/characterSelection`. La sincronizzazione delle risorse del catalogo appartiene invece a `home/shortcuts/resources`, perché coordina catalogo, risorse e persistenza del personaggio e non il processo di creazione guidata.
+La Home compone la scheda in `displayCharacter/`. Il drawer condiviso per creazione manuale e modifica è in `features/characterEditor/`. Il layout della scheda resta in `displayCharacter/layout/` perché conosce i pannelli e il footer della Home. La gesture di aggiornamento è riutilizzabile tramite `shared/ui/pullToRefresh.js`.

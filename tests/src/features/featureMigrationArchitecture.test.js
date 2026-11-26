@@ -3,9 +3,9 @@ import { existsSync, readFileSync } from 'node:fs';
 
 describe('feature migration boundaries', () => {
   it.each([
-    ['dndCatalog', 'catalogApi.js', './services/catalog.repository.js'],
-    ['dndCatalog', 'catalogRelations.js', './services/catalogRelations.repository.js'],
-    ['characterBuilder', 'builderData.js', './services/builder.repository.js'],
+    ['dndCatalog', 'index.js', './services/catalog.repository.js'],
+    ['dndCatalog', 'index.js', './services/catalogRelations.repository.js'],
+    ['characterBuilder', 'index.js', './services/builder.repository.js'],
     ['startingEquipment', 'bundleApi.js', './services/bundle.repository.js']
   ])('%s espone una facade stabile', (feature, facade, repository) => {
     const source = readFileSync(`src/app/features/${feature}/${facade}`, 'utf8');
@@ -35,6 +35,6 @@ describe('feature migration boundaries', () => {
     expect(existsSync('src/app/shared/utils/resourceFormula.js')).toBe(true);
     expect(existsSync('src/app/features/home/select.js')).toBe(false);
     expect(existsSync('src/app/features/home/utils.js')).toBe(false);
-    expect(existsSync('src/app/features/home/constants.js')).toBe(false);
+    expect(existsSync('src/app/features/home/home.constants.js')).toBe(true);
   });
 });

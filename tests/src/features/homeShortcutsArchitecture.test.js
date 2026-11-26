@@ -20,9 +20,8 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/shortcuts/spells/drawer/drawer.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js')).toBe(true);
-    expect(existsSync('src/app/features/home/layout/tabletLayout.js')).toBe(true);
-    expect(existsSync('src/app/features/home/layout/catalogLayout.js')).toBe(true);
-    expect(existsSync('src/app/features/home/layout/playCards.js')).toBe(true);
+    expect(existsSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/displayCharacter/layout/catalogLayout.view.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/skills/filters.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/savingThrows/filters.js')).toBe(true);
     ['attacks', 'spells', 'resources'].forEach((domain) => {
@@ -55,7 +54,7 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/slotOverview.js')).toBe(false);
     expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetail.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetailActions.controller.js')).toBe(true);
-    const home = readFileSync('src/app/features/home/home.controller.js', 'utf8');
+    const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
     const shortcutController = readFileSync('src/app/features/home/shortcuts/shortcuts.controller.js', 'utf8');
     expect(home).toContain('bindHomeShortcuts({');
     ['bindAttackShortcut', 'bindSpellShortcut', 'bindSavingThrowsShortcut', 'bindSkillsShortcut', 'bindResourcesShortcut']

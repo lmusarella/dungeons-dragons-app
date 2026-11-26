@@ -1,11 +1,11 @@
-import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import {
   conditionList,
   damageTypeList,
   equipmentProficiencyList,
   weaknessLevelList
-} from '../../shared/constants/character.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from './shortcuts/inventory/weaponProperties.js';
+} from '../../../shared/constants/character.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../shortcuts/inventory/weaponProperties.js';
 import {
   calculateArmorClass,
   calculatePassivePerception,
@@ -17,8 +17,19 @@ import {
   normalizeNumber,
   parseProficiencyNotes,
   parseProficiencyNotesSections
-} from '../../shared/utils/character.js';
-import { getActiveWildShape } from './statBlocks.js';
+} from '../../../shared/utils/character.js';
+import { getActiveWildShape } from '../statBlocks.js';
+
+export function buildHomeLayout(overview, shortcutSources) {
+  return `
+    <div class="home-layout">
+      <main class="home-column home-column--center">
+        <section class="card home-card home-section character-sheet-card">${overview}</section>
+      </main>
+      ${shortcutSources}
+    </div>
+  `;
+}
 
 export function buildEmptyState(canCreateCharacter, offline) {
   if (!canCreateCharacter) {

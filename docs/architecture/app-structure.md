@@ -4,10 +4,10 @@
 
 ## Aree principali
 
-- `core`: infrastruttura globale con una sola istanza o responsabilità applicativa (`database`, `router`, `session`, `state`). Non contiene logica di dominio.
+- `core`: infrastruttura globale con una sola istanza o responsabilità applicativa (`database`, `router`, `session`, `state`, `shell`). Non contiene logica di dominio.
 - `features`: domini funzionali autonomi. View, controller, API facade e repository specifici restano vicini alla feature che li possiede.
 - `shared`: componenti riutilizzabili e indipendenti dalle route, inclusi `ui`, `modal`, `dice-roller`, `constants` e `utils`.
-- `shell`: composizione visiva globale dell'app, header e menu. Può dipendere da `core` e `shared`, ma non deve contenere flussi di dominio.
+- `core/shell`: composizione visiva globale dell'app, header e menu. Può dipendere da `core` e `shared`, ma non deve contenere flussi di dominio.
 
 ## Regole per i service
 

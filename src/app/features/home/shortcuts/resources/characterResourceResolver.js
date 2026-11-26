@@ -1,5 +1,5 @@
 import { MANAGED_FIELDS, ACTIVATION_LABELS } from './constants.js';
-import { catalogDescription, catalogName } from '../../../dndCatalog/catalogLocale.js';
+import { catalogDescription, catalogName } from '../../../../shared/domain/catalog.js';
 import { buildFormulaContext, evaluateFormula, resolveProgression, resolveRecovery } from '../../../../shared/utils/resourceFormula.js';
 
 /**

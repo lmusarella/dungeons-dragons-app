@@ -1,15 +1,16 @@
-import { embeddedHomePanelShortcuts } from '../shortcuts/registry.js';
-import { mountInventoryShortcut } from '../shortcuts/inventory/index.js';
-import { mountFamiliarsShortcut } from '../shortcuts/familiars/index.js';
-import { mountJournalShortcut } from '../shortcuts/journal/index.js';
-import { homeFooterShortcuts } from '../footerShortcuts/registry.js';
-import { polishEquipmentCards } from '../shortcuts/inventory/itemDetail.controller.js';
-import { installSavingThrowFilters } from '../shortcuts/savingThrows/filters.js';
-import { installSkillRankFilters, mergeSkillRolls } from '../shortcuts/skills/filters.js';
-import { installResourceFilters } from '../shortcuts/shared/catalogFilters.js';
-import { buildPlayCards } from './playCards.js';
-import { optimizeCatalog, polishCatalogCards } from './catalogLayout.js';
-import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
+import { SHEET_PULL_THRESHOLD } from './sheetLayout.constants.js';
+import { bindPullToRefresh } from '../../../../shared/ui/pullToRefresh.js';
+import { embeddedHomePanelShortcuts } from '../../shortcuts/registry.js';
+import { mountInventoryShortcut } from '../../shortcuts/inventory/index.js';
+import { mountFamiliarsShortcut } from '../../shortcuts/familiars/index.js';
+import { mountJournalShortcut } from '../../shortcuts/journal/index.js';
+import { homeFooterShortcuts } from '../../footerShortcuts/registry.js';
+import { polishEquipmentCards } from '../../shortcuts/inventory/itemDetail.controller.js';
+import { installSavingThrowFilters } from '../../shortcuts/savingThrows/filters.js';
+import { installSkillRankFilters, mergeSkillRolls } from '../../shortcuts/skills/filters.js';
+import { installResourceFilters } from '../../shortcuts/shared/catalogFilters.js';
+import { prepareCatalogLayout } from './catalogLayout.view.js';
+import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 
 const retainedDialogs = new WeakMap();
 
@@ -55,39 +56,18 @@ function installSheetPullToRefresh(scroller) {
   indicator.setAttribute('aria-hidden', 'true');
   indicator.innerHTML = '<span>↻</span><strong>Trascina per aggiornare</strong>';
   scroller.prepend(indicator);
-  let startY = null;
-  let pullDistance = 0;
-  const isAtPageStart = () => scroller.scrollTop <= 0
-    && window.scrollY <= 0
-    && document.documentElement.scrollTop <= 0;
-  const reset = () => {
-    startY = null;
-    pullDistance = 0;
-    scroller.style.removeProperty('--sheet-pull-distance');
-    indicator.classList.remove('is-visible', 'is-ready');
-  };
-  scroller.addEventListener('touchstart', (event) => {
-    const diceOverlay = document.querySelector('#dice-overlay:not([hidden])');
-    if (event.touches.length !== 1 || !isAtPageStart() || diceOverlay || document.querySelector('dialog[open]')) {
-      reset();
-      return;
-    }
-    startY = event.touches[0].clientY;
-  }, { passive: true });
-  scroller.addEventListener('touchmove', (event) => {
-    if (startY === null || event.touches.length !== 1 || !isAtPageStart()) return;
-    pullDistance = Math.max(0, event.touches[0].clientY - startY);
-    const visualDistance = Math.min(72, pullDistance * .45);
-    scroller.style.setProperty('--sheet-pull-distance', `${visualDistance}px`);
-    indicator.classList.toggle('is-visible', pullDistance > 12);
-    indicator.classList.toggle('is-ready', pullDistance >= 96);
-  }, { passive: true });
-  scroller.addEventListener('touchend', () => {
-    const shouldRefresh = pullDistance >= 96 && isAtPageStart();
-    reset();
-    if (shouldRefresh) window.location.reload();
-  }, { passive: true });
-  scroller.addEventListener('touchcancel', reset, { passive: true });
+  bindPullToRefresh(scroller, {
+    threshold: SHEET_PULL_THRESHOLD,
+    isAtStart: () => scroller.scrollTop <= 0 && window.scrollY <= 0 && document.documentElement.scrollTop <= 0,
+    canStart: () => !document.querySelector('#dice-overlay:not([hidden])') && !document.querySelector('dialog[open]'),
+    onPull: (distance) => {
+      if (distance === 0) scroller.style.removeProperty('--sheet-pull-distance');
+      else scroller.style.setProperty('--sheet-pull-distance', `${Math.min(72, distance * .45)}px`);
+      indicator.classList.toggle('is-visible', distance > 12);
+      indicator.classList.toggle('is-ready', distance >= SHEET_PULL_THRESHOLD);
+    },
+    onRefresh: () => window.location.reload()
+  });
 }
 
 export function retainOpenSheetPanel(container) {
@@ -183,9 +163,7 @@ export function mountTabletLayout(container, configuration = {}) {
     body.className = 'modal-body';
     body.append(node);
     dialog.append(header, body, footer);
-    optimizeCatalog(dialog);
-    polishCatalogCards(dialog);
-    buildPlayCards(dialog);
+    prepareCatalogLayout(dialog);
     dialog.querySelectorAll('[data-custom-attack-preview]').forEach(control => control.addEventListener('click', event => {
       event.preventDefault();
       event.stopPropagation();
@@ -321,4 +299,3 @@ export function restoreSheetPanel(container, context) {
   resource?.click();
   dialog.querySelector('.modal-body').scrollTop = context.scroll;
 }
-

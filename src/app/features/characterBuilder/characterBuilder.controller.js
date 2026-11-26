@@ -1,21 +1,18 @@
-import { STEPS } from './constants.js';
+import { POINT_BUY_BUDGET, POINT_BUY_MAX, POINT_BUY_MIN, STEPS } from './characterBuilder.constants.js';
 import { buildCharacterBuilderView, buildBuilderSteps, createBuilderStepViews } from './characterBuilder.view.js';
 import { navigate } from '../../core/router/router.js';
 import { getState, setActiveCharacter, setState } from '../../core/state/state.js';
 import { createToast, setGlobalLoading } from '../../shared/ui/components.js';
 import { createCharacter } from '../home/services/character.repository.js';
 import { ABILITY_KEYS } from '../../shared/constants/character.js';
+import { getClassDetails, getClassFeatureLevels, getSpeciesAsiSources } from '../dndCatalog/services/catalogRelations.repository.js';
+import { loadBackgroundRecord, loadBuilderOptions } from './services/builder.repository.js';
 import {
-  buildSpeciesAsiRecord, emptyAsi, evaluateAsiChoice, reconcileAsiChoice, resolveBackgroundAsi, resolveSpeciesAsi
-} from './speciesAsiResolver.js';
-import { getClassDetails, getClassFeatureLevels, getSpeciesAsiSources } from '../dndCatalog/catalogRelations.js';
-import { loadBackgroundRecord, loadBuilderOptions } from './builderData.js';
-import {
-  POINT_BUY_BUDGET, POINT_BUY_MAX, POINT_BUY_MIN,
+  buildSpeciesAsiRecord, emptyAsi, evaluateAsiChoice, reconcileAsiChoice, resolveBackgroundAsi, resolveSpeciesAsi,
   asiLevelsFromFeatures, asiPointsForLevel, buildCharacterPayload, canAddAsi,
   computeAbilityTotals, defaultBaseScores, extractBackgroundSkills, extractClassSkills,
   pointBuySpent, resolveBaseScores, resolveSkillSelection, validateBaseScores
-} from './builderRules.js';
+} from './characterBuilder.model.js';
 import { getSharedItemsByIds, listSharedItemsByCategories } from '../library/itemLibraryApi.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
 import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';

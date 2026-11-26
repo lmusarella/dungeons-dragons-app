@@ -1,13 +1,9 @@
-import { SOURCE_FIELDS, TARGETS, OPTION_TARGETS, ORIGINS } from './catalogRelations.constants.js';
+import { MISSING_COLUMN, SOURCE_FIELDS, TARGETS, OPTION_TARGETS, ORIGINS } from '../dndCatalog.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
-import { catalogName } from '../catalogLocale.js';
-import { getCopyReference, sourceCode } from '../../characterBuilder/speciesAsiResolver.js';
+import { catalogName } from '../../../shared/domain/catalog.js';
+import { getCopyReference, sourceCode } from '../../characterBuilder/characterBuilder.model.js';
 
 const cache = new Map();
-
-
-
-
 
 function unwrap(result) {
   if (result.error) throw result.error;
@@ -31,7 +27,7 @@ function contextSources(context = {}) {
 }
 
 function isMissingColumn(error) {
-  return ['42703', 'PGRST204'].includes(error?.code)
+  return MISSING_COLUMN.includes(error?.code)
     || /column .* does not exist|could not find the .* column/i.test(error?.message || '');
 }
 

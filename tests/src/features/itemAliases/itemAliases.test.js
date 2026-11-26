@@ -68,7 +68,7 @@ describe('operazioni sulle associazioni', () => {
     vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: { rpc: async (name, args) => { calls.push({ name, args }); return { data: { entries_updated: 3 }, error: null }; } } }));
     vi.doMock('../../../../src/app/features/startingEquipment/startingEquipmentApi.js', () => ({ clearStartingEquipmentCache: () => cleared.push('equipment') }));
     vi.doMock('../../../../src/app/features/startingEquipment/bundleApi.js', () => ({ clearBundleCache: () => cleared.push('bundle'), normalizeBundleRow: (row) => ({ ...row }) }));
-    vi.doMock('../../../../src/app/features/dndCatalog/catalogRelations.js', () => ({ clearCatalogRelationsCache: () => cleared.push('relations') }));
+    vi.doMock('../../../../src/app/features/dndCatalog/services/catalogRelations.repository.js', () => ({ clearCatalogRelationsCache: () => cleared.push('relations') }));
     vi.doMock('../../../../src/app/features/library/itemLibraryApi.js', () => ({ searchSharedItems: async ({ query }) => ({ items: [{ id: 'torcia-id', name: 'Torcia', query }], total: 1 }) }));
     return { calls, cleared, api: await import('../../../../src/app/features/itemAliases/itemAliasesApi.js') };
   };

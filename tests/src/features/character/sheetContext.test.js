@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
-import { captureSheetPanel, relocateSheetNode, restoreSheetPanel } from '../../../../src/app/features/home/layout/tabletLayout.js';
+import { captureSheetPanel, relocateSheetNode, restoreSheetPanel } from '../../../../src/app/features/home/displayCharacter/layout/sheetLayout.controller.js';
+import { bindPullToRefresh } from '../../../../src/app/shared/ui/pullToRefresh.js';
 import { readFileSync } from 'node:fs';
 
 function fixture({ open = true, pending = false, resource = true } = {}) {
@@ -16,6 +17,53 @@ function fixture({ open = true, pending = false, resource = true } = {}) {
 }
 
 describe('sheet context after operations', () => {
+  it('refreshes only after an eligible pull crosses the threshold', () => {
+    const surface = new EventTarget();
+    let atStart = true;
+    let allowed = true;
+    const distances = [];
+    const refresh = vi.fn();
+    const emitTouch = (type, clientY) => {
+      const event = new Event(type);
+      Object.defineProperty(event, 'touches', {
+        value: clientY === undefined ? [] : [{ clientY }]
+      });
+      surface.dispatchEvent(event);
+    };
+    const cleanup = bindPullToRefresh(surface, {
+      threshold: 60,
+      isAtStart: () => atStart,
+      canStart: () => allowed,
+      onPull: distance => distances.push(distance),
+      onRefresh: refresh
+    });
+
+    allowed = false;
+    emitTouch('touchstart', 10);
+    emitTouch('touchmove', 90);
+    emitTouch('touchend');
+    expect(refresh).not.toHaveBeenCalled();
+
+    allowed = true;
+    emitTouch('touchstart', 10);
+    emitTouch('touchmove', 55);
+    emitTouch('touchend');
+    expect(refresh).not.toHaveBeenCalled();
+
+    emitTouch('touchstart', 10);
+    emitTouch('touchmove', 80);
+    emitTouch('touchend');
+    expect(refresh).toHaveBeenCalledOnce();
+    expect(distances).toContain(70);
+
+    atStart = false;
+    cleanup();
+    emitTouch('touchstart', 10);
+    emitTouch('touchmove', 100);
+    emitTouch('touchend');
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
   it('moves a retained open dialog across parents without using atomic moveBefore', () => {
     const oldParent = {};
     const dialog = {

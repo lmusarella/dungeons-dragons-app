@@ -29,7 +29,7 @@ describe('stylesheet cascade', () => {
   it('loads character-sheet styles only with the lazy home feature', () => {
     const homeImports = jsCssImports.filter(({ file }) => file === 'src/app/features/home/index.js').map(({ specifier }) => specifier);
     expect(homeImports).toEqual([
-      './layout/tabletLayout.css',
+      './displayCharacter/layout/tabletLayout.css',
       './fantasyTheme.css',
       './characterSheetPolish.css'
     ]);

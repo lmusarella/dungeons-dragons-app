@@ -1,4 +1,4 @@
-import { SHARED_SPELLS_TABLE, CHARACTER_SPELLS_TABLE } from './spellbook.constants.js';
+import { SHARED_SPELLS_TABLE, CHARACTER_SPELLS_TABLE } from '../home.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
 

@@ -25,7 +25,7 @@ describe('src/app/core/router/router.js', () => {
 
   it('keeps route resolution pure and commits only the latest asynchronous navigation', () => {
     const source = readFileSync('src/app/core/router/router.js', 'utf8');
-    const renderer = readFileSync('src/app/shell/navigation/routeRenderer.js', 'utf8');
+    const renderer = readFileSync('src/app/core/shell/navigation/routeRenderer.js', 'utf8');
     expect(source).not.toContain('document.querySelector');
     expect(source).not.toContain('setGlobalLoading');
     expect(source).toContain('resolveCurrentRoute');

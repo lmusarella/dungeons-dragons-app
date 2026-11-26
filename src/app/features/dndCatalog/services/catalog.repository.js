@@ -1,6 +1,5 @@
-import { PAGE_SIZE_LIMIT, MISSING_COLUMN, CATEGORY_COLUMNS } from './catalog.constants.js';
+import { PAGE_SIZE_LIMIT, MISSING_COLUMN, CATEGORY_COLUMNS } from '../dndCatalog.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
-
 
 function unwrap(result) {
   if (result.error) throw result.error;

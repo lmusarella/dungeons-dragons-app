@@ -1,4 +1,4 @@
-import { WILD_SHAPE_KINDS } from './constants.js';
+import { WILD_SHAPE_KINDS } from '../home.constants.js';
 import { createToast, openFormModal } from '../../../shared/ui/components.js';
 import { escapeHtml } from '../../../shared/utils/html.js';
 import { getActiveWildShape, normalizeCreatureStatBlock } from '../statBlocks.js';

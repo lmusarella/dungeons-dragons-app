@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from '../../../../../src/app/features/home/shortcuts/spells/model.js';
 import { buildWildShapeAdjustedCharacter } from '../../../../../src/app/features/home/flows/wildShapeFlow.js';
-import { getAutomaticSkillRollEffects, resolveRollModeEffects } from '../../../../../src/app/features/home/flows/rollRules.js';
+import { getAutomaticSkillRollEffects, parseRollAdjustmentsForm, resolveRollModeEffects } from '../../../../../src/app/features/home/flows/rollRules.js';
 
 describe('character home flows', () => {
   it('maps shared and assigned spells without losing preparation metadata', () => {
@@ -25,6 +25,20 @@ describe('character home flows', () => {
     const adjusted = buildWildShapeAdjustedCharacter(character, companions);
     expect(adjusted.data.abilities).toMatchObject({ str: 14, dex: 15, con: 13, int: 16 });
     expect(adjusted.data.speed).toBe(12);
+  });
+
+  it('saves manual roll overrides without persisting the automatic condition', () => {
+    const formData = new FormData();
+    formData.set('roll_skills_stealth_mode', 'disadvantage');
+    formData.set('roll_skills_stealth_source', 'condition');
+    formData.set('roll_skills_acrobatics_mode', 'advantage');
+    formData.set('roll_skills_acrobatics_source', 'situational');
+
+    expect(parseRollAdjustmentsForm(formData, { data: { conditions: ['avvelenato'] } })).toEqual({
+      attack_rolls: {},
+      saving_throws: {},
+      skills: { acrobatics: { mode: 'advantage', source: 'situational' } }
+    });
   });
 
   it('combines automatic roll effects while preserving cancellation', () => {

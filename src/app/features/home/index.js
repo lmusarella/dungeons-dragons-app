@@ -1,4 +1,4 @@
-import './layout/tabletLayout.css';
+import './displayCharacter/layout/tabletLayout.css';
 import './fantasyTheme.css';
 import './characterSheetPolish.css';
 

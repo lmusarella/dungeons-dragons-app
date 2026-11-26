@@ -192,4 +192,3 @@
   .sheet-detail--rolls .modifier-card { grid-template-columns: minmax(0, 1fr) 42px; }
   .sheet-detail--rolls :is(.skill-card__ability, .saving-throw-card__ability) { display: none; }
 }
-

@@ -18,7 +18,6 @@ describe('application architecture', () => {
     expect(existsSync('src/app/core')).toBe(true);
     expect(existsSync('src/app/features')).toBe(true);
     expect(existsSync('src/app/shared')).toBe(true);
-    expect(existsSync('src/app/shell')).toBe(true);
   });
 
   it('keeps global infrastructure in core', () => {
@@ -26,6 +25,7 @@ describe('application architecture', () => {
     expect(existsSync('src/app/core/router/router.js')).toBe(true);
     expect(existsSync('src/app/core/session/session.js')).toBe(true);
     expect(existsSync('src/app/core/state/state.js')).toBe(true);
+    expect(existsSync('src/app/core/shell/shell.js')).toBe(true);
   });
 
   it('keeps reusable presentation primitives in shared', () => {
@@ -41,10 +41,13 @@ describe('application architecture', () => {
     });
   });
 
-  it('keeps core and shared independent from presentation and features', () => {
-    const core = readJavaScriptTree('src/app/core');
+  it('keeps core infrastructure independent and lets the shell use shared UI', () => {
+    const infrastructure = ['database', 'router', 'session', 'state']
+      .map((directory) => readJavaScriptTree(`src/app/core/${directory}`)).join('\n');
+    const shell = readJavaScriptTree('src/app/core/shell');
     const shared = readJavaScriptTree('src/app/shared');
-    expect(core).not.toMatch(/from ['"][^'"]*(?:shared|shell|features)\//);
+    expect(infrastructure).not.toMatch(/from ['"][^'"]*(?:shared|shell|features)\//);
+    expect(shell).not.toMatch(/from ['"][^'"]*features\//);
     expect(shared).not.toMatch(/from ['"][^'"]*features\//);
   });
 });

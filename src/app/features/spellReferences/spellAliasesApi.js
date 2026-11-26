@@ -1,6 +1,6 @@
 import { OWNER_TABLES } from './constants.js';
 import { searchSharedSpells } from '../home/services/spellbook.repository.js';
-import { clearCatalogRelationsCache } from '../dndCatalog/catalogRelations.js';
+import { clearCatalogRelationsCache } from '../dndCatalog/services/catalogRelations.repository.js';
 import { spellAliasesRepository } from './services/spellAliases.repository.js';
 import { extractFromRecord } from './spellReferenceExtractor.js';
 import { SPELL_ALIAS_TABLE, SPELL_VIEW, aliasKeyOf } from './spellSchema.js';

@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 
 describe('inventory equipment management', () => {
   it('removes the redundant equipment shortcut from the character home', () => {
-    const home = readFileSync('src/app/features/home/home.controller.js', 'utf8');
-    const sections = readFileSync('src/app/features/home/sections.view.js', 'utf8');
+    const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
+    const sections = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     expect(home).not.toContain('buildEquipSection');
     expect(home).not.toContain('data-open-equipment-mannequin');
     expect(sections).not.toContain('export function buildEquipSection');
