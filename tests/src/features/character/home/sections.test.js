@@ -206,7 +206,7 @@ describe('src/features/character/home/sections.js', () => {
     expect(source).toContain('attack-action-button--damage');
     expect(source).not.toContain('attack-action-button--mode');
     expect(source).not.toContain('const WEAPON_MODE_ICON');
-    expect(readFileSync('src/features/character/home/itemDetail.js', 'utf8')).toContain('weapon-grip-picker');
+    expect(readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8')).toContain('weapon-grip-picker');
     expect(source).toContain('attack-action-button__svg');
     expect(styles).toContain('.modifier-card--mastery .skill-card__status::before');
     expect(styles).toContain('.modifier-card--proficiency .saving-throw-card__status::before');

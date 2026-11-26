@@ -1,5 +1,5 @@
 import './bundle.css';
-import { escapeHtml } from '../../lib/html.js';
+import { escapeHtml } from '../../shared/utils/html.js';
 
 export function bundleEntryLabel(entry) {
   const name = entry.name || String(entry.sourceRef || '').split('|')[0] || 'Oggetto';

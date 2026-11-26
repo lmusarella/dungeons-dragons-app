@@ -1,6 +1,6 @@
 import { getState, updateCache } from '../../../app/state.js';
 import { cacheSnapshot } from '../../../lib/offline/cache.js';
-import { getEquipSlots } from '../../../lib/items.js';
+import { getEquipSlots } from '../inventory/utils.js';
 import { createToast } from '../../../ui/components.js';
 import { getActiveWildShape } from '../../character/statBlocks.js';
 import { weaponForAttackRange } from './attackRanges.js';

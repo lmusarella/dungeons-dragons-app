@@ -1,6 +1,6 @@
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { CATALOG_GROUPS, FIELD_META, RULES_VERSIONS, getCatalog } from './catalogConfig.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 import { renderAsiSummary } from './asiSummary.js';

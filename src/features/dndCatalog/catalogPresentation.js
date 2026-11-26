@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../lib/html.js';
+import { escapeHtml } from '../../shared/utils/html.js';
 import { findFeatureRollTables, mechanicsText, resolveAdditionalSpells } from '../../shared/utils/featureMechanicsResolver.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 

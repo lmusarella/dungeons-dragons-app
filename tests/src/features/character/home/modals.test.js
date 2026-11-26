@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 function readModalSources() {
-  return `${readFileSync('src/features/homeShortcuts/resources/modals.js', 'utf8')}\n${readFileSync('src/features/character/home/modals.js', 'utf8')}`;
+  return [
+    'src/features/homeShortcuts/resources/modals.js',
+    'src/features/homeShortcuts/spells/modals.js',
+    'src/features/character/home/modals.js'
+  ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
 
 function extractNamedExports(source) {
@@ -105,7 +109,7 @@ describe('src/features/character/home/modals.js', () => {
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
-    const spellSource = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const spellSource = readFileSync('src/features/homeShortcuts/spells/modals.js', 'utf8');
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
@@ -255,24 +259,13 @@ describe('src/features/character/home/modals.js', () => {
     expect(source).toContain("child.resource_cost_variable ? 'Costo variabile'");
   });
 
-  it('uses descriptive radio cards to choose how to add a spell', () => {
+  it('removes the obsolete spell source chooser and its styles', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8');
-    const sourceModal = source.slice(
-      source.indexOf('export async function openSpellSourceModal'),
-      source.indexOf('export function openSpellQuickDetailModal')
-    );
-
-    expect(sourceModal).toContain('role="radiogroup"');
-    expect(sourceModal).toContain('type="radio" name="spell_source_mode" value="shared" checked');
-    expect(sourceModal).toContain('type="radio" name="spell_source_mode" value="manual"');
-    expect(sourceModal).toContain('Cerca nella raccolta');
-    expect(sourceModal).toContain('Crea un incantesimo');
-    expect(sourceModal).toContain('Consigliato');
-    expect(sourceModal).not.toContain('buildSelect([');
-    expect(sourceModal).toContain("cardClass: ['modal-card--form', 'modal-card--spell-source']");
-    expect(styles).toContain('.spell-source-picker__option > input:checked + .spell-source-picker__option-card');
-    expect(styles).toContain('.spell-source-picker__recommendation');
+    const styles = readFileSync('src/styles/base.css', 'utf8')
+      + readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    expect(source).not.toContain('openSpellSourceModal');
+    expect(styles).not.toContain('spell-source-picker');
+    expect(styles).not.toContain('modal-card--spell-source');
   });
 
   it('allows catalog editors to update and normalize the spell manual', () => {
@@ -297,10 +290,7 @@ describe('src/features/character/home/modals.js', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
       + readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
-    const preparedModal = source.slice(
-      source.indexOf('export function openPreparedSpellsModal'),
-      source.indexOf('export function openAvatarModal')
-    );
+    const preparedModal = source.slice(source.indexOf('export function openPreparedSpellsModal'));
 
     expect(preparedModal).not.toContain('prepared-spells-modal__intro');
     expect(preparedModal).toContain('prepared-spells-modal__workspace');
@@ -392,7 +382,7 @@ describe('src/features/character/home/modals.js', () => {
     const source = readModalSources();
     const editor = source.slice(
       source.indexOf('export function openSpellDrawer'),
-      source.indexOf('export async function openSpellSourceModal')
+      source.indexOf('export function openSpellQuickDetailModal')
     );
     const migration = readFileSync('db/shared_spells_attack_range_type.sql', 'utf8');
 
@@ -409,7 +399,7 @@ describe('src/features/character/home/modals.js', () => {
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     const editor = source.slice(
       source.indexOf('export function openSpellDrawer'),
-      source.indexOf('export async function openSpellSourceModal')
+      source.indexOf('export function openSpellQuickDetailModal')
     );
 
     expect(editor).toContain("{ label: 'Identità', hint: 'Nome, livello e classi'");

@@ -9,7 +9,7 @@ import {
 
 describe('spell preparation helpers', () => {
   it('keeps always-ready spells out of the preparation catalog and relies on level filters only', () => {
-    const source = readFileSync('src/features/character/home/modals.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/spells/modals.js', 'utf8');
     expect(source).toContain("Number(entry.level) > 0 && entry.prep_state !== 'always'");
     expect(source).not.toContain('data-prepared-status-filter');
   });
@@ -56,7 +56,7 @@ describe('spell preparation helpers', () => {
 
   it('integrates preparation into the spell launch shortcut only for prepared casters', () => {
     const home = readFileSync('src/features/character/home.js', 'utf8');
-    const layout = readFileSync('src/features/character/home/tabletLayout.js', 'utf8');
+    const layout = readFileSync('src/features/homeShortcuts/layout/tabletLayout.js', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 
     expect(home).toContain('canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare)');

@@ -1,6 +1,6 @@
 import { normalizeRow } from '../startingEquipment/startingEquipmentModel.js';
 import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
-import { firstPresent } from '../../lib/objects.js';
+import { firstPresent } from '../../shared/utils/objects.js';
 
 /**
  * Raggruppa i riferimenti originali non (o già) collegati. Il riferimento resta completo (`dagger|xphb`):

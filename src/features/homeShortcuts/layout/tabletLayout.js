@@ -1,11 +1,12 @@
-import { embeddedHomePanelShortcuts } from '../../homeShortcuts/registry.js';
-import { mountInventoryShortcut } from '../../homeShortcuts/inventory/index.js';
-import { mountFamiliarsShortcut } from '../../homeShortcuts/familiars/index.js';
-import { mountJournalShortcut } from '../../homeShortcuts/journal/index.js';
+import { embeddedHomePanelShortcuts } from '../registry.js';
+import { mountInventoryShortcut } from '../inventory/index.js';
+import { mountFamiliarsShortcut } from '../familiars/index.js';
+import { mountJournalShortcut } from '../journal/index.js';
 import { homeFooterShortcuts } from '../../homeFooterShortcuts/registry.js';
-import { polishEquipmentCards } from './itemDetail.js';
-import { installSavingThrowFilters, installSkillRankFilters, mergeSkillRolls } from './skillGroups.js';
-import { installResourceFilters } from '../../homeShortcuts/shared/catalogFilters.js';
+import { polishEquipmentCards } from '../inventory/itemDetail.js';
+import { installSavingThrowFilters } from '../savingThrows/filters.js';
+import { installSkillRankFilters, mergeSkillRolls } from '../skills/filters.js';
+import { installResourceFilters } from '../shared/catalogFilters.js';
 import { buildPlayCards } from './playCards.js';
 import { optimizeCatalog, polishCatalogCards } from './catalogLayout.js';
 import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
@@ -320,3 +321,4 @@ export function restoreSheetPanel(container, context) {
   resource?.click();
   dialog.querySelector('.modal-body').scrollTop = context.scroll;
 }
+

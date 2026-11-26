@@ -8,12 +8,12 @@ import {
 import { itemCategories } from '../homeShortcuts/inventory/constants.js';
 import { getCategoryLabel } from '../homeShortcuts/inventory/utils.js';
 import { openItemModal } from '../homeShortcuts/inventory/modals.js';
-import { openEquipmentItemDetail } from '../character/home/itemDetail.js';
+import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
 import { getState } from '../../app/state.js';
 import { saveCharacterData } from '../character/home/data.js';
-import { openSpellDrawer, openSpellQuickDetailModal } from '../character/home/modals.js';
-import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
+import { openSpellDrawer, openSpellQuickDetailModal } from '../homeShortcuts/spells/modals.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './itemLibraryApi.js';
 import { canManageSharedCatalog } from './catalogPermissions.js';
 import { normalizeSpellSchool, spellSchoolLabels, spellSchoolsEqual } from '../homeShortcuts/spells/schools.js';

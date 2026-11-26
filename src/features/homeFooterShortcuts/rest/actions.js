@@ -3,7 +3,7 @@ import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openConfirmModal, openFormModal } from '../../../ui/components.js';
 import { fetchResources, updateResourcesReset } from '../../character/characterApi.js';
 import { saveCharacterData } from '../../character/home/data.js';
-import { openPreparedSpellsModal } from '../../character/home/modals.js';
+import { openPreparedSpellsModal } from '../../homeShortcuts/spells/modals.js';
 import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';

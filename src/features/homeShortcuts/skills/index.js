@@ -7,3 +7,5 @@ export const skillsShortcut = {
 };
 
 export { buildSkillList, buildSpecialSkillList } from './view.js';
+export { bindSkillsShortcut } from './controller.js';
+export { buildAbilityRollOptions, buildSkillRollOptions, buildSpecialSkillRollOptions } from './model.js';

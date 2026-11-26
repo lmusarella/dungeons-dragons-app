@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { firstPresent } from '../../../src/lib/objects.js';
+import { firstPresent } from '../../../src/shared/utils/objects.js';
 
 describe('firstPresent', () => {
   it('restituisce il primo valore non vuoto preservando zero e false', () => {

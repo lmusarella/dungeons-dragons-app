@@ -1,9 +1,9 @@
 import { navigate } from '../../app/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../ui/components.js';
-import { escapeHtml } from '../../lib/html.js';
+import { escapeHtml } from '../../shared/utils/html.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
-import { openEquipmentItemDetail } from '../character/home/itemDetail.js';
+import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
 import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItemsForAlias, setEntryItem } from './itemAliasesApi.js';
 import { SOURCE_LABELS, STATUS_LABELS, aliasScope, applyAliasOverrides, filterGroups, summarizeOrigins } from './itemAliasesModel.js';
 import './itemAliases.css';

@@ -4,7 +4,7 @@ import { getState, normalizeCharacterId, setActiveCharacter, setState } from '..
 import { createToast, setGlobalLoading } from '../../ui/components.js';
 import { cacheSnapshot } from '../../lib/offline/cache.js';
 import { openCharacterDrawer } from '../character/home/characterDrawer.js';
-import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 
 export async function renderCharacterSelect(container) {
   const state = getState();

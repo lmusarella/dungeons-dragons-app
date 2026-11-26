@@ -2,11 +2,11 @@ import { getSharedItemsByIds, searchSharedItems } from '../../library/itemLibrar
 import { fetchBundleContents } from '../../startingEquipment/bundleApi.js';
 import { bundleEntryLabel } from '../../startingEquipment/bundleView.js';
 import { createToast, openFormModal } from '../../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { getCategoryLabel } from './utils.js';
 import { createItem, createItems } from './inventoryApi.js';
 import { itemCategories } from './constants.js';
-import { openEquipmentItemDetail } from '../../character/home/itemDetail.js';
+import { openEquipmentItemDetail } from './itemDetail.js';
 
 export async function openItemSourceModal({
   title = 'Aggiungi oggetto',

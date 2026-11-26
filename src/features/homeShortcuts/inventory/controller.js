@@ -1,7 +1,7 @@
 import { getContainerView, buildContainerCatalog } from './containerCatalog.js';
 import { buildCompactTransactionList } from './compactTables.js';
 import { buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from './wallet/coinMovements.js';
-import { openEquipmentItemDetail } from '../../character/home/itemDetail.js';
+import { openEquipmentItemDetail } from './itemDetail.js';
 import { openEquipmentPicker } from './equipment/equipmentPicker.js';
 import { openEquipmentMannequin } from './equipment/equipmentMannequin.js';
 import { fetchItems, updateItem, deleteItem } from './inventoryApi.js';
@@ -21,7 +21,7 @@ import { openItemModal } from './modals.js';
 import { addSharedItemsToInventory, openItemSourceModal, openSharedItemPicker } from './catalogPicker.js';
 import { bindMoneyReasonPicker, buildInventoryTree, buildTransactionList, exchangeFields, moneyBundleFields, moneyFields } from './render.js';
 import { getCategoryLabel, getEquipSlots, getWeightUnit, normalizeTransactionAmount } from './utils.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
 
 

@@ -2105,31 +2105,7 @@ body :is(.modal-card--spell-editor,.sheet-inline-detail.modal-card--spell-editor
   min-height: 56px; padding: 9px 11px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface);
 }
 
-/* Source choice and shared collection inherit the fantasy palette instead of the legacy petrol UI. */
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) { width: min(760px,calc(100vw - 28px)); }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__intro {
-  border-color: var(--color-border); background: linear-gradient(120deg,var(--color-surface-alt),var(--color-surface));
-}
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__intro-icon {
-  border-color: var(--gold-350); background: var(--accent); color: var(--paper-100);
-}
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__intro strong,
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option-copy strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option-card {
-  min-height: 136px; border-color: var(--color-border); background: linear-gradient(150deg,var(--color-surface),var(--color-surface-alt));
-}
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option:hover .spell-source-picker__option-card { border-color: var(--umber-300); background: var(--color-surface); }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option > input:checked + .spell-source-picker__option-card {
-  border-color: var(--accent); background: linear-gradient(145deg,var(--color-surface),var(--color-surface-accent)); box-shadow: inset 4px 0 0 var(--wine-700),0 8px 18px rgb(var(--wine-800-rgb) / .12);
-}
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option-icon {
-  border-color: var(--color-border); background: var(--color-surface-alt); color: var(--accent);
-}
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__recommendation { background: var(--color-surface-accent); color: var(--accent); }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__radio { border-color: var(--gold-350); }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option > input:checked + .spell-source-picker__option-card .spell-source-picker__radio { border-color: var(--accent); }
-body :is(.modal-card--spell-source,.sheet-inline-detail.modal-card--spell-source) .spell-source-picker__option > input:checked + .spell-source-picker__option-card .spell-source-picker__radio::after { background: var(--accent); }
-
+/* Shared spell collection. */
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) { width: min(1180px,calc(100vw - 32px)); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__filters {
   border-color: var(--color-border); background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));

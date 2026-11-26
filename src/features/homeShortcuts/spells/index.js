@@ -8,7 +8,8 @@ export const spellsShortcut = {
 
 export { bindSpellShortcut } from './controller.js';
 export { consumeSpellSlot, restoreSpellSlot } from './data.js';
-export { chooseSpellSlotLevel, mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from './model.js';
+export { buildSpellAttackRollOptions, chooseSpellSlotLevel, mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from './model.js';
+export { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
 export { openSharedSpellPicker } from './picker.js';
 export { buildSpellDamageOverlayConfig } from './utils.js';
 export { buildSpellSection } from './view.js';

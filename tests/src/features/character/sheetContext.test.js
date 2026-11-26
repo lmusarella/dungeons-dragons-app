@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { captureSheetPanel, relocateSheetNode, restoreSheetPanel } from '../../../../src/features/character/home/tabletLayout.js';
+import { captureSheetPanel, relocateSheetNode, restoreSheetPanel } from '../../../../src/features/homeShortcuts/layout/tabletLayout.js';
 import { readFileSync } from 'node:fs';
 
 function fixture({ open = true, pending = false, resource = true } = {}) {

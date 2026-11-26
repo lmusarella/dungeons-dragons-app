@@ -1,4 +1,4 @@
-import { getEquipSlots } from '../../lib/items.js';
+import { getEquipSlots } from '../../features/homeShortcuts/inventory/utils.js';
 
 export { getEquipSlots };
 

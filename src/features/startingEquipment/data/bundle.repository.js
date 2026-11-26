@@ -1,5 +1,5 @@
 import { supabase } from '../../../lib/supabase.js';
-import { firstPresent } from '../../../lib/objects.js';
+import { firstPresent } from '../../../shared/utils/objects.js';
 
 const VIEW = 'shared_item_bundle_catalog';
 const cache = new Map();

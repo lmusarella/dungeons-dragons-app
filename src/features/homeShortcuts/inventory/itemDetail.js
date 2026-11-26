@@ -1,14 +1,14 @@
 import { openFormModal } from '../../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
-import { getEquipSlots, getBodyPartLabels, getCategoryLabel } from '../../homeShortcuts/inventory/utils.js';
-import { mountEquipmentMannequin } from '../../homeShortcuts/inventory/equipment/equipmentMannequin.js';
-import { getWeaponDamageModes } from '../../homeShortcuts/attacks/utils.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
+import { getEquipSlots, getBodyPartLabels, getCategoryLabel } from './utils.js';
+import { mountEquipmentMannequin } from './equipment/equipmentMannequin.js';
+import { getWeaponDamageModes } from '../attacks/utils.js';
 import { attachUnifiedDetailActions } from '../../../shared/modal/detailManagement.js';
-import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from '../../homeShortcuts/inventory/constants.js';
-import { normalizeWeaponProperties, weaponPropertyOptions } from '../../homeShortcuts/inventory/weaponProperties.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
-import { calcItemWeight } from '../../../lib/calc.js';
-import { formatWeight } from '../../../lib/format.js';
+import { ammunitionTypeLabels, armorTypes, damageTypeLabels } from './constants.js';
+import { normalizeWeaponProperties, weaponPropertyOptions } from './weaponProperties.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from './weaponProperties.js';
+import { calcItemWeight } from './weight.js';
+import { formatWeight } from './format.js';
 import { fetchBundleContents } from '../../startingEquipment/bundleApi.js';
 import { bindBundleItems, renderBundleSection } from '../../startingEquipment/bundleView.js';
 import { getSharedItemsByIds } from '../../library/itemLibraryApi.js';
@@ -310,3 +310,4 @@ export function polishEquipmentCards(node) {
     });
   }
 }
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getArmorDetailDisplay } from '../../../../../src/features/character/home/itemDetail.js';
+import { getArmorDetailDisplay } from '../../../../../src/features/homeShortcuts/inventory/itemDetail.js';
 
 describe('getArmorDetailDisplay', () => {
   it('describes light armor with the full Dexterity modifier', () => {

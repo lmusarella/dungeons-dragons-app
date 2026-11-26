@@ -6,18 +6,13 @@ import { handleDiceShortcut } from './dice/actions.js';
 import { handleLootShortcut } from './loot/actions.js';
 import { handleRestShortcut } from './rest/actions.js';
 import { handleWalletShortcut } from './wallet/actions.js';
-import { buildAttackRollOptions } from '../homeShortcuts/attacks/controller.js';
 import {
-  buildSkillRollOptions,
-  buildSpecialSkillRollOptions,
-  buildSpellAttackRollOptions,
   handleConditionsAction,
   handleHpAction,
   handleResistancesAction,
   handleRollAdjustmentsAction,
   renderHome
 } from '../character/home.js';
-import { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
 
 let fabHandlersBound = false;
 let lastHomeContainer = null;
@@ -73,7 +68,12 @@ function bindFabHandlers() {
       return;
     }
     if (diceButton) {
-      openHomeDiceShortcut(diceButton.dataset.openDice);
+      const context = getHomeContext();
+      handleDiceShortcut(diceButton.dataset.openDice, {
+        ...context,
+        items: getState().cache.items || [],
+        openRoller: openDiceRollerModal
+      });
       return;
     }
     if (lootButton) {
@@ -113,21 +113,6 @@ export function getHomeContext() {
     companions,
     canEditCharacter: Boolean(user) && !offline
   };
-}
-
-export function openHomeDiceShortcut(type) {
-  const context = getHomeContext();
-  handleDiceShortcut(type, {
-    ...context,
-    items: getState().cache.items || [],
-    buildSavingThrows: buildSavingThrowRollOptions,
-    buildSkills: buildSkillRollOptions,
-    buildSpecialSkills: buildSpecialSkillRollOptions,
-    buildAttacks: buildAttackRollOptions,
-    buildSpellAttacks: buildSpellAttackRollOptions,
-    onConsumeInspiration: getConsumeInspirationHandler(context.activeCharacter, context.canEditCharacter),
-    openRoller: openDiceRollerModal
-  });
 }
 
 export function getConsumeInspirationHandler(character, canEditCharacter) {

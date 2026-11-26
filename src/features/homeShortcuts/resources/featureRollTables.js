@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 import { getRollTableEntry } from '../../../shared/utils/featureMechanicsResolver.js';
 
 const rangeLabel = (entry) => entry.minRoll === entry.maxRoll ? String(entry.minRoll) : `${entry.minRoll}–${entry.maxRoll}`;
@@ -47,3 +47,4 @@ export function installFeatureRollTables(root, features, openRoll) {
   root.querySelectorAll('[data-roll-feature-reaction]').forEach((button) => button.addEventListener('click', () => void rollTable(button.dataset.rollFeatureReaction, true)));
   root.querySelectorAll('[data-roll-feature-formula]').forEach((button) => button.addEventListener('click', () => void openRoll({ title: button.dataset.featureName, notation: button.dataset.rollFeatureFormula })));
 }
+

@@ -1,5 +1,5 @@
 import { openFormModal } from '../../../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { getEquipSlots, getCategoryLabel } from '../utils.js';
 import { openEquipmentMannequin } from './equipmentMannequin.js';
 

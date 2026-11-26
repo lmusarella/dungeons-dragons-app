@@ -4,3 +4,4 @@ export function firstPresent(source, ...keys) {
     .map((key) => source?.[key])
     .find((value) => value !== undefined && value !== null && value !== '');
 }
+

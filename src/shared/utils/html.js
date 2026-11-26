@@ -63,3 +63,4 @@ export function sanitizeExternalUrl(value) {
     return '';
   }
 }
+

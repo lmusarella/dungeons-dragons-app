@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { applyMoneyDelta } from '../src/lib/calc.js';
+import { applyMoneyDelta } from '../src/features/homeShortcuts/inventory/wallet/coinMovements.js';
 
 describe('applyMoneyDelta', () => {
   it('applies deltas to wallet', () => {

@@ -1,8 +1,8 @@
 import { openFormModal } from '../../../../ui/components.js';
 import { bodyPartLabels } from '../constants.js';
 import { getCategoryLabel, getCompatibleEquipSlots } from '../utils.js';
-import { ensureLegacyThree } from '../../../../lib/legacyThree.js';
-import { getEquipSlots } from '../../../../lib/items.js';
+import { ensureLegacyThree } from './legacyThree.js';
+import { getEquipSlots } from '../utils.js';
 
 const node = (shape, size, position, rotation = null, color = null) => ({
   shape,

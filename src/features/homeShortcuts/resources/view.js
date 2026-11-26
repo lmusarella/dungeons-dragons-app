@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 import { damageTypeList } from '../../../shared/constants/character.js';
 import { getResourceCastTimeClass, getResourceCastTimeRank, normalizeCastTimeLabel } from '../shared/actionTime.js';
 

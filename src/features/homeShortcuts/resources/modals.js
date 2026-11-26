@@ -17,7 +17,7 @@ import {
   hasUsableDetailImage,
   validateModalWizardStep
 } from '../../../shared/modal/modalForm.js';
-import { escapeHtml, renderSimpleMarkup } from '../../../lib/html.js';
+import { escapeHtml, renderSimpleMarkup } from '../../../shared/utils/html.js';
 import { buildResourceFacts } from './resourceFacts.js';
 
 function attachDetailManagementActions(modal, formEl, { onEdit, onDelete } = {}) {

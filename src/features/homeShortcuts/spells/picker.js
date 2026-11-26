@@ -1,9 +1,9 @@
 import { openFormModal } from '../../../ui/components.js';
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 import { fetchSharedSpellSources, searchSharedSpells } from '../../character/spellbookApi.js';
 import { normalizeSpellSchool } from './schools.js';
 import { expandSpellSourceSelection, groupSpellSources } from './sources.js';
-import { openSpellQuickDetailModal } from '../../character/home/modals.js';
+import { openSpellQuickDetailModal } from './modals.js';
 export async function openSharedSpellPicker(present = openFormModal, { defaultRulesVersion = '2014', canPrepare = true, onCreateSpell = null } = {}) {
   const SCHOOLS = ['', 'Abiurazione', 'Ammaliamento', 'Divinazione', 'Evocazione', 'Illusione', 'Invocazione', 'Necromanzia', 'Trasmutazione'];
   const CASTER_CLASSES = ['mago', 'warlock', 'stregone', 'chierico', 'druido', 'ranger', 'artefice', 'paladino', 'bardo'];

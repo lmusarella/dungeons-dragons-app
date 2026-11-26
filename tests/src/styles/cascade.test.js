@@ -22,7 +22,7 @@ describe('stylesheet cascade', () => {
       'src/styles/theme.css',
       'src/features/dice-roller/styles.css',
       'src/styles/shellExperience.css',
-      'src/features/character/home/tabletLayout.css',
+      'src/features/homeShortcuts/layout/tabletLayout.css',
       'src/features/character/home/fantasyTheme.css',
       'src/features/character/home/characterSheetPolish.css',
     ]);

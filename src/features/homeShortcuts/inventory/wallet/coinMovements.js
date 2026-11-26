@@ -1,5 +1,9 @@
 export const COIN_KEYS = ['pp', 'gp', 'sp', 'cp'];
 const VALUES = { cp: 1, sp: 10, gp: 100, pp: 1000 };
+const toFiniteNumber = (value) => {
+  const numberValue = Number(value);
+  return Number.isFinite(numberValue) ? numberValue : 0;
+};
 export function buildCoinMovement(wallet, coin, quantity, direction) {
   const amount = Number(quantity);
   if (!COIN_KEYS.includes(coin) || !['pay', 'receive'].includes(direction) || !Number.isSafeInteger(amount) || amount <= 0) throw new Error('Inserisci una quantità intera maggiore di zero.');
@@ -32,3 +36,10 @@ export function buildCoinExchange(wallet, source, target, quantity) {
   return { amount, targetAmount, delta: Object.fromEntries(COIN_KEYS.map(key => [key, key === source ? -amount : key === target ? targetAmount : 0])) };
 }
 
+export function applyMoneyDelta(wallet = {}, delta = {}) {
+  const next = { ...wallet };
+  Object.keys(delta).forEach((coin) => {
+    next[coin] = toFiniteNumber(next[coin]) + toFiniteNumber(delta[coin]);
+  });
+  return next;
+}

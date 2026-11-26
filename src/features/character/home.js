@@ -1,16 +1,13 @@
-import { openEquipmentItemDetail } from './home/itemDetail.js';
 import { openQuickRollEditor } from '../homeShortcuts/shared/quickRollEditor.js';
-import { bindAttackShortcut } from '../homeShortcuts/attacks/controller.js';
+import { bindHomeShortcuts } from '../homeShortcuts/controller.js';
 import { fetchCharacters, fetchResources } from './characterApi.js';
-import { fetchItems, updateItem } from '../homeShortcuts/inventory/inventoryApi.js';
+import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../app/state.js';
-import { buildSelect, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../ui/components.js';
+import { buildSelect, createToast, openFormModal, setGlobalLoading } from '../../ui/components.js';
 import { cacheSnapshot } from '../../lib/offline/cache.js';
 import { hasCatalogSelection } from '../homeShortcuts/resources/catalogResourceSync.js';
 import { openCharacterDrawer } from './home/characterDrawer.js';
-import { presentSheetDetail } from '../../shared/modal/sheetDetail.js';
-import { openGeneralModifierEditor } from './home/generalModifiers.js';
-import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from './home/tabletLayout.js';
+import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from '../homeShortcuts/layout/tabletLayout.js';
 import { handleHitDiceShortcut } from '../homeFooterShortcuts/rest/actions.js';
 import {
   bindGlobalFabHandlers,
@@ -31,28 +28,19 @@ import { buildSpellSection } from '../homeShortcuts/spells/index.js';
 import { buildResourceSections } from '../homeShortcuts/resources/index.js';
 import { buildSavingThrowSection } from '../homeShortcuts/savingThrows/index.js';
 import { buildSkillList, buildSpecialSkillList } from '../homeShortcuts/skills/index.js';
-import { openItemModal } from '../homeShortcuts/inventory/modals.js';
-import { getWeightUnit } from '../homeShortcuts/inventory/utils.js';
 import { fetchCompanions } from '../homeShortcuts/familiars/api.js';
 import { fetchCharacterSpells } from './spellbookApi.js';
 import { dedupeCharacterSpells } from '../homeShortcuts/spells/preparation.js';
 import { getActiveWildShape } from './statBlocks.js';
 import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './home/flows/wildShapeFlow.js';
 import { mapCharacterSpellRowToSpell } from '../homeShortcuts/spells/model.js';
-import { bindSpellShortcut } from '../homeShortcuts/spells/controller.js';
 import { openSharedSpellPicker } from '../homeShortcuts/spells/picker.js';
-import { bindResourcesShortcut } from '../homeShortcuts/resources/controller.js';
-import { bindSavingThrowsShortcut } from '../homeShortcuts/savingThrows/controller.js';
 import { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
 export { openSharedSpellPicker } from '../homeShortcuts/spells/picker.js';
 export { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
 import {
   getAttackRollAdjustmentEntries,
-  getAutomaticAttackRollEffects,
   getAutomaticRollEffects,
-  getAutomaticSkillRollEffects,
-  getAutomaticSpecialSkillRollEffects,
-  getManualRollAdjustment,
   resolveRollModeEffects,
   rollAdjustmentSourceOptions
 } from './home/flows/rollRules.js';
@@ -64,16 +52,14 @@ import {
 } from './home/modals.js';
 import { saveCharacterData } from './home/data.js';
 import { buildHpActionFields } from './home/hpModal.js';
-import { abilityShortLabel, damageTypeList, savingThrowList, skillList } from '../../shared/constants/character.js';
+import { damageTypeList, savingThrowList, skillList } from '../../shared/constants/character.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
 import { resolveCharacterFeatureMechanics } from '../../shared/utils/featureMechanicsResolver.js';
 import { buildFeatureRollTables } from '../homeShortcuts/resources/view.js';
 import {
-  calculateSkillModifier,
   formatSigned,
   getAbilityModifier,
   getHitDiceSides,
-  isInitiativeSpecialSkill,
   normalizeNumber,
   rollDie
 } from '../../shared/utils/character.js';
@@ -293,41 +279,21 @@ export async function renderHome(container) {
     onConfigureAttack: container.querySelector('[data-edit-character]') ? () => attackShortcut?.configure() : null,
     onOpenAttack: (index) => attackShortcut?.openCustomAttack(index)
   });
-  attackShortcut = bindAttackShortcut({
+  attackShortcut = bindHomeShortcuts({
     container,
     character: activeCharacter,
     sheetCharacter,
     items,
     companions,
+    resources,
+    featureMechanics,
     canEditCharacter,
+    canManageResources,
     openRoller: openDiceRollerModal,
-    onRefresh: () => renderHome(container)
-  });
-  bindSpellShortcut({
-    container,
-    character: activeCharacter,
-    canEditCharacter,
-    openPicker: openSharedSpellPicker,
+    openSpellPicker: openSharedSpellPicker,
     onRefresh: () => renderHome(container)
   });
   bindGlobalFabHandlers();
-
-  container.querySelectorAll('[data-edit-general-modifier]')
-    .forEach((button) => button.addEventListener('click', async (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      if (!activeCharacter || !canEditCharacter) return;
-      const dialog = button.closest('dialog.sheet-detail');
-      const present = dialog?.open
-        ? (options) => presentSheetDetail(dialog, options)
-        : openFormModal;
-      await openGeneralModifierEditor(
-        activeCharacter,
-        button.dataset.editGeneralModifier,
-        () => renderHome(container),
-        { present }
-      );
-    }));
 
   const createButton = container.querySelector('[data-create-character]');
   if (createButton) {
@@ -430,85 +396,6 @@ export async function renderHome(container) {
       });
     }));
 
-  bindSavingThrowsShortcut({
-    container,
-    character: activeCharacter,
-    canEditCharacter,
-    openRoller: openDiceRollerModal,
-    onRefresh: () => renderHome(container)
-  });
-
-  container.querySelectorAll('[data-skill-card]')
-    .forEach((card) => card.addEventListener('click', () => {
-      if (!activeCharacter) return;
-      const skillKey = card.dataset.skillCard;
-      if (!skillKey) return;
-      const options = buildSkillRollOptions(activeCharacter, items || []);
-      const selected = options.find((entry) => entry.value === skillKey);
-      if (!selected) return;
-      openDiceRollerModal({
-        title: `Tiro abilità • ${selected.shortLabel || selected.label}`,
-        mode: 'd20',
-        rollType: 'TA',
-        selection: {
-          label: 'Abilità',
-          options,
-          value: selected.value
-        },
-        allowInspiration: Boolean(activeCharacter?.data?.inspiration) && canEditCharacter,
-        weakPoints: Number(activeCharacter?.data?.hp?.weak_points) || 0,
-        characterId: activeCharacter.id
-      });
-    }));
-  container.querySelectorAll('[data-ability-card]')
-    .forEach((card) => card.addEventListener('click', () => {
-      if (!activeCharacter) return;
-      const abilityKey = card.dataset.abilityCard;
-      const options = buildAbilityRollOptions(sheetCharacter || activeCharacter, items || []);
-      const selected = options.find((entry) => entry.value === abilityKey);
-      if (!selected) return;
-      openDiceRollerModal({
-        title: `Prova di caratteristica • ${selected.shortLabel}`,
-        mode: 'd20',
-        rollType: 'TA',
-        selection: { label: 'Caratteristica', options, value: selected.value },
-        allowInspiration: Boolean(activeCharacter?.data?.inspiration) && canEditCharacter,
-        weakPoints: Number(activeCharacter?.data?.hp?.weak_points) || 0,
-        characterId: activeCharacter.id
-      });
-    }));
-  container.querySelectorAll('[data-special-skill-card]')
-    .forEach((card) => card.addEventListener('click', () => {
-      if (!activeCharacter) return;
-      const specialKey = card.dataset.specialSkillCard;
-      if (!specialKey) return;
-      const options = buildSpecialSkillRollOptions(activeCharacter, items || []);
-      const selected = options.find((entry) => entry.value === specialKey);
-      if (!selected) return;
-      openDiceRollerModal({
-        title: `Tiro abilità speciale • ${selected.shortLabel || selected.label}`,
-        mode: 'd20',
-        rollType: 'TA',
-        selection: {
-          label: 'Abilità speciale',
-          options,
-          value: selected.value
-        },
-        allowInspiration: Boolean(activeCharacter?.data?.inspiration) && canEditCharacter,
-        weakPoints: Number(activeCharacter?.data?.hp?.weak_points) || 0,
-        characterId: activeCharacter.id
-      });
-    }));
-
-  bindResourcesShortcut({
-    container,
-    character: activeCharacter,
-    resources,
-    canManageResources,
-    featureMechanics,
-    onRefresh: () => renderHome(container)
-  });
-
   container.querySelectorAll('[data-hp-action]')
     .forEach((button) => button.addEventListener('click', async () => {
       await handleHpAction(button.dataset.hpAction, container);
@@ -565,77 +452,6 @@ export async function renderHome(container) {
     });
   }
 
-  const openItemDetails = async (item, { attackDetail = false } = {}) => {
-    let modeChanged = false;
-    const formData = await openEquipmentItemDetail(item, {
-      items,
-      weightUnit: getWeightUnit(activeCharacter),
-      onEdit: canEditCharacter
-        ? () => openItemModal(activeCharacter, item, items, () => renderHome(container))
-        : null,
-      removeLabel: 'Disequipaggia',
-      onRemove: canEditCharacter && attackDetail
-        ? async () => {
-          const confirmed = await openConfirmModal({
-            title: 'Disequipaggia arma',
-            message: `${item.name || 'Questa arma'} resterà nell’inventario, ma non comparirà più tra gli attacchi.`,
-            confirmLabel: 'Disequipaggia',
-            cancelLabel: 'Annulla',
-            danger: true
-          });
-          if (!confirmed) return false;
-          try {
-            await updateItem(item.id, { equip_slot: null, equip_slots: [] });
-            createToast('Arma disequipaggiata');
-            await renderHome(container);
-            return true;
-          } catch (error) {
-            createToast('Errore durante il disequipaggiamento', 'error');
-            return false;
-          }
-        }
-        : null,
-      onModeChange: canEditCharacter && attackDetail
-        ? async (modeId) => {
-          try {
-            const saved = await updateItem(item.id, { selected_damage_mode: modeId });
-            const nextItems = (getState().cache.items || items || []).map(entry => String(entry.id) === String(item.id)
-              ? { ...entry, ...(saved || {}), selected_damage_mode: modeId }
-              : entry);
-            updateCache('items', nextItems);
-            await cacheSnapshot({ items: nextItems });
-            modeChanged = true;
-            createToast('Impugnatura aggiornata');
-            return saved || { selected_damage_mode: modeId };
-          } catch (error) {
-            createToast('Errore cambio impugnatura', 'error');
-            return null;
-          }
-        }
-        : null
-    });
-    if (modeChanged && !formData?.get?.('item_detail_action')) await renderHome(container);
-  };
-
-  container.querySelectorAll('[data-item-image]')
-    .forEach((image) => {
-      image.setAttribute('draggable', 'false');
-      image.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const item = items?.find((entry) => String(entry.id) === image.dataset.itemImage);
-        if (item) openItemDetails(item);
-      });
-    });
-  container.querySelectorAll('[data-item-preview]')
-    .forEach((button) => {
-      button.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const item = items?.find((entry) => String(entry.id) === button.dataset.itemPreview);
-        if (item) openItemDetails(item, { attackDetail: Boolean(button.closest('.play-card--attack')) });
-      });
-    });
   restoreHomeScrollState(container, scrollState);
   restoreSheetPanel(container, panelContext);
   } finally {
@@ -835,117 +651,6 @@ export async function handleResistancesAction(container) {
     if (container) renderHome(container);
   });
 }
-
-export function buildSkillRollOptions(character, items = []) {
-  const data = character.data || {};
-  const abilities = data.abilities || {};
-  const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
-  const skillStates = data.skills || {};
-  const skillMasteryStates = data.skill_mastery || {};
-  const generalBonus = Number(data.skill_check_bonus) || 0;
-  return skillList.map((skill) => {
-    const proficient = Boolean(skillStates[skill.key]);
-    const mastery = Boolean(skillMasteryStates[skill.key]);
-    const baseTotal = calculateSkillModifier(abilities[skill.ability], proficiencyBonus, proficient ? (mastery ? 2 : 1) : 0);
-    const total = baseTotal === null ? null : baseTotal + generalBonus;
-    const modifierValue = total ?? 0;
-    const rollEffects = getAutomaticSkillRollEffects(character, items, skill);
-    rollEffects.push(getManualRollAdjustment(character, 'skills', skill.key, skill.label));
-    const rollMode = resolveRollModeEffects(rollEffects);
-    return {
-      value: skill.key,
-      label: `${skill.label} (${formatSigned(total)})`,
-      shortLabel: skill.label,
-      modifier: modifierValue,
-      rollMode: rollMode.rollMode,
-      rollModeReason: rollMode.rollModeReason
-    };
-  });
-}
-
-function buildAbilityRollOptions(character, items = []) {
-  const data = character.data || {};
-  const abilities = data.abilities || {};
-  const generalBonus = Number(data.skill_check_bonus) || 0;
-  return savingThrowList.map((ability) => {
-    const modifier = getAbilityModifier(abilities[ability.key]) ?? 0;
-    const total = modifier + generalBonus;
-    const effects = getAutomaticSpecialSkillRollEffects(character, items, ability.key, {
-      id: `ability_${ability.key}`,
-      name: ability.label,
-      ability: ability.key
-    });
-    const rollMode = resolveRollModeEffects(effects);
-    return {
-      value: ability.key,
-      label: `${ability.label} (${formatSigned(total)})`,
-      shortLabel: ability.label,
-      modifier: total,
-      rollMode: rollMode.rollMode,
-      rollModeReason: rollMode.rollModeReason
-    };
-  });
-}
-
-export function buildSpecialSkillRollOptions(character, items = []) {
-  const data = character.data || {};
-  const abilities = data.abilities || {};
-  const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
-  const generalBonus = Number(data.skill_check_bonus) || 0;
-  const configuredSpecialSkills = Array.isArray(data.special_skill_rolls) ? data.special_skill_rolls : [];
-  const hasInitiative = configuredSpecialSkills.some(isInitiativeSpecialSkill);
-  const specialSkills = hasInitiative
-    ? configuredSpecialSkills
-    : [{ id: 'default_initiative', name: 'Iniziativa', ability: 'dex', proficient: false, mastery: false, bonus: 0 }, ...configuredSpecialSkills];
-
-  return specialSkills.map((skill, index) => {
-    const abilityKey = abilityShortLabel[skill.ability] ? skill.ability : 'str';
-    const proficient = Boolean(skill.proficient);
-    const mastery = Boolean(skill.mastery) && proficient;
-    const baseTotal = calculateSkillModifier(abilities[abilityKey], proficiencyBonus, proficient ? (mastery ? 2 : 1) : 0);
-    const extraBonus = Number(skill.bonus) || 0;
-    const total = (baseTotal ?? 0) + extraBonus + generalBonus;
-    const name = skill.name?.trim() || `Tiro speciale ${index + 1}`;
-    const rollEffects = getAutomaticSpecialSkillRollEffects(character, items, abilityKey, skill);
-    const rollMode = resolveRollModeEffects(rollEffects);
-    return {
-      value: String(skill.id ?? index),
-      label: `${name} (${formatSigned(total)})`,
-      shortLabel: name,
-      modifier: total,
-      rollMode: rollMode.rollMode,
-      rollModeReason: rollMode.rollModeReason
-    };
-  });
-}
-
-
-export function buildSpellAttackRollOptions(character) {
-  const data = character.data || {};
-  const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
-  const spellcasting = data.spellcasting || {};
-  const spellAbilityKey = spellcasting.ability;
-  const spellAbilityScore = spellAbilityKey ? data.abilities?.[spellAbilityKey] : null;
-  const spellAbilityMod = getAbilityModifier(spellAbilityScore);
-  if (!spellAbilityKey || spellAbilityMod === null || proficiencyBonus === null) {
-    return [];
-  }
-  const attackBonus = spellAbilityMod + proficiencyBonus;
-  const value = 'spell-attack';
-  const rollMode = resolveRollModeEffects([
-    ...getAutomaticAttackRollEffects(character),
-    getManualRollAdjustment(character, 'attack_rolls', value, 'Incantesimi')
-  ]);
-  return [{
-    value,
-    label: `Incantesimi (${formatSigned(attackBonus)})`,
-    shortLabel: 'Incantesimi',
-    modifier: attackBonus,
-    rollMode: rollMode.rollMode,
-    rollModeReason: rollMode.rollModeReason
-  }];
-}
-
 
 export async function handleHpAction(action, container) {
   const { activeCharacter, companions, canEditCharacter } = getHomeContext();

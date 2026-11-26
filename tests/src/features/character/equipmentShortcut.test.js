@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getItemCostDisplay } from '../../../../src/features/character/home/itemDetail.js';
+import { getItemCostDisplay } from '../../../../src/features/homeShortcuts/inventory/itemDetail.js';
 import { readFileSync } from 'node:fs';
 
 describe('inventory equipment management', () => {
@@ -22,7 +22,7 @@ describe('inventory equipment management', () => {
   });
 
   it('uses the shared, non-nested management menu in item details', () => {
-    const detail = readFileSync('src/features/character/home/itemDetail.js', 'utf8');
+    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
     const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
     expect(detail).toContain('attachUnifiedDetailActions(modal, formEl');
     expect(detail).toContain("actionName: 'item_detail_action'");
@@ -38,7 +38,7 @@ describe('inventory equipment management', () => {
   });
 
   it('keeps catalog-only facts and 2024 weapon mastery in the shared detail', () => {
-    const detail = readFileSync('src/features/character/home/itemDetail.js', 'utf8');
+    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
     const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
     expect(detail).toContain('catalogMode ? null');
     expect(detail).toContain('slots.length && !catalogMode');

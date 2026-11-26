@@ -21,7 +21,7 @@ import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import {
   appendSpeechTranscript,
   createSpeechRecognitionController
-} from '../../../lib/speechRecognition.js';
+} from './speechRecognition.js';
 import {
   buildInput,
   buildTextarea,
@@ -31,7 +31,7 @@ import {
   setGlobalLoading
 } from '../../../ui/components.js';
 import { attachUnifiedDetailActions } from '../../../shared/modal/detailManagement.js';
-import { escapeHtml, renderSimpleMarkup } from '../../../lib/html.js';
+import { escapeHtml, renderSimpleMarkup } from '../../../shared/utils/html.js';
 
 export async function renderJournal(container) {
   const state = getState();

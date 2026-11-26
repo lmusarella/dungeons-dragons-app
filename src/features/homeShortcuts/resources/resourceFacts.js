@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 export function buildResourceFacts(resource, { parent = null } = {}) {
   const recovery = { short_rest: 'Riposo breve', long_rest: 'Riposo lungo', daily: 'Ogni giorno', none: 'Nessun consumo' };
   const max = Math.max(0, Number(resource.max_uses) || 0);

@@ -1,4 +1,4 @@
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { abilityShortLabel, damageTypeList } from '../../../shared/constants/character.js';
 import { formatSigned, getAbilityModifier, getEquipSlots, getUnarmedAttackAbility, normalizeNumber } from '../../../shared/utils/character.js';
 import { getActiveWildShape } from '../../character/statBlocks.js';

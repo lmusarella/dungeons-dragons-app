@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 import { abilityShortLabel, damageTypeList } from '../../../shared/constants/character.js';
 import { formatSigned, getAbilityModifier, normalizeNumber, sortSpellsByLevel } from '../../../shared/utils/character.js';
 import { DAMAGE_ACTION_ICON } from '../shared/actionIcons.js';

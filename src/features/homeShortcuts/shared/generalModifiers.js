@@ -1,5 +1,6 @@
 import { attachNumberSteppers, buildInput, openFormModal } from '../../../ui/components.js';
-import { saveCharacterData } from './data.js';
+import { saveCharacterData } from '../../character/home/data.js';
+import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 
 const modifierConfigurations = {
   skills: {
@@ -59,3 +60,29 @@ export async function openGeneralModifierEditor(character, kind, onRender, { pre
   });
   await saveCharacterData(character, nextData, configuration.successMessage, onRender);
 }
+
+export function bindGeneralModifierEditors({
+  container,
+  character,
+  canEditCharacter,
+  onRefresh
+}) {
+  container?.querySelectorAll('[data-edit-general-modifier]').forEach((button) => {
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!character || !canEditCharacter) return;
+      const dialog = button.closest('dialog.sheet-detail');
+      const present = dialog?.open
+        ? (options) => presentSheetDetail(dialog, options)
+        : openFormModal;
+      await openGeneralModifierEditor(
+        character,
+        button.dataset.editGeneralModifier,
+        onRefresh,
+        { present }
+      );
+    });
+  });
+}
+

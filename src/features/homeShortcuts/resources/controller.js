@@ -1,6 +1,6 @@
 import { deleteResource, updateResource } from '../../character/characterApi.js';
 import { getFeatureDiceAdapter } from '../../../shared/utils/featureMechanicsResolver.js';
-import { installFeatureRollTables } from '../../character/home/featureRollTables.js';
+import { installFeatureRollTables } from './featureRollTables.js';
 import {
   openResourceDetail,
   openResourcePoolConsumeModal,

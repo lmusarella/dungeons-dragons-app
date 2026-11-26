@@ -17,3 +17,4 @@ export function formatWallet(wallet) {
     .map((coin) => formatCoin(wallet[coin], coin))
     .join(' · ');
 }
+

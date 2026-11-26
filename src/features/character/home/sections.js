@@ -1,4 +1,4 @@
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import {
   conditionList,
   damageTypeList,

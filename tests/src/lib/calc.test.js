@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { calcCarriedItemWeight, calcCarriedWeight, calcItemWeight, calcSelectionCarriedWeight, calcSelectionWeight, calcTotalWeight } from '../../../src/lib/calc.js';
+import { calcCarriedItemWeight, calcCarriedWeight, calcItemWeight, calcSelectionCarriedWeight, calcSelectionWeight, calcTotalWeight } from '../../../src/features/homeShortcuts/inventory/weight.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,9 +12,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/lib/calc.js', () => {
+describe('inventory weight utilities', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/lib/calc.js', 'utf8');
+    const source = readFileSync('src/features/homeShortcuts/inventory/weight.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

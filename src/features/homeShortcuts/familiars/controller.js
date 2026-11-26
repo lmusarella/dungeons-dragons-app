@@ -5,7 +5,7 @@ import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
 import { formatSigned, getAbilityModifier } from '../../../shared/utils/character.js';
 import { buildHpActionFields } from '../../character/home/hpModal.js';
 import { openAvatarModal } from '../../character/home/modals.js';
-import { escapeHtml } from '../../../lib/html.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
 import { ABILITY_KEYS } from '../../characterBuilder/speciesAsiConfig.js';
 
 const ABILITY_LABELS = { str: 'FOR', dex: 'DES', con: 'COS', wis: 'SAG', int: 'INT', cha: 'CAR' };

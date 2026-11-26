@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { formatWeight, formatCoin, formatWallet } from '../../../src/lib/format.js';
+import { formatWeight, formatCoin, formatWallet } from '../../../src/features/homeShortcuts/inventory/format.js';
 
-describe('src/lib/format.js', () => {
+describe('inventory format utilities', () => {
   it('formatWeight handles valid and invalid values', () => {
     expect(formatWeight(10)).toBe('10 lb');
     expect(formatWeight(2.5, 'kg')).toBe('2.50 kg');

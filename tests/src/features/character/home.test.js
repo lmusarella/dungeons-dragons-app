@@ -240,17 +240,21 @@ describe('src/features/character/home.js', () => {
   it('binds attack rolls after tablet play cards create their action buttons', () => {
     const source = readFileSync('src/features/character/home.js', 'utf8');
     expect(source.indexOf('mountTabletLayout(container, {'))
-      .toBeLessThan(source.indexOf('attackShortcut = bindAttackShortcut({'));
+      .toBeLessThan(source.indexOf('attackShortcut = bindHomeShortcuts({'));
   });
 
   it('routes footer game actions directly and uses aligned compact dialogs', () => {
     const source = readFileSync('src/features/character/home.js', 'utf8');
     const fab = readFileSync('src/features/homeFooterShortcuts/footerActions.js', 'utf8');
+    const diceActions = readFileSync('src/features/homeFooterShortcuts/dice/actions.js', 'utf8');
     const catalogPicker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
     const walletActions = readFileSync('src/features/homeFooterShortcuts/wallet/actions.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(fab).toContain("event.target.closest('[data-game-action]')");
     expect(fab).not.toContain("event.target.closest('[data-actions-fab]')");
+    expect(fab).not.toContain('openHomeDiceShortcut');
+    expect(fab).not.toContain('buildSkillRollOptions');
+    expect(diceActions).toContain('const configFactories = {');
     const quickActionUses = (source.match(/modal-card--quick-action/g)?.length || 0)
       + (catalogPicker.match(/modal-card--quick-action/g)?.length || 0)
       + (walletActions.match(/modal-card--quick-action/g)?.length || 0);
@@ -276,12 +280,15 @@ describe('src/features/character/home.js', () => {
 
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {
     const source = readFileSync('src/features/character/home.js', 'utf8');
+    const shortcutController = readFileSync('src/features/homeShortcuts/controller.js', 'utf8');
+    const skills = readFileSync('src/features/homeShortcuts/skills/model.js', 'utf8');
     const savingThrows = readFileSync('src/features/homeShortcuts/savingThrows/model.js', 'utf8');
-    const editor = readFileSync('src/features/character/home/generalModifiers.js', 'utf8');
-    expect(source).toContain("container.querySelectorAll('[data-edit-general-modifier]')");
-    expect(source).toContain('presentSheetDetail(dialog, options)');
-    expect(source).toContain('button.dataset.editGeneralModifier');
-    expect(source).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
+    const editor = readFileSync('src/features/homeShortcuts/shared/generalModifiers.js', 'utf8');
+    expect(source).not.toContain("container.querySelectorAll('[data-edit-general-modifier]')");
+    expect(shortcutController).toContain('bindGeneralModifierEditors({');
+    expect(editor).toContain('presentSheetDetail(dialog, options)');
+    expect(editor).toContain('button.dataset.editGeneralModifier');
+    expect(skills).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
     expect(savingThrows).toContain('const generalBonus = Number(data.saving_throw_bonus) || 0');
     expect(editor).toContain("key: 'damage_bonus_melee'");
     expect(editor).toContain("key: 'damage_bonus_ranged'");

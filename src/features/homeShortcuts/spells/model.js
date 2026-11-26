@@ -1,6 +1,16 @@
 import { createToast, openFormModal } from '../../../ui/components.js';
 import { normalizeSpellPreparationState } from './preparation.js';
-import { getCastableSpellSlotLevels } from '../../../shared/utils/character.js';
+import {
+  formatSigned,
+  getAbilityModifier,
+  getCastableSpellSlotLevels,
+  normalizeNumber
+} from '../../../shared/utils/character.js';
+import {
+  getAutomaticAttackRollEffects,
+  getManualRollAdjustment,
+  resolveRollModeEffects
+} from '../../character/home/flows/rollRules.js';
 
 function baseSpell(source, level) {
   return {
@@ -81,4 +91,27 @@ export async function chooseSpellSlotLevel(character, spell) {
     submitLabel: 'Conferma', cancelLabel: 'Annulla', content, cardClass: 'modal-card--form'
   });
   return formData ? Math.max(baseLevel, Number(formData.get('cast_slot_level')) || baseLevel) : null;
+}
+
+export function buildSpellAttackRollOptions(character) {
+  const data = character.data || {};
+  const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
+  const spellAbilityKey = data.spellcasting?.ability;
+  const spellAbilityMod = getAbilityModifier(spellAbilityKey ? data.abilities?.[spellAbilityKey] : null);
+  if (!spellAbilityKey || spellAbilityMod === null || proficiencyBonus === null) return [];
+
+  const attackBonus = spellAbilityMod + proficiencyBonus;
+  const value = 'spell-attack';
+  const rollMode = resolveRollModeEffects([
+    ...getAutomaticAttackRollEffects(character),
+    getManualRollAdjustment(character, 'attack_rolls', value, 'Incantesimi')
+  ]);
+  return [{
+    value,
+    label: `Incantesimi (${formatSigned(attackBonus)})`,
+    shortLabel: 'Incantesimi',
+    modifier: attackBonus,
+    rollMode: rollMode.rollMode,
+    rollModeReason: rollMode.rollModeReason
+  }];
 }

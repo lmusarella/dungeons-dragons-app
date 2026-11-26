@@ -2,6 +2,19 @@ import {describe,it,expect} from 'vitest';
 import {buildResourceFacts} from '../../../../src/features/homeShortcuts/resources/resourceFacts.js';
 import {buildAttackSection} from '../../../../src/features/homeShortcuts/attacks/view.js';
 import {readFileSync} from 'node:fs';
+const readPlayCardSources = () => [
+  'src/features/homeShortcuts/layout/playCards.js',
+  'src/features/homeShortcuts/shared/playCardUtils.js',
+  'src/features/homeShortcuts/attacks/playCards.js',
+  'src/features/homeShortcuts/spells/playCards.js',
+  'src/features/homeShortcuts/resources/playCards.js'
+].map((path) => readFileSync(path, 'utf8')).join('\n');
+const readFilterSources = () => [
+  'src/features/homeShortcuts/shared/abilityFilterUi.js',
+  'src/features/homeShortcuts/skills/filters.js',
+  'src/features/homeShortcuts/savingThrows/filters.js'
+].map((path) => readFileSync(path, 'utf8')).join('\n');
+
 describe('expanded shortcut reference',()=>{
   it('summarizes actual resource values and recovery without assuming missing data',()=>{
     const html=buildResourceFacts({max_uses:3,used:1,cast_time:'Reazione',reset_on:'long_rest',damage_dice_notation:'2d6',damage_modifier:2});
@@ -17,7 +30,7 @@ describe('expanded shortcut reference',()=>{
   });
   it('expresses pool recovery as a percentage and keeps its progress in play cards',()=>{
     const html=buildResourceFacts({resource_type:'pool',max_uses:20,used:5,recovery_short:5,recovery_long:20});
-    const cards=readFileSync('src/features/character/home/playCards.js','utf8');
+    const cards=readPlayCardSources();
     expect(html).toContain('<dd>25%</dd>');
     expect(html).toContain('<dd>100%</dd>');
     expect(html).not.toContain('cariche');
@@ -35,7 +48,7 @@ describe('expanded shortcut reference',()=>{
   it('keeps the attack count clean and renames the spell shortcut',()=>{
     const character={data:{extra_attacks:2,abilities:{str:16}}};
     const html=buildAttackSection(character,[]);
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const spellsShortcut=readFileSync('src/features/homeShortcuts/spells/index.js','utf8');
     const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
     expect(html).toContain('<strong>3</strong>');
@@ -45,7 +58,7 @@ describe('expanded shortcut reference',()=>{
     expect(sections).not.toContain('buildCompactSpellSlots(character)');
   });
   it('opens a dedicated attack configurator for unarmed attacks and inventory weapons',()=>{
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const attackController=readFileSync('src/features/homeShortcuts/attacks/controller.js','utf8');
     const editor=readFileSync('src/features/homeShortcuts/attacks/quickAttacks.js','utf8');
     expect(layout).toContain("configure.textContent = 'Configura attacco'");
@@ -57,8 +70,8 @@ describe('expanded shortcut reference',()=>{
     expect(editor).toContain("item.category === 'weapon' && item.equipable");
   });
   it('keeps parent ability cards option-first and exposes the eight-action footer',()=>{
-    const cards=readFileSync('src/features/character/home/playCards.js','utf8');
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const cards=readPlayCardSources();
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const footer=readFileSync('src/features/homeFooterShortcuts/registry.js','utf8')
       + readFileSync('src/features/homeFooterShortcuts/dice/index.js','utf8')
       + readFileSync('src/features/homeFooterShortcuts/rest/index.js','utf8')
@@ -81,7 +94,7 @@ describe('expanded shortcut reference',()=>{
   it('surfaces saving throws and labeled weapon facts in shortcut card footers',()=>{
     const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8')
       + readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
-    const cards=readFileSync('src/features/character/home/playCards.js','utf8');
+    const cards=readPlayCardSources();
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-resource-saving-throw');
     expect(sections).toContain('data-spell-saving-throw');
@@ -95,8 +108,8 @@ describe('expanded shortcut reference',()=>{
   });
   it('unifies consumable and always-active powers under one sticky filter',()=>{
     const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8');
-    const cards=readFileSync('src/features/character/home/playCards.js','utf8');
-    const catalog=readFileSync('src/features/character/home/catalogLayout.js','utf8');
+    const cards=readPlayCardSources();
+    const catalog=readFileSync('src/features/homeShortcuts/layout/catalogLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-resource-damage-type');
     expect(cards).toContain("if (castTime)");
@@ -113,8 +126,8 @@ describe('expanded shortcut reference',()=>{
   });
   it('keeps saving throws only in the spell footer, not in facts or detail metadata',()=>{
     const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
-    const cards=readFileSync('src/features/character/home/playCards.js','utf8');
-    const modals=readFileSync('src/features/character/home/modals.js','utf8');
+    const cards=readPlayCardSources();
+    const modals=readFileSync('src/features/homeShortcuts/spells/modals.js','utf8');
     expect(sections).toContain("[['Tempo', spell.cast_time], ['Gittata', spell.range], ['Componenti', spell.components], ['Durata', spell.duration]]");
     expect(sections).toContain('data-spell-damage-type');
     expect(cards).toContain('savingThrowInfo(card.dataset.spellSavingThrow)');
@@ -123,13 +136,13 @@ describe('expanded shortcut reference',()=>{
   });
   it('adds the active character name to every root shortcut title',()=>{
     const home=readFileSync('src/features/character/home.js','utf8');
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     expect(home).toContain("characterName: activeCharacter?.name || ''");
     expect(layout).toContain('const dialogTitle = characterName ? `${title} di ${characterName}` : title');
     expect(layout).toContain('heading.textContent = dialogTitle');
   });
   it('styles lateral shortcuts as compact command menus matching the footer shell',()=>{
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const sections=readFileSync('src/features/character/home/sections.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(layout).not.toContain("'Competenze', 'Lingue e competenze extra'");
@@ -175,7 +188,7 @@ describe('expanded shortcut reference',()=>{
   it('keeps preparation scrollable and restores tablet recovery gestures',()=>{
     const home=readFileSync('src/features/homeFooterShortcuts/rest/actions.js','utf8');
     const detail=readFileSync('src/shared/modal/sheetDetail.js','utf8');
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     const diceStyles=readFileSync('src/features/dice-roller/styles.css','utf8');
     expect(detail).toContain("detailClasses.includes('modal-card--prepared-spells')");
@@ -200,8 +213,8 @@ describe('expanded shortcut reference',()=>{
   });
   it('filters skill cards by proficiency rank without a redundant hint',()=>{
     const sections=readFileSync('src/features/homeShortcuts/skills/view.js','utf8');
-    const groups=readFileSync('src/features/character/home/skillGroups.js','utf8');
-    const layout=readFileSync('src/features/character/home/tabletLayout.js','utf8');
+    const groups=readFilterSources();
+    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/character/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${skill.ability}"');
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${abilityKey}"');
@@ -219,7 +232,7 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('flex-direction: column; align-items: center; justify-content: center');
   });
   it('orders the roll filters and keeps rank cards free of numeric counters',()=>{
-    const groups=readFileSync('src/features/character/home/skillGroups.js','utf8');
+    const groups=readFilterSources();
     const proficiency=groups.indexOf("filters.append(createProficiencyCard(proficiencyBonus))");
     const ability=groups.indexOf("filters.append(buildFilterGroup('Caratteristica', 'ability', ABILITY_FILTER_OPTIONS))");
     const general=groups.indexOf('filters.append(generalModifier)', ability);

@@ -1,7 +1,7 @@
 import { navigate } from '../../app/router.js';
 import { getState, setActiveCharacter, setState } from '../../app/state.js';
 import { cacheSnapshot } from '../../lib/offline/cache.js';
-import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { createToast, setGlobalLoading } from '../../ui/components.js';
 import { createCharacter } from '../character/characterApi.js';
 import { ABILITY_KEYS, ABILITY_LABELS_IT } from './speciesAsiConfig.js';
@@ -20,7 +20,7 @@ import {
   pointBuySpent, resolveBaseScores, resolveSkillSelection, validateBaseScores
 } from './builderRules.js';
 import { getSharedItemsByIds, listSharedItemsByCategories } from '../library/itemLibraryApi.js';
-import { openEquipmentItemDetail } from '../character/home/itemDetail.js';
+import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
 import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
 import { averageGoldFromFormula, categoryFilter, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipmentModel.js';
 import { bindBundleItems, renderBundleSection } from '../startingEquipment/bundleView.js';

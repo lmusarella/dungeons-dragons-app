@@ -1,4 +1,4 @@
-import { escapeHtml } from '../../lib/html.js';
+import { escapeHtml } from '../../shared/utils/html.js';
 import { catalogName } from './catalogLocale.js';
 import { getCopyReference, resolveSpeciesAsi } from '../characterBuilder/speciesAsiResolver.js';
 

@@ -1,7 +1,7 @@
 import './gameRooms.css';
 import { getState } from '../../app/state.js';
 import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import {
   createCharacterMapToken,
   createCreatureMapToken,

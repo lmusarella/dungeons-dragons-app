@@ -1,7 +1,7 @@
 import { getState, normalizeCharacterId } from '../../../app/state.js';
 import { createToast, openConfirmModal } from '../../../ui/components.js';
 import { saveCharacterData } from '../../character/home/data.js';
-import { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from '../../character/home/modals.js';
+import { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
 import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 import { consumeSpellSlot, restoreSpellSlot } from './data.js';
 import { buildSpellDamageOverlayConfig } from './utils.js';

@@ -101,11 +101,11 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
 
   it('preserves weapon properties when copying a compendium weapon into inventory', () => {
     const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
-    const detail = readFileSync('src/features/character/home/itemDetail.js', 'utf8');
-    const home = readFileSync('src/features/character/home.js', 'utf8');
+    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
+    const itemDetailController = readFileSync('src/features/homeShortcuts/inventory/itemDetailController.js', 'utf8');
     expect(picker).not.toContain("'cost', 'weapon_properties', 'grip_type'");
     expect(detail).toContain('normalizeWeaponProperties(item)');
-    expect(home).toContain('openItemDetails(item, { attackDetail: Boolean');
+    expect(itemDetailController).toContain('openItemDetails(item, { attackDetail: Boolean');
   });
 
   it('preserves the stealth disadvantage rule when copying armor into inventory', () => {

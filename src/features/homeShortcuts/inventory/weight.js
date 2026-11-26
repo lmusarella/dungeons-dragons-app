@@ -69,10 +69,3 @@ export function calcCarriedWeight(items = []) {
   return calcSelectionCarriedWeight(roots.length ? roots : items, items);
 }
 
-export function applyMoneyDelta(wallet = {}, delta = {}) {
-  const next = { ...wallet };
-  Object.keys(delta).forEach((coin) => {
-    next[coin] = toFiniteNumber(next[coin]) + toFiniteNumber(delta[coin]);
-  });
-  return next;
-}

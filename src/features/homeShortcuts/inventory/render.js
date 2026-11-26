@@ -1,7 +1,7 @@
 import { isCoinExchange } from './wallet/coinMovements.js';
 import { buildCompactItemList } from './compactTables.js';
-import { formatWeight } from '../../../lib/format.js';
-import { calcItemWeight } from '../../../lib/calc.js';
+import { formatWeight } from './format.js';
+import { calcItemWeight } from './weight.js';
 import {
   getCategoryLabel,
   getEquipSlots,
@@ -10,7 +10,7 @@ import {
   normalizeTransactionAmount
 } from './utils.js';
 import { ammunitionTypeLabels, damageTypeLabels, itemCategories } from './constants.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 
 function buildTransactionAmount(amount) {
   const baseUrl = import.meta.env.BASE_URL;

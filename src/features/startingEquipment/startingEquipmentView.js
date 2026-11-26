@@ -1,5 +1,5 @@
-import { escapeHtml } from '../../lib/html.js';
-import { openEquipmentItemDetail } from '../character/home/itemDetail.js';
+import { escapeHtml } from '../../shared/utils/html.js';
+import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
 import { bindBundleItems, renderBundleSection } from './bundleView.js';
 import { categoryFilter, entryEquipmentType, formatCoins } from './startingEquipmentModel.js';

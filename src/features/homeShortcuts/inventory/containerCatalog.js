@@ -1,7 +1,7 @@
-import { escapeHtml, sanitizeImageUrl } from '../../../lib/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { buildCompactItemList } from './compactTables.js';
-import { calcItemWeight, calcSelectionCarriedWeight } from '../../../lib/calc.js';
-import { formatWeight } from '../../../lib/format.js';
+import { calcItemWeight, calcSelectionCarriedWeight } from './weight.js';
+import { formatWeight } from './format.js';
 import { getEquipSlots, getInventoryItemValueDisplay, splitCopperValue } from './utils.js';
 
 export const EQUIPPED_CONTAINER_ID = '__equipped__';
