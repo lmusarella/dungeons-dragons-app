@@ -1,4 +1,4 @@
-import { VIEW } from './bundle.constants.js';
+import { BUNDLE_CATALOG_VIEW } from '../startingEquipment.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 import { firstPresent } from '../../../shared/utils/objects.js';
 
@@ -36,7 +36,7 @@ export async function fetchBundleContents(bundleIds = [], client = supabase) {
   const pending = ids.filter((id) => !cache.has(id));
   for (let index = 0; index < pending.length; index += 80) {
     const chunk = pending.slice(index, index + 80);
-    const { data, error } = await client.from(VIEW).select('*').in('bundle_id', chunk);
+    const { data, error } = await client.from(BUNDLE_CATALOG_VIEW).select('*').in('bundle_id', chunk);
     if (error) throw error;
     const grouped = new Map(chunk.map((id) => [id, []]));
     (data || []).map(normalizeBundleRow).forEach((entry) => grouped.get(entry.bundleId)?.push(entry));

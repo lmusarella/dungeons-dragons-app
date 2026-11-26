@@ -1,11 +1,11 @@
 import { CATALOG_GROUPS, FIELD_META, PAGE_SIZE, RULES_VERSIONS } from './dndCatalog.constants.js';
 import { buildCatalogView, fieldInput, card, renderClassSummary, renderClassEquipment, renderClassTables, renderChoiceGroups, renderFeatureTimeline } from './dndCatalog.view.js';
-import { canManageSharedCatalog } from '../library/catalogPermissions.js';
+import { canManageSharedCatalog } from '../library/services/catalogPermissions.service.js';
 import { createToast, openConfirmModal } from '../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { getCatalog } from './dndCatalog.model.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from '../../shared/domain/catalog.js';
-import { fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
+import { fetchStartingEquipment } from '../startingEquipment/startingEquipment.controller.js';
 import { bindStartingEquipmentDetails, renderStartingEquipment } from '../startingEquipment/startingEquipment.view.js';
 import { labelIt, renderAsiSummary, renderCatalogAdvancedDetails, renderCatalogDescription } from './catalogDetail.view.js';
 import {

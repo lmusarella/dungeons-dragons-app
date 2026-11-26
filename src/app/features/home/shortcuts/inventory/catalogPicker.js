@@ -1,5 +1,5 @@
-import { getSharedItemsByIds, searchSharedItems } from '../../../library/itemLibraryApi.js';
-import { fetchBundleContents } from '../../../startingEquipment/bundleApi.js';
+import { getSharedItemsByIds, searchSharedItems } from '../../../library/services/itemLibrary.service.js';
+import { fetchBundleContents } from '../../../startingEquipment/services/bundle.repository.js';
 import { bundleEntryLabel } from '../../../startingEquipment/bundle.view.js';
 import { createToast, openFormModal } from '../../../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';

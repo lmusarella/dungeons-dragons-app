@@ -1,4 +1,4 @@
-import { itemLibraryRepository } from './services/itemLibrary.repository.js';
+import { itemLibraryRepository } from './itemLibrary.repository.js';
 
 function normalizeSharedItem(row = {}) {
   const details = row.item_data && typeof row.item_data === 'object' ? row.item_data : {};

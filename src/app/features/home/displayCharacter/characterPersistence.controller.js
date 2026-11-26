@@ -1,6 +1,6 @@
-import { updateCharacter } from './services/character.repository.js';
-import { getState, setState } from '../../core/state/state.js';
-import { createToast } from '../../shared/ui/components.js';
+import { updateCharacter } from '../services/character.repository.js';
+import { getState, setState } from '../../../core/state/state.js';
+import { createToast } from '../../../shared/ui/components.js';
 
 export async function saveCharacterData(character, data, message, onRender) {
   if (!character) return null;

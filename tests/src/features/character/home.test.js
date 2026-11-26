@@ -49,7 +49,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   });
 
   it('uses the selected wild shape physical scores instead of the highest values', () => {
-    const source = readFileSync('src/app/features/home/flows/wildShapeFlow.js', 'utf8');
+    const source = readFileSync('src/app/features/home/displayCharacter/wildShape.controller.js', 'utf8');
     const adjustedCharacter = source.slice(
       source.indexOf('function buildWildShapeAdjustedCharacter'),
       source.indexOf('function getWildShapeForms')

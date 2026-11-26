@@ -9,6 +9,8 @@
 - `shared`: componenti riutilizzabili e indipendenti dalle route, inclusi `ui`, `modal`, `dice-roller`, `constants` e `utils`.
 - `core/shell`: composizione visiva globale dell'app, header e menu. Può dipendere da `core` e `shared`, ma non deve contenere flussi di dominio.
 
+Shell e header separano markup e composizione nei file `*.view.js`, mentre stato, binding e aggiornamenti DOM appartengono ai rispettivi `*.controller.js`. Le voci di navigazione sono raccolte in `header.constants.js`.
+
 ## Regole per i service
 
 Un service o repository appartiene a `core` soltanto quando rappresenta infrastruttura globale. La connessione Supabase è quindi in `core/database`; i repository Supabase di inventario, catalogo, personaggio e altre feature restano invece nelle rispettive cartelle `services`.

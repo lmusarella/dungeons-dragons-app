@@ -30,11 +30,11 @@ import { buildSkillList, buildSpecialSkillList } from '../shortcuts/skills/index
 import { fetchCompanions } from '../shortcuts/familiars/api.js';
 import { fetchCharacterSpells } from '../services/spellbook.repository.js';
 import { dedupeCharacterSpells } from '../shortcuts/spells/preparation.js';
-import { buildWildShapeAdjustedCharacter, openWildShapePicker } from '../flows/wildShapeFlow.js';
+import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './wildShape.controller.js';
 import { mapCharacterSpellRowToSpell } from '../shortcuts/spells/model.js';
 import { openSharedSpellPicker } from '../shortcuts/spells/picker.js';
-import { openAvatarModal, openBackgroundModal } from '../modals.js';
-import { saveCharacterData } from '../data.js';
+import { openAvatarModal, openBackgroundModal } from '../modals/character/characterModal.controller.js';
+import { saveCharacterData } from './characterPersistence.controller.js';
 import { getCharacterProgression } from '../../dndCatalog/services/catalogRelations.repository.js';
 import { resolveCharacterFeatureMechanics } from '../../../shared/utils/featureMechanicsResolver.js';
 import { buildFeatureRollTables } from '../shortcuts/resources/resources.view.js';

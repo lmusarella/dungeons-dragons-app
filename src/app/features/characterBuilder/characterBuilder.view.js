@@ -4,7 +4,7 @@ import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from '../../shared/domain/catalog.js';
 import { entryLabel } from '../startingEquipment/startingEquipment.view.js';
 import { renderBundleSection } from '../startingEquipment/bundle.view.js';
-import { averageGoldFromFormula, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipmentModel.js';
+import { averageGoldFromFormula, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipment.model.js';
 import { ALIGNMENTS, BREAKDOWN_LABELS, POINT_BUY_BUDGET, POINT_BUY_COST, POINT_BUY_MIN, STANDARD_ARRAY } from './characterBuilder.constants.js';
 import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, parseHitDie, pointBuySpent, validateBaseScores } from './characterBuilder.model.js';
 

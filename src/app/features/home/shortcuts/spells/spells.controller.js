@@ -1,6 +1,6 @@
 import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal } from '../../../../shared/ui/components.js';
-import { saveCharacterData } from '../../data.js';
+import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
 import { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
 import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 import { consumeSpellSlot, restoreSpellSlot } from './data.js';

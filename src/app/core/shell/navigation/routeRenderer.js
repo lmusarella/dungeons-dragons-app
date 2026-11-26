@@ -1,7 +1,7 @@
 import { SHELL_HIDDEN_ROUTES } from './constants.js';
 import { getState } from '../../state/state.js';
 import { setGlobalLoading } from '../../../shared/ui/components.js';
-import { updateActiveTab } from '../shell.js';
+import { updateActiveTab } from '../shell.controller.js';
 
 
 let navigationSequence = 0;

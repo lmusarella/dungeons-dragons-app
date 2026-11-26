@@ -1,9 +1,9 @@
-import { ANOMALY_LABELS } from './constants.js';
+import { ANOMALY_LABELS } from './startingEquipment.constants.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
-import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
+import { getSharedItemsByIds } from '../library/services/itemLibrary.service.js';
 import { bindBundleItems, renderBundleSection } from './bundle.view.js';
-import { categoryFilter, entryEquipmentType, formatCoins } from './startingEquipmentModel.js';
+import { categoryFilter, entryEquipmentType, formatCoins } from './startingEquipment.model.js';
 
 
 const cleanRef = (value) => String(value || '').replace(/\{@\w+\s+([^|}]*)[^}]*\}/g, '$1').split('|')[0].trim();

@@ -1,7 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLoadReferenceGroups } from '../../../../src/app/features/itemAliases/application/loadItemAliases.js';
-import { createItemAliasCommands } from '../../../../src/app/features/itemAliases/application/itemAliasCommands.js';
-import { createSearchItemsForAlias } from '../../../../src/app/features/itemAliases/application/searchAliasItems.js';
+import { createLoadReferenceGroups, createItemAliasCommands, createSearchItemsForAlias } from '../../../../src/app/features/itemAliases/itemAliasActions.controller.js';
 import { createItemAliasesRepository } from '../../../../src/app/features/itemAliases/services/itemAliases.repository.js';
 
 describe('itemAliases repository', () => {
@@ -38,7 +36,7 @@ describe('itemAliases repository', () => {
   });
 });
 
-describe('itemAliases application', () => {
+describe('itemAliases actions controller', () => {
   it('normalizza i comandi e invalida le cache solo dopo il successo', async () => {
     const repository = {
       saveAlias: vi.fn(async (payload) => payload),

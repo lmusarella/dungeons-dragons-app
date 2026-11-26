@@ -1,3 +1,3 @@
 export { renderSpellAliases } from './spellAliases.controller.js';
-export * from './spellAliasesApi.js';
-export { fetchSharedSpellsByIds } from './spellDetailApi.js';
+export * from './spellAliasActions.controller.js';
+export { fetchSharedSpellsByIds } from './services/spellDetail.repository.js';

@@ -1,0 +1,36 @@
+import { getState } from '../state/state.js';
+import { HEADER_MENU_ENTRIES } from './header.constants.js';
+import { buildAppMenuView, renderAvatar } from './header.view.js';
+
+export function updateHeaderInfo() {
+  const headerMeta = document.querySelector('[data-header-meta]');
+  const menuButton = document.querySelector('[data-menu-button]');
+  if (!headerMeta) return;
+  const { user, characters, activeCharacterId } = getState();
+  const activeCharacter = characters.find(character => character.id === activeCharacterId);
+  const userName = user?.user_metadata?.display_name || user?.email || 'Utente';
+  const userRow = headerMeta.querySelector('[data-user-row]');
+  const characterRow = headerMeta.querySelector('[data-character-row]');
+  if (userRow) userRow.hidden = !user;
+  if (characterRow) characterRow.hidden = !activeCharacter;
+  const userNameElement = headerMeta.querySelector('[data-user-name]');
+  const characterNameElement = headerMeta.querySelector('[data-character-name]');
+  if (userNameElement) userNameElement.textContent = user ? userName : '';
+  if (characterNameElement) characterNameElement.textContent = activeCharacter?.name ?? '';
+  renderAvatar(headerMeta.querySelector('[data-user-avatar]'), userName, user?.user_metadata?.avatar_url);
+  renderAvatar(headerMeta.querySelector('[data-character-avatar]'), activeCharacter?.name, activeCharacter?.data?.avatar_url);
+  headerMeta.hidden = !user;
+  if (menuButton) menuButton.hidden = !user;
+}
+
+export function buildAppMenu() {
+  const { user, characters, activeCharacterId } = getState();
+  const activeCharacter = characters.find(character => character.id === activeCharacterId);
+  return buildAppMenuView({
+    currentRoute: window.location.hash.replace('#/', '') || 'home',
+    entries: HEADER_MENU_ENTRIES,
+    userName: user?.user_metadata?.display_name || user?.email || 'Utente',
+    characterName: activeCharacter?.name || '',
+    avatarUrl: user?.user_metadata?.avatar_url
+  });
+}

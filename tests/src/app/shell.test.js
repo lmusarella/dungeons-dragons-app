@@ -12,8 +12,15 @@ function extractNamedExports(source) {
 }
 
 describe('src/app/core/shell', () => {
+  const source = [
+    'shell.controller.js',
+    'shell.view.js',
+    'header.controller.js',
+    'header.view.js',
+    'header.constants.js'
+  ].map(file => readFileSync(`src/app/core/shell/${file}`, 'utf8')).join('\n');
+
   it('defines module-level API surface', () => {
-    const source = `${readFileSync('src/app/core/shell/shell.js', 'utf8')}\n${readFileSync('src/app/core/shell/header.js', 'utf8')}`;
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +31,6 @@ describe('src/app/core/shell', () => {
   });
 
   it('keeps the branded header and menu without redundant navigation launchers', () => {
-    const source = `${readFileSync('src/app/core/shell/shell.js', 'utf8')}\n${readFileSync('src/app/core/shell/header.js', 'utf8')}`;
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 
@@ -47,7 +53,6 @@ describe('src/app/core/shell', () => {
   });
 
   it('uses the shared centered header structure for rest confirmations', () => {
-    const source = readFileSync('src/app/core/shell/shell.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('modal-header__top modal-header__top--confirm');
     expect(styles).toContain('.modal[data-confirm-modal] .modal-header__top--confirm');

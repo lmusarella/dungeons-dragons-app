@@ -1,46 +1,7 @@
-import { attachNumberStepper, buildInput } from '../../shared/ui/components.js';
-import { escapeHtml } from '../../shared/utils/html.js';
-import { getHitDiceSides } from '../../shared/utils/character.js';
-
-export function attachModalValueStepper(input, {
-  min = null,
-  max = null
-} = {}) {
-  if (!(input instanceof HTMLInputElement) || input.type !== 'number') return;
-  if (input.closest('.modal-value-stepper')) return;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'number-stepper modal-value-stepper';
-  const dec = document.createElement('button');
-  dec.type = 'button';
-  dec.className = 'number-stepper__button modal-value-stepper__button';
-  dec.textContent = '−';
-  dec.setAttribute('aria-label', 'Diminuisci valore');
-  const inc = document.createElement('button');
-  inc.type = 'button';
-  inc.className = 'number-stepper__button modal-value-stepper__button';
-  inc.textContent = '+';
-  inc.setAttribute('aria-label', 'Aumenta valore');
-  const parent = input.parentNode;
-  if (!parent) return;
-  parent.insertBefore(wrapper, input);
-  wrapper.append(dec, input, inc);
-  const resolve = (value) => Number.isFinite(value) ? value : 0;
-  const step = (direction) => {
-    const current = resolve(input.valueAsNumber);
-    const stepValue = Number(input.step);
-    const amount = Number.isFinite(stepValue) && stepValue > 0 ? stepValue : 1;
-    let next = current + (amount * direction);
-    const minValue = min ?? (input.min !== '' ? Number(input.min) : null);
-    const maxValue = max ?? (input.max !== '' ? Number(input.max) : null);
-    if (Number.isFinite(minValue)) next = Math.max(minValue, next);
-    if (Number.isFinite(maxValue)) next = Math.min(maxValue, next);
-    input.value = String(next);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  dec.addEventListener('click', () => step(-1));
-  inc.addEventListener('click', () => step(1));
-}
+import { attachNumberStepper, buildInput } from '../../../../shared/ui/components.js';
+import { escapeHtml } from '../../../../shared/utils/html.js';
+import { getHitDiceSides } from '../../../../shared/utils/character.js';
+import { attachModalValueStepper } from './hpModal.controller.js';
 
 export function buildHpShortcutFields(
   character,

@@ -29,6 +29,12 @@ builder sono raccolte in `characterBuilder.constants.js`. Il catalogo D&D usa
 la stessa convenzione, con una view per la schermata, una per il dettaglio
 dei record e due repository per interrogazioni del catalogo e relazioni.
 
+`itemAliases`, `spellReferences`, `library` e `startingEquipment` seguono la
+stessa nomenclatura: `*.controller.js`, `*.view.js`, `*.model.js` e
+`*.constants.js`. Le query vivono in `services/*.repository.js`; i service che
+normalizzano i risultati usano `*.service.js`. I suffissi generici `Api.js` e
+`Model.js` non sono usati nei domini migrati.
+
 ## Responsabilita'
 
 - `route`: mount, context e cleanup della schermata.

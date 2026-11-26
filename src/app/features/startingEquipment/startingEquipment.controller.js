@@ -1,12 +1,12 @@
-import { STARTING_EQUIPMENT_REASON } from './constants.js';
+import { STARTING_EQUIPMENT_REASON } from './startingEquipment.constants.js';
 import { fetchItems } from '../home/shortcuts/inventory/inventoryApi.js';
 import { addSharedItemsToInventory } from '../home/shortcuts/inventory/catalogPicker.js';
-import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
+import { getSharedItemsByIds } from '../library/services/itemLibrary.service.js';
 import { createTransaction, fetchTransactions } from '../home/shortcuts/inventory/wallet/walletApi.js';
 import { updateCharacter } from '../home/services/character.repository.js';
-import { fetchBundleContents } from './bundleApi.js';
+import { fetchBundleContents } from './services/bundle.repository.js';
 import { fetchStartingEquipmentRows } from './services/startingEquipment.repository.js';
-import { buildSources, cpToCoins } from './startingEquipmentModel.js';
+import { buildSources, cpToCoins } from './startingEquipment.model.js';
 
 const cache = new Map();
 export { STARTING_EQUIPMENT_REASON };

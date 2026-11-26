@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from '../../../../../src/app/features/home/shortcuts/spells/model.js';
-import { buildWildShapeAdjustedCharacter } from '../../../../../src/app/features/home/flows/wildShapeFlow.js';
-import { getAutomaticSkillRollEffects, parseRollAdjustmentsForm, resolveRollModeEffects } from '../../../../../src/app/features/home/flows/rollRules.js';
+import { buildWildShapeAdjustedCharacter } from '../../../../../src/app/features/home/displayCharacter/wildShape.controller.js';
+import { getAutomaticSkillRollEffects, parseRollAdjustmentsForm, resolveRollModeEffects } from '../../../../../src/app/features/home/displayCharacter/rollAdjustments.controller.js';
 
 describe('character home flows', () => {
   it('maps shared and assigned spells without losing preparation metadata', () => {

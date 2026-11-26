@@ -1,6 +1,6 @@
 import './styles/index.css';
-import { renderLayout, updateOfflineBanner } from './app/core/shell/shell.js';
-import { updateHeaderInfo } from './app/core/shell/header.js';
+import { renderLayout, updateOfflineBanner } from './app/core/shell/shell.controller.js';
+import { updateHeaderInfo } from './app/core/shell/header.controller.js';
 import { initRouter, registerRoute } from './app/core/router/router.js';
 import { renderRoute } from './app/core/shell/navigation/routeRenderer.js';
 import { initSession, ensureProfile, signOut } from './app/core/session/session.js';

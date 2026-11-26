@@ -47,7 +47,7 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
 
   it('opens the shared image preview from the familiar portrait', () => {
     const source = readFamiliarsSource();
-    expect(source).toContain("import { openAvatarModal } from '../../modals.js'");
+    expect(source).toContain("import { openAvatarModal } from '../../modals/character/characterModal.controller.js'");
     expect(source).toContain('data-preview-companion=');
     expect(source).toContain('openAvatarModal(companion)');
   });

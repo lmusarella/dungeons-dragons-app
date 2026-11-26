@@ -1,7 +1,7 @@
 import { ALIAS_SCOPE_LABELS, STATUS_LABELS } from '../../shared/constants/aliases.js';
 import { escapeHtml } from '../../shared/utils/html.js';
-import { SOURCE_LABELS, aliasScope, summarizeOrigins } from './itemAliasesModel.js';
-import { SYSTEM_LABELS } from './constants.js';
+import { SOURCE_LABELS, aliasScope, summarizeOrigins } from './itemAliases.model.js';
+import { SYSTEM_LABELS } from './itemAliases.constants.js';
 
 export function buildRestrictedAliasesView() {
   return '<section class="ia"><header class="ia__header"><div><small>Amministrazione</small><h1>Associazioni oggetti</h1></div></header><p class="ia-empty">Questa sezione è riservata agli amministratori del catalogo.</p><button type="button" class="ia-button" data-ia-back>← Torna al catalogo</button></section>';

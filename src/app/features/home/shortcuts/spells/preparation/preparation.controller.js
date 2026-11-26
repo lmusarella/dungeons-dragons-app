@@ -2,7 +2,7 @@ import { getState } from '../../../../../core/state/state.js';
 import {
   createToast, openConfirmModal, openFormModal
 } from '../../../../../shared/ui/components.js';
-import { saveCharacterData } from '../../../data.js';
+import { saveCharacterData } from '../../../displayCharacter/characterPersistence.controller.js';
 import { sortSpellsByLevel } from '../../../../../shared/utils/character.js';
 import {
   assignSharedSpellToCharacter, fetchCharacterSpells, removeCharacterSpell,

@@ -8,7 +8,7 @@ import {
   openFormModal
 } from '../../../../shared/ui/components.js';
 import { createResource, updateResource } from '../../services/character.repository.js';
-import { attachModalValueStepper } from '../../hpModal.js';
+import { attachModalValueStepper } from '../../modals/hp/hpModal.controller.js';
 import { damageTypeList, savingThrowList } from '../../../../shared/constants/character.js';
 import { attachUnifiedDetailActions } from '../../../../shared/modal/detailManagement.js';
 import {

@@ -1,4 +1,4 @@
-import { TOOL_SUB } from './constants.js';
+import { TOOL_SUB } from './startingEquipment.constants.js';
 /**
  * Modello puro dell'equipaggiamento iniziale. Ricostruisce la gerarchia
  * Sorgente -> Gruppi -> Opzioni -> Voci dalle righe appiattite della vista

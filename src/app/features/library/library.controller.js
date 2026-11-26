@@ -1,4 +1,4 @@
-import { SPELL_CASTER_CLASSES, PAGE_SIZE } from './constants.js';
+import { SPELL_CASTER_CLASSES, PAGE_SIZE } from './library.constants.js';
 import { buildLibraryView, spellCard, itemCard, renderPagination, setBusy } from './library.view.js';
 import {
   assignSharedSpellToCharacter,
@@ -12,15 +12,21 @@ import { openItemModal } from '../home/shortcuts/inventory/modals.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
 import { createToast, openConfirmModal } from '../../shared/ui/components.js';
 import { getState } from '../../core/state/state.js';
-import { saveCharacterData } from '../home/data.js';
+import { saveCharacterData } from '../home/displayCharacter/characterPersistence.controller.js';
 import { openSpellDrawer, openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
 import { escapeHtml } from '../../shared/utils/html.js';
-import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './itemLibraryApi.js';
-import { canManageSharedCatalog } from './catalogPermissions.js';
+import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './services/itemLibrary.service.js';
+import { canManageSharedCatalog } from './services/catalogPermissions.service.js';
 import { spellSchoolLabels } from '../../shared/constants/spells.js';
 import { spellSchoolsEqual } from '../home/shortcuts/spells/schools.js';
-import { groupSpellSources, normalizeSpellSource, spellSourceKey } from '../home/shortcuts/spells/sources.js';
-import { normalizeSpellPreparationState } from '../home/shortcuts/spells/preparation.js';
+import { groupSpellSources, spellSourceKey } from '../home/shortcuts/spells/sources.js';
+import {
+  activeLibraryCharacter,
+  buildCharacterSpellFromShared,
+  buildLibrarySpellPayload,
+  syncDeletedLibrarySpell,
+  syncUpdatedLibrarySpell
+} from './librarySpells.controller.js';
 import './library.css';
 
 
@@ -38,75 +44,6 @@ async function loadWholeCatalog(search, pageSize) {
   return items;
 }
 
-function activeCharacter() {
-  const state = getState();
-  return state.characters.find((character) => String(character.id) === String(state.activeCharacterId)) || null;
-}
-
-function spellPayload(spell = {}) {
-  return {
-    name: spell.name,
-    rules_version: spell.rules_version || '2024',
-    level: Number(spell.level) || 0,
-    school: spell.school || null,
-    cast_time: spell.cast_time || null,
-    duration: spell.duration || null,
-    range: spell.range || null,
-    components: spell.components || null,
-    material: spell.material || null,
-    caster_classes: Array.isArray(spell.caster_classes) ? spell.caster_classes : [],
-    damage_die: spell.damage_die || null,
-    damage_modifier: spell.damage_modifier ?? null,
-    damage_type: spell.damage_type || null,
-    upcast_damage_die: spell.upcast_damage_die || null,
-    upcast_damage_modifier: spell.upcast_damage_modifier ?? null,
-    upcast_start_level: spell.upcast_start_level ?? null,
-    upcast_description: spell.upcast_description || null,
-    concentration: Boolean(spell.concentration),
-    attack_roll: Boolean(spell.attack_roll),
-    saving_throw_ability: spell.saving_throw_ability || null,
-    attack_range_type: spell.attack_range_type || null,
-    ritual: Boolean(spell.is_ritual || spell.ritual),
-    description: spell.description || null,
-    source: normalizeSpellSource(spell.source) || null,
-    source_url: spell.source_url || null,
-    source_key: spell.source_key || null
-  };
-}
-
-function characterSpellFromShared(spell, existing = {}, fallbackPrepState = 'prepared') {
-  return {
-    ...existing,
-    id: existing.id || `spell-${Date.now()}-${Math.random().toString(16).slice(2)}`,
-    shared_spell_id: spell.id,
-    ...spellPayload(spell),
-    kind: Number(spell.level) === 0 ? 'cantrip' : 'spell',
-    is_ritual: Boolean(spell.ritual),
-    prep_state: normalizeSpellPreparationState(existing.prep_state, fallbackPrepState)
-  };
-}
-
-async function syncUpdatedSpell(spellId, spell) {
-  const character = activeCharacter();
-  if (!character) return;
-  const current = Array.isArray(character.data?.spells) ? character.data.spells : [];
-  if (!current.some((entry) => entry.shared_spell_id === spellId)) return;
-  await saveCharacterData(character, {
-    ...(character.data || {}),
-    spells: current.map((entry) => entry.shared_spell_id === spellId ? characterSpellFromShared(spell, entry) : entry)
-  });
-}
-
-async function syncDeletedSpell(spellId) {
-  const character = activeCharacter();
-  if (!character) return;
-  const current = Array.isArray(character.data?.spells) ? character.data.spells : [];
-  if (!current.some((entry) => entry.shared_spell_id === spellId)) return;
-  await saveCharacterData(character, {
-    ...(character.data || {}),
-    spells: current.filter((entry) => entry.shared_spell_id !== spellId)
-  });
-}
 
 
 
@@ -185,8 +122,8 @@ export async function renderLibrary(container) {
   const editSpell = async (spell) => {
     await openSpellDrawer(null, async (updated) => {
       try {
-        const row = await updateSharedSpell(spell.id, spellPayload({ ...spell, ...updated }));
-        await syncUpdatedSpell(spell.id, row);
+        const row = await updateSharedSpell(spell.id, buildLibrarySpellPayload({ ...spell, ...updated }));
+        await syncUpdatedLibrarySpell(spell.id, row);
         createToast('Incantesimo aggiornato', 'success');
         await loadSpells();
       } catch (error) {
@@ -200,7 +137,7 @@ export async function renderLibrary(container) {
     if (!confirmed) return;
     try {
       await removeSharedSpellAndAssignments(spell.id);
-      await syncDeletedSpell(spell.id);
+      await syncDeletedLibrarySpell(spell.id);
       createToast('Incantesimo eliminato', 'success');
       await loadSpells();
     } catch (error) {
@@ -277,7 +214,7 @@ export async function renderLibrary(container) {
     const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
     state.itemPage = Math.min(state.itemPage, pages);
     const visible = filtered.slice((state.itemPage - 1) * PAGE_SIZE, state.itemPage * PAGE_SIZE);
-    const character = activeCharacter();
+    const character = activeLibraryCharacter();
     container.querySelector('[data-item-results-heading]').innerHTML = `<div><span class="library-results-heading__eyebrow">Catalogo oggetti</span><strong>${filtered.length} ${filtered.length === 1 ? 'oggetto' : 'oggetti'}</strong></div><span>${character ? `Personaggio attivo: ${escapeHtml(character.name)}` : 'Seleziona un personaggio per copiare gli oggetti'}</span>`;
     itemList.innerHTML = visible.length ? visible.map(itemCard).join('') : '<div class="library-empty-state"><strong>Nessun oggetto trovato</strong><span>Modifica i filtri o crea il primo oggetto condiviso.</span></div>';
     renderPagination(container.querySelector('[data-item-pagination]'), state.itemPage, pages, 'items');
@@ -427,12 +364,12 @@ export async function renderLibrary(container) {
   container.querySelector('[data-library-add-spell]')?.addEventListener('click', async () => {
     await openSpellDrawer(null, async (spell) => {
       try {
-        const row = await createSharedSpell({ created_by: getState().user?.id, ...spellPayload(spell) });
-        const character = activeCharacter();
+        const row = await createSharedSpell({ created_by: getState().user?.id, ...buildLibrarySpellPayload(spell) });
+        const character = activeLibraryCharacter();
         if (character?.data?.is_spellcaster) {
           const current = Array.isArray(character.data?.spells) ? character.data.spells : [];
           const prepState = character.data?.spellcasting?.can_prepare ? 'prepared' : 'always';
-          await saveCharacterData(character, { ...(character.data || {}), spells: [...current, characterSpellFromShared(row, {}, prepState)] });
+          await saveCharacterData(character, { ...(character.data || {}), spells: [...current, buildCharacterSpellFromShared(row, {}, prepState)] });
           await assignSharedSpellToCharacter({
             user_id: character.user_id,
             character_id: character.id,

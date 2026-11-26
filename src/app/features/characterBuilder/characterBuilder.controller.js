@@ -13,10 +13,10 @@ import {
   computeAbilityTotals, defaultBaseScores, extractBackgroundSkills, extractClassSkills,
   pointBuySpent, resolveBaseScores, resolveSkillSelection, validateBaseScores
 } from './characterBuilder.model.js';
-import { getSharedItemsByIds, listSharedItemsByCategories } from '../library/itemLibraryApi.js';
+import { getSharedItemsByIds, listSharedItemsByCategories } from '../library/services/itemLibrary.service.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
-import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
-import { categoryFilter, entryEquipmentType, resolveEquipment } from '../startingEquipment/startingEquipmentModel.js';
+import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipment.controller.js';
+import { categoryFilter, entryEquipmentType, resolveEquipment } from '../startingEquipment/startingEquipment.model.js';
 import { bindBundleItems } from '../startingEquipment/bundle.view.js';
 import './characterBuilder.css';
 

@@ -25,7 +25,10 @@ describe('application architecture', () => {
     expect(existsSync('src/app/core/router/router.js')).toBe(true);
     expect(existsSync('src/app/core/session/session.js')).toBe(true);
     expect(existsSync('src/app/core/state/state.js')).toBe(true);
-    expect(existsSync('src/app/core/shell/shell.js')).toBe(true);
+    expect(existsSync('src/app/core/shell/shell.controller.js')).toBe(true);
+    expect(existsSync('src/app/core/shell/shell.view.js')).toBe(true);
+    expect(existsSync('src/app/core/shell/header.controller.js')).toBe(true);
+    expect(existsSync('src/app/core/shell/header.view.js')).toBe(true);
   });
 
   it('keeps reusable presentation primitives in shared', () => {

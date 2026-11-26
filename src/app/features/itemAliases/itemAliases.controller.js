@@ -3,11 +3,11 @@ import { navigate } from '../../core/router/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../shared/ui/components.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { bindAliasFilters, bindAliasToggle, createAliasManagerState, runAliasCommand } from '../../shared/patterns/aliasManager.js';
-import { canManageSharedCatalog } from '../library/catalogPermissions.js';
-import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
+import { canManageSharedCatalog } from '../library/services/catalogPermissions.service.js';
+import { getSharedItemsByIds } from '../library/services/itemLibrary.service.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
-import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItemsForAlias, setEntryItem } from './itemAliasesApi.js';
-import { applyAliasOverrides, filterGroups } from './itemAliasesModel.js';
+import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItemsForAlias, setEntryItem } from './itemAliasActions.controller.js';
+import { applyAliasOverrides, filterGroups } from './itemAliases.model.js';
 import './itemAliases.css';
 
 

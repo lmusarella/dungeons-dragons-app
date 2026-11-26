@@ -1,7 +1,7 @@
 import { getState, updateCache } from '../../../../core/state/state.js';
 import { getEquipSlots } from '../inventory/utils.js';
 import { createToast } from '../../../../shared/ui/components.js';
-import { getActiveWildShape } from '../../statBlocks.js';
+import { getActiveWildShape } from '../../displayCharacter/wildShape.controller.js';
 import { weaponForAttackRange } from './attackRanges.js';
 import { openEquipmentMannequin } from '../inventory/equipment/equipmentMannequin.controller.js';
 import { openAttackConfigurator, openQuickAttackDetail } from './quickAttacks.js';
@@ -17,7 +17,7 @@ import {
   getAutomaticAttackRollEffects,
   getManualRollAdjustment,
   resolveRollModeEffects
-} from '../../flows/rollRules.js';
+} from '../../displayCharacter/rollAdjustments.controller.js';
 import { openDiceOverlay, updateDiceOverlayWarning } from '../../../../shared/dice-roller/overlay/dice.js';
 import { updateItem } from '../inventory/inventoryApi.js';
 import { ammunitionTypeLabels } from '../inventory/constants.js';

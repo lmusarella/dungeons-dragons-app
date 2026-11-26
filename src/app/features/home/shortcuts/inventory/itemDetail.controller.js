@@ -10,9 +10,9 @@ import { normalizeWeaponProperties, weaponPropertyOptions } from './weaponProper
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from './weaponProperties.js';
 import { calcItemWeight } from './weight.js';
 import { formatWeight } from './format.js';
-import { fetchBundleContents } from '../../../startingEquipment/bundleApi.js';
+import { fetchBundleContents } from '../../../startingEquipment/services/bundle.repository.js';
 import { bindBundleItems, renderBundleSection } from '../../../startingEquipment/bundle.view.js';
-import { getSharedItemsByIds } from '../../../library/itemLibraryApi.js';
+import { getSharedItemsByIds } from '../../../library/services/itemLibrary.service.js';
 
 
 export function getItemCostDisplay(valueCp) {

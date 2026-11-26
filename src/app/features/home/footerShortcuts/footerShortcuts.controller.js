@@ -1,7 +1,7 @@
 import { getState, normalizeCharacterId } from '../../../core/state/state.js';
 import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
-import { saveCharacterData } from '../data.js';
-import { buildWildShapeAdjustedCharacter } from '../flows/wildShapeFlow.js';
+import { saveCharacterData } from '../displayCharacter/characterPersistence.controller.js';
+import { buildWildShapeAdjustedCharacter } from '../displayCharacter/wildShape.controller.js';
 import { handleDiceShortcut } from './dice/dice.controller.js';
 import { handleLootShortcut } from './loot/loot.controller.js';
 import { handleRestShortcut } from './rest/rest.controller.js';

@@ -1,6 +1,6 @@
-export { OWNER_LABELS, KIND_LABELS } from './constants.js';
+export { OWNER_LABELS, KIND_LABELS } from './spellReferences.constants.js';
 export { STATUS_LABELS } from '../../shared/constants/aliases.js';
-import { SPELL_ALIAS_SYSTEM, VIEW_COLUMNS, aliasKeyOf, pickColumn } from './spellSchema.js';
+import { SPELL_ALIAS_SYSTEM, VIEW_COLUMNS, aliasKeyOf, pickColumn } from './spellReferences.schema.js';
 import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
 
 

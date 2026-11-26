@@ -6,4 +6,4 @@ export {
   saveAlias,
   searchItemsForAlias,
   setEntryItem
-} from './itemAliasesApi.js';
+} from './itemAliasActions.controller.js';

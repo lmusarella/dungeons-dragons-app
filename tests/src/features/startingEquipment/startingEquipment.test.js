@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   averageGoldFromFormula, buildSources, categoryOptions, cpToCoins, formatCoins, resolveEquipment
-} from '../../../../src/app/features/startingEquipment/startingEquipmentModel.js';
+} from '../../../../src/app/features/startingEquipment/startingEquipment.model.js';
 
 let counter = 0;
 const row = (overrides = {}) => {
@@ -129,13 +129,13 @@ describe('applicazione unica nell’inventario', () => {
     vi.doMock('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js', () => ({
       addSharedItemsToInventory: async (items) => { items.forEach((item) => { added.push({ id: item.id, qty: item.selected_quantity }); inventory.push({ shared_item_id: item.id, qty: item.selected_quantity }); }); }
     }));
-    vi.doMock('../../../../src/app/features/library/itemLibraryApi.js', () => ({ getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id })) }));
+    vi.doMock('../../../../src/app/features/library/services/itemLibrary.service.js', () => ({ getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id })) }));
     vi.doMock('../../../../src/app/features/home/shortcuts/inventory/wallet/walletApi.js', () => ({
       fetchTransactions: async () => transactions,
       createTransaction: async (payload) => { transactions.push(payload); }
     }));
     vi.doMock('../../../../src/app/features/home/services/character.repository.js', () => ({ updateCharacter: async () => ({}) }));
-    const { applyStartingEquipmentOnce } = await import('../../../../src/app/features/startingEquipment/startingEquipmentApi.js');
+    const { applyStartingEquipmentOnce } = await import('../../../../src/app/features/startingEquipment/startingEquipment.controller.js');
     const character = { id: 'c1', data: {} };
     const record = { version: 1, status: 'pending', items: [{ shared_item_id: 'rope', quantity: 3 }, { shared_item_id: 'torch', quantity: 2 }], coins_cp: 1500 };
     const applied = await applyStartingEquipmentOnce(character, record);

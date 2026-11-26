@@ -1,6 +1,6 @@
 import { modifierConfigurations } from './constants.js';
 import { attachNumberSteppers, buildInput, openFormModal } from '../../../../shared/ui/components.js';
-import { saveCharacterData } from '../../data.js';
+import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
 import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeBundleRow } from '../../../../src/app/features/startingEquipment/bundleApi.js';
+import { normalizeBundleRow } from '../../../../src/app/features/startingEquipment/services/bundle.repository.js';
 import { renderBundleSection } from '../../../../src/app/features/startingEquipment/bundle.view.js';
 
 describe('contenuti delle dotazioni', () => {
@@ -27,14 +27,14 @@ describe('inserimento di una dotazione in inventario', () => {
     vi.resetModules();
     const created = [];
     vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: {} }));
-    vi.doMock('../../../../src/app/features/startingEquipment/bundleApi.js', () => ({
+    vi.doMock('../../../../src/app/features/startingEquipment/services/bundle.repository.js', () => ({
       fetchBundleContents: async () => new Map([['pack', [
         { itemId: 'rope', name: 'Corda', quantity: 1, linked: true, sourceRef: '' },
         { itemId: 'torch', name: 'Torcia', quantity: 10, linked: true, sourceRef: '' },
         { itemId: null, name: '', quantity: 1, linked: false, sourceRef: 'bedroll|phb' }
       ]]])
     }));
-    vi.doMock('../../../../src/app/features/library/itemLibraryApi.js', () => ({
+    vi.doMock('../../../../src/app/features/library/services/itemLibrary.service.js', () => ({
       searchSharedItems: async () => ({ items: [], total: 0 }),
       getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id, category: 'gear' }))
     }));

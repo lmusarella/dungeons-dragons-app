@@ -5,7 +5,7 @@ import {
   getManualRollAdjustment,
   getSavingThrowEffects,
   resolveRollModeEffects
-} from '../../flows/rollRules.js';
+} from '../../displayCharacter/rollAdjustments.controller.js';
 import { calculateSkillModifier, formatSigned, normalizeNumber } from '../../../../shared/utils/character.js';
 
 export function buildSavingThrowRollOptions(character) {

@@ -6,7 +6,7 @@ describe('feature migration boundaries', () => {
     ['dndCatalog', 'index.js', './services/catalog.repository.js'],
     ['dndCatalog', 'index.js', './services/catalogRelations.repository.js'],
     ['characterBuilder', 'index.js', './services/builder.repository.js'],
-    ['startingEquipment', 'bundleApi.js', './services/bundle.repository.js']
+    ['startingEquipment', 'index.js', './services/bundle.repository.js']
   ])('%s espone una facade stabile', (feature, facade, repository) => {
     const source = readFileSync(`src/app/features/${feature}/${facade}`, 'utf8');
     expect(source).toContain(repository);

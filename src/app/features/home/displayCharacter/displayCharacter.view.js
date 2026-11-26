@@ -18,7 +18,7 @@ import {
   parseProficiencyNotes,
   parseProficiencyNotesSections
 } from '../../../shared/utils/character.js';
-import { getActiveWildShape } from '../statBlocks.js';
+import { getActiveWildShape } from './wildShape.controller.js';
 
 export function buildHomeLayout(overview, shortcutSources) {
   return `

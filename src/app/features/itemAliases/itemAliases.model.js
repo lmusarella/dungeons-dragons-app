@@ -1,7 +1,7 @@
-import { SOURCE_LABELS, REFERENCE_KINDS } from './constants.js';
+import { SOURCE_LABELS, REFERENCE_KINDS } from './itemAliases.constants.js';
 export { STATUS_LABELS } from '../../shared/constants/aliases.js';
-import { normalizeRow } from '../startingEquipment/startingEquipmentModel.js';
-import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
+import { normalizeRow } from '../startingEquipment/startingEquipment.model.js';
+import { normalizeBundleRow } from '../startingEquipment/services/bundle.repository.js';
 import { firstPresent } from '../../shared/utils/objects.js';
 import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
 

@@ -1,12 +1,12 @@
 import { getState } from '../../../core/state/state.js';
 import { createToast, openFormModal } from '../../../shared/ui/components.js';
 import { getAbilityModifier, getHitDiceSides, rollDie } from '../../../shared/utils/character.js';
-import { getActiveWildShape } from '../statBlocks.js';
-import { buildWildShapeAdjustedCharacter } from '../flows/wildShapeFlow.js';
-import { parseRollAdjustmentsForm } from '../flows/rollRules.js';
-import { buildDamageDefenseFields, buildRollAdjustmentFields, openConditionsModal, openWeaknessModal, parseDamageDefensesForm } from '../modals.js';
-import { saveCharacterData } from '../data.js';
-import { buildHpActionFields } from '../hpModal.js';
+import { buildWildShapeAdjustedCharacter, getActiveWildShape } from './wildShape.controller.js';
+import { parseRollAdjustmentsForm } from './rollAdjustments.controller.js';
+import { openConditionsModal, openWeaknessModal, parseDamageDefensesForm } from '../modals/character/characterModal.controller.js';
+import { buildDamageDefenseFields, buildRollAdjustmentFields } from '../modals/character/characterModal.view.js';
+import { saveCharacterData } from './characterPersistence.controller.js';
+import { buildHpActionFields } from '../modals/hp/hpModal.view.js';
 import { buildSavingThrowRollOptions } from '../shortcuts/savingThrows/model.js';
 
 export function createSheetActions({ renderHome, getHomeContext, openDiceRollerModal }) {

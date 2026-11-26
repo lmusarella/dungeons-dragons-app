@@ -9,14 +9,14 @@ mantenendo invariati route, markup e API pubbliche.
 
 ## Confini
 
-- Sorgenti: `itemAliases.js`, `itemAliasesApi.js`, `itemAliasesModel.js`.
-- Target iniziale: `data/itemAliases.repository.js` e `application/loadItemAliases.js`.
+- Sorgenti: `itemAliases.controller.js`, `itemAliases.view.js`, `itemAliases.model.js` e `itemAliasActions.controller.js`.
+- Accesso dati: `services/itemAliases.repository.js`.
 - Fuori scope: restyling, modifica delle viste SQL, migrazione di `spellAliases`.
 
 ## Seam compatibile
 
-`itemAliasesApi.js` rimane temporaneamente una facade e re-esporta i nuovi use
-case. I chiamanti non cambiano nella prima slice.
+I piccoli use case sono consolidati in `itemAliasActions.controller.js`; non
+restano facade `Api` o cartelle generiche `application`.
 
 ## Verifiche richieste
 
@@ -28,9 +28,9 @@ case. I chiamanti non cambiano nella prima slice.
 
 ## Esito
 
-- Repository Supabase estratto in `data/itemAliases.repository.js`.
-- Use case estratti in `application/` con dipendenze iniettabili.
-- `itemAliasesApi.js` mantenuto come facade retrocompatibile.
+- Repository Supabase in `services/itemAliases.repository.js`.
+- Use case consolidati in un controller di azioni con dipendenze iniettabili.
+- `index.js` è l'entrypoint pubblico della feature.
 - API pubblica della feature aggiunta in `index.js` e usata dalla route.
 - Test architetturali comportamentali aggiunti senza ispezione del sorgente.
 - Suite completa: 455 test superati.

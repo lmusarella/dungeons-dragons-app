@@ -43,3 +43,5 @@ Le utility realmente trasversali ai domini vivono in `src/app/shared/<ambito>`:
 
 La selezione del personaggio è un dominio autonomo in `src/app/features/characterSelection`. La sincronizzazione delle risorse del catalogo appartiene invece a `home/shortcuts/resources`, perché coordina catalogo, risorse e persistenza del personaggio e non il processo di creazione guidata.
 La Home compone la scheda in `displayCharacter/`. Il drawer condiviso per creazione manuale e modifica è in `features/characterEditor/`. Il layout della scheda resta in `displayCharacter/layout/` perché conosce i pannelli e il footer della Home. La gesture di aggiornamento è riutilizzabile tramite `shared/ui/pullToRefresh.js`.
+
+Le operazioni trasversali della scheda hanno controller espliciti in `displayCharacter/`: persistenza del personaggio, forma selvatica e modificatori dei tiri. Le modali generali della scheda vivono in `home/modals/<dominio>/`, con controller per lifecycle e binding e view per la costruzione dei contenuti. La Home non usa cartelle generiche `flows` o file generici `data.js`.

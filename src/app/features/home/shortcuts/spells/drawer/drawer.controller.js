@@ -4,7 +4,7 @@ import {
   attachNumberStepper, buildInput, buildSelect, buildTextarea,
   createToast, openFormModal
 } from '../../../../../shared/ui/components.js';
-import { saveCharacterData } from '../../../data.js';
+import { saveCharacterData } from '../../../displayCharacter/characterPersistence.controller.js';
 import { damageTypeList, savingThrowList } from '../../../../../shared/constants/character.js';
 import {
   assignSharedSpellToCharacter, updateCharacterSpellAssignment

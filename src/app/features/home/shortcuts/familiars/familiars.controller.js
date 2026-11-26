@@ -6,8 +6,8 @@ import { getState, normalizeCharacterId } from '../../../../core/state/state.js'
 import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../../shared/ui/components.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
 import { getAbilityModifier } from '../../../../shared/utils/character.js';
-import { buildHpActionFields } from '../../hpModal.js';
-import { openAvatarModal } from '../../modals.js';
+import { buildHpActionFields } from '../../modals/hp/hpModal.view.js';
+import { openAvatarModal } from '../../modals/character/characterModal.controller.js';
 import { ABILITY_KEYS, abilityShortLabel } from '../../../../shared/constants/character.js';
 
 

@@ -10,7 +10,7 @@ import {
   getAutomaticAttackRollEffects,
   getManualRollAdjustment,
   resolveRollModeEffects
-} from '../../flows/rollRules.js';
+} from '../../displayCharacter/rollAdjustments.controller.js';
 
 function baseSpell(source, level) {
   return {

@@ -1,10 +1,10 @@
-import { OWNER_TABLES } from './constants.js';
+import { OWNER_TABLES } from './spellReferences.constants.js';
 import { searchSharedSpells } from '../home/services/spellbook.repository.js';
 import { clearCatalogRelationsCache } from '../dndCatalog/services/catalogRelations.repository.js';
 import { spellAliasesRepository } from './services/spellAliases.repository.js';
-import { extractFromRecord } from './spellReferenceExtractor.js';
-import { SPELL_ALIAS_TABLE, SPELL_VIEW, aliasKeyOf } from './spellSchema.js';
-import { groupSpellReferences, referencesFromCatalog } from './spellAliasesModel.js';
+import { extractFromRecord } from './spellReference.model.js';
+import { SPELL_ALIAS_TABLE, SPELL_VIEW, aliasKeyOf } from './spellReferences.schema.js';
+import { groupSpellReferences, referencesFromCatalog } from './spellAliases.model.js';
 
 export async function loadSpellGroups() {
   const [rows, aliases] = await Promise.all([

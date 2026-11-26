@@ -4,3 +4,5 @@ export const SPELL_CASTER_CLASSES = [
 ];
 
 export const PAGE_SIZE = 12;
+
+export const SHARED_ITEMS_TABLE = 'shared_items';

@@ -51,11 +51,11 @@ describe('src/app/features/library/library.controller.js', () => {
   });
 
   it('preserves imported spell metadata when editing or assigning catalog entries', () => {
-    const source = readFileSync('src/app/features/library/library.controller.js', 'utf8');
+    const source = readFileSync('src/app/features/library/library.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/library/librarySpells.controller.js', 'utf8');
     expect(source).toContain('material: spell.material || null');
     expect(source).toContain('upcast_description: spell.upcast_description || null');
     expect(source).toContain('source_url: spell.source_url || null');
     expect(source).toContain('source_key: spell.source_key || null');
-    expect(source).toContain('spellPayload({ ...spell, ...updated })');
+    expect(source).toContain('buildLibrarySpellPayload({ ...spell, ...updated })');
   });
 });

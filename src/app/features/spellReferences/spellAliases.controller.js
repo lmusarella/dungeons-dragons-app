@@ -3,11 +3,11 @@ import { navigate } from '../../core/router/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../shared/ui/components.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { bindAliasFilters, bindAliasToggle, createAliasManagerState, runAliasCommand } from '../../shared/patterns/aliasManager.js';
-import { canManageSharedCatalog } from '../library/catalogPermissions.js';
+import { canManageSharedCatalog } from '../library/services/catalogPermissions.service.js';
 import { openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
-import { fetchSharedSpellsByIds } from './spellDetailApi.js';
-import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpellGroups, previewSpellReferences, saveSpellAlias, searchSpellsForAlias, setSpellReference } from './spellAliasesApi.js';
-import { filterSpellGroups } from './spellAliasesModel.js';
+import { fetchSharedSpellsByIds } from './services/spellDetail.repository.js';
+import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpellGroups, previewSpellReferences, saveSpellAlias, searchSpellsForAlias, setSpellReference } from './spellAliasActions.controller.js';
+import { filterSpellGroups } from './spellAliases.model.js';
 import '../itemAliases/itemAliases.css';
 
 const levelLabel = (level) => (Number(level) === 0 ? 'Trucchetto' : `${level}° livello`);
@@ -79,7 +79,7 @@ export async function renderSpellAliases(container) {
       const loaded = await loadSpellGroups();
       state.groups = loaded.groups;
       state.diagnostic = loaded.viewRows && !loaded.usableRows
-        ? `La vista contiene ${loaded.viewRows} righe ma nessuna è utilizzabile: colonne trovate (${loaded.columns.join(', ')}). Servono i nomi delle colonne per allinearle in spellSchema.js.`
+        ? `La vista contiene ${loaded.viewRows} righe ma nessuna è utilizzabile: colonne trovate (${loaded.columns.join(', ')}). Servono i nomi delle colonne per allinearle in spellReferences.schema.js.`
         : (loaded.viewRows === 0 ? 'La vista shared_spell_reference_catalog è vuota: esegui prima “Importa riferimenti dai JSON” (dopo aver applicato db/admin_spell_aliases.sql).' : '');
       render();
     } catch (error) {

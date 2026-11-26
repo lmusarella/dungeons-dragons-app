@@ -1,6 +1,6 @@
 import { openConfirmModal, openFormModal } from '../../../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
-import { saveCharacterData } from '../../data.js';
+import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
 import { getEquipSlots } from '../inventory/utils.js';
 import { calculateUnarmedAttackBonuses } from './utils.js';
 import { openQuickRollEditor } from '../shared/quickRollEditor.js';

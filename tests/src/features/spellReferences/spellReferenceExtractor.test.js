@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { additionalSpellsOf, diffReferences, extractFromRecord, extractSpellReferences, parseSpellString } from '../../../../src/app/features/spellReferences/spellReferenceExtractor.js';
+import { additionalSpellsOf, diffReferences, extractFromRecord, extractSpellReferences, parseSpellString } from '../../../../src/app/features/spellReferences/spellReference.model.js';
 
 const owner = { ownerType: 'subclass', ownerId: 'sc-1' };
 

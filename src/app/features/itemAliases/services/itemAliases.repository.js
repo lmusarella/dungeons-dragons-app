@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_SIZE, DEFAULT_MAX_PAGES } from './itemAliases.constants.js';
+import { DEFAULT_PAGE_SIZE, DEFAULT_MAX_PAGES } from '../itemAliases.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
 

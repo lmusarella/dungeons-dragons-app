@@ -14,7 +14,7 @@ vi.mock('../../../../../src/app/shared/ui/components.js', () => ({
 import { updateCharacter } from '../../../../../src/app/features/home/services/character.repository.js';
 import { getState, setState } from '../../../../../src/app/core/state/state.js';
 import { createToast } from '../../../../../src/app/shared/ui/components.js';
-import { saveCharacterData } from '../../../../../src/app/features/home/data.js';
+import { saveCharacterData } from '../../../../../src/app/features/home/displayCharacter/characterPersistence.controller.js';
 
 describe('character save refresh isolation', () => {
   const character = { id: 'character-1', name: 'Seraphiel', system: 'dnd5e', data: {} };

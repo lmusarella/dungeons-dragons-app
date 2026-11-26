@@ -8,7 +8,8 @@ function readModalSources() {
     'src/app/features/home/shortcuts/spells/drawer/drawer.controller.js',
     'src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js',
     'src/app/features/home/shortcuts/spells/preparation/preparation.controller.js',
-    'src/app/features/home/modals.js'
+    'src/app/features/home/modals/character/characterModal.controller.js',
+    'src/app/features/home/modals/character/characterModal.view.js'
   ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
 
@@ -22,7 +23,7 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/modals.js', () => {
+describe('home character modals', () => {
   it('defines module-level API surface', () => {
     const source = readModalSources();
     const exports = extractNamedExports(source);
@@ -76,7 +77,7 @@ describe('src/app/features/home/modals.js', () => {
   it('aligns detail actions in the modal header row', () => {
     const source = readModalSources();
     const management = readFileSync('src/app/shared/modal/detailManagement.js', 'utf8');
-    const layout = readFileSync('src/app/core/shell/shell.js', 'utf8');
+    const layout = readFileSync('src/app/core/shell/shell.view.js', 'utf8');
     const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
     expect(management).toContain("modal.querySelector('[data-form-header-actions]')");

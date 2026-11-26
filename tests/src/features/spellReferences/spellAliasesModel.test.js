@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { aliasScope, filterSpellGroups, groupSpellReferences, referencesFromCatalog } from '../../../../src/app/features/spellReferences/spellAliasesModel.js';
-import { castingModeOf, grantTypeOf, referenceToRow } from '../../../../src/app/features/spellReferences/spellAliasesApi.js';
-import { extractFromRecord } from '../../../../src/app/features/spellReferences/spellReferenceExtractor.js';
+import { aliasScope, filterSpellGroups, groupSpellReferences, referencesFromCatalog } from '../../../../src/app/features/spellReferences/spellAliases.model.js';
+import { castingModeOf, grantTypeOf, referenceToRow } from '../../../../src/app/features/spellReferences/spellAliasActions.controller.js';
+import { extractFromRecord } from '../../../../src/app/features/spellReferences/spellReference.model.js';
 
 const row = (overrides = {}) => ({
   id: `r${Math.random()}`, rules_version: '2014', source_ref: 'burning hands', owner_type: 'subclass', owner_name: 'Dominio del Fuoco', grant_type: 'always_prepared', casting_mode: 'normal',
