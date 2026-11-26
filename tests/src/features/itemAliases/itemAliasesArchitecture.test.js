@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createLoadReferenceGroups } from '../../../../src/features/itemAliases/application/loadItemAliases.js';
-import { createItemAliasCommands } from '../../../../src/features/itemAliases/application/itemAliasCommands.js';
-import { createSearchItemsForAlias } from '../../../../src/features/itemAliases/application/searchAliasItems.js';
-import { createItemAliasesRepository } from '../../../../src/features/itemAliases/services/itemAliases.repository.js';
+import { createLoadReferenceGroups } from '../../../../src/app/features/itemAliases/application/loadItemAliases.js';
+import { createItemAliasCommands } from '../../../../src/app/features/itemAliases/application/itemAliasCommands.js';
+import { createSearchItemsForAlias } from '../../../../src/app/features/itemAliases/application/searchAliasItems.js';
+import { createItemAliasesRepository } from '../../../../src/app/features/itemAliases/services/itemAliases.repository.js';
 
 describe('itemAliases repository', () => {
   it('pagina le viste e mantiene i dettagli Supabase fuori dai use case', async () => {

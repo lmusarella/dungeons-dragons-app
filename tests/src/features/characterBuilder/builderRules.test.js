@@ -3,8 +3,8 @@ import {
   asiLevelsFromFeatures, asiPointsForLevel, asiRemaining, buildCharacterPayload, canAddAsi, canIncreasePointBuy, computeAbilityTotals,
   defaultBaseScores, extractBackgroundSkills, extractClassSaves, extractClassSkills, hitPointsAtLevel, pointBuySpent,
   resolveSkillSelection, validatePointBuy, validateStandardArray
-} from '../../../../src/features/characterBuilder/builderRules.js';
-import { emptyAsi, resolveBackgroundAsi, evaluateAsiChoice } from '../../../../src/features/characterBuilder/speciesAsiResolver.js';
+} from '../../../../src/app/features/characterBuilder/builderRules.js';
+import { emptyAsi, resolveBackgroundAsi, evaluateAsiChoice } from '../../../../src/app/features/characterBuilder/speciesAsiResolver.js';
 
 describe('punteggi di caratteristica', () => {
   it('punto d’acquisto: costi, budget 27 e limiti 8-15', () => {

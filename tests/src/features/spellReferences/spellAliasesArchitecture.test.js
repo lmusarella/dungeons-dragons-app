@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createSpellAliasesRepository } from '../../../../src/features/spellReferences/services/spellAliases.repository.js';
+import { createSpellAliasesRepository } from '../../../../src/app/features/spellReferences/services/spellAliases.repository.js';
 
 describe('spell aliases repository', () => {
   it('pagina le sorgenti e centralizza le RPC', async () => {

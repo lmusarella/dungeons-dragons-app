@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/features/home/services/character.repository.js', () => ({
+vi.mock('../../../../../src/app/features/home/services/character.repository.js', () => ({
   updateCharacter: vi.fn()
 }));
-vi.mock('../../../../../src/app/state.js', () => ({
+vi.mock('../../../../../src/app/core/state/state.js', () => ({
   getState: vi.fn(),
   setState: vi.fn()
 }));
-vi.mock('../../../../../src/ui/components.js', () => ({
+vi.mock('../../../../../src/app/shared/ui/components.js', () => ({
   createToast: vi.fn()
 }));
 
-import { updateCharacter } from '../../../../../src/features/home/services/character.repository.js';
-import { getState, setState } from '../../../../../src/app/state.js';
-import { createToast } from '../../../../../src/ui/components.js';
-import { saveCharacterData } from '../../../../../src/features/home/data.js';
+import { updateCharacter } from '../../../../../src/app/features/home/services/character.repository.js';
+import { getState, setState } from '../../../../../src/app/core/state/state.js';
+import { createToast } from '../../../../../src/app/shared/ui/components.js';
+import { saveCharacterData } from '../../../../../src/app/features/home/data.js';
 
 describe('character save refresh isolation', () => {
   const character = { id: 'character-1', name: 'Seraphiel', system: 'dnd5e', data: {} };

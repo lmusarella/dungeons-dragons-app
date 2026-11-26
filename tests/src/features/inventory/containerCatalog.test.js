@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getContainerView, buildContainerCatalog, EQUIPPED_CONTAINER_ID, getLocationContainerId } from '../../../../src/features/home/shortcuts/inventory/containerCatalog.js';
+import { getContainerView, buildContainerCatalog, EQUIPPED_CONTAINER_ID, getLocationContainerId } from '../../../../src/app/features/home/shortcuts/inventory/containerCatalog.js';
 const items = [
   { id: 'bag', name: 'Zaino', category: 'container' },
   { id: 'pouch', name: 'Borsa piccola', category: 'container', container_item_id: 'bag' },

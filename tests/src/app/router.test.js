@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/router.js', () => {
+describe('src/app/core/router/router.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/router.js', 'utf8');
+    const source = readFileSync('src/app/core/router/router.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/app/router.js', () => {
   });
 
   it('commits only the latest asynchronous navigation', () => {
-    const source = readFileSync('src/app/router.js', 'utf8');
+    const source = readFileSync('src/app/core/router/router.js', 'utf8');
     expect(source).toContain('const navigationId = ++navigationSequence');
     expect(source).toContain('if (navigationId !== navigationSequence) return');
     expect(source).toContain('outlet.replaceWith(routeBuffer)');

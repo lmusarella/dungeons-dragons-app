@@ -1,16 +1,16 @@
 import './styles/index.css';
 import { renderLayout, updateOfflineBanner } from './app/shell/shell.js';
 import { updateHeaderInfo } from './app/shell/header.js';
-import { initRouter, registerRoute } from './app/router.js';
-import { initSession, ensureProfile, signOut } from './app/session.js';
-import { getState, setState, subscribe } from './app/state.js';
+import { initRouter, registerRoute } from './app/core/router/router.js';
+import { initSession, ensureProfile, signOut } from './app/core/session/session.js';
+import { getState, setState, subscribe } from './app/core/state/state.js';
 import { registerSW } from 'virtual:pwa-register';
 
 const app = document.querySelector('#app');
 renderLayout(app);
 
 const ensureFabHandlers = async () => {
-  const { bindGlobalFabHandlers } = await import('./features/home/home.js');
+  const { bindGlobalFabHandlers } = await import('./app/features/home/home.js');
   bindGlobalFabHandlers();
 };
 
@@ -38,39 +38,39 @@ document.addEventListener('click', async (event) => {
 });
 
 registerRoute('login', async (container) => {
-  const { renderLogin } = await import('./auth/login.js');
+  const { renderLogin } = await import('./app/features/auth/login.js');
   await renderLogin(container);
 });
 registerRoute('home', async (container) => {
-  const { renderHome } = await import('./features/home/index.js');
+  const { renderHome } = await import('./app/features/home/index.js');
   await renderHome(container);
 });
 registerRoute('characters', async (container) => {
-  const { renderCharacterSelect } = await import('./features/characterSelection/index.js');
+  const { renderCharacterSelect } = await import('./app/features/characterSelection/index.js');
   await renderCharacterSelect(container);
 });
 registerRoute('library', async (container) => {
-  const { renderLibrary } = await import('./features/library/index.js');
+  const { renderLibrary } = await import('./app/features/library/index.js');
   await renderLibrary(container);
 });
 registerRoute('dnd-catalog', async (container) => {
-  const { renderDndCatalog } = await import('./features/dndCatalog/index.js');
+  const { renderDndCatalog } = await import('./app/features/dndCatalog/index.js');
   await renderDndCatalog(container);
 });
 registerRoute('character-builder', async (container) => {
-  const { renderCharacterBuilder } = await import('./features/characterBuilder/index.js');
+  const { renderCharacterBuilder } = await import('./app/features/characterBuilder/index.js');
   await renderCharacterBuilder(container);
 });
 registerRoute('item-aliases', async (container) => {
-  const { renderItemAliases } = await import('./features/itemAliases/index.js');
+  const { renderItemAliases } = await import('./app/features/itemAliases/index.js');
   await renderItemAliases(container);
 });
 registerRoute('spell-aliases', async (container) => {
-  const { renderSpellAliases } = await import('./features/spellReferences/index.js');
+  const { renderSpellAliases } = await import('./app/features/spellReferences/index.js');
   await renderSpellAliases(container);
 });
 registerRoute('game-rooms', async (container) => {
-  const { renderGameRooms } = await import('./features/gameRooms/index.js');
+  const { renderGameRooms } = await import('./app/features/gameRooms/index.js');
   await renderGameRooms(container);
 });
 
@@ -94,7 +94,7 @@ const bootstrapApp = async () => {
   initRouter();
 
   const warmup = () => {
-    import('./shared/dice-roller/overlay/dice.js')
+    import('./app/shared/dice-roller/overlay/dice.js')
       .then(({ warmupDiceEffectAudio }) => warmupDiceEffectAudio())
       .catch(() => { });
   };

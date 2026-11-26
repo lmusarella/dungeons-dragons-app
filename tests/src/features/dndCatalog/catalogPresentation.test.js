@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelIt, renderCatalogAdvancedDetails, renderCatalogSource } from '../../../../src/features/dndCatalog/catalogPresentation.js';
+import { labelIt, renderCatalogAdvancedDetails, renderCatalogSource } from '../../../../src/app/features/dndCatalog/catalogPresentation.js';
 
 describe('presentazione avanzata catalogo D&D', () => {
   it('presenta il bestiario con statistiche, modificatori, metri e azioni localizzate', () => {

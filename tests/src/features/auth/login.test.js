@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/auth/login.js', () => {
+describe('src/app/features/auth/login.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/auth/login.js', 'utf8');
+    const source = readFileSync('src/app/features/auth/login.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/auth/login.js', () => {
   });
 
   it('renders the refined login card and profile note', () => {
-    const source = readFileSync('src/auth/login.js', 'utf8');
+    const source = readFileSync('src/app/features/auth/login.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('login-card--refined');
     expect(source).toContain('login-experience');

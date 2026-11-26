@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createItemLibraryRepository } from '../../../../src/features/library/services/itemLibrary.repository.js';
+import { createItemLibraryRepository } from '../../../../src/app/features/library/services/itemLibrary.repository.js';
 
 describe('item library repository', () => {
   it('incapsula filtri, ordinamento e paginazione Supabase', async () => {

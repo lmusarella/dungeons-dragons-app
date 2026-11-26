@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatWeight, formatCoin, formatWallet } from '../../../src/features/home/shortcuts/inventory/format.js';
+import { formatWeight, formatCoin, formatWallet } from '../../../src/app/features/home/shortcuts/inventory/format.js';
 
 describe('inventory format utilities', () => {
   it('formatWeight handles valid and invalid values', () => {

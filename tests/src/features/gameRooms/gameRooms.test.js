@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { tacticalRangeCells } from '../../../../src/features/gameRooms/gameRooms.js';
+import { tacticalRangeCells } from '../../../../src/app/features/gameRooms/gameRooms.js';
 
 describe('game rooms entry point and Supabase integration', () => {
   it('registers the authenticated route and exposes it from the main menu', () => {
     const main = readFileSync('src/main.js', 'utf8');
     const layout = readFileSync('src/app/shell/header.js', 'utf8');
-    const router = readFileSync('src/app/router.js', 'utf8');
+    const router = readFileSync('src/app/core/router/router.js', 'utf8');
     expect(main).toContain("registerRoute('game-rooms'");
     expect(layout).toContain("route: 'game-rooms'");
     expect(layout).toContain("label: 'Stanze di gioco'");
@@ -15,8 +15,8 @@ describe('game rooms entry point and Supabase integration', () => {
 
   it('uses the secured room RPCs and a private realtime channel', () => {
     const api = [
-      readFileSync('src/features/gameRooms/services/gameRooms.repository.js', 'utf8'),
-      readFileSync('src/features/gameRooms/realtime/gameRoomRealtime.js', 'utf8')
+      readFileSync('src/app/features/gameRooms/services/gameRooms.repository.js', 'utf8'),
+      readFileSync('src/app/features/gameRooms/realtime/gameRoomRealtime.js', 'utf8')
     ].join('\n');
     expect(api).toContain("rpc('create_game_room'");
     expect(api).toContain("rpc('join_game_room'");
@@ -49,8 +49,8 @@ describe('game rooms entry point and Supabase integration', () => {
   });
 
   it('starts creation and joining from the rooms page', () => {
-    const view = readFileSync('src/features/gameRooms/gameRooms.js', 'utf8');
-    const styles = readFileSync('src/features/gameRooms/gameRooms.css', 'utf8');
+    const view = readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8');
+    const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('data-create-room');
     expect(view).toContain('data-join-room');
     expect(view).toContain('Crea stanza di gioco');
@@ -133,8 +133,8 @@ describe('game rooms entry point and Supabase integration', () => {
   });
 
   it('mostra nella legenda i simboli tattici della mappa', () => {
-    const view = readFileSync('src/features/gameRooms/gameRooms.js', 'utf8');
-    const styles = readFileSync('src/features/gameRooms/gameRooms.css', 'utf8');
+    const view = readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8');
+    const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('game-room-legend__difficult');
     expect(view).toContain('game-room-legend__obstacle');
     expect(view).toContain('game-room-legend__attack');

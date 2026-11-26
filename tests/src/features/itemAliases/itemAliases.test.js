@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   addOrphanAliases, aliasScope, applyAliasOverrides, filterGroups, groupReferences, referencesFromBundles, referencesFromEquipment
-} from '../../../../src/features/itemAliases/itemAliasesModel.js';
+} from '../../../../src/app/features/itemAliases/itemAliasesModel.js';
 
 let counter = 0;
 const equipmentRow = (overrides = {}) => {
@@ -65,12 +65,12 @@ describe('operazioni sulle associazioni', () => {
     vi.resetModules();
     const calls = [];
     const cleared = [];
-    vi.doMock('../../../../src/lib/supabase.js', () => ({ supabase: { rpc: async (name, args) => { calls.push({ name, args }); return { data: { entries_updated: 3 }, error: null }; } } }));
-    vi.doMock('../../../../src/features/startingEquipment/startingEquipmentApi.js', () => ({ clearStartingEquipmentCache: () => cleared.push('equipment') }));
-    vi.doMock('../../../../src/features/startingEquipment/bundleApi.js', () => ({ clearBundleCache: () => cleared.push('bundle'), normalizeBundleRow: (row) => ({ ...row }) }));
-    vi.doMock('../../../../src/features/dndCatalog/catalogRelations.js', () => ({ clearCatalogRelationsCache: () => cleared.push('relations') }));
-    vi.doMock('../../../../src/features/library/itemLibraryApi.js', () => ({ searchSharedItems: async ({ query }) => ({ items: [{ id: 'torcia-id', name: 'Torcia', query }], total: 1 }) }));
-    return { calls, cleared, api: await import('../../../../src/features/itemAliases/itemAliasesApi.js') };
+    vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: { rpc: async (name, args) => { calls.push({ name, args }); return { data: { entries_updated: 3 }, error: null }; } } }));
+    vi.doMock('../../../../src/app/features/startingEquipment/startingEquipmentApi.js', () => ({ clearStartingEquipmentCache: () => cleared.push('equipment') }));
+    vi.doMock('../../../../src/app/features/startingEquipment/bundleApi.js', () => ({ clearBundleCache: () => cleared.push('bundle'), normalizeBundleRow: (row) => ({ ...row }) }));
+    vi.doMock('../../../../src/app/features/dndCatalog/catalogRelations.js', () => ({ clearCatalogRelationsCache: () => cleared.push('relations') }));
+    vi.doMock('../../../../src/app/features/library/itemLibraryApi.js', () => ({ searchSharedItems: async ({ query }) => ({ items: [{ id: 'torcia-id', name: 'Torcia', query }], total: 1 }) }));
+    return { calls, cleared, api: await import('../../../../src/app/features/itemAliases/itemAliasesApi.js') };
   };
 
   it('torch → Torcia: salva l’alias per UUID e invalida le cache', async () => {
@@ -99,8 +99,8 @@ describe('operazioni sulle associazioni', () => {
 
   it('un alias salvato con maiuscole diverse viene riconosciuto e il kit risulta collegato', async () => {
     vi.resetModules();
-    vi.doUnmock('../../../../src/features/startingEquipment/bundleApi.js');
-    const { groupReferences, referencesFromBundles } = await import('../../../../src/features/itemAliases/itemAliasesModel.js');
+    vi.doUnmock('../../../../src/app/features/startingEquipment/bundleApi.js');
+    const { groupReferences, referencesFromBundles } = await import('../../../../src/app/features/itemAliases/itemAliasesModel.js');
     const rows = [{ bundle_id: 'pack', bundle_name_it: 'Dotazione da chierico', source_ref: 'Vestments', quantity: 1, match_status: 'matched', shared_item_id: 'abbigliamento-religioso-id', item_name_it: 'Abbigliamento Religioso' }];
     const [group] = groupReferences(referencesFromBundles(rows), [{ source_system: 'dnd5eapi', source_key: 'Vestments', shared_item_id: 'abbigliamento-religioso-id' }]);
     expect(group).toMatchObject({ id: 'dnd5eapi|vestments', status: 'linked', itemName: 'Abbigliamento Religioso' });
@@ -109,8 +109,8 @@ describe('operazioni sulle associazioni', () => {
 
   it('lo stato "matched" della vista basta a considerare collegato il kit, anche senza colonna con l’UUID', async () => {
     vi.resetModules();
-    vi.doUnmock('../../../../src/features/startingEquipment/bundleApi.js');
-    const { groupReferences, referencesFromBundles } = await import('../../../../src/features/itemAliases/itemAliasesModel.js');
+    vi.doUnmock('../../../../src/app/features/startingEquipment/bundleApi.js');
+    const { groupReferences, referencesFromBundles } = await import('../../../../src/app/features/itemAliases/itemAliasesModel.js');
     const rows = [{ bundle_id: 'pack', bundle_name_it: 'Dotazione da sacerdote', source_key: 'vestments', item_name_it: 'Abbigliamento Religioso', match_status: 'matched' }];
     const [group] = groupReferences(referencesFromBundles(rows), [{ source_system: 'dnd5eapi', source_key: 'vestments', shared_item_id: 'e2d24af6' }, { source_system: 'dnd5eapi', source_key: 'Vestments', shared_item_id: 'e2d24af6' }]);
     expect(group).toMatchObject({ id: 'dnd5eapi|vestments', status: 'linked', occurrences: 1 });
@@ -119,8 +119,8 @@ describe('operazioni sulle associazioni', () => {
 
   it('identifica i contenuti tramite la chiave alias normalizzata, non tramite il source_id della dotazione', async () => {
     vi.resetModules();
-    vi.doUnmock('../../../../src/features/startingEquipment/bundleApi.js');
-    const { groupReferences, referencesFromBundles } = await import('../../../../src/features/itemAliases/itemAliasesModel.js');
+    vi.doUnmock('../../../../src/app/features/startingEquipment/bundleApi.js');
+    const { groupReferences, referencesFromBundles } = await import('../../../../src/app/features/itemAliases/itemAliasesModel.js');
     const rows = [
       { bundle_id: 'pack-1', bundle_name_it: 'Dotazione da sacerdote', source_id: 'priest-pack', source_key: ' Vestments ', match_status: 'missing' },
       { bundle_id: 'pack-2', bundle_name_it: 'Dotazione da sacerdote', source_id: 'scholars-pack', source_key: 'VESTMENTS', match_status: 'missing' }
@@ -140,7 +140,7 @@ describe('operazioni sulle associazioni', () => {
 
   it('mantiene linked l’alias confermato dalla RPC quando RLS nasconde gli alias e la vista restituisce ancora missing', async () => {
     vi.resetModules();
-    vi.doUnmock('../../../../src/features/startingEquipment/bundleApi.js');
+    vi.doUnmock('../../../../src/app/features/startingEquipment/bundleApi.js');
     const [missing] = groupReferences(referencesFromBundles([
       { bundle_id: 'pack', bundle_name: 'Dotazione da sacerdote', source_key: 'vestments', match_status: 'missing', shared_item_id: null }
     ]), []);
@@ -162,7 +162,7 @@ describe('operazioni sulle associazioni', () => {
   });
 
   it('dopo il collegamento la voce della classe risulta risolta (stesso modello del compendio)', async () => {
-    const { buildSources, resolveEquipment } = await import('../../../../src/features/startingEquipment/startingEquipmentModel.js');
+    const { buildSources, resolveEquipment } = await import('../../../../src/app/features/startingEquipment/startingEquipmentModel.js');
     const base = { source_id: 's', source_type: 'class', shared_class_id: 'c', group_id: 'g', group_index: 0, is_choice: false, option_id: 'o', option_code: 'a', entry_id: 'e1', entry_index: 1, entry_type: 'item', source_ref: 'torch', quantity: 10 };
     const before = resolveEquipment(buildSources([{ ...base, match_status: 'missing', shared_item_id: null }]), {});
     expect(before.complete).toBe(false);

@@ -12,9 +12,9 @@ import {
   getWeightUnit,
   getBodyPartLabels,
   hasProficiencyForItem
-} from '../../../../src/features/home/shortcuts/inventory/utils.js';
+} from '../../../../src/app/features/home/shortcuts/inventory/utils.js';
 
-describe('src/features/home/shortcuts/inventory/utils.js', () => {
+describe('src/app/features/home/shortcuts/inventory/utils.js', () => {
   it('converts item values up to gold without using platinum', () => {
     expect(getInventoryItemValueDisplay({ value_cp: 20 })).toMatchObject({ key: 'sp', amount: 2, unitLabel: "monete d'argento" });
     expect(getInventoryItemValueDisplay({ value_cp: 100 })).toMatchObject({ key: 'gp', amount: 1, unitLabel: "moneta d'oro" });

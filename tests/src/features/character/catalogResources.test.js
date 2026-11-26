@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { evaluateFormula, resolveProgression, resolveRecovery, buildFormulaContext } from '../../../../src/shared/utils/resourceFormula.js';
-import { planCatalogResources } from '../../../../src/features/home/shortcuts/resources/characterResourceResolver.js';
+import { evaluateFormula, resolveProgression, resolveRecovery, buildFormulaContext } from '../../../../src/app/shared/utils/resourceFormula.js';
+import { planCatalogResources } from '../../../../src/app/features/home/shortcuts/resources/characterResourceResolver.js';
 
 const feature = (id, name, extra = {}) => ({ id, name, rules_version: '2014', activation_type: 'action', resource_model: null, ...extra });
 const pool = (id, key, extra = {}) => ({ id, resource_key: key, name: key, rules_version: '2014', ...extra });
@@ -192,7 +192,7 @@ describe('riposi per risorse del catalogo', () => {
     vi.resetModules();
     const updates = [];
     let rows = [];
-    vi.doMock('../../../../src/lib/supabase.js', () => ({
+    vi.doMock('../../../../src/app/core/database/supabase.js', () => ({
       supabase: {
         from: () => ({
           select: () => ({ eq: async () => ({ data: rows, error: null }) }),
@@ -200,7 +200,7 @@ describe('riposi per risorse del catalogo', () => {
         })
       }
     }));
-    const { updateResourcesReset } = await import('../../../../src/features/home/services/character.repository.js');
+    const { updateResourcesReset } = await import('../../../../src/app/features/home/services/character.repository.js');
     rows = [
       { id: 'cd', catalog_key: 'pool:cd', max_uses: 2, used: 2, reset_on: 'short_rest', recovery_short: 1, recovery_long: 2 },
       { id: 'daily', catalog_key: 'feature:d', max_uses: 1, used: 1, reset_on: 'long_rest', recovery_short: 0, recovery_long: 1 },

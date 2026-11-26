@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/ui/components.js', () => {
+describe('src/app/shared/ui/components.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('does not clamp number steppers to zero when optional bounds are missing', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const attachNumberStepperStart = source.indexOf('export function attachNumberStepper');
     const attachNumberSteppersStart = source.indexOf('export function attachNumberSteppers');
     const attachNumberStepperSource = source.slice(attachNumberStepperStart, attachNumberSteppersStart);
@@ -35,7 +35,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('does not force number steppers to focus the input on pointer use', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const attachNumberStepperStart = source.indexOf('export function attachNumberStepper');
     const attachNumberSteppersStart = source.indexOf('export function attachNumberSteppers');
     const attachNumberStepperSource = source.slice(attachNumberStepperStart, attachNumberSteppersStart);
@@ -46,7 +46,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('normalizes multiple modal card classes before adding them to classList', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openFormModalSource = source.slice(openFormModalStart);
 
@@ -55,7 +55,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('resets the shared form submit button before opening a new modal', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openFormModalSource = source.slice(openFormModalStart);
     const resetIndex = openFormModalSource.indexOf('submitButton.disabled = false');
@@ -66,7 +66,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('raises confirmation dialogs above an already open form modal', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const openConfirmModalStart = source.indexOf('export function openConfirmModal');
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openConfirmModalSource = source.slice(openConfirmModalStart, openFormModalStart);
@@ -79,7 +79,7 @@ describe('src/ui/components.js', () => {
   });
 
   it('mounts loading and toast feedback inside an open native dialog top layer', () => {
-    const source = readFileSync('src/ui/components.js', 'utf8');
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     expect(source).toContain("document.querySelectorAll('dialog[open]')");
     expect(source).toContain("overlay.dataset.dialogLoader = ''");
     expect(source).toContain("container.dataset.dialogToastContainer = ''");

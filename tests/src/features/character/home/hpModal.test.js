@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-describe('src/features/home/hpModal.js', () => {
+describe('src/app/features/home/hpModal.js', () => {
   it('provides the shared healing fields for characters and companions', () => {
-    const source = readFileSync('src/features/home/hpModal.js', 'utf8');
+    const source = readFileSync('src/app/features/home/hpModal.js', 'utf8');
     const shortcutFields = source.slice(source.indexOf('export function buildHpShortcutFields('), source.indexOf('export function buildHpActionFields('));
     expect(shortcutFields).toContain('if (allowTempHp)');
     expect(shortcutFields).toContain('name="temp_hp"');
@@ -12,7 +12,7 @@ describe('src/features/home/hpModal.js', () => {
   });
 
   it('provides touch-friendly damage and healing actions', () => {
-    const source = readFileSync('src/features/home/hpModal.js', 'utf8');
+    const source = readFileSync('src/app/features/home/hpModal.js', 'utf8');
     expect(source).toContain('export function buildHpActionFields(');
     expect(source).toContain('data-hp-amount-preset');
     const presetHandler = source.slice(source.indexOf("wrapper.querySelectorAll('[data-hp-amount-preset]')"), source.indexOf("const maxChoice = wrapper.querySelector"));

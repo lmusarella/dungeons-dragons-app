@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 
 function readModalSources() {
   return [
-    'src/features/home/shortcuts/resources/modals.js',
-    'src/features/home/shortcuts/spells/modals.js',
-    'src/features/home/modals.js'
+    'src/app/features/home/shortcuts/resources/modals.js',
+    'src/app/features/home/shortcuts/spells/modals.js',
+    'src/app/features/home/modals.js'
   ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
 
@@ -19,7 +19,7 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/home/modals.js', () => {
+describe('src/app/features/home/modals.js', () => {
   it('defines module-level API surface', () => {
     const source = readModalSources();
     const exports = extractNamedExports(source);
@@ -45,7 +45,7 @@ describe('src/features/home/modals.js', () => {
   });
   it('uploads and optimizes a custom character image instead of asking for a URL', () => {
     const source = readModalSources();
-    const drawer = readFileSync('src/features/home/characterDrawer.js', 'utf8');
+    const drawer = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
     expect(source).toContain('async function prepareAvatarImage(file)');
     expect(source).toContain("canvas.toDataURL('image/webp', 0.82)");
     expect(source).toContain('name="avatar_image"');
@@ -72,7 +72,7 @@ describe('src/features/home/modals.js', () => {
 
   it('aligns detail actions in the modal header row', () => {
     const source = readModalSources();
-    const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
+    const management = readFileSync('src/app/shared/modal/detailManagement.js', 'utf8');
     const layout = readFileSync('src/app/shell/shell.js', 'utf8');
     const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
@@ -109,8 +109,8 @@ describe('src/features/home/modals.js', () => {
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
-    const spellSource = readFileSync('src/features/home/shortcuts/spells/modals.js', 'utf8');
-    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+    const spellSource = readFileSync('src/app/features/home/shortcuts/spells/modals.js', 'utf8');
+    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
@@ -139,7 +139,7 @@ describe('src/features/home/modals.js', () => {
   it('renders a structured parent overview and linked ability cards', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('resource-parent-overview');
     expect(source).toContain('spell-manual power-manual');
     expect(source).toContain("title: 'Scheda abilità'");
@@ -153,7 +153,7 @@ describe('src/features/home/modals.js', () => {
 
   it('adds an explicit parent ability flag and hides child management for non-parents', () => {
     const source = readModalSources();
-    const home = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
+    const home = readFileSync('src/app/features/home/shortcuts/resources/controller.js', 'utf8');
     const migration = readFileSync('db/add_resource_parent.sql', 'utf8');
     expect(source).toContain('name="can_have_children"');
     expect(source).toContain('Può avere sotto-abilità');
@@ -227,7 +227,7 @@ describe('src/features/home/modals.js', () => {
 
   it('keeps child navigation separate from parent detail management', () => {
     const source = readModalSources();
-    const detailActions = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
+    const detailActions = readFileSync('src/app/shared/modal/detailManagement.js', 'utf8');
     const detailModal = source.slice(
       source.indexOf('export function openResourceDetail'),
       source.indexOf('export function openSpellDrawer')
@@ -262,7 +262,7 @@ describe('src/features/home/modals.js', () => {
   it('removes the obsolete spell source chooser and its styles', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(source).not.toContain('openSpellSourceModal');
     expect(styles).not.toContain('spell-source-picker');
     expect(styles).not.toContain('modal-card--spell-source');
@@ -289,7 +289,7 @@ describe('src/features/home/modals.js', () => {
   it('renders an accessible preparation workflow with live selection feedback', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const preparedModal = source.slice(source.indexOf('export function openPreparedSpellsModal'));
 
     expect(preparedModal).not.toContain('prepared-spells-modal__intro');
@@ -358,7 +358,7 @@ describe('src/features/home/modals.js', () => {
 
   it('renders imported material, upcast and source metadata in spell details', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const detail = source.slice(
       source.indexOf('export function openSpellQuickDetailModal'),
       source.indexOf('export function openPreparedSpellsModal')

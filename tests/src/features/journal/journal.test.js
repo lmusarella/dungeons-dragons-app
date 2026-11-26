@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/home/shortcuts/journal/controller.js', () => {
+describe('src/app/features/home/shortcuts/journal/controller.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/home/shortcuts/journal/controller.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/journal/controller.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/features/home/shortcuts/journal/controller.js', () => {
   });
 
   it('renders the refined journal hierarchy without replacing its backgrounds', () => {
-    const source = readFileSync('src/features/home/shortcuts/journal/controller.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/journal/controller.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const refinementStart = styles.indexOf('/* FAB, journal and secondary screens refinement');
     const refinementEnd = styles.indexOf('/* Stronger section hierarchy and contextual menu */');

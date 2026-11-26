@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { normalizeBundleRow } from '../../../../src/features/startingEquipment/bundleApi.js';
-import { renderBundleSection } from '../../../../src/features/startingEquipment/bundleView.js';
+import { normalizeBundleRow } from '../../../../src/app/features/startingEquipment/bundleApi.js';
+import { renderBundleSection } from '../../../../src/app/features/startingEquipment/bundleView.js';
 
 describe('contenuti delle dotazioni', () => {
   it('normalizza le righe della vista e distingue gli oggetti collegati dai missing', () => {
@@ -26,24 +26,24 @@ describe('inserimento di una dotazione in inventario', () => {
   it('usa la vista per UUID, include i contenuti collegati e segnala i missing senza errore', async () => {
     vi.resetModules();
     const created = [];
-    vi.doMock('../../../../src/lib/supabase.js', () => ({ supabase: {} }));
-    vi.doMock('../../../../src/features/startingEquipment/bundleApi.js', () => ({
+    vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: {} }));
+    vi.doMock('../../../../src/app/features/startingEquipment/bundleApi.js', () => ({
       fetchBundleContents: async () => new Map([['pack', [
         { itemId: 'rope', name: 'Corda', quantity: 1, linked: true, sourceRef: '' },
         { itemId: 'torch', name: 'Torcia', quantity: 10, linked: true, sourceRef: '' },
         { itemId: null, name: '', quantity: 1, linked: false, sourceRef: 'bedroll|phb' }
       ]]])
     }));
-    vi.doMock('../../../../src/features/library/itemLibraryApi.js', () => ({
+    vi.doMock('../../../../src/app/features/library/itemLibraryApi.js', () => ({
       searchSharedItems: async () => ({ items: [], total: 0 }),
       getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id, category: 'gear' }))
     }));
-    vi.doMock('../../../../src/features/home/shortcuts/inventory/inventoryApi.js', () => ({
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/inventoryApi.js', () => ({
       createItem: async (payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; },
       createItems: async (payloads) => payloads.map((payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; })
     }));
-    vi.doMock('../../../../src/features/home/shortcuts/inventory/itemDetail.js', () => ({ openEquipmentItemDetail: () => {} }));
-    const { addSharedItemsToInventory } = await import('../../../../src/features/home/shortcuts/inventory/catalogPicker.js');
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/itemDetail.js', () => ({ openEquipmentItemDetail: () => {} }));
+    const { addSharedItemsToInventory } = await import('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js');
     const missing = [];
     await addSharedItemsToInventory([{ id: 'pack', name: 'Dotazione da esploratore', category: 'gear' }], { id: 'c1', user_id: 'u1' }, {}, { onMissingContents: (pack, names) => missing.push(...names) });
     const container = created.find((row) => row.shared_item_id === 'pack');

@@ -1,5 +1,5 @@
-import { closeDrawer, openDrawer } from '../../ui/components.js';
-import { getState } from '../state.js';
+import { closeDrawer, openDrawer } from '../shared/ui/components.js';
+import { getState } from '../core/state/state.js';
 import { buildAppHeader, buildAppMenu } from './header.js';
 
 export function renderLayout(container) {

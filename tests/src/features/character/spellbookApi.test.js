@@ -9,9 +9,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/home/services/spellbook.repository.js', () => {
+describe('src/app/features/home/services/spellbook.repository.js', () => {
   it('defines spellbook API surface', () => {
-    const source = readFileSync('src/features/home/services/spellbook.repository.js', 'utf8');
+    const source = readFileSync('src/app/features/home/services/spellbook.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(exports).toEqual([
       'searchSharedSpells',
@@ -28,7 +28,7 @@ describe('src/features/home/services/spellbook.repository.js', () => {
   });
 
   it('paginates shared spells on Supabase before returning results', () => {
-    const source = readFileSync('src/features/home/services/spellbook.repository.js', 'utf8');
+    const source = readFileSync('src/app/features/home/services/spellbook.repository.js', 'utf8');
     expect(source).toContain(".select('*', { count: 'exact' })");
     expect(source).toContain('.range(from, to)');
     expect(source).toContain('page: safePage');

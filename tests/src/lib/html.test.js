@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl, sanitizeImageUrl } from '../../../src/shared/utils/html.js';
+import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl, sanitizeImageUrl } from '../../../src/app/shared/utils/html.js';
 
 describe('safe HTML helpers', () => {
   it('escapes text and attribute delimiters', () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { calcTotalWeight } from '../src/features/home/shortcuts/inventory/weight.js';
+import { calcTotalWeight } from '../src/app/features/home/shortcuts/inventory/weight.js';
 
 describe('calcTotalWeight', () => {
   it('sums qty * weight for items', () => {

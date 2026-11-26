@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { classProgressionTables } from '../../../../src/features/dndCatalog/dndCatalog.js';
+import { classProgressionTables } from '../../../../src/app/features/dndCatalog/dndCatalog.js';
 
 describe('catalogo D&D condiviso', () => {
   it('deriva la progressione completa degli slot per un incantatore full', () => {
@@ -19,8 +19,8 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('integra navigazione, cataloghi e modalità amministrativa', () => {
-    const source = readFileSync('src/features/dndCatalog/dndCatalog.js', 'utf8');
-    const config = readFileSync('src/features/dndCatalog/catalogConfig.js', 'utf8');
+    const source = readFileSync('src/app/features/dndCatalog/dndCatalog.js', 'utf8');
+    const config = readFileSync('src/app/features/dndCatalog/catalogConfig.js', 'utf8');
     const main = readFileSync('src/main.js', 'utf8');
     expect(main).toContain("registerRoute('dnd-catalog'");
     expect(source).toContain('await canManageSharedCatalog()');
@@ -48,8 +48,8 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('risolve grant, scelte e progressione usando UUID e foreign key reali', () => {
-    const resolver = readFileSync('src/features/dndCatalog/services/catalogRelations.repository.js', 'utf8');
-    const drawer = readFileSync('src/features/home/characterDrawer.js', 'utf8');
+    const resolver = readFileSync('src/app/features/dndCatalog/services/catalogRelations.repository.js', 'utf8');
+    const drawer = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
     expect(resolver).toContain("classId: ['shared_class_id', 'source_class_id']");
     expect(resolver).toContain("subclassId: ['shared_subclass_id', 'source_subclass_id']");
     expect(resolver).toContain("speciesVariantId: ['shared_species_variant_id', 'source_species_variant_id']");
@@ -67,7 +67,7 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('pagina i dati sul server e protegge i payload amministrativi', () => {
-    const api = readFileSync('src/features/dndCatalog/services/catalog.repository.js', 'utf8');
+    const api = readFileSync('src/app/features/dndCatalog/services/catalog.repository.js', 'utf8');
     expect(api).toContain(".select('*', { count: 'exact' })");
     expect(api).toContain('.range(from, from + safePageSize - 1)');
     expect(api).toContain("error?.code === '23505'");
@@ -82,8 +82,8 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('riutilizza il linguaggio visivo dell archivio centralizzato e mostra i dati strutturati', () => {
-    const source = readFileSync('src/features/dndCatalog/dndCatalog.js', 'utf8');
-    const styles = readFileSync('src/features/dndCatalog/dndCatalog.css', 'utf8');
+    const source = readFileSync('src/app/features/dndCatalog/dndCatalog.js', 'utf8');
+    const styles = readFileSync('src/app/features/dndCatalog/dndCatalog.css', 'utf8');
     expect(source).toContain("import '../library/library.css'");
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');

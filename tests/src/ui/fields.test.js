@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createInputField, createSelectControl, createTextareaField } from '../../../src/ui/fields/index.js';
+import { createInputField, createSelectControl, createTextareaField } from '../../../src/app/shared/ui/fields/index.js';
 
 class FakeElement {
   constructor(tagName) {

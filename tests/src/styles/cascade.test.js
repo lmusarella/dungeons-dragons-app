@@ -20,11 +20,11 @@ describe('stylesheet cascade', () => {
       'src/styles/tokens.css',
       'src/styles/base.css',
       'src/styles/theme.css',
-      'src/shared/dice-roller/styles.css',
+      'src/app/shared/dice-roller/styles.css',
       'src/styles/shellExperience.css',
-      'src/features/home/layout/tabletLayout.css',
-      'src/features/home/fantasyTheme.css',
-      'src/features/home/characterSheetPolish.css',
+      'src/app/features/home/layout/tabletLayout.css',
+      'src/app/features/home/fantasyTheme.css',
+      'src/app/features/home/characterSheetPolish.css',
     ]);
     expect(jsCssImports.filter(({ specifier }) => specifier.includes('index.css'))).toEqual([{ file: 'src/main.js', specifier: './styles/index.css' }]);
   });
@@ -59,7 +59,7 @@ describe('stylesheet cascade', () => {
   });
 
   it('keeps the tablet game header and footer in explicit shell rows', () => {
-    const fantasyStyles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
+    const fantasyStyles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(fantasyStyles).toContain('--game-footer-height: 64px');
     expect(fantasyStyles).toContain('grid-template-rows: var(--header-height) minmax(0,1fr)');
     expect(fantasyStyles).toContain('grid-template-rows: minmax(0,1fr) var(--game-footer-height)');

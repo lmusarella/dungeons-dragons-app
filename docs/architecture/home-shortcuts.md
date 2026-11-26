@@ -4,7 +4,7 @@ La home del personaggio compone le shortcut, ma non ne possiede più configurazi
 
 ## Shortcut laterali
 
-Ogni dominio vive in `src/features/homeShortcuts/<dominio>`:
+Ogni dominio vive in `src/app/features/home/shortcuts/<dominio>`:
 
 - `attacks`: registry, view, controller dei tiri, configuratore, range e utility di dominio per armi e colpi senz'armi.
 - `spells`: registry, view, controller di preparazione/lancio, gestione slot, utility danni, modello di mapping, scuole, sorgenti e picker del catalogo condiviso.
@@ -20,7 +20,7 @@ Ogni dominio vive in `src/features/homeShortcuts/<dominio>`:
 
 ## Shortcut del footer
 
-Ogni dominio vive in `src/features/homeFooterShortcuts/<dominio>`:
+Ogni dominio vive in `src/app/features/home/footerShortcuts/<dominio>`:
 
 - `dice`: configurazione e apertura dei tiri.
 - `rest`: riposo breve/lungo, maestrie, dadi vita e preparazione incantesimi.
@@ -31,14 +31,14 @@ Ogni dominio vive in `src/features/homeFooterShortcuts/<dominio>`:
 
 ## Regola di estensione
 
-Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `view.js`, gli handler in `controller.js` o `actions.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `character/home.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `character/home/sections.js` è riservato alla scheda centrale e alle sezioni generali del personaggio.
+Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `view.js`, gli handler in `controller.js` o `actions.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/home.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/sections.js` è riservato alla scheda centrale e alle sezioni generali del personaggio.
 
-I domini migrati non mantengono copie o facade nelle vecchie cartelle di feature: gli import applicativi e i test devono puntare all'entrypoint o ai moduli interni di `homeShortcuts/<dominio>`.
+I domini migrati non mantengono copie o facade nelle vecchie cartelle di feature: gli import applicativi e i test devono puntare all'entrypoint o ai moduli interni di `home/shortcuts/<dominio>`.
 
-Le utility realmente trasversali ai domini vivono in `src/shared/<ambito>`:
+Le utility realmente trasversali ai domini vivono in `src/app/shared/<ambito>`:
 
 - `shared/modal`: composizione dei campi dei form, validazione dei wizard, azioni di gestione e presenter dei dettagli inline (`sheetDetail`).
 - `shared/utils`: calcoli del personaggio, formule delle risorse e risoluzione delle meccaniche del catalogo.
 - `shared/constants`: costanti del personaggio condivise da home, builder e shortcut.
 
-La selezione del personaggio è un dominio autonomo in `src/features/characterSelection`. La sincronizzazione delle risorse del catalogo appartiene invece a `homeShortcuts/resources`, perché coordina catalogo, risorse e persistenza del personaggio e non il processo di creazione guidata.
+La selezione del personaggio è un dominio autonomo in `src/app/features/characterSelection`. La sincronizzazione delle risorse del catalogo appartiene invece a `home/shortcuts/resources`, perché coordina catalogo, risorse e persistenza del personaggio e non il processo di creazione guidata.

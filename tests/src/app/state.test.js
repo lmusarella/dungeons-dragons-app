@@ -11,7 +11,7 @@ import {
   resetSessionState,
   updateCache,
   setCache
-} from '../../../src/app/state.js';
+} from '../../../src/app/core/state/state.js';
 
 const storage = new Map();
 
@@ -27,7 +27,7 @@ beforeEach(() => {
   resetSessionState();
 });
 
-describe('src/app/state.js', () => {
+describe('src/app/core/state/state.js', () => {
   it('normalizes character id values', () => {
     expect(normalizeCharacterId(12)).toBe('12');
     expect(normalizeCharacterId('')).toBeNull();

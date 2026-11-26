@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { getDiceOutcomeTier } from '../../../../../src/shared/dice-roller/overlay/dice.js';
+import { getDiceOutcomeTier } from '../../../../../src/app/shared/dice-roller/overlay/dice.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,11 +12,11 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/shared/dice-roller/overlay/dice.js', () => {
+describe('src/app/shared/dice-roller/overlay/dice.js', () => {
   it('defines module-level API surface', () => {
     const source = [
-      readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8'),
-      readFileSync('src/shared/dice-roller/audio/diceAudioAssets.js', 'utf8')
+      readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8'),
+      readFileSync('src/app/shared/dice-roller/audio/diceAudioAssets.js', 'utf8')
     ].join('\n');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
@@ -27,8 +27,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
     });
   });
   it('uses a shortcut-sized workspace for every roll mode', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).toContain("classList.toggle('diceov-stage--generic-roll', mode === 'generic')");
     expect(styles).toMatch(/\.diceov-stage--generic-roll,\s*\.diceov-stage--damage-roll\s*\{\s*width:\s*min\(1180px,/s);
     expect(source).toContain('diceov-tabletop');
@@ -36,7 +36,7 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('does not invalidate an active overlay session during audio warmup', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
     const warmup = source.slice(
       source.indexOf('export function warmupDiceEffectAudio'),
       source.indexOf('function stopCriticalAudioPlayback')
@@ -59,14 +59,14 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
       'excellent', 'excellent',
       'criticalSuccess'
     ]);
-    const source = readFileSync('src/shared/dice-roller/audio/diceAudioAssets.js', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/audio/diceAudioAssets.js', 'utf8');
     [
       'tiro_mediocre_molto_negativo.mp3',
       'tiro_mediocre_negativo.mp3',
       'tiro_mediocre_positivo.mp3',
       'tiro_medriocre_molto_positivo.mp3'
     ].forEach((fileName) => expect(source).toContain(fileName));
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(styles).toContain('.diceov-critical-banner--mediocre-very-negative');
     expect(styles).toContain('.diceov-critical-banner--mediocre-negative');
     expect(styles).toContain('.diceov-critical-banner--mediocre-positive');
@@ -74,8 +74,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('uses the application visual language for the roller surface', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).toContain('diceov-header__identity');
     expect(source).toContain('Configura il tiro, poi trascina sul tavolo.');
     expect(styles).toContain('Dice roller application theme');
@@ -85,8 +85,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('uses contextual exit actions, mode cards and a dark roll history', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).toContain("returnsToRollShortcut ? 'Indietro' : 'Chiudi'");
     expect(source).toContain('data-roll-mode-option="advantage"');
     expect(source).toContain('data-roll-mode-option="disadvantage"');
@@ -95,7 +95,7 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('starts a generic roll empty and replaces buff controls with quick dice', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
     expect(source).not.toContain('Buff/Debuff');
     expect(source).toContain('Scegli almeno un dado');
     expect(source).toContain("const showQuickDice = mode === 'generic' || ['TC', 'TA', 'TS'].includes(rollType)");
@@ -104,8 +104,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('keeps notation in quick dice and overlays roll feedback on the tabletop', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).toContain('class="diceov-quick-notation"');
     expect(source).not.toContain('Puoi combinare dadi diversi');
     expect(source).toContain('class="diceov-tabletop-feedback"');
@@ -115,8 +115,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('uses deselectable advantage states and keeps contextual modifiers with notation', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).not.toContain('data-roll-mode-option="normal"');
     expect(source).toContain("rollModeInput.value === requestedMode ? 'normal' : requestedMode");
     expect(source).toContain('diceov-quick-config');
@@ -126,7 +126,7 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('aligns quick-dice controls and keeps tabletop feedback on one line', () => {
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 144px');
     expect(styles).toContain("appearance: textfield");
     expect(styles).toContain('place-items: center');
@@ -135,8 +135,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('keeps roll notation above the quick dice and collapses contextual add-dice controls', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source.indexOf('diceov-roll-config')).toBeLessThan(source.indexOf('class="diceov-results"'));
     expect(source).toContain('if (notationInput) notationInput.value = fullNotation');
     expect(source).toContain("const quickDiceInitiallyOpen = mode === 'generic' && rollType !== 'DMG'");
@@ -145,8 +145,8 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('uses a unified rounded modifier control with readable spacing', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
-    const styles = readFileSync('src/shared/dice-roller/styles.css', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
+    const styles = readFileSync('src/app/shared/dice-roller/styles.css', 'utf8');
     expect(source).toContain('for="dice-modifier">Modificatore</label>');
     expect(styles).toMatch(/\.diceov-quick-notation\s*\{[\s\S]*?gap:\s*8px/);
     expect(styles).toMatch(/\.diceov-quick-config \.diceov-field--modifier \.number-stepper\s*\{[\s\S]*?border-radius:\s*12px/);
@@ -154,7 +154,7 @@ describe('src/shared/dice-roller/overlay/dice.js', () => {
   });
 
   it('supports subtractive dice, restores opening defaults and places contextual warnings below inspiration', () => {
-    const source = readFileSync('src/shared/dice-roller/overlay/dice.js', 'utf8');
+    const source = readFileSync('src/app/shared/dice-roller/overlay/dice.js', 'utf8');
     const legacyDice = readFileSync('public/dice-roller/dice.js', 'utf8');
     expect(source).toContain('data-dice-reset');
     expect(source).toContain('resetToOpeningDefaults');

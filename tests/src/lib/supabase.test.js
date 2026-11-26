@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/lib/supabase.js', () => {
+describe('src/app/core/database/supabase.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/lib/supabase.js', 'utf8');
+    const source = readFileSync('src/app/core/database/supabase.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

@@ -8,14 +8,14 @@ import {
   rollDie,
   getCastableSpellSlotLevels,
   applyDeathSaveRoll
-} from '../../../../../src/shared/utils/character.js';
-import { buildSpellDamageOverlayConfig } from '../../../../../src/features/home/shortcuts/spells/utils.js';
+} from '../../../../../src/app/shared/utils/character.js';
+import { buildSpellDamageOverlayConfig } from '../../../../../src/app/features/home/shortcuts/spells/utils.js';
 import {
   calculateUnarmedAttackBonuses,
   getWeaponDamageModes
-} from '../../../../../src/features/home/shortcuts/attacks/utils.js';
+} from '../../../../../src/app/features/home/shortcuts/attacks/utils.js';
 
-describe('src/shared/utils/character.js', () => {
+describe('src/app/shared/utils/character.js', () => {
   it('parses damage dice expressions', () => {
     expect(parseDamageDice('2d6+1d4')?.notation).toBe('2d6+1d4');
     expect(parseDamageDice('bad')).toBeNull();

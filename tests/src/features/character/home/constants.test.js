@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/shared/constants/character.js', () => {
+describe('src/app/shared/constants/character.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/shared/constants/character.js', 'utf8');
+    const source = readFileSync('src/app/shared/constants/character.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

@@ -6,7 +6,7 @@ import {
   getRollTableEntry,
   resolveAdditionalSpells,
   resolveCharacterFeatureMechanics
-} from '../../../../src/shared/utils/featureMechanicsResolver.js';
+} from '../../../../src/app/shared/utils/featureMechanicsResolver.js';
 
 const wildSurge = {
   id: 'wild-surge',
