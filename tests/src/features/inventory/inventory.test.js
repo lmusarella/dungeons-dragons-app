@@ -14,7 +14,10 @@ function extractNamedExports(source) {
 
 describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const source = [
+      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8')
+    ].join('\n');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -25,7 +28,10 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   });
 
   it('uses compact category buttons in the shortcut and image-led container insertion cards', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const source = [
+      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8')
+    ].join('\n');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const modalStyles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('inventory-category-pills');
@@ -150,7 +156,10 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   });
 
   it('offers keeping or deleting the contents when removing a non-empty container', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const source = [
+      readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8')
+    ].join('\n');
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('name="container_delete_mode" value="keep"');
     expect(source).toContain('name="container_delete_mode" value="delete"');

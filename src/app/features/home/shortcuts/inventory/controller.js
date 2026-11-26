@@ -19,9 +19,15 @@ import { categories } from './constants.js';
 import { openItemModal } from './modals.js';
 import { addSharedItemsToInventory, openItemSourceModal, openSharedItemPicker } from './catalogPicker.js';
 import { bindMoneyReasonPicker, buildInventoryTree, buildTransactionList, exchangeFields, moneyBundleFields, moneyFields } from './render.js';
-import { getCategoryLabel, getEquipSlots, getWeightUnit, normalizeTransactionAmount } from './utils.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
+import { getWeightUnit, normalizeTransactionAmount } from './utils.js';
+import { escapeHtml } from '../../../../shared/utils/html.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
+import { getContainerDescendants, ensureWallet } from './model.js';
+import { chooseContainerDeleteMode, openLooseItemsPicker } from './dialogs.js';
+import { attachInventoryAmountStepper } from './bindings.js';
+import { equipInventoryItem } from './equipment/commands.js';
+
+export { getContainerDescendants } from './model.js';
 
 
 const missingContentsHandler = (collected) => ({ onMissingContents: (pack, names) => collected.push(`${pack.name}: ${names.join(', ')}`) });
@@ -31,205 +37,6 @@ const warnMissingContents = (collected) => {
 
 const COIN_VALUES = { cp: 1, sp: 10, gp: 100, pp: 1000 };
 const COIN_LABELS = { cp: 'Rame', sp: 'Argento', gp: 'Oro', pp: 'Platino' };
-
-export function getContainerDescendants(items = [], containerId) {
-  const descendants = [];
-  const visited = new Set([String(containerId)]);
-  const visit = (parentId) => {
-    items
-      .filter((item) => String(item.container_item_id ?? '') === String(parentId))
-      .forEach((item) => {
-        const itemId = String(item.id);
-        if (visited.has(itemId)) return;
-        visited.add(itemId);
-        visit(item.id);
-        descendants.push(item);
-      });
-  };
-  visit(containerId);
-  return descendants;
-}
-
-async function chooseContainerDeleteMode(containerItem, containedItems) {
-  const content = document.createElement('div');
-  content.className = 'condition-modal__section container-delete-choice';
-  content.innerHTML = `
-    <p class="muted">Il contenitore “${escapeHtml(containerItem.name)}” contiene ${containedItems.length} ${containedItems.length === 1 ? 'oggetto' : 'oggetti'}, inclusi quelli negli eventuali sotto-contenitori.</p>
-    <div class="container-delete-choice__options">
-      <label class="condition-modal__item container-delete-choice__card is-selected">
-        <input type="radio" name="container_delete_mode" value="keep" checked />
-        <span class="container-delete-choice__icon" aria-hidden="true">↗</span>
-        <span class="condition-modal__item-label"><strong>Conserva il contenuto</strong><small>Gli oggetti resteranno nell’inventario; quelli al primo livello diventeranno sfusi.</small></span>
-      </label>
-      <label class="condition-modal__item container-delete-choice__card container-delete-choice__card--danger">
-        <input type="radio" name="container_delete_mode" value="delete" />
-        <span class="container-delete-choice__icon" aria-hidden="true">×</span>
-        <span class="condition-modal__item-label"><strong>Elimina anche il contenuto</strong><small>Elimina definitivamente tutti gli oggetti e i sotto-contenitori presenti.</small></span>
-      </label>
-    </div>`;
-  const formData = await openFormModal({
-    title: 'Elimina contenitore',
-    content,
-    submitLabel: 'Elimina contenitore',
-    cancelLabel: 'Annulla',
-    cardClass: 'modal-card--quick-action',
-    onOpen: ({ fieldsEl }) => {
-      const syncSelection = () => fieldsEl?.querySelectorAll('.condition-modal__item').forEach((label) => {
-        label.classList.toggle('is-selected', Boolean(label.querySelector('input')?.checked));
-      });
-      fieldsEl?.querySelectorAll('input[name="container_delete_mode"]').forEach((input) => input.addEventListener('change', syncSelection));
-      syncSelection();
-    }
-  });
-  return formData?.get('container_delete_mode')?.toString() || null;
-}
-
-async function openLooseItemsPicker(containerItem, items) {
-  const looseItems = items.filter((item) => !item.container_item_id && item.category !== 'container');
-  if (!looseItems.length) {
-    createToast('Non ci sono oggetti sfusi da inserire');
-    return [];
-  }
-
-  const content = document.createElement('div');
-  content.className = 'inventory-insert-picker';
-  content.innerHTML = `
-    <p class="muted inventory-insert-picker__intro">Seleziona uno o più oggetti da spostare in <strong>${escapeHtml(containerItem.name)}</strong>.</p>
-    <div class="inventory-insert-picker__list"></div>
-  `;
-  const list = content.querySelector('.inventory-insert-picker__list');
-  looseItems.forEach((item) => {
-    const option = document.createElement('label');
-    option.className = 'inventory-insert-picker__item';
-    const image = sanitizeImageUrl(item.image_url);
-    option.innerHTML = `
-      <span class="inventory-insert-picker__visual">
-        ${image ? `<img src="${image}" alt="" loading="lazy" />` : '<span aria-hidden="true">◇</span>'}
-      </span>
-      <span class="inventory-insert-picker__details">
-        <strong>${escapeHtml(item.name)}</strong>
-        <span class="muted">${escapeHtml(getCategoryLabel(item.category))} · Quantità ${escapeHtml(item.qty)}</span>
-      </span>
-      <input type="checkbox" name="item_ids" value="${escapeHtml(item.id)}" />
-    `;
-    const input = option.querySelector('input');
-    input.addEventListener('change', () => option.classList.toggle('is-selected', input.checked));
-    list.appendChild(option);
-  });
-
-  const formData = await openFormModal({
-    title: `Inserisci in ${containerItem.name}`,
-    submitLabel: 'Inserisci selezionati',
-    content,
-    cardClass: 'modal-card--inventory-insert'
-  });
-  return formData ? formData.getAll('item_ids') : [];
-}
-
-async function equipInventoryItem(character, item, equipSlots, currentItems) {
-  const proficiencies = character.data?.proficiencies || {};
-  if (item.category === 'weapon') {
-    if (!item.weapon_type) {
-      createToast('Definisci il tipo di arma prima di equipaggiarla', 'error');
-      return false;
-    }
-    const proficient = item.weapon_type === 'improvised'
-      ? true
-      : item.weapon_type === 'simple'
-        ? Boolean(proficiencies.weapon_simple)
-        : Boolean(proficiencies.weapon_martial);
-    if (!proficient) {
-      createToast('Non hai la competenza per equipaggiare questo oggetto', 'error');
-      return false;
-    }
-  }
-  if (item.category === 'armor') {
-    if (item.is_shield && !proficiencies.shield) {
-      createToast('Non hai la competenza per equipaggiare questo oggetto', 'error');
-      return false;
-    }
-    if (!item.is_shield && !item.armor_type) {
-      createToast('Definisci il tipo di armatura prima di equipaggiarla', 'error');
-      return false;
-    }
-    if (!item.is_shield) {
-      const proficient = item.armor_type === 'light'
-        ? Boolean(proficiencies.armor_light)
-        : item.armor_type === 'medium'
-          ? Boolean(proficiencies.armor_medium)
-          : Boolean(proficiencies.armor_heavy);
-      if (!proficient) {
-        createToast('Non hai la competenza per equipaggiare questo oggetto', 'error');
-        return false;
-      }
-    }
-  }
-  const conflicting = currentItems
-    .filter((entry) => String(entry.id) !== String(item.id))
-    .filter((entry) => !entry.sovrapponibile)
-    .filter((entry) => getEquipSlots(entry).some((slot) => equipSlots.includes(slot)));
-  if (conflicting.length) {
-    createToast('Lo slot selezionato è già occupato', 'error');
-    return false;
-  }
-  try {
-    const updated = await updateItem(item.id, { equip_slot: equipSlots[0] || null, equip_slots: equipSlots });
-    createToast('Oggetto equipaggiato');
-    return updated;
-  } catch (error) {
-    createToast('Errore aggiornamento equipaggiamento', 'error');
-    return false;
-  }
-}
-
-function ensureWallet(wallet, character) {
-  if (wallet) return wallet;
-  return {
-    user_id: character.user_id,
-    character_id: character.id,
-    cp: 0,
-    sp: 0,
-    gp: 0,
-    pp: 0
-  };
-}
-
-
-function attachInventoryAmountStepper(input, { min = 0, max = null } = {}) {
-  if (!(input instanceof HTMLInputElement) || input.type !== 'number') return;
-  if (input.closest('.inventory-amount-stepper')) return;
-  const wrapper = document.createElement('div');
-  wrapper.className = 'number-stepper inventory-amount-stepper';
-  const dec = document.createElement('button');
-  dec.type = 'button';
-  dec.className = 'number-stepper__button';
-  dec.textContent = '−';
-  dec.setAttribute('aria-label', 'Riduci quantità');
-  const inc = document.createElement('button');
-  inc.type = 'button';
-  inc.className = 'number-stepper__button';
-  inc.textContent = '+';
-  inc.setAttribute('aria-label', 'Aumenta quantità');
-  const parent = input.parentNode;
-  if (!parent) return;
-  parent.insertBefore(wrapper, input);
-  wrapper.append(dec, input, inc);
-  const step = (direction) => {
-    const curr = Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : Number(input.value || 0);
-    const stepValue = Number(input.step);
-    const delta = Number.isFinite(stepValue) && stepValue > 0 ? stepValue : 1;
-    let next = curr + (delta * direction);
-    const minValue = min ?? (input.min !== '' ? Number(input.min) : null);
-    const maxValue = max ?? (input.max !== '' ? Number(input.max) : null);
-    if (Number.isFinite(minValue)) next = Math.max(minValue, next);
-    if (Number.isFinite(maxValue)) next = Math.min(maxValue, next);
-    input.value = String(next);
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  dec.addEventListener('click', () => step(-1));
-  inc.addEventListener('click', () => step(1));
-}
 
 export async function renderInventory(container) {
   const state = getState();

@@ -49,7 +49,10 @@ describe('game rooms entry point and Supabase integration', () => {
   });
 
   it('starts creation and joining from the rooms page', () => {
-    const view = readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8');
+    const view = [
+      readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8'),
+      readFileSync('src/app/features/gameRooms/view.js', 'utf8')
+    ].join('\n');
     const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('data-create-room');
     expect(view).toContain('data-join-room');
@@ -133,7 +136,10 @@ describe('game rooms entry point and Supabase integration', () => {
   });
 
   it('mostra nella legenda i simboli tattici della mappa', () => {
-    const view = readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8');
+    const view = [
+      readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8'),
+      readFileSync('src/app/features/gameRooms/view.js', 'utf8')
+    ].join('\n');
     const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('game-room-legend__difficult');
     expect(view).toContain('game-room-legend__obstacle');

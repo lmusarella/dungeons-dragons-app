@@ -22,11 +22,17 @@ describe('stylesheet cascade', () => {
       'src/styles/theme.css',
       'src/app/shared/dice-roller/styles.css',
       'src/styles/shellExperience.css',
-      'src/app/features/home/layout/tabletLayout.css',
-      'src/app/features/home/fantasyTheme.css',
-      'src/app/features/home/characterSheetPolish.css',
     ]);
     expect(jsCssImports.filter(({ specifier }) => specifier.includes('index.css'))).toEqual([{ file: 'src/main.js', specifier: './styles/index.css' }]);
+  });
+
+  it('loads character-sheet styles only with the lazy home feature', () => {
+    const homeImports = jsCssImports.filter(({ file }) => file === 'src/app/features/home/index.js').map(({ specifier }) => specifier);
+    expect(homeImports).toEqual([
+      './layout/tabletLayout.css',
+      './fantasyTheme.css',
+      './characterSheetPolish.css'
+    ]);
   });
 
   it('never imports a global stylesheet from a feature module or duplicates it with a cache-busting query', () => {

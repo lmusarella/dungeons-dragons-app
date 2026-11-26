@@ -66,7 +66,10 @@ describe('equipment mannequin slot mapping', () => {
   });
 
   it('keeps destination selection clear and supports replacing equipped items in place', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/equipment/equipmentMannequin.js', 'utf8');
+    const source = [
+      readFileSync('src/app/features/home/shortcuts/inventory/equipment/view.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/equipment/equipmentMannequin.js', 'utf8')
+    ].join('\n');
     expect(source).not.toContain("slotTitle.textContent = 'Parti del corpo'");
     expect(source).toContain("image.className = 'equipment-mannequin__item-image'");
     expect(source).not.toContain("loadLabel.textContent = 'Carico trasportato'");
