@@ -1,3 +1,4 @@
+import { TOOL_SUB } from './constants.js';
 /**
  * Modello puro dell'equipaggiamento iniziale. Ricostruisce la gerarchia
  * Sorgente -> Gruppi -> Opzioni -> Voci dalle righe appiattite della vista
@@ -89,9 +90,6 @@ export function averageGoldFromFormula(text) {
   return Math.round(Number(match[1]) * ((Number(match[2]) + 1) / 2) * Number(match[3] || 1));
 }
 
-const TOOL_SUB = {
-  toolArtisan: /artisan|artigian/i, instrumentMusical: /music|strument/i, setGaming: /gam|gioc/i
-};
 
 const lowerList = (value) => [].concat(value || []).map((entry) => String(entry).toLowerCase());
 const isRanged = (item) => lowerList(item.weapon_properties ?? item.properties).some((entry) => /ammunition|munizion/.test(entry))

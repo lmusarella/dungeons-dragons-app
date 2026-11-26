@@ -1,6 +1,6 @@
+import { COMPANIONS_TABLE } from './familiars.constants.js';
 import { supabase } from '../../../../../core/database/supabase.js';
 
-const COMPANIONS_TABLE = 'character_companions';
 
 export async function fetchCompanions(characterId, client = supabase) {
   const { data, error } = await client
@@ -40,4 +40,3 @@ export async function deleteCompanion(id, client = supabase) {
     .eq('id', id);
   if (error) throw error;
 }
-

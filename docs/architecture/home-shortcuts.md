@@ -15,7 +15,7 @@ Ogni dominio vive in `src/app/features/home/shortcuts/<dominio>`:
 - `journal`: registry, controller, API e repository del diario.
 - `skills`: registry e view dei tiri abilità ordinari e speciali; i tiri personalizzati non costituiscono un dominio separato.
 - `shared`: infrastruttura UI comune, loader, tab, filtri dei cataloghi, editor rapido dei tiri, tempi d'azione e asset di presentazione condivisi.
-- `view.js`: compone esclusivamente le sorgenti delle shortcut; non contiene logica di dominio.
+- `shortcuts.view.js`: compone esclusivamente le sorgenti delle shortcut; non contiene logica di dominio.
 - `registry.js`: ordine e catalogo completo delle shortcut.
 
 ## Shortcut del footer
@@ -26,12 +26,12 @@ Ogni dominio vive in `src/app/features/home/footerShortcuts/<dominio>`:
 - `rest`: riposo breve/lungo, maestrie, dadi vita e preparazione incantesimi.
 - `wallet`: pagamenti e accrediti.
 - `loot`: inserimento rapido da catalogo o manuale.
-- `footerActions.js`: orchestratore condiviso degli eventi del footer e dei relativi refresh della home.
+- `footerShortcuts.controller.js`: orchestratore condiviso degli eventi del footer e dei relativi refresh della home.
 - `registry.js`: ordine delle azioni visualizzate nel footer.
 
 ## Regola di estensione
 
-Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `view.js`, gli handler in `controller.js` o `actions.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/home.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/sections.js` è riservato alla scheda centrale e alle sezioni generali del personaggio.
+Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `<dominio>.view.js`, gli handler in `<dominio>.controller.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/home.controller.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/sections.view.js` è riservato alla scheda centrale e alle sezioni generali del personaggio.
 
 I domini migrati non mantengono copie o facade nelle vecchie cartelle di feature: gli import applicativi e i test devono puntare all'entrypoint o ai moduli interni di `home/shortcuts/<dominio>`.
 

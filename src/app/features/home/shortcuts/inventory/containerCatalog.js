@@ -1,11 +1,12 @@
+import { EQUIPPED_CONTAINER_ID, LOCATION_CONTAINER_PREFIX } from './constants.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
-import { buildCompactItemList } from './compactTables.js';
+import { buildCompactItemList } from './compactTables.view.js';
 import { calcItemWeight, calcSelectionCarriedWeight } from './weight.js';
 import { formatWeight } from './format.js';
 import { getEquipSlots, getInventoryItemValueDisplay, splitCopperValue } from './utils.js';
 
-export const EQUIPPED_CONTAINER_ID = '__equipped__';
-export const LOCATION_CONTAINER_PREFIX = '__location__:';
+export { EQUIPPED_CONTAINER_ID };
+export { LOCATION_CONTAINER_PREFIX };
 
 function normalizeLocation(value) {
   return String(value || '').trim();
@@ -199,4 +200,3 @@ export function buildContainerCatalog(view, weightUnit = 'kg') {
   const locationLabel = current?.isLocation ? `Oggetti in ${escapeHtml(current.name)}` : current?.isVirtual ? 'Oggetti equipaggiati' : current ? 'Contenuto' : 'Oggetti sfusi';
   return (current ? breadcrumb : '') + tools + cards + (view.items.length ? '<p class="inventory-location-label">'+locationLabel+'</p>' : '') + table;
 }
-

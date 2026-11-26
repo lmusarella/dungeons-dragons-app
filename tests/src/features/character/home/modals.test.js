@@ -5,9 +5,9 @@ function readModalSources() {
   return [
     'src/app/features/home/shortcuts/resources/modals.js',
     'src/app/features/home/shortcuts/spells/modals.js',
-    'src/app/features/home/shortcuts/spells/drawer/controller.js',
-    'src/app/features/home/shortcuts/spells/quickDetail/controller.js',
-    'src/app/features/home/shortcuts/spells/preparation/controller.js',
+    'src/app/features/home/shortcuts/spells/drawer/drawer.controller.js',
+    'src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js',
+    'src/app/features/home/shortcuts/spells/preparation/preparation.controller.js',
     'src/app/features/home/modals.js'
   ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
@@ -48,7 +48,7 @@ describe('src/app/features/home/modals.js', () => {
   });
   it('uploads and optimizes a custom character image instead of asking for a URL', () => {
     const source = readModalSources();
-    const drawer = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const drawer = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     expect(source).toContain('async function prepareAvatarImage(file)');
     expect(source).toContain("canvas.toDataURL('image/webp', 0.82)");
     expect(source).toContain('name="avatar_image"');
@@ -112,7 +112,7 @@ describe('src/app/features/home/modals.js', () => {
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
-    const spellSource = readFileSync('src/app/features/home/shortcuts/spells/preparation/controller.js', 'utf8');
+    const spellSource = readFileSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js', 'utf8');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
@@ -156,7 +156,7 @@ describe('src/app/features/home/modals.js', () => {
 
   it('adds an explicit parent ability flag and hides child management for non-parents', () => {
     const source = readModalSources();
-    const home = readFileSync('src/app/features/home/shortcuts/resources/controller.js', 'utf8');
+    const home = readFileSync('src/app/features/home/shortcuts/resources/resources.controller.js', 'utf8');
     const migration = readFileSync('db/add_resource_parent.sql', 'utf8');
     expect(source).toContain('name="can_have_children"');
     expect(source).toContain('Può avere sotto-abilità');

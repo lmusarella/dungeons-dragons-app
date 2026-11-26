@@ -1,3 +1,4 @@
+import { MANAGED_FIELDS, ACTIVATION_LABELS } from './constants.js';
 import { catalogDescription, catalogName } from '../../../dndCatalog/catalogLocale.js';
 import { buildFormulaContext, evaluateFormula, resolveProgression, resolveRecovery } from '../../../../shared/utils/resourceFormula.js';
 
@@ -10,11 +11,7 @@ import { buildFormulaContext, evaluateFormula, resolveProgression, resolveRecove
  * @typedef {{ op: 'create'|'update', key: string, parentKey?: string|null, id?: string, payload: object, reasons?: string[] }} ResourceOperation
  */
 
-const MANAGED_FIELDS = ['max_uses', 'reset_on', 'recovery_short', 'recovery_long', 'resource_cost', 'resource_cost_variable', 'cast_time', 'can_have_children', 'resource_type'];
 
-const ACTIVATION_LABELS = {
-  action: 'Azione', bonus: 'Azione Bonus', bonus_action: 'Azione Bonus', reaction: 'Reazione', free: 'Azione Gratuita', free_action: 'Azione Gratuita', no_action: 'Azione Gratuita'
-};
 
 export const activationLabel = (type) => ACTIVATION_LABELS[String(type || '').toLowerCase().replace(/[\s-]+/g, '_')] || null;
 
@@ -201,4 +198,3 @@ export function planCatalogResources({ character, owned = [], definitions, exist
 
   return { operations, summary };
 }
-

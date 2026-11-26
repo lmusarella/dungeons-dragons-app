@@ -1,0 +1,57 @@
+
+
+export function buildJournalView({ entries, pinnedCount, tags, sessionFiles, offline }) {
+  return `
+    <div class="journal-layout">
+      <section class="card journal-hero-card journal-hero-card--refined">
+        <div class="journal-hero-card__copy">
+          <p class="eyebrow">Diario</p>
+          <h2>Appunti di avventura</h2>
+          <p class="muted">Organizza sessioni, PNG, indizi e file del personaggio.</p>
+        </div>
+        <div class="journal-hero-card__stats" aria-label="Statistiche diario">
+          <span><strong>${entries.length}</strong> voci</span>
+          <span><strong>${pinnedCount}</strong> in evidenza</span>
+          <span><strong>${tags.length}</strong> tag</span>
+          <span><strong>${sessionFiles.length}</strong> file</span>
+        </div>
+      </section>
+      <section class="card journal-section-card journal-section-card--entries journal-section-card--refined">
+        <header class="card-header journal-card-header">
+          <div>
+            <p class="eyebrow">Voci diario</p>
+            <p class="muted">Cerca, espandi e aggiorna rapidamente gli appunti.</p>
+          </div>
+          <button class="icon-button icon-button--add" data-add-entry aria-label="Nuova voce" title="Nuova voce">
+            <span aria-hidden="true">+</span>
+          </button>
+        </header>
+        <div class="filters journal-filters-row">
+          <label class="journal-search-field">
+            <span aria-hidden="true">🔎</span>
+            <input type="search" placeholder="Cerca per titolo o contenuto" data-search />
+          </label>
+          <button data-add-tag class="ghost-button journal-tag-button" aria-label="Gestisci tag" title="Gestisci tag">
+            <span aria-hidden="true">🏷️</span> Tag
+          </button>
+        </div>
+        <div data-journal-list></div>
+      </section>
+
+      <section class="card journal-section-card journal-section-card--files journal-section-card--refined">
+        <header class="card-header journal-card-header">
+          <div>
+            <p class="eyebrow">File sessioni</p>
+            <p class="muted">PDF, mappe e handout consultabili al volo.</p>
+          </div>
+          <button class="icon-button" type="button" data-upload-session-file aria-label="Carica file sessione" title="Carica file sessione (PDF)">
+            <span aria-hidden="true">📎</span>
+          </button>
+        </header>
+        <input type="file" accept="application/pdf,.pdf" hidden data-session-file-input />
+        <p class="journal-upload-feedback" data-upload-feedback>${offline ? 'Modalità offline: upload non disponibile.' : 'Carica un PDF di sessione per salvarlo nel diario.'}</p>
+        <div data-session-files-list></div>
+      </section>
+    </div>
+  `;
+}

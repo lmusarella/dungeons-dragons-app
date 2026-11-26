@@ -1,3 +1,4 @@
+import { STARTING_EQUIPMENT_REASON } from './constants.js';
 import { fetchItems } from '../home/shortcuts/inventory/inventoryApi.js';
 import { addSharedItemsToInventory } from '../home/shortcuts/inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
@@ -8,7 +9,7 @@ import { fetchStartingEquipmentRows } from './services/startingEquipment.reposit
 import { buildSources, cpToCoins } from './startingEquipmentModel.js';
 
 const cache = new Map();
-export const STARTING_EQUIPMENT_REASON = 'Equipaggiamento iniziale';
+export { STARTING_EQUIPMENT_REASON };
 
 /** Dotazione di una classe o di un background, sempre per UUID (mai per nome). */
 export function fetchStartingEquipment({ classId = null, backgroundId = null } = {}) {

@@ -1,3 +1,4 @@
+import { OWNER_TABLES } from './constants.js';
 import { searchSharedSpells } from '../home/services/spellbook.repository.js';
 import { clearCatalogRelationsCache } from '../dndCatalog/catalogRelations.js';
 import { spellAliasesRepository } from './services/spellAliases.repository.js';
@@ -39,7 +40,6 @@ export const deleteSpellAlias = (key, rulesVersion) => callRpc('admin_delete_spe
 export const setSpellReference = (referenceId, spellId, allowCrossVersion = false) => callRpc('admin_set_spell_reference', { p_reference_id: referenceId, p_shared_spell_id: spellId, p_allow_cross_version: allowCrossVersion });
 export const clearSpellReference = (referenceId) => callRpc('admin_clear_spell_reference', { p_reference_id: referenceId });
 
-const OWNER_TABLES = [['class', 'shared_classes'], ['subclass', 'shared_subclasses'], ['species', 'shared_species'], ['variant', 'shared_species_variants'], ['feature', 'shared_features']];
 
 /** Valori ammessi dai CHECK di shared_spell_references (grant_type, casting_mode). */
 export function grantTypeOf(reference) {

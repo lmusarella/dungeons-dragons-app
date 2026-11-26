@@ -1,3 +1,4 @@
+import { CHARACTER_CHILD_TABLES, IGNORABLE_CODES } from './character.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
 export async function fetchCharacters(userId) {
@@ -119,8 +120,6 @@ export async function deleteResource(id) {
   if (error) throw error;
 }
 
-const CHARACTER_CHILD_TABLES = ['character_spells', 'character_companions', 'resources', 'items', 'money_transactions', 'wallets', 'journal_session_files'];
-const IGNORABLE_CODES = ['42P01', 'PGRST205', '42703', 'PGRST204'];
 
 /**
  * Elimina il personaggio e tutti i dati collegati (risorse, inventario, portafoglio, incantesimi, forme, diario).

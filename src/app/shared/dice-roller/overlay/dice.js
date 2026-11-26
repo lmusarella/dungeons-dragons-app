@@ -1,3 +1,4 @@
+import { HISTORY_KEY, HISTORY_LIMIT, AUDIO_POOL_SIZE, QUICK_DICE_SIDES } from './constants.js';
 import { normalizeCharacterId } from '../../../core/state/state.js';
 import { buildOverlayMarkup } from './view.js';
 import { attachNumberStepper } from '../../ui/components.js';
@@ -24,8 +25,6 @@ function normalizeHistoryLabel(value) {
     .toLowerCase();
 }
 
-const HISTORY_KEY = 'diceRollHistory';
-const HISTORY_LIMIT = 12;
 
 function getHistoryStorageKey(characterId) {
   const normalizedId = normalizeCharacterId(characterId);
@@ -71,7 +70,6 @@ function formatModifier(value) {
   return value > 0 ? `+${value}` : `${value}`;
 }
 
-const AUDIO_POOL_SIZE = 3;
 const criticalAudioPool = new Map();
 const criticalAudioCursor = new Map();
 let criticalAudioPreloaded = false;
@@ -298,7 +296,6 @@ function scaleDiceNotation(value, multiplier = 2) {
 }
 
 
-const QUICK_DICE_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 function parseEditableDiceNotation(value) {
   const counts = new Map();

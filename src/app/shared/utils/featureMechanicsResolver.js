@@ -1,3 +1,4 @@
+import { PHYSICAL_DICE } from '../constants/featureMechanicsResolver.js';
 import { catalogDescription, catalogName } from '../domain/catalog.js';
 
 function asObject(value) {
@@ -106,7 +107,6 @@ export function getRollTableEntry(table, roll) {
   return table?.entries?.find((entry) => value >= entry.minRoll && value <= entry.maxRoll) || null;
 }
 
-const PHYSICAL_DICE = [4, 6, 8, 10, 12, 20, 100];
 
 export function getFeatureDiceAdapter(formula) {
   const normalized = String(formula || '').trim().toLowerCase();

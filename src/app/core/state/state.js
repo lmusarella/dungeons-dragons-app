@@ -1,5 +1,5 @@
+import { ACTIVE_CHARACTER_STORAGE_KEY } from './constants.js';
 const listeners = new Set();
-const ACTIVE_CHARACTER_STORAGE_KEY = 'dd_active_character';
 
 const state = {
   user: null,

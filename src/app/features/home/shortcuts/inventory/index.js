@@ -5,7 +5,7 @@ export const inventoryShortcut = {
 };
 
 export async function renderInventory(...args) {
-  const controller = await import('./controller.js');
+  const controller = await import('./inventory.controller.js');
   return controller.renderInventory(...args);
 }
 

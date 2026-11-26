@@ -1,3 +1,4 @@
+import { abilityShortLabel } from '../../../../shared/constants/character.js';
 export function textElement(tag, className, value) {
   const element = document.createElement(tag);
   element.className = className;
@@ -26,10 +27,9 @@ export function appendDamageTypeLabel(button, damageType) {
   return button;
 }
 
-const savingThrowShortLabels = { str: 'FOR', dex: 'DES', con: 'COS', int: 'INT', wis: 'SAG', cha: 'CAR' };
 
 export function savingThrowInfo(ability) {
-  const value = savingThrowShortLabels[ability];
+  const value = abilityShortLabel[ability];
   if (!value) return null;
   const info = document.createElement('span');
   info.className = 'play-card__saving-throw';
@@ -58,4 +58,3 @@ export function detailSurface(header, content, { spellId, itemId, customAttackIn
   surface.append(header, content);
   return surface;
 }
-

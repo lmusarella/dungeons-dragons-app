@@ -1,1 +1,1 @@
-export { renderCharacterSelect } from './controller.js';
+export { renderCharacterSelect } from './characterSelection.controller.js';

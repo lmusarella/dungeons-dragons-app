@@ -3,9 +3,9 @@ export const resourcesShortcut = {
   panelSelector: '.home-feature-panel--resources'
 };
 
-export { bindResourcesShortcut } from './controller.js';
-export { buildFeatureRollTables } from './view.js';
-export { buildResourceSections } from './view.js';
+export { bindResourcesShortcut } from './resources.controller.js';
+export { buildFeatureRollTables } from './resources.view.js';
+export { buildResourceSections } from './resources.view.js';
 export * from './characterResourceResolver.js';
 export * from './catalogResourceSync.js';
 export * from './modals.js';

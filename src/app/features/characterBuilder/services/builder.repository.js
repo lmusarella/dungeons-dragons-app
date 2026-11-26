@@ -1,13 +1,12 @@
+import { BASE_COLUMNS, MISSING_COLUMN, SOURCE_TABLES } from './builder.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 import { catalogName } from '../../dndCatalog/catalogLocale.js';
 
-const BASE_COLUMNS = 'id,name,name_it,rules_version';
 const LIST_COLUMNS = {
   shared_classes: `${BASE_COLUMNS},description,description_it,image_url,source,hit_die`,
   shared_species: `${BASE_COLUMNS},description,description_it,image_url,source,size,speed`,
   shared_backgrounds: `${BASE_COLUMNS},description,description_it,image_url,source`
 };
-const MISSING_COLUMN = ['42703', 'PGRST204'];
 
 function missingColumnName(error) {
   const text = String(error?.message || '');
@@ -43,7 +42,6 @@ async function countBySource(table, version, client = supabase) {
   return counts;
 }
 
-const SOURCE_TABLES = [['classes', 'shared_classes'], ['subclasses', 'shared_subclasses'], ['species', 'shared_species'], ['variants', 'shared_species_variants'], ['backgrounds', 'shared_backgrounds']];
 
 async function loadSourceStats(version, client = supabase) {
   const results = await Promise.allSettled(SOURCE_TABLES.map(([, table]) => countBySource(table, version, client)));

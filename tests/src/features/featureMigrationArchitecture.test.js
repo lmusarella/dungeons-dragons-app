@@ -27,7 +27,7 @@ describe('feature migration boundaries', () => {
   });
 
   it('separa selezione personaggio, risorse e moduli condivisi', () => {
-    expect(existsSync('src/app/features/characterSelection/controller.js')).toBe(true);
+    expect(existsSync('src/app/features/characterSelection/characterSelection.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/resources/catalogResourceSync.js')).toBe(true);
     expect(existsSync('src/app/shared/constants/character.js')).toBe(true);
     expect(existsSync('src/app/shared/utils/character.js')).toBe(true);

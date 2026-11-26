@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-describe('src/app/features/library/library.js', () => {
+describe('src/app/features/library/library.controller.js', () => {
   it('renders the refined centralized archive shell and filters', () => {
-    const source = readFileSync('src/app/features/library/library.js', 'utf8');
+    const source = readFileSync('src/app/features/library/library.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/library/library.view.js', 'utf8');
     const styles = readFileSync('src/app/features/library/library.css', 'utf8');
 
     expect(source).toContain('library-shell--refined');
@@ -51,7 +51,7 @@ describe('src/app/features/library/library.js', () => {
   });
 
   it('preserves imported spell metadata when editing or assigning catalog entries', () => {
-    const source = readFileSync('src/app/features/library/library.js', 'utf8');
+    const source = readFileSync('src/app/features/library/library.controller.js', 'utf8');
     expect(source).toContain('material: spell.material || null');
     expect(source).toContain('upcast_description: spell.upcast_description || null');
     expect(source).toContain('source_url: spell.source_url || null');

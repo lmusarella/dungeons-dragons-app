@@ -11,7 +11,7 @@ const app = document.querySelector('#app');
 renderLayout(app);
 
 const ensureFabHandlers = async () => {
-  const { bindGlobalFabHandlers } = await import('./app/features/home/home.js');
+  const { bindGlobalFabHandlers } = await import('./app/features/home/home.controller.js');
   bindGlobalFabHandlers();
 };
 
@@ -39,7 +39,7 @@ document.addEventListener('click', async (event) => {
 });
 
 registerRoute('login', async (container) => {
-  const { renderLogin } = await import('./app/features/auth/login.js');
+  const { renderLogin } = await import('./app/features/auth/index.js');
   await renderLogin(container);
 });
 registerRoute('home', async (container) => {

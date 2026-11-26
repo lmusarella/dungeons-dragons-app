@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { getContainerDescendants } from '../../../../src/app/features/home/shortcuts/inventory/controller.js';
+import { getContainerDescendants } from '../../../../src/app/features/home/shortcuts/inventory/inventory.controller.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,10 +12,10 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
+describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', () => {
   it('defines module-level API surface', () => {
     const source = [
-      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8'),
       readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8')
     ].join('\n');
     const exports = extractNamedExports(source);
@@ -29,7 +29,7 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
 
   it('uses compact category buttons in the shortcut and image-led container insertion cards', () => {
     const source = [
-      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8'),
+      readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/inventory/inventory.view.js', 'utf8'),
       readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8')
     ].join('\n');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
@@ -58,8 +58,8 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   });
 
   it('supports a quantity for every selected quick-loot catalog item', () => {
-    const home = readFileSync('src/app/features/home/footerShortcuts/loot/actions.js', 'utf8');
-    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const home = readFileSync('src/app/features/home/footerShortcuts/loot/loot.controller.js', 'utf8');
+    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8');
     const picker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(home).toContain('allowQuantities: true');
@@ -107,8 +107,8 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
 
   it('preserves weapon properties when copying a compendium weapon into inventory', () => {
     const picker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
-    const detail = readFileSync('src/app/features/home/shortcuts/inventory/itemDetail.js', 'utf8');
-    const itemDetailController = readFileSync('src/app/features/home/shortcuts/inventory/itemDetailController.js', 'utf8');
+    const detail = readFileSync('src/app/features/home/shortcuts/inventory/itemDetail.controller.js', 'utf8');
+    const itemDetailController = readFileSync('src/app/features/home/shortcuts/inventory/itemDetailActions.controller.js', 'utf8');
     expect(picker).not.toContain("'cost', 'weapon_properties', 'grip_type'");
     expect(detail).toContain('normalizeWeaponProperties(item)');
     expect(itemDetailController).toContain('openItemDetails(item, { attackDetail: Boolean');
@@ -158,7 +158,7 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   it('offers keeping or deleting the contents when removing a non-empty container', () => {
     const source = [
       readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8'),
-      readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8')
+      readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8')
     ].join('\n');
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('name="container_delete_mode" value="keep"');
@@ -169,7 +169,7 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   });
 
   it('allows inserting existing or compendium items into a container', () => {
-    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8');
     const picker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
     expect(inventory).toContain("manualLabel: 'Dal mio inventario'");
     expect(inventory).toContain("catalogLabel: 'Dal compendio'");
@@ -181,7 +181,7 @@ describe('src/app/features/home/shortcuts/inventory/controller.js', () => {
   });
 
   it('scrolls to the top when navigating into a container and persists its load rule', () => {
-    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8');
     const modal = readFileSync('src/app/features/home/shortcuts/inventory/modals.js', 'utf8');
     expect(inventory).toContain("scrollSurface.scrollTo({ top: 0, left: 0, behavior: 'auto' })");
     expect(modal).toContain("name: 'ignore_contents_weight'");

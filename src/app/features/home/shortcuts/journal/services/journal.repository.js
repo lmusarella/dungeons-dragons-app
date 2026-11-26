@@ -1,6 +1,6 @@
+import { SESSION_FILES_BUCKET } from './journal.constants.js';
 import { supabase } from '../../../../../core/database/supabase.js';
 
-const SESSION_FILES_BUCKET = 'journal-session-files';
 
 export function createJournalRepository(client = supabase, { now = () => Date.now() } = {}) {
   const selectBy = async (table, column, value, order) => {
@@ -79,4 +79,3 @@ export function createJournalRepository(client = supabase, { now = () => Date.no
 }
 
 export const journalRepository = createJournalRepository();
-

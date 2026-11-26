@@ -1,28 +1,10 @@
+import { CATALOG_LABELS_IT, EMPTY_VALUES, SPELL_BENEFIT_LABELS } from './constants.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { findFeatureRollTables, mechanicsText, resolveAdditionalSpells } from '../../shared/utils/featureMechanicsResolver.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from './catalogLocale.js';
 
-export const CATALOG_LABELS_IT = {
-  str: 'Forza', dex: 'Destrezza', con: 'Costituzione', int: 'Intelligenza', wis: 'Saggezza', cha: 'Carisma',
-  tiny: 'Minuscola', small: 'Piccola', medium: 'Media', large: 'Grande', huge: 'Enorme', gargantuan: 'Mastodontica',
-  aberration: 'Aberrazione', beast: 'Bestia', celestial: 'Celestiale', construct: 'Costrutto', dragon: 'Drago',
-  elemental: 'Elementale', fey: 'Folletto', fiend: 'Immondo', giant: 'Gigante', humanoid: 'Umanoide',
-  monstrosity: 'Mostruosità', ooze: 'Melma', plant: 'Vegetale', undead: 'Non morto',
-  walk: 'Camminare', fly: 'Volare', swim: 'Nuotare', climb: 'Arrampicarsi', burrow: 'Scavare',
-  action: 'Azione', bonus: 'Azione bonus', reaction: 'Reazione', legendary: 'Azione leggendaria', trait: 'Tratto speciale',
-  short_rest: 'Riposo breve', long_rest: 'Riposo lungo', proficiency_bonus: 'Bonus di competenza',
-  general: 'Generale', origin: 'Origine', fighting_style: 'Stile di combattimento', epic_boon: 'Dono epico',
-  acid: 'Acido', cold: 'Freddo', fire: 'Fuoco', force: 'Forza', lightning: 'Fulmine', necrotic: 'Necrotico',
-  poison: 'Veleno', psychic: 'Psichico', radiant: 'Radiante', thunder: 'Tuono', bludgeoning: 'Contundente',
-  piercing: 'Perforante', slashing: 'Tagliente', blinded: 'Accecato', charmed: 'Affascinato', deafened: 'Assordato',
-  frightened: 'Spaventato', grappled: 'Afferrato', incapacitated: 'Incapacitato', invisible: 'Invisibile',
-  paralyzed: 'Paralizzato', petrified: 'Pietrificato', poisoned: 'Avvelenato', prone: 'Prono', restrained: 'Trattenuto',
-  stunned: 'Stordito', unconscious: 'Privo di sensi', passive: 'Passiva', at_will: 'A volontà'
-  , casterprogression: 'Progressione incantatore', cantripprogression: 'Trucchetti per livello',
-  preparedspellsprogression: 'Incantesimi preparati per livello', spellcastingability: 'Caratteristica da incantatore'
-};
+export { CATALOG_LABELS_IT };
 
-const EMPTY_VALUES = new Set(['', 'null', 'undefined', '—']);
 
 export function labelIt(code = '') {
   const key = String(code).trim().toLowerCase();
@@ -211,12 +193,6 @@ function renderFeatureRollTables(item) {
   )).join('');
 }
 
-const SPELL_BENEFIT_LABELS = {
-  known: 'Incantesimi conosciuti',
-  prepared: 'Sempre preparati',
-  expanded: 'Espansione della lista',
-  innate: 'Incantesimi innati'
-};
 
 function spellNodeRows(value, context = '') {
   if (value === null || value === undefined) return [];

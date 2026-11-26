@@ -1,7 +1,6 @@
+import { DEFAULT_PAGE_SIZE, DEFAULT_MAX_PAGES } from './itemAliases.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
-const DEFAULT_PAGE_SIZE = 1000;
-const DEFAULT_MAX_PAGES = 30;
 
 export function createItemAliasesRepository(client = supabase, {
   pageSize = DEFAULT_PAGE_SIZE,

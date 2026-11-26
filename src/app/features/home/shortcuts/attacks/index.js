@@ -6,8 +6,8 @@ export const attacksShortcut = {
   panelSelector: '.home-feature-panel--attacks'
 };
 
-export { bindAttackShortcut, buildAttackRollOptions, createAttackConfigurator } from './controller.js';
-export { buildAttackSection } from './view.js';
+export { bindAttackShortcut, buildAttackRollOptions, createAttackConfigurator } from './attacks.controller.js';
+export { buildAttackSection } from './attacks.view.js';
 export {
   buildWeaponDamageOverlayConfig,
   calculateUnarmedAttackBonuses,

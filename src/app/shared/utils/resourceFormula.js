@@ -1,5 +1,4 @@
-const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-const ABILITY_NAMES = { strength: 'str', dexterity: 'dex', constitution: 'con', intelligence: 'int', wisdom: 'wis', charisma: 'cha' };
+import { ABILITIES, ABILITY_NAMES, VALUE_KEYS, WRAPPER_KEYS } from '../constants/resourceFormula.js';
 const FUNCTIONS = {
   min: (...args) => Math.min(...args),
   max: (...args) => Math.max(...args),
@@ -136,8 +135,6 @@ export function evaluateFormula(formula, variables = {}) {
   return failed || position !== tokens.length || !Number.isFinite(result) ? null : result;
 }
 
-const VALUE_KEYS = ['value', 'max', 'uses', 'amount', 'points', 'total', 'count'];
-const WRAPPER_KEYS = ['levels', 'by_level', 'byLevel', 'values', 'progression', 'table', 'class_level', 'by_class_level'];
 
 function entryValue(entry, variables) {
   if (typeof entry === 'number' || typeof entry === 'string') return evaluateFormula(entry, variables);

@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
+const readFamiliarsSource = () => ['familiars.controller.js', 'familiars.view.js', 'constants.js', 'model.js']
+  .map((file) => readFileSync('src/app/features/home/shortcuts/familiars/' + file, 'utf8')).join('\n');
+
+describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', () => {
   it('stores and edits armor class for wild shape forms', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     expect(source).toContain('armor_class: source.armor_class ?? base.armor_class');
     expect(source).toContain("label: 'Classe armatura', name: 'armor_class'");
     expect(source).toContain("armor_class: toNumberOrNull(formData.get('armor_class'))");
@@ -12,7 +15,7 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('uses the character-sheet combat summary for familiar vitals', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     expect(source).toContain('familiar-detail-panel--operations');
     expect(source).toContain('familiar-detail-panel--combat');
     expect(source).toContain('<strong>Salute e combattimento</strong>');
@@ -35,7 +38,7 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('supports swimming speed in creation, persistence and the familiar summary', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     expect(source).toContain("swim: { label: 'Nuoto'");
     expect(source).toContain("name: 'speed_swim'");
     expect(source).toContain("swim: toNumberOrNull(formData.get('speed_swim'))");
@@ -43,14 +46,14 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('opens the shared image preview from the familiar portrait', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     expect(source).toContain("import { openAvatarModal } from '../../modals.js'");
     expect(source).toContain('data-preview-companion=');
     expect(source).toContain('openAvatarModal(companion)');
   });
 
   it('integrates attacks into the sheet and removes shortcut tabs and the notes panel', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     const shortcut = readFileSync('src/app/features/home/shortcuts/familiars/index.js', 'utf8');
     expect(shortcut).toContain('overview.append(...sections)');
     expect(shortcut).not.toContain("{ key: 'notes', label: 'Note'");
@@ -59,7 +62,7 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('shows kind plus immediate combat status in compact selectors and supports animals', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     expect(source).toContain("{ value: 'animal', label: 'Animale' }");
     expect(source).toContain('<span>${escapeHtml(formatKind(companion.kind))}</span>');
     expect(source).toContain('<small><b>${hpCurrent}/${hpMax}</b> PF · <b>${armorClass}</b> CA</small>');
@@ -73,7 +76,7 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('builds a focused roster-first shortcut with explicit attack actions', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     const shortcut = readFileSync('src/app/features/home/shortcuts/familiars/index.js', 'utf8');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('play-card play-card--attack familiar-attack-card');
@@ -92,7 +95,7 @@ describe('src/app/features/home/shortcuts/familiars/controller.js', () => {
   });
 
   it('renders softly contrasted familiar panels and full attack actions', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/familiars/controller.js', 'utf8');
+    const source = readFamiliarsSource();
     const styles = readFileSync('src/styles/base.css', 'utf8');
 
     expect(source).toContain('familiars-layout--refined');

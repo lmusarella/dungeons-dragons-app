@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { weaponAttackVariants, weaponForAttackRange } from '../../../../src/app/features/home/shortcuts/attacks/attackRanges.js';
-import { buildAttackSection } from '../../../../src/app/features/home/shortcuts/attacks/view.js';
-import { buildSpellSection } from '../../../../src/app/features/home/shortcuts/spells/view.js';
+import { buildAttackSection } from '../../../../src/app/features/home/shortcuts/attacks/attacks.view.js';
+import { buildSpellSection } from '../../../../src/app/features/home/shortcuts/spells/spells.view.js';
 describe('hybrid weapon categories', () => {
   const dagger = { id: 'dagger', name: 'Pugnale', category: 'weapon', equipable: true, equip_slots: ['hand'], weapon_range: 'melee', is_thrown: true, damage_die: '1d4' };
   it('makes melee and thrown variants without changing the weapon', () => {

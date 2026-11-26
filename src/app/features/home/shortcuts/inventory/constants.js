@@ -126,3 +126,8 @@ export const damageTypeOptions = [
 export const ammunitionTypeLabels = new Map(ammunitionTypes.map((type) => [type.value, type.label]));
 export const damageTypeLabels = new Map(damageTypeOptions.map((type) => [type.value, type.label]));
 
+export const EQUIPPED_CONTAINER_ID = '__equipped__';
+
+export const LOCATION_CONTAINER_PREFIX = '__location__:';
+
+export const TRANSACTION_SCROLL_THRESHOLD = 8;

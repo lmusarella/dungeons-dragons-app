@@ -3,7 +3,7 @@ import { mountInventoryShortcut } from '../shortcuts/inventory/index.js';
 import { mountFamiliarsShortcut } from '../shortcuts/familiars/index.js';
 import { mountJournalShortcut } from '../shortcuts/journal/index.js';
 import { homeFooterShortcuts } from '../footerShortcuts/registry.js';
-import { polishEquipmentCards } from '../shortcuts/inventory/itemDetail.js';
+import { polishEquipmentCards } from '../shortcuts/inventory/itemDetail.controller.js';
 import { installSavingThrowFilters } from '../shortcuts/savingThrows/filters.js';
 import { installSkillRankFilters, mergeSkillRolls } from '../shortcuts/skills/filters.js';
 import { installResourceFilters } from '../shortcuts/shared/catalogFilters.js';

@@ -3,6 +3,6 @@ export const savingThrowsShortcut = {
   panelSelector: '.home-feature-panel--saves'
 };
 
-export { bindSavingThrowsShortcut } from './controller.js';
+export { bindSavingThrowsShortcut } from './savingThrows.controller.js';
 export { buildSavingThrowRollOptions } from './model.js';
-export { buildSavingThrowSection } from './view.js';
+export { buildSavingThrowSection } from './savingThrows.view.js';

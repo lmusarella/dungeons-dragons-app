@@ -5,7 +5,7 @@ export const familiarsShortcut = {
 };
 
 export async function renderFamiliars(...args) {
-  const controller = await import('./controller.js');
+  const controller = await import('./familiars.controller.js');
   return controller.renderFamiliars(...args);
 }
 

@@ -1,12 +1,8 @@
+import { ITEM_VALUE_DENOMINATIONS, LEGACY_COIN_VALUES } from './wallet/coin.constants.js';
 import { bodyPartLabels, categoryLabels } from './constants.js';
 import { formatCoin } from './format.js';
 export { getEquipSlots } from '../../../../shared/domain/equipment.js';
 
-const ITEM_VALUE_DENOMINATIONS = [
-  { key: 'gp', factor: 100, name: 'oro', singular: "moneta d'oro", plural: "monete d'oro", icon: 'moneta_oro.png' },
-  { key: 'sp', factor: 10, name: 'argento', singular: "moneta d'argento", plural: "monete d'argento", icon: 'moneta_argento.png' },
-  { key: 'cp', factor: 1, name: 'rame', singular: 'moneta di rame', plural: 'monete di rame', icon: 'moneta_rame.png' }
-];
 
 export function splitCopperValue(valueCp = 0) {
   const total = Math.max(0, Math.round(Number(valueCp) || 0));
@@ -26,9 +22,8 @@ export function combineCoinValue({ gp = 0, sp = 0, cp = 0 } = {}) {
 
 export function getInventoryItemValueDisplay(item) {
   const directValue = Number(item?.value_cp);
-  const legacyFactors = { mr: 1, cp: 1, ma: 10, sp: 10, mo: 100, gp: 100, mp: 1000, pp: 1000 };
   const legacyQuantity = Number(item?.cost?.quantita ?? item?.cost?.quantity);
-  const legacyFactor = legacyFactors[String(item?.cost?.moneta ?? item?.cost?.coin ?? '').toLowerCase()];
+  const legacyFactor = LEGACY_COIN_VALUES[String(item?.cost?.moneta ?? item?.cost?.coin ?? '').toLowerCase()];
   const unitCopper = Math.max(0, Number.isFinite(directValue)
     ? directValue
     : Number.isFinite(legacyQuantity) && legacyFactor ? legacyQuantity * legacyFactor : 0);
@@ -145,4 +140,3 @@ export function hasProficiencyForItem(character, formData) {
   }
   return true;
 }
-

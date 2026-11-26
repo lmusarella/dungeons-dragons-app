@@ -1,5 +1,5 @@
-export const COIN_KEYS = ['pp', 'gp', 'sp', 'cp'];
-const VALUES = { cp: 1, sp: 10, gp: 100, pp: 1000 };
+import { COIN_KEYS, COIN_VALUES } from './coin.constants.js';
+export { COIN_KEYS };
 const toFiniteNumber = (value) => {
   const numberValue = Number(value);
   return Number.isFinite(numberValue) ? numberValue : 0;
@@ -28,10 +28,10 @@ export function isCoinExchange(amount) {
 export function buildCoinExchange(wallet, source, target, quantity) {
   const requested = Number(quantity);
   if (!COIN_KEYS.includes(source) || !COIN_KEYS.includes(target) || source === target) throw new Error('Scegli due monete diverse.');
-  if (!Number.isSafeInteger(requested) || requested <= 0 || !Number.isSafeInteger(requested * VALUES[source])) throw new Error('Inserisci una quantità intera valida.');
+  if (!Number.isSafeInteger(requested) || requested <= 0 || !Number.isSafeInteger(requested * COIN_VALUES[source])) throw new Error('Inserisci una quantità intera valida.');
   if (requested > Number(wallet?.[source] || 0)) throw new Error('Monete insufficienti.');
-  const targetAmount = Math.floor(requested * VALUES[source] / VALUES[target]);
-  const amount = targetAmount * VALUES[target] / VALUES[source];
+  const targetAmount = Math.floor(requested * COIN_VALUES[source] / COIN_VALUES[target]);
+  const amount = targetAmount * COIN_VALUES[target] / COIN_VALUES[source];
   if (!amount) throw new Error('Importo troppo basso per il cambio.');
   return { amount, targetAmount, delta: Object.fromEntries(COIN_KEYS.map(key => [key, key === source ? -amount : key === target ? targetAmount : 0])) };
 }

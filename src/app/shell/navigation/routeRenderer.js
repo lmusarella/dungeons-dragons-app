@@ -1,11 +1,8 @@
+import { SHELL_HIDDEN_ROUTES } from './constants.js';
 import { getState } from '../../core/state/state.js';
 import { setGlobalLoading } from '../../shared/ui/components.js';
 import { updateActiveTab } from '../shell.js';
 
-const SHELL_HIDDEN_ROUTES = new Set([
-  'login', 'characters', 'library', 'dnd-catalog', 'character-builder',
-  'item-aliases', 'spell-aliases', 'game-rooms'
-]);
 
 let navigationSequence = 0;
 

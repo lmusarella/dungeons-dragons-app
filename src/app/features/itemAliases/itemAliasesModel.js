@@ -1,3 +1,5 @@
+import { SOURCE_LABELS, REFERENCE_KINDS } from './constants.js';
+export { STATUS_LABELS } from '../../shared/constants/aliases.js';
 import { normalizeRow } from '../startingEquipment/startingEquipmentModel.js';
 import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
 import { firstPresent } from '../../shared/utils/objects.js';
@@ -12,12 +14,10 @@ import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
  * @typedef {{ id: string, system: '5etools'|'dnd5eapi', sourceId: string, ref: string, status: 'linked'|'missing'|'ambiguous', itemId: string|null, itemName: string, category: string|null, occurrences: number, origins: ReferenceOrigin[], alias: object|null, mixed: boolean }} ReferenceGroup
  */
 
-export const SOURCE_LABELS = { class: 'Classe', background: 'Background', bundle: 'Contenuto di dotazione' };
-export const STATUS_LABELS = { linked: 'Collegato', missing: 'Mancante', ambiguous: 'Ambiguo' };
+export { SOURCE_LABELS };
 
 export const normalizeSourceId = (value) => String(value ?? '').trim().toLowerCase();
 const refKey = (system, sourceId) => `${system}|${normalizeSourceId(sourceId)}`;
-const REFERENCE_KINDS = new Set(['item', 'missing', 'ambiguous', 'unresolved']);
 
 function uniqueAliases(aliases = []) {
   const byKey = new Map();

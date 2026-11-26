@@ -1,4 +1,4 @@
-import { ABILITY_KEYS, ABILITY_LABELS_IT, DEFAULT_ASI_RULES, SOURCE_ASI_RULES, TASHA_PATTERNS } from './speciesAsiConfig.js';
+import { ABILITY_KEYS, ABILITY_LABELS_IT, DEFAULT_ASI_RULES, SOURCE_ASI_RULES, TASHA_PATTERNS } from './speciesAsi.constants.js';
 
 /**
  * @typedef {'str'|'dex'|'con'|'int'|'wis'|'cha'} AbilityKey

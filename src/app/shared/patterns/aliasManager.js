@@ -1,11 +1,6 @@
+export { ALIAS_SCOPE_LABELS } from '../constants/aliases.js';
 import { createViewBindings } from '../ui/rendering.js';
 
-export const ALIAS_SCOPE_LABELS = Object.freeze({
-  global: 'Alias globale',
-  specific: 'Voce specifica',
-  import: 'Da importazione',
-  none: ''
-});
 
 export function resolveAliasScope(group, origin, {
   originIdKey,

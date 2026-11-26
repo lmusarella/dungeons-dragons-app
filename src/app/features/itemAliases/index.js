@@ -1,4 +1,4 @@
-export { renderItemAliases } from './itemAliases.js';
+export { renderItemAliases } from './itemAliases.controller.js';
 export {
   clearEntryItem,
   deleteAlias,

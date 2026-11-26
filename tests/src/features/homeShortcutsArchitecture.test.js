@@ -14,12 +14,12 @@ describe('home shortcut architecture', () => {
 
   it('keeps migrated operational flows inside their shortcut domains', () => {
     ['attacks', 'spells', 'savingThrows', 'resources', 'inventory', 'familiars', 'journal']
-      .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/controller.js`)).toBe(true));
+      .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/${domain}.controller.js`)).toBe(true));
     expect(existsSync('src/app/features/home/shortcuts/spells/data.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/modals.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/spells/drawer/controller.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/spells/quickDetail/controller.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/spells/preparation/controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/drawer/drawer.controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/tabletLayout.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/catalogLayout.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/playCards.js')).toBe(true);
@@ -30,9 +30,9 @@ describe('home shortcut architecture', () => {
     });
     expect(existsSync('src/app/features/home/shortcuts/spells/utils.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/savingThrows/model.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/resources/view.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/resources/resources.view.js')).toBe(true);
     ['attacks', 'spells', 'savingThrows', 'skills', 'resources']
-      .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/view.js`)).toBe(true));
+      .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/${domain}.view.js`)).toBe(true));
     expect(existsSync('src/app/features/home/shortcuts/resources/characterResourceResolver.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/resources/modals.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/resources/resourceFacts.js')).toBe(true);
@@ -53,10 +53,10 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/playCards.js')).toBe(false);
     expect(existsSync('src/app/features/home/skillGroups.js')).toBe(false);
     expect(existsSync('src/app/features/home/slotOverview.js')).toBe(false);
-    expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetail.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetailController.js')).toBe(true);
-    const home = readFileSync('src/app/features/home/home.js', 'utf8');
-    const shortcutController = readFileSync('src/app/features/home/shortcuts/controller.js', 'utf8');
+    expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetail.controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/inventory/itemDetailActions.controller.js')).toBe(true);
+    const home = readFileSync('src/app/features/home/home.controller.js', 'utf8');
+    const shortcutController = readFileSync('src/app/features/home/shortcuts/shortcuts.controller.js', 'utf8');
     expect(home).toContain('bindHomeShortcuts({');
     ['bindAttackShortcut', 'bindSpellShortcut', 'bindSavingThrowsShortcut', 'bindSkillsShortcut', 'bindResourcesShortcut']
       .forEach((binding) => {
@@ -73,8 +73,8 @@ describe('home shortcut architecture', () => {
     ]);
     ['dice', 'rest', 'wallet', 'loot'].forEach((domain) => {
       expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/index.js`)).toBe(true);
-      expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/actions.js`)).toBe(true);
+      expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/${domain}.controller.js`)).toBe(true);
     });
-    expect(existsSync('src/app/features/home/footerShortcuts/footerActions.js')).toBe(true);
+    expect(existsSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js')).toBe(true);
   });
 });

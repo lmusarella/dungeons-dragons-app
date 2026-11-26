@@ -5,7 +5,7 @@ export const journalShortcut = {
 };
 
 export async function renderJournal(...args) {
-  const controller = await import('./controller.js');
+  const controller = await import('./journal.controller.js');
   return controller.renderJournal(...args);
 }
 

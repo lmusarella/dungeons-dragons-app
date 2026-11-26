@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { normalizeBundleRow } from '../../../../src/app/features/startingEquipment/bundleApi.js';
-import { renderBundleSection } from '../../../../src/app/features/startingEquipment/bundleView.js';
+import { renderBundleSection } from '../../../../src/app/features/startingEquipment/bundle.view.js';
 
 describe('contenuti delle dotazioni', () => {
   it('normalizza le righe della vista e distingue gli oggetti collegati dai missing', () => {
@@ -42,7 +42,7 @@ describe('inserimento di una dotazione in inventario', () => {
       createItem: async (payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; },
       createItems: async (payloads) => payloads.map((payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; })
     }));
-    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/itemDetail.js', () => ({ openEquipmentItemDetail: () => {} }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/itemDetail.controller.js', () => ({ openEquipmentItemDetail: () => {} }));
     const { addSharedItemsToInventory } = await import('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js');
     const missing = [];
     await addSharedItemsToInventory([{ id: 'pack', name: 'Dotazione da esploratore', category: 'gear' }], { id: 'c1', user_id: 'u1' }, {}, { onMissingContents: (pack, names) => missing.push(...names) });

@@ -1,4 +1,4 @@
-export { openEquipmentPicker } from './equipmentPicker.js';
+export { openEquipmentPicker } from './equipmentPicker.controller.js';
 export {
   buildEquipmentCompatibilityPicker3D,
   getAvailableCompatibleMannequinPartIds,
@@ -7,5 +7,5 @@ export {
   getMannequinEquipSlot,
   mountEquipmentMannequin,
   openEquipmentMannequin
-} from './equipmentMannequin.js';
+} from './equipmentMannequin.controller.js';
 

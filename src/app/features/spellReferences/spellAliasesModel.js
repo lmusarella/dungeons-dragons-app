@@ -1,9 +1,8 @@
+export { OWNER_LABELS, KIND_LABELS } from './constants.js';
+export { STATUS_LABELS } from '../../shared/constants/aliases.js';
 import { SPELL_ALIAS_SYSTEM, VIEW_COLUMNS, aliasKeyOf, pickColumn } from './spellSchema.js';
 import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
 
-export const OWNER_LABELS = { class: 'Classe', subclass: 'Sottoclasse', species: 'Specie', species_variant: 'Variante', background: 'Background', feat: 'Talento', feature: 'Privilegio' };
-export const KIND_LABELS = { known: 'Conosciuto', always_prepared: 'Sempre preparato', innate: 'Innato', at_will: 'A volontà', expanded_list: 'Lista ampliata', choice: 'Da scegliere', other: 'Altro' };
-export const STATUS_LABELS = { linked: 'Collegato', missing: 'Mancante', ambiguous: 'Ambiguo' };
 
 const get = (row, key) => pickColumn(row, VIEW_COLUMNS[key]);
 

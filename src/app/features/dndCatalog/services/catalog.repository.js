@@ -1,6 +1,6 @@
+import { PAGE_SIZE_LIMIT, MISSING_COLUMN, CATEGORY_COLUMNS } from './catalog.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
-const PAGE_SIZE_LIMIT = 100;
 
 function unwrap(result) {
   if (result.error) throw result.error;
@@ -14,8 +14,6 @@ export function normalizeCatalogError(error) {
   return error?.message || 'Operazione sul catalogo non riuscita.';
 }
 
-const MISSING_COLUMN = ['42703', 'PGRST204'];
-const CATEGORY_COLUMNS = ['feature_category', 'category'];
 let featureCategoryColumn = 'category';
 
 async function selectColumnValues(table, column, ids, values) {

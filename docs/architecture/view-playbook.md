@@ -5,19 +5,21 @@ Le feature medio-grandi separano presentazione, binding, stato e accesso ai dati
 ```text
 feature/
   index.js
-  controller.js
+  <dominio>.controller.js
   model.js
-  view.js
+  <dominio>.view.js
+  constants.js
   bindings.js
   services/
 ```
 
 ## Responsabilità
 
-- `view.js`: riceve un view model e restituisce markup o nodi DOM. Non legge lo stato globale, non esegue query e non salva dati.
+- `<dominio>.view.js`: riceve un view model e restituisce markup o nodi DOM. Non legge lo stato globale, non esegue query e non salva dati.
 - `model.js`: contiene normalizzazioni, filtri, mapping e calcoli puri.
-- `controller.js`: coordina use case, repository e aggiornamenti della view. Evita template HTML estesi.
+- `<dominio>.controller.js`: coordina use case, repository e aggiornamenti della view. Evita template HTML estesi.
 - `bindings.js`: traduce eventi DOM in comandi del controller, preferendo event delegation.
+- `constants.js`: opzioni e configurazioni stabili del dominio. Valori calcolati da input e stato locale rimangono nel modulo che li usa.
 - `services`: contiene I/O, Supabase e realtime.
 - `index.js`: espone l’API pubblica stabile della feature.
 

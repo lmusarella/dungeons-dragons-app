@@ -1,4 +1,5 @@
-export const actionFilters = ['Azione', 'Azione Bonus', 'Reazione', 'Azione Gratuita'];
+import { actionFilters } from './constants.js';
+export { actionFilters };
 export function matchesResourceAction(action, filter) {
   const selected = filter instanceof Set
     ? [...filter]

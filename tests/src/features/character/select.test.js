@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/characterSelection/controller.js', () => {
+describe('src/app/features/characterSelection/characterSelection.controller.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/characterSelection/controller.js', 'utf8');
+    const source = readFileSync('src/app/features/characterSelection/characterSelection.controller.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/app/features/characterSelection/controller.js', () => {
   });
 
   it('renders character counts and a dedicated empty state', () => {
-    const source = readFileSync('src/app/features/characterSelection/controller.js', 'utf8');
+    const source = readFileSync('src/app/features/characterSelection/characterSelection.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterSelection/characterSelection.view.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('character-select-header__count');
     expect(source).toContain('character-select-experience');

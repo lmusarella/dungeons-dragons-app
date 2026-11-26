@@ -155,3 +155,9 @@ export const RESOURCE_CAST_TIME_ORDER = [
   { label: 'Azione', className: 'resource-chip--action' },
   { label: 'Durata', className: 'resource-chip--duration' }
 ];
+
+export const ABILITY_KEYS = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+
+export const ABILITY_LABELS_IT = {
+  str: 'Forza', dex: 'Destrezza', con: 'Costituzione', int: 'Intelligenza', wis: 'Saggezza', cha: 'Carisma'
+};

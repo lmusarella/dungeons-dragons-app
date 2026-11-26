@@ -1,7 +1,6 @@
+import { SHARED_SPELLS_TABLE, CHARACTER_SPELLS_TABLE } from './spellbook.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
-const SHARED_SPELLS_TABLE = 'shared_spells';
-const CHARACTER_SPELLS_TABLE = 'character_spells';
 
 export async function searchSharedSpells({
   query = '',

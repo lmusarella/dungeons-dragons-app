@@ -1,19 +1,6 @@
-export const SPELLCASTER_CLASS_OPTIONS = [
-  'mago',
-  'stregone',
-  'warlock',
-  'chierico',
-  'druido',
-  'bardo',
-  'paladino',
-  'ranger',
-  'artefice'
-];
+import { SPELLCASTER_CLASS_OPTIONS, PREPARATION_PRIORITY } from './constants.js';
+export { SPELLCASTER_CLASS_OPTIONS };
 
-const PREPARATION_PRIORITY = {
-  prepared: 0,
-  always: 1
-};
 
 export function normalizeSpellPreparationState(value, fallback = 'prepared') {
   if (value === 'always' || value === 'always_prepared') return 'always';
@@ -187,4 +174,3 @@ export function mapSharedSpellForPreparation(sharedSpell) {
     prep_state: null
   };
 }
-

@@ -14,10 +14,10 @@ features/<feature>/
   <feature>.controller.js
   <feature>.state.js
   <feature>.view.js
+  constants.js
   application/
   domain/
-  data/
-  tests/
+  services/
 ```
 
 Le feature piccole possono mantenere i file alla radice. Le cartelle si creano
@@ -31,7 +31,8 @@ solo quando contengono responsabilita' reali.
 - `view`: DOM, accessibilita' ed eventi; non conosce Supabase.
 - `application`: casi d'uso e orchestrazione.
 - `domain`: regole, normalizzazione e modelli puri.
-- `data`: repository, mapper e dettagli Supabase.
+- `services`: repository, mapper e dettagli Supabase.
+- `constants.js` o `<argomento>.constants.js`: configurazioni, tabelle di valori ed etichette stabili del dominio. Le costanti con più domini consumatori vivono sotto `app/shared/constants`.
 - `index.js`: unica API importabile da altre feature.
 
 ## Direzione delle dipendenze
@@ -40,11 +41,11 @@ solo quando contengono responsabilita' reali.
 route -> controller -> application -> domain
              |             |
              v             v
-            view          data
+            view          services
 ```
 
 - Vietati nuovi import profondi tra feature.
-- Supabase e nomi di tabelle/RPC vivono nel layer `data`.
+- Supabase e nomi di tabelle/RPC vivono nel layer `services`.
 - Il dominio non importa DOM, router, Supabase o componenti UI.
 - Ogni risorsa globale registra una funzione di cleanup.
 
@@ -134,7 +135,7 @@ cleanup_required: []
 
 1. Aggiungere characterization test sul comportamento corrente.
 2. Introdurre un seam mantenendo gli export esistenti.
-3. Estrarre prima dominio e data, poi controller e view.
+3. Estrarre prima dominio e servizi, poi controller e view.
 4. Migrare un use case alla volta.
 5. Rimuovere il codice storico solo dopo test e build verdi.
 6. Conservare una strategia di rollback per ogni slice.

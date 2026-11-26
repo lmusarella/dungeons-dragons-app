@@ -1,10 +1,10 @@
+import { MISSING_TABLE } from './constants.js';
 import { supabase } from '../../../../core/database/supabase.js';
 import { getState } from '../../../../core/state/state.js';
 import { getCharacterProgression } from '../../../dndCatalog/catalogRelations.js';
 import { createResource, fetchResources, updateResource } from '../../services/character.repository.js';
 import { planCatalogResources } from './characterResourceResolver.js';
 
-const MISSING_TABLE = ['42P01', 'PGRST205'];
 
 function unwrap(result, { optional = false } = {}) {
   if (result.error) {

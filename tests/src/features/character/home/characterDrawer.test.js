@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/characterDrawer.js', () => {
+describe('src/app/features/home/characterDrawer.controller.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe('src/app/features/home/characterDrawer.js', () => {
   });
 
   it('leaves shortcut-managed attacks and special rolls out of the character wizard', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     expect(source).not.toContain('+ Aggiungi colpo senz’arma');
     expect(source).not.toContain('+ Aggiungi tiro speciale');
     expect(source).not.toContain('unarmed_attack_count');
@@ -35,8 +35,8 @@ describe('src/app/features/home/characterDrawer.js', () => {
   });
 
   it('reveals the verified 2024 mastery choices only when the feature is enabled', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
-    const masteries = readFileSync('src/app/features/home/shortcuts/inventory/weaponProperties.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
+    const masteries = readFileSync('src/app/features/home/shortcuts/inventory/weaponProperties.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/inventory/weapon.constants.js', 'utf8');
     expect(source).toContain('weaponMasterySection.hidden = !enabled');
     expect(source).toContain("weaponMasterySection.setAttribute('aria-hidden', String(!enabled))");
     expect(source).toContain("name=\"weapon_mastery_enabled\"");
@@ -47,7 +47,7 @@ describe('src/app/features/home/characterDrawer.js', () => {
   });
 
   it('presents the character editor as a horizontal guided workflow', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain("stepperNav.className = 'character-edit-stepper-nav'");
     expect(source).toContain("stepperActions.classList.add('character-edit-stepper-actions--footer')");
@@ -60,7 +60,7 @@ describe('src/app/features/home/characterDrawer.js', () => {
   });
 
   it('groups related character data and restores the roll-adjustment step after defenses', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain("title: 'Identità & Background'");
     expect(source).toContain("title: 'Caratteristiche & Vita'");
@@ -90,7 +90,7 @@ describe('src/app/features/home/characterDrawer.js', () => {
   });
 
   it('persists the general skill and saving throw modifiers from the character editor', () => {
-    const source = readFileSync('src/app/features/home/characterDrawer.js', 'utf8');
+    const source = readFileSync('src/app/features/home/characterDrawer.controller.js', 'utf8');
     expect(source).toContain("name: 'skill_check_bonus'");
     expect(source).toContain("name: 'saving_throw_bonus'");
     expect(source).toContain("skill_check_bonus: toNumberOrNull(formData.get('skill_check_bonus')) ?? 0");

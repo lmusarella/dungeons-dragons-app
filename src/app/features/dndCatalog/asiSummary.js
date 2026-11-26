@@ -1,12 +1,9 @@
+import { KIND_LABELS, FLEX_HINT } from './constants.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { catalogName } from './catalogLocale.js';
 import { getCopyReference, resolveSpeciesAsi } from '../characterBuilder/speciesAsiResolver.js';
 
-const KIND_LABELS = {
-  fixed: 'Definiti', flexible: 'Liberi', variant: 'Definiti dalla variante', inherited: 'Ereditati', special: 'Con scelta', unresolved: 'Non risolti'
-};
 
-const FLEX_HINT = 'Distribuzione libera: +2/+1 su due caratteristiche diverse oppure +1/+1/+1 su tre caratteristiche diverse.';
 
 function optionMarkup(option) {
   if (option.kind === 'flexible' && !Object.keys(option.fixed).length) return `<span class="catalog-asi__chip catalog-asi__chip--free">${escapeHtml(option.label.replace('a scelta ', 'liberi '))}</span>`;

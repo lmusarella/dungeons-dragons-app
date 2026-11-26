@@ -1,13 +1,5 @@
-export const spellSchoolLabels = Object.freeze([
-  'Abiurazione',
-  'Ammaliamento',
-  'Divinazione',
-  'Evocazione',
-  'Illusione',
-  'Invocazione',
-  'Necromanzia',
-  'Trasmutazione'
-]);
+import { spellSchoolLabels } from '../../../../shared/constants/spells.js';
+export { spellSchoolLabels };
 
 function schoolKey(value) {
   return String(value || '').trim().toLocaleLowerCase('it');
@@ -27,4 +19,3 @@ export function isKnownSpellSchool(value) {
 export function spellSchoolsEqual(left, right) {
   return schoolKey(left) === schoolKey(right);
 }
-

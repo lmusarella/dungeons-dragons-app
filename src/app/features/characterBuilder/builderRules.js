@@ -1,19 +1,19 @@
-import { ABILITY_KEYS } from './speciesAsiConfig.js';
+import { POINT_BUY_BUDGET, POINT_BUY_MIN, POINT_BUY_MAX, POINT_BUY_COST, STANDARD_ARRAY, ABILITY_SCORE_CAP, DEFAULT_ASI_LEVELS, ASI_NAME, LABEL_SPEED_FEET } from './constants.js';
+import { ABILITY_KEYS } from './speciesAsi.constants.js';
 import { abilityModifier, proficiencyBonusForLevel } from '../../shared/utils/resourceFormula.js';
 import { skillList } from '../../shared/constants/character.js';
 import { catalogName } from '../dndCatalog/catalogLocale.js';
 import { emptyAsi, rulesData } from './speciesAsiResolver.js';
 
-export const POINT_BUY_BUDGET = 27;
-export const POINT_BUY_MIN = 8;
-export const POINT_BUY_MAX = 15;
-export const POINT_BUY_COST = { 8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 7, 15: 9 };
-export const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
-export const ABILITY_SCORE_CAP = 20;
-export const DEFAULT_ASI_LEVELS = [4, 8, 12, 16, 19];
+export { POINT_BUY_BUDGET };
+export { POINT_BUY_MIN };
+export { POINT_BUY_MAX };
+export { POINT_BUY_COST };
+export { STANDARD_ARRAY };
+export { ABILITY_SCORE_CAP };
+export { DEFAULT_ASI_LEVELS };
 
 const SKILL_KEYS = new Set(skillList.map((skill) => skill.key));
-const ASI_NAME = /ability score (improvement|increase)|aumento (dei )?punteggi|incremento (dei )?punteggi/i;
 
 export const defaultBaseScores = () => Object.fromEntries(ABILITY_KEYS.map((key) => [key, POINT_BUY_MIN]));
 
@@ -173,7 +173,6 @@ export function resolveSkillSelection({ classSkills, backgroundSkills, classPick
   return { fixed, selected: [...taken], complete: complete && !errors.length, errors };
 }
 
-const LABEL_SPEED_FEET = 0.3;
 export const speedInMeters = (species) => (species?.speed_m !== undefined && species?.speed_m !== null ? Number(species.speed_m)
   : Number(species?.speed) ? Math.round(Number(species.speed) * LABEL_SPEED_FEET * 10) / 10 : null);
 
@@ -221,4 +220,3 @@ export function buildCharacterPayload({ userId, state, classRecord, speciesRecor
     }
   };
 }
-

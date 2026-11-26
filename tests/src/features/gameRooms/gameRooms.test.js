@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { tacticalRangeCells } from '../../../../src/app/features/gameRooms/gameRooms.js';
+import { tacticalRangeCells } from '../../../../src/app/features/gameRooms/gameRooms.controller.js';
 
 describe('game rooms entry point and Supabase integration', () => {
   it('registers the authenticated route and exposes it from the main menu', () => {
     const main = readFileSync('src/main.js', 'utf8');
     const layout = readFileSync('src/app/shell/header.js', 'utf8');
-    const router = readFileSync('src/app/shell/navigation/routeRenderer.js', 'utf8');
+    const router = readFileSync('src/app/shell/navigation/routeRenderer.js', 'utf8') + '\n' + readFileSync('src/app/shell/navigation/constants.js', 'utf8');
     expect(main).toContain("registerRoute('game-rooms'");
     expect(layout).toContain("route: 'game-rooms'");
     expect(layout).toContain("label: 'Stanze di gioco'");
@@ -50,8 +50,8 @@ describe('game rooms entry point and Supabase integration', () => {
 
   it('starts creation and joining from the rooms page', () => {
     const view = [
-      readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8'),
-      readFileSync('src/app/features/gameRooms/view.js', 'utf8')
+      readFileSync('src/app/features/gameRooms/gameRooms.controller.js', 'utf8'),
+      readFileSync('src/app/features/gameRooms/gameRooms.view.js', 'utf8')
     ].join('\n');
     const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('data-create-room');
@@ -137,8 +137,8 @@ describe('game rooms entry point and Supabase integration', () => {
 
   it('mostra nella legenda i simboli tattici della mappa', () => {
     const view = [
-      readFileSync('src/app/features/gameRooms/gameRooms.js', 'utf8'),
-      readFileSync('src/app/features/gameRooms/view.js', 'utf8')
+      readFileSync('src/app/features/gameRooms/gameRooms.controller.js', 'utf8'),
+      readFileSync('src/app/features/gameRooms/gameRooms.view.js', 'utf8')
     ].join('\n');
     const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
     expect(view).toContain('game-room-legend__difficult');

@@ -1,7 +1,7 @@
+import { VIEW } from './bundle.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 import { firstPresent } from '../../../shared/utils/objects.js';
 
-const VIEW = 'shared_item_bundle_catalog';
 const cache = new Map();
 
 /** Una riga della vista: un oggetto contenuto in una dotazione, collegato (o no) a shared_items tramite UUID. */

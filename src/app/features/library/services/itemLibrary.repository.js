@@ -1,6 +1,6 @@
+import { TABLE } from './itemLibrary.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 
-const TABLE = 'shared_items';
 
 export function createItemLibraryRepository(client = supabase) {
   return {

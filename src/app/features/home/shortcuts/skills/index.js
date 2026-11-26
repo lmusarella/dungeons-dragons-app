@@ -6,6 +6,6 @@ export const skillsShortcut = {
   panelSelector: '.home-feature-panel--skills'
 };
 
-export { buildSkillList, buildSpecialSkillList } from './view.js';
-export { bindSkillsShortcut } from './controller.js';
+export { buildSkillList, buildSpecialSkillList } from './skills.view.js';
+export { bindSkillsShortcut } from './skills.controller.js';
 export { buildAbilityRollOptions, buildSkillRollOptions, buildSpecialSkillRollOptions } from './model.js';
