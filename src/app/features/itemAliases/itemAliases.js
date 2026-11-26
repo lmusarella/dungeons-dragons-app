@@ -1,6 +1,7 @@
 import { navigate } from '../../core/router/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../shared/ui/components.js';
 import { escapeHtml } from '../../shared/utils/html.js';
+import { ALIAS_SCOPE_LABELS, bindAliasFilters, bindAliasToggle, createAliasManagerState, runAliasCommand } from '../../shared/patterns/aliasManager.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.js';
@@ -8,7 +9,6 @@ import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItem
 import { SOURCE_LABELS, STATUS_LABELS, aliasScope, applyAliasOverrides, filterGroups, summarizeOrigins } from './itemAliasesModel.js';
 import './itemAliases.css';
 
-const SCOPE_LABELS = { global: 'Alias globale', specific: 'Voce specifica', import: 'Da importazione', none: '' };
 const SYSTEM_LABELS = { '5etools': '5etools · classi e background', dnd5eapi: 'dnd5eapi · contenuti dei kit' };
 
 /** Finestra con ricerca/autocomplete e anteprima: restituisce l'oggetto scelto (UUID) o null. */
@@ -81,7 +81,10 @@ export async function renderItemAliases(container) {
   container.querySelector('[data-ia-back]').addEventListener('click', () => navigate('dnd-catalog'));
   const table = container.querySelector('[data-ia-table]');
   const count = container.querySelector('[data-ia-count]');
-  const state = { groups: [], savedAliases: new Map(), expanded: new Set(), filters: { text: '', source: '', status: '', category: '' } };
+  const state = createAliasManagerState(
+    { text: '', source: '', status: '', category: '' },
+    { savedAliases: new Map() }
+  );
 
   const load = async () => {
     try {
@@ -98,28 +101,19 @@ export async function renderItemAliases(container) {
     }
   };
 
-  const run = async (task, success, applyResult = null) => {
-    try {
-      const result = await task();
-      applyResult?.(result);
-      createToast(typeof success === 'function' ? success(result) : success);
-      await load();
-      return true;
-    } catch (error) {
-      console.error('Operazione sulle associazioni non riuscita', error);
-      const message = error?.code === '42501' ? 'Non hai i permessi per modificare le associazioni.'
-        : error?.code === 'PGRST202' ? 'Funzione non trovata: esegui db/admin_item_aliases.sql su Supabase (poi ricarica lo schema).'
-          : `Operazione non riuscita: ${error?.message || 'errore'}`;
-      createToast(message, 'error');
-      return false;
-    }
-  };
+  const run = (task, success, applyResult = null) => runAliasCommand(task, {
+    success,
+    applyResult,
+    reload: load,
+    notify: createToast,
+    missingFunctionMessage: 'Funzione non trovata: esegui db/admin_item_aliases.sql su Supabase (poi ricarica lo schema).'
+  });
 
   const originsHtml = (group) => group.origins.map((origin, index) => {
     const scope = aliasScope(group, origin);
     const editable = group.system === '5etools' && origin.entryId;
     return `<li><span><b>${escapeHtml(SOURCE_LABELS[origin.kind])}</b> ${escapeHtml(origin.ownerName)}</span>
-      <em class="ia-badge ia-badge--${origin.status}">${STATUS_LABELS[origin.status]}</em>${SCOPE_LABELS[scope] ? `<em class="ia-badge ia-badge--scope">${SCOPE_LABELS[scope]}</em>` : ''}
+      <em class="ia-badge ia-badge--${origin.status}">${STATUS_LABELS[origin.status]}</em>${ALIAS_SCOPE_LABELS[scope] ? `<em class="ia-badge ia-badge--scope">${ALIAS_SCOPE_LABELS[scope]}</em>` : ''}
       ${editable ? `<button type="button" class="ia-link" data-ia-entry-set="${index}">Solo questa voce…</button>${scope === 'specific' || origin.status === 'linked' ? `<button type="button" class="ia-link" data-ia-entry-clear="${index}">Scollega voce</button>` : ''}` : ''}</li>`;
   }).join('');
 
@@ -142,13 +136,7 @@ export async function renderItemAliases(container) {
   };
 
   const bind = (visible) => {
-    const groupFor = (element) => visible.find((group) => group.id === element.closest('tr[data-ia-group]')?.dataset.iaGroup);
-    table.querySelectorAll('[data-ia-toggle]').forEach((button) => button.addEventListener('click', () => {
-      const group = groupFor(button);
-      if (!group) return;
-      if (state.expanded.has(group.id)) state.expanded.delete(group.id); else state.expanded.add(group.id);
-      render();
-    }));
+    const groupFor = bindAliasToggle(table, visible, state.expanded, render);
     table.querySelectorAll('[data-ia-detail]').forEach((button) => button.addEventListener('click', async () => {
       const [item] = await getSharedItemsByIds([button.dataset.iaDetail]).catch(() => []);
       if (item) void openEquipmentItemDetail(item, { catalogMode: true });
@@ -216,9 +204,9 @@ export async function renderItemAliases(container) {
     }));
   };
 
-  container.querySelectorAll('[data-ia-filter]').forEach((control) => control.addEventListener(control.tagName === 'INPUT' ? 'input' : 'change', () => {
-    state.filters[control.dataset.iaFilter] = control.value;
+  bindAliasFilters(container, (key, value) => {
+    state.filters[key] = value;
     render();
-  }));
+  });
   await load();
 }

@@ -9,7 +9,7 @@ import {
 
 describe('spell preparation helpers', () => {
   it('keeps always-ready spells out of the preparation catalog and relies on level filters only', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/spells/modals.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/spells/preparation/controller.js', 'utf8');
     expect(source).toContain("Number(entry.level) > 0 && entry.prep_state !== 'always'");
     expect(source).not.toContain('data-prepared-status-filter');
   });

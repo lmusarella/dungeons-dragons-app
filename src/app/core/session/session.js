@@ -1,6 +1,5 @@
 import { supabase } from '../database/supabase.js';
 import { clearStoredActiveCharacterIds, getState, resetSessionState, setState } from '../state/state.js';
-import { setGlobalLoading } from '../../shared/ui/components.js';
 
 export async function initSession() {
   const { data } = await supabase.auth.getSession();
@@ -16,16 +15,11 @@ export async function initSession() {
 
 export async function ensureProfile(user) {
   if (!user) return;
-  setGlobalLoading(true);
-  try {
-    const { error } = await supabase.from('profiles').upsert({
-      id: user.id,
-      display_name: user.user_metadata?.display_name ?? ''
-    });
-    if (error) throw error;
-  } finally {
-    setGlobalLoading(false);
-  }
+  const { error } = await supabase.from('profiles').upsert({
+    id: user.id,
+    display_name: user.user_metadata?.display_name ?? ''
+  });
+  if (error) throw error;
 }
 
 export async function signOut() {

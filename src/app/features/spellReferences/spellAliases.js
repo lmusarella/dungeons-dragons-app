@@ -1,6 +1,7 @@
 import { navigate } from '../../core/router/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../shared/ui/components.js';
 import { escapeHtml } from '../../shared/utils/html.js';
+import { ALIAS_SCOPE_LABELS, bindAliasFilters, bindAliasToggle, createAliasManagerState, runAliasCommand } from '../../shared/patterns/aliasManager.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
 import { fetchSharedSpellsByIds } from './spellDetailApi.js';
@@ -8,7 +9,6 @@ import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpell
 import { KIND_LABELS, OWNER_LABELS, STATUS_LABELS, aliasScope, filterSpellGroups } from './spellAliasesModel.js';
 import '../itemAliases/itemAliases.css';
 
-const SCOPE_LABELS = { global: 'Alias globale', specific: 'Voce specifica', import: 'Da importazione', none: '' };
 const levelLabel = (level) => (Number(level) === 0 ? 'Trucchetto' : `${level}° livello`);
 
 async function pickSpell({ title, reference, occurrences, current = null, rulesVersion = null }) {
@@ -87,7 +87,10 @@ export async function renderSpellAliases(container) {
   container.querySelector('[data-ia-back]').addEventListener('click', () => navigate('dnd-catalog'));
   const table = container.querySelector('[data-ia-table]');
   const count = container.querySelector('[data-ia-count]');
-  const state = { groups: [], expanded: new Set(), filters: { text: '', owner: '', kind: '', status: '', version: '' }, diagnostic: '' };
+  const state = createAliasManagerState(
+    { text: '', owner: '', kind: '', status: '', version: '' },
+    { diagnostic: '' }
+  );
 
   const load = async () => {
     try {
@@ -103,25 +106,19 @@ export async function renderSpellAliases(container) {
     }
   };
 
-  const run = async (task, success) => {
-    try {
-      const result = await task();
-      createToast(typeof success === 'function' ? success(result) : success);
-      await load();
-    } catch (error) {
-      console.error('Operazione sulle associazioni incantesimi non riuscita', error);
-      const message = error?.code === '42501' ? 'Non hai i permessi per modificare le associazioni.'
-        : error?.code === 'PGRST202' ? 'Funzione non trovata: esegui db/admin_spell_aliases.sql su Supabase (dopo aver verificato i nomi delle colonne).'
-          : `Operazione non riuscita: ${error?.message || 'errore'}`;
-      createToast(message, 'error');
-    }
-  };
+  const run = (task, success) => runAliasCommand(task, {
+    success,
+    reload: load,
+    notify: createToast,
+    errorContext: 'Operazione sulle associazioni incantesimi non riuscita',
+    missingFunctionMessage: 'Funzione non trovata: esegui db/admin_spell_aliases.sql su Supabase (dopo aver verificato i nomi delle colonne).'
+  });
 
   const originsHtml = (group) => group.origins.map((origin, index) => {
     const scope = aliasScope(group, origin);
     return `<li><span><b>${escapeHtml(OWNER_LABELS[origin.ownerType] || origin.ownerType)}</b> ${escapeHtml(origin.ownerName)}</span>
       <em class="ia-badge">${escapeHtml(KIND_LABELS[origin.kind] || origin.kind)}${origin.mode === 'free' ? ' · senza slot' : ''}${origin.unlockLevel ? ` · liv. ${escapeHtml(origin.unlockLevel)}` : ''}</em>
-      <em class="ia-badge ia-badge--${origin.status}">${STATUS_LABELS[origin.status]}</em>${SCOPE_LABELS[scope] ? `<em class="ia-badge ia-badge--scope">${SCOPE_LABELS[scope]}</em>` : ''}
+      <em class="ia-badge ia-badge--${origin.status}">${STATUS_LABELS[origin.status]}</em>${ALIAS_SCOPE_LABELS[scope] ? `<em class="ia-badge ia-badge--scope">${ALIAS_SCOPE_LABELS[scope]}</em>` : ''}
       ${origin.referenceId ? `<button type="button" class="ia-link" data-ia-ref-set="${index}">Solo questa voce…</button>${origin.status === 'linked' ? `<button type="button" class="ia-link" data-ia-ref-clear="${index}">Scollega voce</button>` : ''}` : ''}</li>`;
   }).join('');
 
@@ -144,13 +141,7 @@ export async function renderSpellAliases(container) {
   };
 
   const bind = (visible) => {
-    const groupFor = (element) => visible.find((group) => group.id === element.closest('tr[data-ia-group]')?.dataset.iaGroup);
-    table.querySelectorAll('[data-ia-toggle]').forEach((button) => button.addEventListener('click', () => {
-      const group = groupFor(button);
-      if (!group) return;
-      if (state.expanded.has(group.id)) state.expanded.delete(group.id); else state.expanded.add(group.id);
-      render();
-    }));
+    const groupFor = bindAliasToggle(table, visible, state.expanded, render);
     table.querySelectorAll('[data-ia-detail]').forEach((button) => button.addEventListener('click', async () => {
       const [spell] = await fetchSharedSpellsByIds([button.dataset.iaDetail]).catch(() => []);
       if (spell) openSpellQuickDetailModal(null, spell, null, {});
@@ -225,9 +216,9 @@ export async function renderSpellAliases(container) {
     button.disabled = false;
   });
 
-  container.querySelectorAll('[data-ia-filter]').forEach((control) => control.addEventListener(control.tagName === 'INPUT' ? 'input' : 'change', () => {
-    state.filters[control.dataset.iaFilter] = control.value;
+  bindAliasFilters(container, (key, value) => {
+    state.filters[key] = value;
     render();
-  }));
+  });
   await load();
 }

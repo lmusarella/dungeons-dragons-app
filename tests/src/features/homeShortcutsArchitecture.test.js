@@ -17,6 +17,9 @@ describe('home shortcut architecture', () => {
       .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/controller.js`)).toBe(true));
     expect(existsSync('src/app/features/home/shortcuts/spells/data.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/modals.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/drawer/controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/quickDetail/controller.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/preparation/controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/tabletLayout.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/catalogLayout.js')).toBe(true);
     expect(existsSync('src/app/features/home/layout/playCards.js')).toBe(true);

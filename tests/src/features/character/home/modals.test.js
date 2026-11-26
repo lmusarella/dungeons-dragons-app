@@ -5,6 +5,9 @@ function readModalSources() {
   return [
     'src/app/features/home/shortcuts/resources/modals.js',
     'src/app/features/home/shortcuts/spells/modals.js',
+    'src/app/features/home/shortcuts/spells/drawer/controller.js',
+    'src/app/features/home/shortcuts/spells/quickDetail/controller.js',
+    'src/app/features/home/shortcuts/spells/preparation/controller.js',
     'src/app/features/home/modals.js'
   ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
@@ -109,7 +112,7 @@ describe('src/app/features/home/modals.js', () => {
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
-    const spellSource = readFileSync('src/app/features/home/shortcuts/spells/modals.js', 'utf8');
+    const spellSource = readFileSync('src/app/features/home/shortcuts/spells/preparation/controller.js', 'utf8');
     const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),

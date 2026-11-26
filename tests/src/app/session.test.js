@@ -22,4 +22,10 @@ describe('src/app/core/session/session.js', () => {
       expect(source).toContain(name);
     });
   });
+
+  it('does not depend on presentation concerns', () => {
+    const source = readFileSync('src/app/core/session/session.js', 'utf8');
+    expect(source).not.toContain('shared/ui');
+    expect(source).not.toContain('setGlobalLoading');
+  });
 });

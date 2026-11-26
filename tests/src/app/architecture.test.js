@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import path from 'node:path';
+
+function readJavaScriptTree(directory) {
+  return readdirSync(directory).flatMap((entry) => {
+    const target = path.join(directory, entry);
+    return statSync(target).isDirectory()
+      ? readJavaScriptTree(target)
+      : entry.endsWith('.js') ? [readFileSync(target, 'utf8')] : [];
+  }).join('\n');
+}
 
 describe('application architecture', () => {
   it('uses app as the application boundary', () => {
@@ -29,5 +39,12 @@ describe('application architecture', () => {
     ['auth', 'features', 'lib', 'shared', 'ui'].forEach((directory) => {
       expect(existsSync(`src/${directory}`)).toBe(false);
     });
+  });
+
+  it('keeps core and shared independent from presentation and features', () => {
+    const core = readJavaScriptTree('src/app/core');
+    const shared = readJavaScriptTree('src/app/shared');
+    expect(core).not.toMatch(/from ['"][^'"]*(?:shared|shell|features)\//);
+    expect(shared).not.toMatch(/from ['"][^'"]*features\//);
   });
 });

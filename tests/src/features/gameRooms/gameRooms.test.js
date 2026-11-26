@@ -6,11 +6,11 @@ describe('game rooms entry point and Supabase integration', () => {
   it('registers the authenticated route and exposes it from the main menu', () => {
     const main = readFileSync('src/main.js', 'utf8');
     const layout = readFileSync('src/app/shell/header.js', 'utf8');
-    const router = readFileSync('src/app/core/router/router.js', 'utf8');
+    const router = readFileSync('src/app/shell/navigation/routeRenderer.js', 'utf8');
     expect(main).toContain("registerRoute('game-rooms'");
     expect(layout).toContain("route: 'game-rooms'");
     expect(layout).toContain("label: 'Stanze di gioco'");
-    expect(router).toContain("route === 'game-rooms'");
+    expect(router).toContain("'game-rooms'");
   });
 
   it('uses the secured room RPCs and a private realtime channel', () => {

@@ -1,4 +1,5 @@
 import { SPELL_ALIAS_SYSTEM, VIEW_COLUMNS, aliasKeyOf, pickColumn } from './spellSchema.js';
+import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
 
 export const OWNER_LABELS = { class: 'Classe', subclass: 'Sottoclasse', species: 'Specie', species_variant: 'Variante', background: 'Background', feat: 'Talento', feature: 'Privilegio' };
 export const KIND_LABELS = { known: 'Conosciuto', always_prepared: 'Sempre preparato', innate: 'Innato', at_will: 'A volontà', expanded_list: 'Lista ampliata', choice: 'Da scegliere', other: 'Altro' };
@@ -59,4 +60,8 @@ export function filterSpellGroups(groups, { owner = '', kind = '', status = '', 
     && (!needle || group.ref.toLowerCase().includes(needle) || group.spellName.toLowerCase().includes(needle) || group.origins.some((origin) => origin.ownerName.toLowerCase().includes(needle))));
 }
 
-export const aliasScope = (group, origin) => (group.alias && origin.spellId && origin.spellId !== group.alias.shared_spell_id ? 'specific' : group.alias ? 'global' : origin.manual ? 'specific' : origin.spellId ? 'import' : 'none');
+export const aliasScope = (group, origin) => resolveAliasScope(group, origin, {
+  originIdKey: 'spellId',
+  aliasIdKey: 'shared_spell_id',
+  isSpecific: (entry) => Boolean(entry.manual)
+});

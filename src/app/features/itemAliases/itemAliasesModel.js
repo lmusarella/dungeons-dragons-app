@@ -1,6 +1,7 @@
 import { normalizeRow } from '../startingEquipment/startingEquipmentModel.js';
 import { normalizeBundleRow } from '../startingEquipment/bundleApi.js';
 import { firstPresent } from '../../shared/utils/objects.js';
+import { resolveAliasScope } from '../../shared/patterns/aliasManager.js';
 
 /**
  * Raggruppa i riferimenti originali non (o già) collegati. Il riferimento resta completo (`dagger|xphb`):
@@ -140,4 +141,7 @@ export function summarizeOrigins(group) {
   return { shown: names.slice(0, 3), more: Math.max(0, names.length - 3) };
 }
 
-export const aliasScope = (group, origin) => (group.alias && origin.itemId && origin.itemId !== group.alias.shared_item_id ? 'specific' : group.alias ? 'global' : origin.itemId ? 'import' : 'none');
+export const aliasScope = (group, origin) => resolveAliasScope(group, origin, {
+  originIdKey: 'itemId',
+  aliasIdKey: 'shared_item_id'
+});

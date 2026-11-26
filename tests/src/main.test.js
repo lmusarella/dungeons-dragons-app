@@ -9,7 +9,7 @@ describe('main bootstrap flow', () => {
     expect(source).not.toContain("registerRoute('inventory'");
     expect(source).not.toContain("registerRoute('familiars'");
     expect(source).not.toContain("registerRoute('journal'");
-    expect(source).toContain('initRouter()');
+    expect(source).toContain('initRouter(renderRoute)');
     expect(source).toContain('const hadServiceWorkerController = Boolean(navigator.serviceWorker?.controller)');
     expect(source).toContain("navigator.serviceWorker.addEventListener('controllerchange'");
     expect(source).toContain('window.location.reload()');

@@ -23,12 +23,16 @@ describe('src/app/core/router/router.js', () => {
     });
   });
 
-  it('commits only the latest asynchronous navigation', () => {
+  it('keeps route resolution pure and commits only the latest asynchronous navigation', () => {
     const source = readFileSync('src/app/core/router/router.js', 'utf8');
-    expect(source).toContain('const navigationId = ++navigationSequence');
-    expect(source).toContain('if (navigationId !== navigationSequence) return');
-    expect(source).toContain('outlet.replaceWith(routeBuffer)');
-    expect(source.indexOf('await view?.(routeBuffer)'))
-      .toBeLessThan(source.indexOf('applyRouteShellState();'));
+    const renderer = readFileSync('src/app/shell/navigation/routeRenderer.js', 'utf8');
+    expect(source).not.toContain('document.querySelector');
+    expect(source).not.toContain('setGlobalLoading');
+    expect(source).toContain('resolveCurrentRoute');
+    expect(renderer).toContain('const navigationId = ++navigationSequence');
+    expect(renderer).toContain('if (navigationId !== navigationSequence) return');
+    expect(renderer).toContain('outlet.replaceWith(routeBuffer)');
+    expect(renderer.indexOf('await view?.(routeBuffer)'))
+      .toBeLessThan(renderer.indexOf('applyRouteShellState(route);'));
   });
 });

@@ -127,7 +127,7 @@ describe('expanded shortcut reference',()=>{
   it('keeps saving throws only in the spell footer, not in facts or detail metadata',()=>{
     const sections=readFileSync('src/app/features/home/shortcuts/spells/view.js','utf8');
     const cards=readPlayCardSources();
-    const modals=readFileSync('src/app/features/home/shortcuts/spells/modals.js','utf8');
+    const modals=readFileSync('src/app/features/home/shortcuts/spells/quickDetail/controller.js','utf8');
     expect(sections).toContain("[['Tempo', spell.cast_time], ['Gittata', spell.range], ['Componenti', spell.components], ['Durata', spell.duration]]");
     expect(sections).toContain('data-spell-damage-type');
     expect(cards).toContain('savingThrowInfo(card.dataset.spellSavingThrow)');
