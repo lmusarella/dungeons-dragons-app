@@ -26,7 +26,7 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
 
   it('uses compact category buttons in the shortcut and image-led container insertion cards', () => {
     const source = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     const modalStyles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('inventory-category-pills');
     expect(source).not.toContain('data-search');
@@ -126,7 +126,7 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
 
   it('lays out the inventory coin actions symmetrically', () => {
     const shortcut = readFileSync('src/features/homeShortcuts/inventory/index.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(shortcut).toContain("walletActions.append(actionButtons.get('pay'))");
     expect(shortcut).toContain('if (exchange) walletActions.append(exchange)');
     expect(shortcut).toContain("walletActions.append(actionButtons.get('receive'))");

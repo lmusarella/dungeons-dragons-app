@@ -8,9 +8,9 @@ import {
   openConfirmModal,
   openFormModal
 } from '../../../ui/components.js';
-import { saveCharacterData } from '../../character/home/data.js';
+import { saveCharacterData } from '../../home/data.js';
 import { consumeSpellSlot } from './data.js';
-import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
+import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { getCastableSpellSlotLevels, sortSpellsByLevel } from '../../../shared/utils/character.js';
 import { buildSpellDamageOverlayConfig } from './utils.js';
 import { damageTypeList, savingThrowList } from '../../../shared/constants/character.js';
@@ -20,7 +20,7 @@ import {
   removeCharacterSpell,
   searchSharedSpells,
   updateCharacterSpellAssignment
-} from '../../character/spellbookApi.js';
+} from '../../home/services/spellbook.repository.js';
 import {
   dedupeCharacterSpells,
   getCharacterMaxSpellLevel,

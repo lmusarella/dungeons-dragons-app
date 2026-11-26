@@ -11,7 +11,7 @@ import {
   getAutomaticSpecialSkillRollEffects,
   getManualRollAdjustment,
   resolveRollModeEffects
-} from '../../character/home/flows/rollRules.js';
+} from '../../home/flows/rollRules.js';
 
 export function buildSkillRollOptions(character, items = []) {
   const data = character.data || {};

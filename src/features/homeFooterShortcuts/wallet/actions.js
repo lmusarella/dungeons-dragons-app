@@ -1,10 +1,9 @@
 import { getState, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openFormModal } from '../../../ui/components.js';
 import { bindMoneyReasonPicker, moneyBundleFields } from '../../homeShortcuts/inventory/render.js';
 import { buildCoinBundleMovement } from '../../homeShortcuts/inventory/wallet/coinMovements.js';
 import { createTransaction, fetchWallet } from '../../homeShortcuts/inventory/wallet/walletApi.js';
-import { attachModalValueStepper } from '../../character/home/hpModal.js';
+import { attachModalValueStepper } from '../../home/hpModal.js';
 
 export async function handleWalletShortcut(direction, { activeCharacter, canEditCharacter, onRefresh }) {
   if (!activeCharacter) return;
@@ -18,7 +17,6 @@ export async function handleWalletShortcut(direction, { activeCharacter, canEdit
     try {
       wallet = await fetchWallet(activeCharacter.id);
       updateCache('wallet', wallet);
-      if (wallet) await cacheSnapshot({ wallet });
     } catch {
       createToast('Errore caricamento wallet', 'error');
     }
@@ -58,7 +56,6 @@ export async function handleWalletShortcut(direction, { activeCharacter, canEdit
       occurred_on: formData.get('occurred_on')
     });
     updateCache('wallet', saved);
-    await cacheSnapshot({ wallet: saved });
     createToast('Wallet aggiornato');
     await onRefresh?.();
   } catch {

@@ -1,1 +1,1 @@
-export { clearBundleCache, fetchBundleContents, normalizeBundleRow } from './data/bundle.repository.js';
+export { clearBundleCache, fetchBundleContents, normalizeBundleRow } from './services/bundle.repository.js';

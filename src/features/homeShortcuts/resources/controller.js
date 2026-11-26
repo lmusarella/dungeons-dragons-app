@@ -1,4 +1,4 @@
-import { deleteResource, updateResource } from '../../character/characterApi.js';
+import { deleteResource, updateResource } from '../../home/services/character.repository.js';
 import { getFeatureDiceAdapter } from '../../../shared/utils/featureMechanicsResolver.js';
 import { installFeatureRollTables } from './featureRollTables.js';
 import {
@@ -10,7 +10,7 @@ import {
 } from './modals.js';
 import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 import { parseDamageDice } from '../../../shared/utils/character.js';
-import { openDiceOverlay, updateDiceOverlayWarning } from '../../dice-roller/overlay/dice.js';
+import { openDiceOverlay, updateDiceOverlayWarning } from '../../../shared/dice-roller/overlay/dice.js';
 import { createToast, openConfirmModal } from '../../../ui/components.js';
 import { syncCatalogResources } from './catalogResourceSync.js';
 

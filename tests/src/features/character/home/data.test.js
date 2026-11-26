@@ -1,24 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../../../../src/features/character/characterApi.js', () => ({
+vi.mock('../../../../../src/features/home/services/character.repository.js', () => ({
   updateCharacter: vi.fn()
 }));
 vi.mock('../../../../../src/app/state.js', () => ({
   getState: vi.fn(),
   setState: vi.fn()
 }));
-vi.mock('../../../../../src/lib/offline/cache.js', () => ({
-  cacheSnapshot: vi.fn()
-}));
 vi.mock('../../../../../src/ui/components.js', () => ({
   createToast: vi.fn()
 }));
 
-import { updateCharacter } from '../../../../../src/features/character/characterApi.js';
+import { updateCharacter } from '../../../../../src/features/home/services/character.repository.js';
 import { getState, setState } from '../../../../../src/app/state.js';
-import { cacheSnapshot } from '../../../../../src/lib/offline/cache.js';
 import { createToast } from '../../../../../src/ui/components.js';
-import { saveCharacterData } from '../../../../../src/features/character/home/data.js';
+import { saveCharacterData } from '../../../../../src/features/home/data.js';
 
 describe('character save refresh isolation', () => {
   const character = { id: 'character-1', name: 'Seraphiel', system: 'dnd5e', data: {} };
@@ -28,7 +24,6 @@ describe('character save refresh isolation', () => {
     vi.clearAllMocks();
     getState.mockReturnValue({ characters: [character] });
     updateCharacter.mockResolvedValue(updated);
-    cacheSnapshot.mockResolvedValue(undefined);
   });
 
   it('does not report a successful save as failed when only the screen refresh fails', async () => {

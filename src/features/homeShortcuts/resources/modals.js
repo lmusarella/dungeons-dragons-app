@@ -7,8 +7,8 @@ import {
   createToast,
   openFormModal
 } from '../../../ui/components.js';
-import { createResource, updateResource } from '../../character/characterApi.js';
-import { attachModalValueStepper } from '../../character/home/hpModal.js';
+import { createResource, updateResource } from '../../home/services/character.repository.js';
+import { attachModalValueStepper } from '../../home/hpModal.js';
 import { damageTypeList, savingThrowList } from '../../../shared/constants/character.js';
 import { attachUnifiedDetailActions } from '../../../shared/modal/detailManagement.js';
 import {

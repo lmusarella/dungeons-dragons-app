@@ -22,8 +22,8 @@
 @import './tokens.css';
 @import './base.css';
 @import './theme.css';
-@import '../features/dice-roller/styles.css';
+@import '../shared/dice-roller/styles.css';
 @import './shellExperience.css';
 @import '../features/homeShortcuts/layout/tabletLayout.css';
-@import '../features/character/home/fantasyTheme.css';
-@import '../features/character/home/characterSheetPolish.css';
+@import '../features/home/fantasyTheme.css';
+@import '../features/home/characterSheetPolish.css';

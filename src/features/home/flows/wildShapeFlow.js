@@ -1,8 +1,8 @@
-import { createToast, openFormModal } from '../../../../ui/components.js';
-import { escapeHtml } from '../../../../shared/utils/html.js';
-import { getActiveWildShape, normalizeCreatureStatBlock } from '../../statBlocks.js';
+import { createToast, openFormModal } from '../../../ui/components.js';
+import { escapeHtml } from '../../../shared/utils/html.js';
+import { getActiveWildShape, normalizeCreatureStatBlock } from '../statBlocks.js';
 import { saveCharacterData } from '../data.js';
-import { getAbilityModifier } from '../../../../shared/utils/character.js';
+import { getAbilityModifier } from '../../../shared/utils/character.js';
 
 const WILD_SHAPE_KINDS = new Set(['familiar', 'summon', 'transformation', 'animal']);
 

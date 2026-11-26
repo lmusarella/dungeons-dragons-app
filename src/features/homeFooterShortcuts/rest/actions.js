@@ -1,11 +1,10 @@
 import { getState, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openConfirmModal, openFormModal } from '../../../ui/components.js';
-import { fetchResources, updateResourcesReset } from '../../character/characterApi.js';
-import { saveCharacterData } from '../../character/home/data.js';
+import { fetchResources, updateResourcesReset } from '../../home/services/character.repository.js';
+import { saveCharacterData } from '../../home/data.js';
 import { openPreparedSpellsModal } from '../../homeShortcuts/spells/modals.js';
 import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../../shared/utils/character.js';
-import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
+import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../homeShortcuts/inventory/weaponProperties.js';
 
 async function configureLongRestWeaponMasteries(character, items, onRefresh) {
@@ -57,7 +56,6 @@ export async function handleRestShortcut(resetOn, { activeCharacter, container, 
     createToast(resetOn === 'long_rest' ? 'Riposo lungo completato' : 'Riposo breve completato');
     const resources = await fetchResources(activeCharacter.id);
     updateCache('resources', resources);
-    await cacheSnapshot({ resources });
     const nextData = applyRestRecovery(activeCharacter.data, resetOn);
     if (nextData) await saveCharacterData(activeCharacter, nextData, null, onRefresh);
     else await onRefresh?.();

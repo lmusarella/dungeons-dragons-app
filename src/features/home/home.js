@@ -1,12 +1,11 @@
 import { openQuickRollEditor } from '../homeShortcuts/shared/quickRollEditor.js';
 import { bindHomeShortcuts } from '../homeShortcuts/controller.js';
-import { fetchCharacters, fetchResources } from './characterApi.js';
+import { fetchCharacters, fetchResources } from './services/character.repository.js';
 import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../app/state.js';
 import { buildSelect, createToast, openFormModal, setGlobalLoading } from '../../ui/components.js';
-import { cacheSnapshot } from '../../lib/offline/cache.js';
 import { hasCatalogSelection } from '../homeShortcuts/resources/catalogResourceSync.js';
-import { openCharacterDrawer } from './home/characterDrawer.js';
+import { openCharacterDrawer } from './characterDrawer.js';
 import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from '../homeShortcuts/layout/tabletLayout.js';
 import { handleHitDiceShortcut } from '../homeFooterShortcuts/rest/actions.js';
 import {
@@ -20,8 +19,8 @@ import {
   buildCharacterOverview,
   buildEmptyState,
   buildProficiencyOverview
-} from './home/sections.js';
-import { buildHomeLayout } from './home/layoutView.js';
+} from './sections.js';
+import { buildHomeLayout } from './layoutView.js';
 import { buildHomeShortcutSources } from '../homeShortcuts/view.js';
 import { buildAttackSection } from '../homeShortcuts/attacks/index.js';
 import { buildSpellSection } from '../homeShortcuts/spells/index.js';
@@ -29,10 +28,10 @@ import { buildResourceSections } from '../homeShortcuts/resources/index.js';
 import { buildSavingThrowSection } from '../homeShortcuts/savingThrows/index.js';
 import { buildSkillList, buildSpecialSkillList } from '../homeShortcuts/skills/index.js';
 import { fetchCompanions } from '../homeShortcuts/familiars/api.js';
-import { fetchCharacterSpells } from './spellbookApi.js';
+import { fetchCharacterSpells } from './services/spellbook.repository.js';
 import { dedupeCharacterSpells } from '../homeShortcuts/spells/preparation.js';
 import { getActiveWildShape } from './statBlocks.js';
-import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './home/flows/wildShapeFlow.js';
+import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './flows/wildShapeFlow.js';
 import { mapCharacterSpellRowToSpell } from '../homeShortcuts/spells/model.js';
 import { openSharedSpellPicker } from '../homeShortcuts/spells/picker.js';
 import { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
@@ -43,15 +42,15 @@ import {
   getAutomaticRollEffects,
   resolveRollModeEffects,
   rollAdjustmentSourceOptions
-} from './home/flows/rollRules.js';
+} from './flows/rollRules.js';
 import {
   openAvatarModal,
   openBackgroundModal,
   openConditionsModal,
   openWeaknessModal
-} from './home/modals.js';
-import { saveCharacterData } from './home/data.js';
-import { buildHpActionFields } from './home/hpModal.js';
+} from './modals.js';
+import { saveCharacterData } from './data.js';
+import { buildHpActionFields } from './hpModal.js';
 import { damageTypeList, savingThrowList, skillList } from '../../shared/constants/character.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
 import { resolveCharacterFeatureMechanics } from '../../shared/utils/featureMechanicsResolver.js';
@@ -136,7 +135,6 @@ export async function renderHome(container) {
       try {
         characters = await fetchCharacters(user.id);
         setState({ characters });
-        await cacheSnapshot({ characters });
       } catch (error) {
         console.warn('Aggiornamento personaggi non riuscito, uso i dati locali', error);
         if (!characters.length) loadingErrors.push('Errore caricamento personaggi');
@@ -177,11 +175,9 @@ export async function renderHome(container) {
         fetchCompanions(activeCharacter.id),
         catalogProgressionRequest
       ]);
-      const snapshot = {};
     if (resourcesResult.status === 'fulfilled') {
       resources = resourcesResult.value;
       updateCache('resources', resources);
-      snapshot.resources = resources;
     } else {
       console.warn('Aggiornamento risorse non riuscito, uso i dati locali', resourcesResult.reason);
       if (!resources.length) loadingErrors.push('Errore caricamento risorse');
@@ -189,7 +185,6 @@ export async function renderHome(container) {
     if (itemsResult.status === 'fulfilled') {
       items = itemsResult.value;
       updateCache('items', items);
-      snapshot.items = items;
     } else {
       console.warn('Aggiornamento equipaggiamento non riuscito, uso i dati locali', itemsResult.reason);
       if (!items.length) loadingErrors.push('Errore caricamento equip');
@@ -223,9 +218,6 @@ export async function renderHome(container) {
       featureMechanics = resolveCharacterFeatureMechanics(progressionResult.value, activeCharacter);
     } else {
       console.warn('Meccaniche delle capacità non disponibili', progressionResult.reason);
-    }
-    if (Object.keys(snapshot).length) {
-      await cacheSnapshot(snapshot);
     }
   }
 

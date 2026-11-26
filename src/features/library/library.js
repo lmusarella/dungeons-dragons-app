@@ -4,14 +4,14 @@ import {
   removeSharedSpellAndAssignments,
   searchSharedSpells,
   updateSharedSpell
-} from '../character/spellbookApi.js';
+} from '../home/services/spellbook.repository.js';
 import { itemCategories } from '../homeShortcuts/inventory/constants.js';
 import { getCategoryLabel } from '../homeShortcuts/inventory/utils.js';
 import { openItemModal } from '../homeShortcuts/inventory/modals.js';
 import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
 import { getState } from '../../app/state.js';
-import { saveCharacterData } from '../character/home/data.js';
+import { saveCharacterData } from '../home/data.js';
 import { openSpellDrawer, openSpellQuickDetailModal } from '../homeShortcuts/spells/modals.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './itemLibraryApi.js';

@@ -1,4 +1,4 @@
-import { catalogPermissionsRepository } from './data/catalogPermissions.repository.js';
+import { catalogPermissionsRepository } from './services/catalogPermissions.repository.js';
 
 export async function canManageSharedCatalog() {
   try {

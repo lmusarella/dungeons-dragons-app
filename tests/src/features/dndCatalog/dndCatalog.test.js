@@ -48,8 +48,8 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('risolve grant, scelte e progressione usando UUID e foreign key reali', () => {
-    const resolver = readFileSync('src/features/dndCatalog/data/catalogRelations.repository.js', 'utf8');
-    const drawer = readFileSync('src/features/character/home/characterDrawer.js', 'utf8');
+    const resolver = readFileSync('src/features/dndCatalog/services/catalogRelations.repository.js', 'utf8');
+    const drawer = readFileSync('src/features/home/characterDrawer.js', 'utf8');
     expect(resolver).toContain("classId: ['shared_class_id', 'source_class_id']");
     expect(resolver).toContain("subclassId: ['shared_subclass_id', 'source_subclass_id']");
     expect(resolver).toContain("speciesVariantId: ['shared_species_variant_id', 'source_species_variant_id']");
@@ -67,7 +67,7 @@ describe('catalogo D&D condiviso', () => {
   });
 
   it('pagina i dati sul server e protegge i payload amministrativi', () => {
-    const api = readFileSync('src/features/dndCatalog/data/catalog.repository.js', 'utf8');
+    const api = readFileSync('src/features/dndCatalog/services/catalog.repository.js', 'utf8');
     expect(api).toContain(".select('*', { count: 'exact' })");
     expect(api).toContain('.range(from, from + safePageSize - 1)');
     expect(api).toContain("error?.code === '23505'");

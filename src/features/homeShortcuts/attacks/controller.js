@@ -1,8 +1,7 @@
 import { getState, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { getEquipSlots } from '../inventory/utils.js';
 import { createToast } from '../../../ui/components.js';
-import { getActiveWildShape } from '../../character/statBlocks.js';
+import { getActiveWildShape } from '../../home/statBlocks.js';
 import { weaponForAttackRange } from './attackRanges.js';
 import { openEquipmentMannequin } from '../inventory/equipment/equipmentMannequin.js';
 import { openAttackConfigurator, openQuickAttackDetail } from './quickAttacks.js';
@@ -18,8 +17,8 @@ import {
   getAutomaticAttackRollEffects,
   getManualRollAdjustment,
   resolveRollModeEffects
-} from '../../character/home/flows/rollRules.js';
-import { openDiceOverlay, updateDiceOverlayWarning } from '../../dice-roller/overlay/dice.js';
+} from '../../home/flows/rollRules.js';
+import { openDiceOverlay, updateDiceOverlayWarning } from '../../../shared/dice-roller/overlay/dice.js';
 import { updateItem } from '../inventory/inventoryApi.js';
 import { ammunitionTypeLabels } from '../inventory/constants.js';
 
@@ -98,7 +97,6 @@ async function consumeAmmunition(items, weapon, onRefresh) {
   const nextAmmunition = { ...ammunition, ...(saved || {}), qty: quantity };
   const nextItems = (getState().cache.items || items).map((item) => String(item.id) === String(ammunition.id) ? nextAmmunition : item);
   updateCache('items', nextItems);
-  await cacheSnapshot({ items: nextItems });
   createToast(`${ammunition.name} consumato (${quantity} rimasti)`, 'warning');
   await onRefresh?.();
   return nextAmmunition;
@@ -205,7 +203,6 @@ export function bindAttackShortcut({ container, character, sheetCharacter, items
     const saved = await updateItem(weapon.id, { selected_damage_mode: nextMode.id });
     const nextItems = (getState().cache.items || items).map((item) => String(item.id) === String(weapon.id) ? { ...item, ...(saved || {}), selected_damage_mode: nextMode.id } : item);
     updateCache('items', nextItems);
-    await cacheSnapshot({ items: nextItems });
     createToast(`Modalità ${nextMode.label}`);
     await onRefresh?.();
   }));

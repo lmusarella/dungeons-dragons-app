@@ -1,5 +1,5 @@
 import { addOrphanAliases, groupReferences, referencesFromBundles, referencesFromEquipment } from '../itemAliasesModel.js';
-import { itemAliasesRepository } from '../data/itemAliases.repository.js';
+import { itemAliasesRepository } from '../services/itemAliases.repository.js';
 
 export function createLoadReferenceGroups({ repository = itemAliasesRepository, logger = console } = {}) {
   return async function loadReferenceGroups() {

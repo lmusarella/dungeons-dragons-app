@@ -1,6 +1,6 @@
-import { searchSharedSpells } from '../character/spellbookApi.js';
+import { searchSharedSpells } from '../home/services/spellbook.repository.js';
 import { clearCatalogRelationsCache } from '../dndCatalog/catalogRelations.js';
-import { spellAliasesRepository } from './data/spellAliases.repository.js';
+import { spellAliasesRepository } from './services/spellAliases.repository.js';
 import { extractFromRecord } from './spellReferenceExtractor.js';
 import { SPELL_ALIAS_TABLE, SPELL_VIEW, aliasKeyOf } from './spellSchema.js';
 import { groupSpellReferences, referencesFromCatalog } from './spellAliasesModel.js';

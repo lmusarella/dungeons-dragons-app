@@ -1,5 +1,4 @@
 import { getState, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openConfirmModal } from '../../../ui/components.js';
 import { updateItem } from './inventoryApi.js';
 import { openEquipmentItemDetail } from './itemDetail.js';
@@ -53,7 +52,6 @@ export function bindHomeItemDetails({
               ? { ...entry, ...(saved || {}), selected_damage_mode: modeId }
               : entry);
             updateCache('items', nextItems);
-            await cacheSnapshot({ items: nextItems });
             modeChanged = true;
             createToast('Impugnatura aggiornata');
             return saved || { selected_damage_mode: modeId };

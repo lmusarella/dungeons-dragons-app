@@ -15,7 +15,7 @@ describe('spell preparation helpers', () => {
   });
 
   it('asks how selected catalog spells are assigned and reuses preparation card styling', () => {
-    const home = readFileSync('src/features/character/home.js', 'utf8');
+    const home = readFileSync('src/features/home/home.js', 'utf8');
     const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
     expect(home).not.toContain('data-spell-assignment-state');
     expect(source).toContain("preparedButton.name = 'assignment_prep_state'");
@@ -36,7 +36,7 @@ describe('spell preparation helpers', () => {
 
   it('keeps the acquisition picker compact and makes selected cards legible', () => {
     const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
 
     expect(source).toContain('class="shared-spell-picker__property-filter" role="group" aria-label="Proprietà incantesimo"');
     expect(source).not.toContain('<span class="shared-spell-picker__filter-label">Proprietà</span>');
@@ -55,7 +55,7 @@ describe('spell preparation helpers', () => {
   });
 
   it('integrates preparation into the spell launch shortcut only for prepared casters', () => {
-    const home = readFileSync('src/features/character/home.js', 'utf8');
+    const home = readFileSync('src/features/home/home.js', 'utf8');
     const layout = readFileSync('src/features/homeShortcuts/layout/tabletLayout.js', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 

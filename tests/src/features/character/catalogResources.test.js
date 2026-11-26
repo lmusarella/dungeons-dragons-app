@@ -200,7 +200,7 @@ describe('riposi per risorse del catalogo', () => {
         })
       }
     }));
-    const { updateResourcesReset } = await import('../../../../src/features/character/characterApi.js');
+    const { updateResourcesReset } = await import('../../../../src/features/home/services/character.repository.js');
     rows = [
       { id: 'cd', catalog_key: 'pool:cd', max_uses: 2, used: 2, reset_on: 'short_rest', recovery_short: 1, recovery_long: 2 },
       { id: 'daily', catalog_key: 'feature:d', max_uses: 1, used: 1, reset_on: 'long_rest', recovery_short: 0, recovery_long: 1 },

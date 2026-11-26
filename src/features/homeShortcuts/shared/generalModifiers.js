@@ -1,5 +1,5 @@
 import { attachNumberSteppers, buildInput, openFormModal } from '../../../ui/components.js';
-import { saveCharacterData } from '../../character/home/data.js';
+import { saveCharacterData } from '../../home/data.js';
 import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 
 const modifierConfigurations = {

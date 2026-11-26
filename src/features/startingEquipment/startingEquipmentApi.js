@@ -2,9 +2,9 @@ import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
 import { addSharedItemsToInventory } from '../homeShortcuts/inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
 import { createTransaction, fetchTransactions } from '../homeShortcuts/inventory/wallet/walletApi.js';
-import { updateCharacter } from '../character/characterApi.js';
+import { updateCharacter } from '../home/services/character.repository.js';
 import { fetchBundleContents } from './bundleApi.js';
-import { fetchStartingEquipmentRows } from './data/startingEquipment.repository.js';
+import { fetchStartingEquipmentRows } from './services/startingEquipment.repository.js';
 import { buildSources, cpToCoins } from './startingEquipmentModel.js';
 
 const cache = new Map();

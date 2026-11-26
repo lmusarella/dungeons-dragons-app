@@ -4,5 +4,5 @@ export {
   deleteItem,
   fetchItems,
   updateItem
-} from './data/inventory.repository.js';
+} from './services/inventory.repository.js';
 

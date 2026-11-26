@@ -1,9 +1,8 @@
 import { navigate } from '../../app/router.js';
 import { getState, setActiveCharacter, setState } from '../../app/state.js';
-import { cacheSnapshot } from '../../lib/offline/cache.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { createToast, setGlobalLoading } from '../../ui/components.js';
-import { createCharacter } from '../character/characterApi.js';
+import { createCharacter } from '../home/services/character.repository.js';
 import { ABILITY_KEYS, ABILITY_LABELS_IT } from './speciesAsiConfig.js';
 import { abilityModifier } from '../../shared/utils/resourceFormula.js';
 import { skillList } from '../../shared/constants/character.js';
@@ -602,7 +601,6 @@ export async function renderCharacterBuilder(container) {
       const characters = [...getState().characters, created];
       setState({ characters });
       setActiveCharacter(created.id);
-      await cacheSnapshot({ characters });
       createToast('Personaggio creato');
       navigate('home');
     });

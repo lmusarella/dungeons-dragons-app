@@ -4,5 +4,5 @@ export {
   deleteCompanion,
   fetchCompanions,
   updateCompanion
-} from './data/familiars.repository.js';
+} from './services/familiars.repository.js';
 

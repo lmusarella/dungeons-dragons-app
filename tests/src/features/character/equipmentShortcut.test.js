@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 
 describe('inventory equipment management', () => {
   it('removes the redundant equipment shortcut from the character home', () => {
-    const home = readFileSync('src/features/character/home.js', 'utf8');
-    const sections = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const home = readFileSync('src/features/home/home.js', 'utf8');
+    const sections = readFileSync('src/features/home/sections.js', 'utf8');
     expect(home).not.toContain('buildEquipSection');
     expect(home).not.toContain('data-open-equipment-mannequin');
     expect(sections).not.toContain('export function buildEquipSection');
@@ -39,7 +39,7 @@ describe('inventory equipment management', () => {
 
   it('keeps catalog-only facts and 2024 weapon mastery in the shared detail', () => {
     const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(detail).toContain('catalogMode ? null');
     expect(detail).toContain('slots.length && !catalogMode');
     expect(detail).toContain('getWeaponMasterySummary(item.weapon_mastery)');

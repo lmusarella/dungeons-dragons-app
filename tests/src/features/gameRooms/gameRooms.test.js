@@ -15,7 +15,7 @@ describe('game rooms entry point and Supabase integration', () => {
 
   it('uses the secured room RPCs and a private realtime channel', () => {
     const api = [
-      readFileSync('src/features/gameRooms/data/gameRooms.repository.js', 'utf8'),
+      readFileSync('src/features/gameRooms/services/gameRooms.repository.js', 'utf8'),
       readFileSync('src/features/gameRooms/realtime/gameRoomRealtime.js', 'utf8')
     ].join('\n');
     expect(api).toContain("rpc('create_game_room'");

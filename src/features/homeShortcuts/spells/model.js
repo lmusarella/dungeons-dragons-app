@@ -10,7 +10,7 @@ import {
   getAutomaticAttackRollEffects,
   getManualRollAdjustment,
   resolveRollModeEffects
-} from '../../character/home/flows/rollRules.js';
+} from '../../home/flows/rollRules.js';
 
 function baseSpell(source, level) {
   return {

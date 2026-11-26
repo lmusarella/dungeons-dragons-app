@@ -13,8 +13,7 @@
     "audit:css": "node scripts/audit-css.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
-    "dexie": "^4.0.7"
+    "@supabase/supabase-js": "^2.45.4"
   },
   "devDependencies": {
     "vite": "^5.4.1",

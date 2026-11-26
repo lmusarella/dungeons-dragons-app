@@ -1,12 +1,12 @@
 import { getState, normalizeCharacterId } from '../../../app/state.js';
 import { createToast, openConfirmModal } from '../../../ui/components.js';
-import { saveCharacterData } from '../../character/home/data.js';
+import { saveCharacterData } from '../../home/data.js';
 import { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
 import { presentSheetDetail } from '../../../shared/modal/sheetDetail.js';
 import { consumeSpellSlot, restoreSpellSlot } from './data.js';
 import { buildSpellDamageOverlayConfig } from './utils.js';
-import { assignSharedSpellToCharacter, fetchCharacterSpells, removeCharacterSpell } from '../../character/spellbookApi.js';
-import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
+import { assignSharedSpellToCharacter, fetchCharacterSpells, removeCharacterSpell } from '../../home/services/spellbook.repository.js';
+import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { chooseSpellSlotLevel, mapSharedSpellToCharacterSpell } from './model.js';
 
 async function deleteSpell(character, spell, onRefresh) {

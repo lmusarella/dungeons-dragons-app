@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildHomeLayout } from '../../../../../src/features/character/home/layoutView.js';
+import { buildHomeLayout } from '../../../../../src/features/home/layoutView.js';
 import { buildHomeShortcutSources } from '../../../../../src/features/homeShortcuts/view.js';
 
 function extractNamedExports(source) {
@@ -24,9 +24,9 @@ function readShortcutViews() {
   return `${views}\n${readFileSync('src/features/homeShortcuts/shared/actionIcons.js', 'utf8')}`;
 }
 
-describe('src/features/character/home/sections.js', () => {
+describe('src/features/home/sections.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/home/sections.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -36,7 +36,7 @@ describe('src/features/character/home/sections.js', () => {
     });
   });
   it('renders focused proficiency and death-save actions in the profile overview', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/home/sections.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).toContain('data-manage-death-saves');
     expect(source).toContain('profile-status-card--proficiencies');
@@ -85,7 +85,7 @@ describe('src/features/character/home/sections.js', () => {
   });
 
   it('renders the combat vitals panel with readable stats and preserved controls', () => {
-    const source = readFileSync('src/features/character/home/sections.js', 'utf8');
+    const source = readFileSync('src/features/home/sections.js', 'utf8');
     const resourceSource = readFileSync('src/features/homeShortcuts/resources/view.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).not.toContain('Difesa e vitalità');
@@ -117,7 +117,7 @@ describe('src/features/character/home/sections.js', () => {
     expect(source).not.toContain('${weaknessEffectsTooltip}');
     expect(source).not.toContain('${conditionsEffectsTooltip}');
     expect(styles).toContain('.combat-vitals-grid');
-    expect(readFileSync('src/features/character/home/fantasyTheme.css', 'utf8')).toContain('.status-launch-card--weakness');
+    expect(readFileSync('src/features/home/fantasyTheme.css', 'utf8')).toContain('.status-launch-card--weakness');
     expect(styles).toContain('@container (max-width: 470px)');
   });
 
@@ -130,7 +130,7 @@ describe('src/features/character/home/sections.js', () => {
 
 
   it('renders distinct visual hierarchies for skills, attacks, and spells', () => {
-    const source = `${readFileSync('src/features/character/home/sections.js', 'utf8')}\n${readShortcutViews()}`;
+    const source = `${readFileSync('src/features/home/sections.js', 'utf8')}\n${readShortcutViews()}`;
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const shortcutSources = buildHomeShortcutSources({
       savingThrows: 'saves',
@@ -239,7 +239,7 @@ describe('src/features/character/home/sections.js', () => {
       readFileSync('src/features/homeShortcuts/skills/view.js', 'utf8'),
       readFileSync('src/features/homeShortcuts/savingThrows/view.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
     expect(source).toContain('const generalBonus = Number(data.saving_throw_bonus) || 0');
     expect(source).toContain('data-edit-general-modifier="skills"');

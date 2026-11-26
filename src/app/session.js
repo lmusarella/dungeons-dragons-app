@@ -1,6 +1,5 @@
 import { supabase } from '../lib/supabase.js';
 import { clearStoredActiveCharacterIds, getState, resetSessionState, setState } from './state.js';
-import { clearLocalCache } from '../lib/offline/cache.js';
 import { setGlobalLoading } from '../ui/components.js';
 
 export async function initSession() {
@@ -35,7 +34,6 @@ export async function signOut() {
     await supabase.auth.signOut();
   } finally {
     clearStoredActiveCharacterIds(userId);
-    await clearLocalCache();
     resetSessionState();
   }
 }

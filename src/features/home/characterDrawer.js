@@ -1,7 +1,6 @@
-import { createCharacter, deleteCharacterCascade, updateCharacter } from '../characterApi.js';
-import { navigate } from '../../../app/router.js';
-import { getState, setActiveCharacter, setState } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
+import { createCharacter, deleteCharacterCascade, updateCharacter } from './services/character.repository.js';
+import { navigate } from '../../app/router.js';
+import { getState, setActiveCharacter, setState } from '../../app/state.js';
 import {
   buildInput,
   buildSelect,
@@ -9,17 +8,17 @@ import {
   createToast,
   openConfirmModal,
   openFormModal,
-} from '../../../ui/components.js';
+} from '../../ui/components.js';
 import {
   abilityShortLabel,
   damageTypeList,
   equipmentProficiencyList,
   savingThrowList,
   skillList
-} from '../../../shared/constants/character.js';
-import { weaponMasteries2024 } from '../../homeShortcuts/inventory/weaponProperties.js';
-import { getAbilityModifier, normalizeNumber } from '../../../shared/utils/character.js';
-import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../../homeShortcuts/spells/preparation.js';
+} from '../../shared/constants/character.js';
+import { weaponMasteries2024 } from '../homeShortcuts/inventory/weaponProperties.js';
+import { getAbilityModifier, normalizeNumber } from '../../shared/utils/character.js';
+import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../homeShortcuts/spells/preparation.js';
 
 
 function attachDrawerNumberStepper(input, {
@@ -997,7 +996,6 @@ export async function openCharacterDrawer(user, onSave, character = null) {
             const remaining = getState().characters.filter((entry) => entry.id !== character.id);
             setState({ characters: remaining });
             if (String(getState().activeCharacterId) === String(character.id)) setActiveCharacter(remaining[0]?.id ?? null);
-            await cacheSnapshot({ characters: remaining });
             createToast('Personaggio eliminato');
             characterDeleted = true;
             modal.querySelector('[data-form-cancel]')?.click();
@@ -1192,14 +1190,12 @@ export async function openCharacterDrawer(user, onSave, character = null) {
       const updated = await updateCharacter(character.id, payload);
       const nextCharacters = getState().characters.map((char) => (char.id === updated.id ? updated : char));
       setState({ characters: nextCharacters });
-      await cacheSnapshot({ characters: nextCharacters });
       createToast('Personaggio aggiornato');
     } else {
       const created = await createCharacter({ ...payload, user_id: user.id });
       const nextCharacters = [...getState().characters, created];
       setState({ characters: nextCharacters });
       setActiveCharacter(created.id);
-      await cacheSnapshot({ characters: nextCharacters });
       createToast('Personaggio creato');
     }
     onSave();

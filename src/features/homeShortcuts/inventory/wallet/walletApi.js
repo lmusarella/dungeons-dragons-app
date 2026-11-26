@@ -1,4 +1,4 @@
-import { walletRepository } from './data/wallet.repository.js';
+import { walletRepository } from './services/wallet.repository.js';
 
 export const fetchWallet = (characterId) => walletRepository.fetchWallet(characterId);
 export const upsertWallet = (payload) => walletRepository.upsertWallet(payload);

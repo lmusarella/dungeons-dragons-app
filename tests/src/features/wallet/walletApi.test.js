@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createWalletRepository } from '../../../../src/features/homeShortcuts/inventory/wallet/data/wallet.repository.js';
+import { createWalletRepository } from '../../../../src/features/homeShortcuts/inventory/wallet/services/wallet.repository.js';
 
 function extractNamedExports(source) {
   const names = new Set();

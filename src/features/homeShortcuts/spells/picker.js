@@ -1,6 +1,6 @@
 import { openFormModal } from '../../../ui/components.js';
 import { escapeHtml } from '../../../shared/utils/html.js';
-import { fetchSharedSpellSources, searchSharedSpells } from '../../character/spellbookApi.js';
+import { fetchSharedSpellSources, searchSharedSpells } from '../../home/services/spellbook.repository.js';
 import { normalizeSpellSchool } from './schools.js';
 import { expandSpellSourceSelection, groupSpellSources } from './sources.js';
 import { openSpellQuickDetailModal } from './modals.js';

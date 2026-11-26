@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getActiveWildShape, normalizeCreatureStatBlock } from '../../../../src/features/character/statBlocks.js';
+import { getActiveWildShape, normalizeCreatureStatBlock } from '../../../../src/features/home/statBlocks.js';
 
 describe('character stat blocks', () => {
   it('normalizza una scheda creatura incompleta', () => {

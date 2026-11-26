@@ -1,7 +1,7 @@
 import { getState, normalizeCharacterId } from '../../app/state.js';
-import { openDiceOverlay } from '../dice-roller/overlay/dice.js';
-import { saveCharacterData } from '../character/home/data.js';
-import { buildWildShapeAdjustedCharacter } from '../character/home/flows/wildShapeFlow.js';
+import { openDiceOverlay } from '../../shared/dice-roller/overlay/dice.js';
+import { saveCharacterData } from '../home/data.js';
+import { buildWildShapeAdjustedCharacter } from '../home/flows/wildShapeFlow.js';
 import { handleDiceShortcut } from './dice/actions.js';
 import { handleLootShortcut } from './loot/actions.js';
 import { handleRestShortcut } from './rest/actions.js';
@@ -12,7 +12,7 @@ import {
   handleResistancesAction,
   handleRollAdjustmentsAction,
   renderHome
-} from '../character/home.js';
+} from '../home/home.js';
 
 let fabHandlersBound = false;
 let lastHomeContainer = null;

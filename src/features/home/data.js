@@ -1,7 +1,6 @@
-import { updateCharacter } from '../characterApi.js';
-import { getState, setState } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
-import { createToast } from '../../../ui/components.js';
+import { updateCharacter } from './services/character.repository.js';
+import { getState, setState } from '../../app/state.js';
+import { createToast } from '../../ui/components.js';
 
 export async function saveCharacterData(character, data, message, onRender) {
   if (!character) return null;
@@ -21,11 +20,6 @@ export async function saveCharacterData(character, data, message, onRender) {
 
   const nextCharacters = getState().characters.map((char) => (char.id === updated.id ? updated : char));
   setState({ characters: nextCharacters });
-  try {
-    await cacheSnapshot({ characters: nextCharacters });
-  } catch (error) {
-    console.warn('Salvataggio locale del personaggio non riuscito', error);
-  }
   if (message) createToast(message);
   if (onRender) {
     try {

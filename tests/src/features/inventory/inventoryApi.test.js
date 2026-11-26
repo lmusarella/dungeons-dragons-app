@@ -14,11 +14,11 @@ function extractNamedExports(source) {
 describe('src/features/homeShortcuts/inventory/inventoryApi.js', () => {
   it('mantiene una facade pubblica e isola Supabase nel repository', () => {
     const source = readFileSync('src/features/homeShortcuts/inventory/inventoryApi.js', 'utf8');
-    const repository = readFileSync('src/features/homeShortcuts/inventory/data/inventory.repository.js', 'utf8');
+    const repository = readFileSync('src/features/homeShortcuts/inventory/services/inventory.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports).toHaveLength(0);
-    expect(source).toContain("from './data/inventory.repository.js'");
+    expect(source).toContain("from './services/inventory.repository.js'");
     expect(source).not.toContain('supabase');
     expect(repository).toContain('client = supabase');
     expect(repository).toContain(".from('items')");

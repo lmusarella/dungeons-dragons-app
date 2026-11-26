@@ -134,7 +134,7 @@ describe('applicazione unica nell’inventario', () => {
       fetchTransactions: async () => transactions,
       createTransaction: async (payload) => { transactions.push(payload); }
     }));
-    vi.doMock('../../../../src/features/character/characterApi.js', () => ({ updateCharacter: async () => ({}) }));
+    vi.doMock('../../../../src/features/home/services/character.repository.js', () => ({ updateCharacter: async () => ({}) }));
     const { applyStartingEquipmentOnce } = await import('../../../../src/features/startingEquipment/startingEquipmentApi.js');
     const character = { id: 'c1', data: {} };
     const record = { version: 1, status: 'pending', items: [{ shared_item_id: 'rope', quantity: 3 }, { shared_item_id: 'torch', quantity: 2 }], coins_cp: 1500 };

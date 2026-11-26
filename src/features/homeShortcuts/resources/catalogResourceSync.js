@@ -1,7 +1,7 @@
 import { supabase } from '../../../lib/supabase.js';
 import { getState } from '../../../app/state.js';
 import { getCharacterProgression } from '../../dndCatalog/catalogRelations.js';
-import { createResource, fetchResources, updateResource } from '../../character/characterApi.js';
+import { createResource, fetchResources, updateResource } from '../../home/services/character.repository.js';
 import { planCatalogResources } from './characterResourceResolver.js';
 
 const MISSING_TABLE = ['42P01', 'PGRST205'];

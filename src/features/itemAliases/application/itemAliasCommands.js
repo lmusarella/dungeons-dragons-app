@@ -1,5 +1,5 @@
 import { normalizeSourceId } from '../itemAliasesModel.js';
-import { itemAliasesRepository } from '../data/itemAliases.repository.js';
+import { itemAliasesRepository } from '../services/itemAliases.repository.js';
 import { invalidateCatalogCaches } from './catalogCache.js';
 
 export const normalizeAliasKey = normalizeSourceId;

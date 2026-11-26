@@ -1,5 +1,5 @@
 import { createToast } from '../../../ui/components.js';
-import { saveCharacterData } from '../../character/home/data.js';
+import { saveCharacterData } from '../../home/data.js';
 
 export async function consumeSpellSlot(character, level, onRender) {
   if (!character) return false;

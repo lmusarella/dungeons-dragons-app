@@ -1,10 +1,10 @@
 import { createCompanion, deleteCompanion, fetchCompanions, updateCompanion } from './api.js';
 import { getState, normalizeCharacterId } from '../../../app/state.js';
 import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../ui/components.js';
-import { openDiceOverlay } from '../../dice-roller/overlay/dice.js';
+import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { formatSigned, getAbilityModifier } from '../../../shared/utils/character.js';
-import { buildHpActionFields } from '../../character/home/hpModal.js';
-import { openAvatarModal } from '../../character/home/modals.js';
+import { buildHpActionFields } from '../../home/hpModal.js';
+import { openAvatarModal } from '../../home/modals.js';
 import { escapeHtml } from '../../../shared/utils/html.js';
 import { ABILITY_KEYS } from '../../characterBuilder/speciesAsiConfig.js';
 

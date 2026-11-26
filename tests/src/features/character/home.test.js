@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/character/home.js', () => {
+describe('src/features/home/home.js', () => {
   it('lets only the latest refresh rebuild shortcuts and the footer', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     expect(source).toContain('const homeRenderSequences = new WeakMap()');
     expect(source).toContain('homeRenderSequences.set(container, renderSequence)');
     expect(source).toContain('homeRenderSequences.get(container) !== renderSequence');
@@ -32,13 +32,13 @@ describe('src/features/character/home.js', () => {
   });
 
   it('reconnects an edited archive snapshot through its source key', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     expect(source).toContain('!spell.shared_spell_id && spell.source_key && linkedSpell.source_key');
     expect(source).toContain('String(spell.source_key) === String(linkedSpell.source_key)');
   });
 
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -49,7 +49,7 @@ describe('src/features/character/home.js', () => {
   });
 
   it('uses the selected wild shape physical scores instead of the highest values', () => {
-    const source = readFileSync('src/features/character/home/flows/wildShapeFlow.js', 'utf8');
+    const source = readFileSync('src/features/home/flows/wildShapeFlow.js', 'utf8');
     const adjustedCharacter = source.slice(
       source.indexOf('function buildWildShapeAdjustedCharacter'),
       source.indexOf('function getWildShapeForms')
@@ -228,7 +228,7 @@ describe('src/features/character/home.js', () => {
   });
 
   it('keeps equipment assignment in inventory instead of a duplicate home shortcut', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
     expect(source).not.toContain('data-open-equipment-mannequin');
     expect(source).not.toContain('buildEquipSection');
@@ -238,13 +238,13 @@ describe('src/features/character/home.js', () => {
   });
 
   it('binds attack rolls after tablet play cards create their action buttons', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     expect(source.indexOf('mountTabletLayout(container, {'))
       .toBeLessThan(source.indexOf('attackShortcut = bindHomeShortcuts({'));
   });
 
   it('routes footer game actions directly and uses aligned compact dialogs', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     const fab = readFileSync('src/features/homeFooterShortcuts/footerActions.js', 'utf8');
     const diceActions = readFileSync('src/features/homeFooterShortcuts/dice/actions.js', 'utf8');
     const catalogPicker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
@@ -264,9 +264,9 @@ describe('src/features/character/home.js', () => {
   });
 
   it('removes the redundant character header and keeps editing inside the wide profile card', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
-    const sections = readFileSync('src/features/character/home/sections.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/characterSheetPolish.css', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
+    const sections = readFileSync('src/features/home/sections.js', 'utf8');
+    const styles = readFileSync('src/features/home/characterSheetPolish.css', 'utf8');
     expect(source).not.toContain('character-sheet-header__crest');
     expect(source).not.toContain('Panoramica di gioco');
     expect(sections).toContain('character-edit-trigger character-edit-trigger--identity');
@@ -279,7 +279,7 @@ describe('src/features/character/home.js', () => {
   });
 
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {
-    const source = readFileSync('src/features/character/home.js', 'utf8');
+    const source = readFileSync('src/features/home/home.js', 'utf8');
     const shortcutController = readFileSync('src/features/homeShortcuts/controller.js', 'utf8');
     const skills = readFileSync('src/features/homeShortcuts/skills/model.js', 'utf8');
     const savingThrows = readFileSync('src/features/homeShortcuts/savingThrows/model.js', 'utf8');

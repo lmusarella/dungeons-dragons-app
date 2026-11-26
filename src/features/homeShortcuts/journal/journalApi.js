@@ -1,4 +1,4 @@
-import { journalRepository } from './data/journal.repository.js';
+import { journalRepository } from './services/journal.repository.js';
 
 export const fetchEntries = (id) => journalRepository.fetchEntries(id);
 export const fetchTags = (id) => journalRepository.fetchTags(id);

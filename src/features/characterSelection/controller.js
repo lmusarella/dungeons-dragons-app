@@ -1,9 +1,8 @@
-import { fetchCharacters } from '../character/characterApi.js';
+import { fetchCharacters } from '../home/services/character.repository.js';
 import { navigate } from '../../app/router.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState } from '../../app/state.js';
 import { createToast, setGlobalLoading } from '../../ui/components.js';
-import { cacheSnapshot } from '../../lib/offline/cache.js';
-import { openCharacterDrawer } from '../character/home/characterDrawer.js';
+import { openCharacterDrawer } from '../home/characterDrawer.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 
 export async function renderCharacterSelect(container) {
@@ -17,7 +16,6 @@ export async function renderCharacterSelect(container) {
       try {
         characters = await fetchCharacters(user.id);
         setState({ characters });
-        await cacheSnapshot({ characters });
       } catch (error) {
         createToast('Errore caricamento personaggi', 'error');
       }

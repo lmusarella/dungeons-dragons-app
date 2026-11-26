@@ -1,2 +1,2 @@
 // Facade stabile per le relazioni del catalogo.
-export * from './data/catalogRelations.repository.js';
+export * from './services/catalogRelations.repository.js';

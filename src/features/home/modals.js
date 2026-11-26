@@ -1,7 +1,7 @@
-import { createToast, openFormModal } from '../../../ui/components.js';
+import { createToast, openFormModal } from '../../ui/components.js';
 import { saveCharacterData } from './data.js';
-import { conditionList, weaknessLevelList } from '../../../shared/constants/character.js';
-import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
+import { conditionList, weaknessLevelList } from '../../shared/constants/character.js';
+import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 
 export function openBackgroundModal(character) {
   if (!character) return;

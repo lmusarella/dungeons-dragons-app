@@ -17,7 +17,6 @@ import {
   detachTag
 } from './journalApi.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import {
   appendSpeechTranscript,
   createSpeechRecognitionController
@@ -77,13 +76,9 @@ export async function renderJournal(container) {
       if (entries.length) {
         try {
           entryTags = await fetchEntryTags(entries.map((entry) => entry.id));
-          await cacheSnapshot({ journal: entries, tags, entryTags });
         } catch (error) {
           createToast('Errore caricamento associazioni tag', 'error');
-          await cacheSnapshot({ journal: entries, tags });
         }
-      } else {
-        await cacheSnapshot({ journal: entries, tags });
       }
     } catch (error) {
       createToast('Errore caricamento diario', 'error');

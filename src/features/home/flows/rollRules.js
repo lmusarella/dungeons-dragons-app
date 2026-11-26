@@ -1,5 +1,5 @@
-import { getEquipSlots, isInitiativeSpecialSkill, normalizeNumber } from '../../../../shared/utils/character.js';
-import { conditionList } from '../../../../shared/constants/character.js';
+import { getEquipSlots, isInitiativeSpecialSkill, normalizeNumber } from '../../../shared/utils/character.js';
+import { conditionList } from '../../../shared/constants/character.js';
 
 const conditionLabels = Object.fromEntries(conditionList.map(({ key, label }) => [key, label]));
 

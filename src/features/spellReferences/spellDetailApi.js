@@ -1,4 +1,4 @@
-import { spellAliasesRepository } from './data/spellAliases.repository.js';
+import { spellAliasesRepository } from './services/spellAliases.repository.js';
 
 /** Dettaglio completo degli incantesimi tramite UUID di shared_spells. */
 export async function fetchSharedSpellsByIds(ids = []) {

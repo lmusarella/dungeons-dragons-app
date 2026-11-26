@@ -6,7 +6,6 @@ import { openEquipmentPicker } from './equipment/equipmentPicker.js';
 import { openEquipmentMannequin } from './equipment/equipmentMannequin.js';
 import { fetchItems, updateItem, deleteItem } from './inventoryApi.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../app/state.js';
-import { cacheSnapshot } from '../../../lib/offline/cache.js';
 import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../ui/components.js';
 import {
   fetchWallet,
@@ -261,14 +260,12 @@ export async function renderInventory(container) {
     try {
       items = await fetchItems(activeCharacter.id);
       updateCache('items', items);
-      await cacheSnapshot({ items });
     } catch (error) {
       createToast('Errore caricamento inventario', 'error');
     }
     try {
       wallet = await fetchWallet(activeCharacter.id);
       updateCache('wallet', wallet);
-      if (wallet) await cacheSnapshot({ wallet });
     } catch (error) {
       createToast('Errore caricamento wallet', 'error');
     }
@@ -737,7 +734,6 @@ export async function renderInventory(container) {
             });
             wallet = saved;
             updateCache('wallet', saved);
-            await cacheSnapshot({ wallet: saved });
             createToast('Wallet aggiornato');
             refreshAfterMutation();
           } catch (error) {
@@ -902,7 +898,6 @@ export async function renderInventory(container) {
           });
           wallet = saved;
           updateCache('wallet', saved);
-          await cacheSnapshot({ wallet: saved });
           createToast('Scambio completato');
           refreshAfterMutation();
         } catch (error) {
@@ -975,7 +970,6 @@ export async function renderInventory(container) {
           });
           wallet = saved;
           updateCache('wallet', saved);
-          await cacheSnapshot({ wallet: saved });
           createToast('Transazione aggiornata');
           refreshAfterMutation();
         } catch (error) {
@@ -999,7 +993,6 @@ export async function renderInventory(container) {
           const saved = await deleteTransaction(transaction.id);
           wallet = saved;
           updateCache('wallet', saved);
-          await cacheSnapshot({ wallet: saved });
           createToast('Transazione eliminata');
           refreshAfterMutation();
         } catch (error) {

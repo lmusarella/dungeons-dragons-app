@@ -3,14 +3,13 @@ import { renderLayout, updateHeaderInfo, updateOfflineBanner } from './ui/layout
 import { initRouter, registerRoute } from './app/router.js';
 import { initSession, ensureProfile, signOut } from './app/session.js';
 import { getState, setState, subscribe } from './app/state.js';
-import { loadCachedData } from './lib/offline/cache.js';
 import { registerSW } from 'virtual:pwa-register';
 
 const app = document.querySelector('#app');
 renderLayout(app);
 
 const ensureFabHandlers = async () => {
-  const { bindGlobalFabHandlers } = await import('./features/character/home.js');
+  const { bindGlobalFabHandlers } = await import('./features/home/home.js');
   bindGlobalFabHandlers();
 };
 
@@ -42,7 +41,7 @@ registerRoute('login', async (container) => {
   await renderLogin(container);
 });
 registerRoute('home', async (container) => {
-  const { renderHome } = await import('./features/character/index.js');
+  const { renderHome } = await import('./features/home/index.js');
   await renderHome(container);
 });
 registerRoute('characters', async (container) => {
@@ -103,12 +102,10 @@ const bootstrapApp = async () => {
     await ensureProfile(user);
   }
   updateHeaderInfo();
-
-  await loadCachedData();
   initRouter();
 
   const warmup = () => {
-    import('./features/dice-roller/overlay/dice.js')
+    import('./shared/dice-roller/overlay/dice.js')
       .then(({ warmupDiceEffectAudio }) => warmupDiceEffectAudio())
       .catch(() => { });
   };

@@ -44,7 +44,7 @@ describe('src/features/homeShortcuts/familiars/controller.js', () => {
 
   it('opens the shared image preview from the familiar portrait', () => {
     const source = readFileSync('src/features/homeShortcuts/familiars/controller.js', 'utf8');
-    expect(source).toContain("import { openAvatarModal } from '../../character/home/modals.js'");
+    expect(source).toContain("import { openAvatarModal } from '../../home/modals.js'");
     expect(source).toContain('data-preview-companion=');
     expect(source).toContain('openAvatarModal(companion)');
   });
@@ -75,7 +75,7 @@ describe('src/features/homeShortcuts/familiars/controller.js', () => {
   it('builds a focused roster-first shortcut with explicit attack actions', () => {
     const source = readFileSync('src/features/homeShortcuts/familiars/controller.js', 'utf8');
     const shortcut = readFileSync('src/features/homeShortcuts/familiars/index.js', 'utf8');
-    const styles = readFileSync('src/features/character/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('play-card play-card--attack familiar-attack-card');
     expect(source).toContain('data-roll-attack="${escapeHtml(companion.id)}:${index}"');
     expect(source).toContain('Tiro per colpire');
