@@ -1,5 +1,5 @@
 import { setGlobalLoading } from '../ui/components.js';
-import { updateActiveTab } from '../ui/layout.js';
+import { updateActiveTab } from './shell/shell.js';
 import { getState } from './state.js';
 
 const routes = new Map();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeWeaponProperties } from '../../../../src/features/homeShortcuts/inventory/weaponProperties.js';
+import { normalizeWeaponProperties } from '../../../../src/features/home/shortcuts/inventory/weaponProperties.js';
 
 describe('weapon property normalization', () => {
   it('accepts an empty new item', () => {

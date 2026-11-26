@@ -19,7 +19,7 @@ import {
   pointBuySpent, resolveBaseScores, resolveSkillSelection, validateBaseScores
 } from './builderRules.js';
 import { getSharedItemsByIds, listSharedItemsByCategories } from '../library/itemLibraryApi.js';
-import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
+import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.js';
 import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipmentApi.js';
 import { averageGoldFromFormula, categoryFilter, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipmentModel.js';
 import { bindBundleItems, renderBundleSection } from '../startingEquipment/bundleView.js';

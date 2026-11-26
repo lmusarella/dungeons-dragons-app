@@ -3,7 +3,7 @@ import {
   appendSpeechTranscript,
   createSpeechRecognitionController,
   getSpeechRecognitionSupport
-} from '../../../src/features/homeShortcuts/journal/speechRecognition.js';
+} from '../../../src/features/home/shortcuts/journal/speechRecognition.js';
 
 function createEventTarget(properties = {}) {
   const listeners = new Map();

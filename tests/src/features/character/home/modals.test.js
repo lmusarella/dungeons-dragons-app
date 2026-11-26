@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 
 function readModalSources() {
   return [
-    'src/features/homeShortcuts/resources/modals.js',
-    'src/features/homeShortcuts/spells/modals.js',
+    'src/features/home/shortcuts/resources/modals.js',
+    'src/features/home/shortcuts/spells/modals.js',
     'src/features/home/modals.js'
   ].map((path) => readFileSync(path, 'utf8')).join('\n');
 }
@@ -73,7 +73,7 @@ describe('src/features/home/modals.js', () => {
   it('aligns detail actions in the modal header row', () => {
     const source = readModalSources();
     const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
-    const layout = readFileSync('src/ui/layout.js', 'utf8');
+    const layout = readFileSync('src/app/shell/shell.js', 'utf8');
     const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
     expect(management).toContain("modal.querySelector('[data-form-header-actions]')");
@@ -109,7 +109,7 @@ describe('src/features/home/modals.js', () => {
 
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
-    const spellSource = readFileSync('src/features/homeShortcuts/spells/modals.js', 'utf8');
+    const spellSource = readFileSync('src/features/home/shortcuts/spells/modals.js', 'utf8');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
@@ -153,7 +153,7 @@ describe('src/features/home/modals.js', () => {
 
   it('adds an explicit parent ability flag and hides child management for non-parents', () => {
     const source = readModalSources();
-    const home = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const home = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const migration = readFileSync('db/add_resource_parent.sql', 'utf8');
     expect(source).toContain('name="can_have_children"');
     expect(source).toContain('Può avere sotto-abilità');

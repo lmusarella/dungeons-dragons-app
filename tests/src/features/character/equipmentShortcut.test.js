@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getItemCostDisplay } from '../../../../src/features/homeShortcuts/inventory/itemDetail.js';
+import { getItemCostDisplay } from '../../../../src/features/home/shortcuts/inventory/itemDetail.js';
 import { readFileSync } from 'node:fs';
 
 describe('inventory equipment management', () => {
@@ -12,9 +12,9 @@ describe('inventory equipment management', () => {
   });
 
   it('moves equip and unequip controls into inventory without a duplicate carried-load card', () => {
-    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
-    const containers = readFileSync('src/features/homeShortcuts/inventory/containerCatalog.js', 'utf8');
-    const tables = readFileSync('src/features/homeShortcuts/inventory/compactTables.js', 'utf8');
+    const inventory = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const containers = readFileSync('src/features/home/shortcuts/inventory/containerCatalog.js', 'utf8');
+    const tables = readFileSync('src/features/home/shortcuts/inventory/compactTables.js', 'utf8');
     expect(containers).not.toContain('Carico trasportato');
     expect(containers).toContain('data-equip-container');
     expect(tables).toContain('data-unequip-item');
@@ -22,7 +22,7 @@ describe('inventory equipment management', () => {
   });
 
   it('uses the shared, non-nested management menu in item details', () => {
-    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
+    const detail = readFileSync('src/features/home/shortcuts/inventory/itemDetail.js', 'utf8');
     const management = readFileSync('src/shared/modal/detailManagement.js', 'utf8');
     expect(detail).toContain('attachUnifiedDetailActions(modal, formEl');
     expect(detail).toContain("actionName: 'item_detail_action'");
@@ -38,7 +38,7 @@ describe('inventory equipment management', () => {
   });
 
   it('keeps catalog-only facts and 2024 weapon mastery in the shared detail', () => {
-    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
+    const detail = readFileSync('src/features/home/shortcuts/inventory/itemDetail.js', 'utf8');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(detail).toContain('catalogMode ? null');
     expect(detail).toContain('slots.length && !catalogMode');

@@ -9,11 +9,11 @@ import {
   getCastableSpellSlotLevels,
   applyDeathSaveRoll
 } from '../../../../../src/shared/utils/character.js';
-import { buildSpellDamageOverlayConfig } from '../../../../../src/features/homeShortcuts/spells/utils.js';
+import { buildSpellDamageOverlayConfig } from '../../../../../src/features/home/shortcuts/spells/utils.js';
 import {
   calculateUnarmedAttackBonuses,
   getWeaponDamageModes
-} from '../../../../../src/features/homeShortcuts/attacks/utils.js';
+} from '../../../../../src/features/home/shortcuts/attacks/utils.js';
 
 describe('src/shared/utils/character.js', () => {
   it('parses damage dice expressions', () => {

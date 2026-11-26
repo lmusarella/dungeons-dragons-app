@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { matchesResourceAction, matchesResourceKind, matchesSpellTraits, actionFilters } from '../../../../src/features/homeShortcuts/shared/catalogFilters.js';
+import { matchesResourceAction, matchesResourceKind, matchesSpellTraits, actionFilters } from '../../../../src/features/home/shortcuts/shared/catalogFilters.js';
 describe('consumable action filters', () => {
   it('distinguishes actions, bonus actions and free actions', () => {
     expect(matchesResourceAction('Azione Bonus','Azione')).toBe(false);

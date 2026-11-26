@@ -5,7 +5,7 @@ import {
   equipmentProficiencyList,
   weaknessLevelList
 } from '../../shared/constants/character.js';
-import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../homeShortcuts/inventory/weaponProperties.js';
+import { getWeaponMasteryLabel, getWeaponMasterySummary } from './shortcuts/inventory/weaponProperties.js';
 import {
   calculateArmorClass,
   calculatePassivePerception,

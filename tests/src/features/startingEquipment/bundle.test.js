@@ -38,12 +38,12 @@ describe('inserimento di una dotazione in inventario', () => {
       searchSharedItems: async () => ({ items: [], total: 0 }),
       getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id, category: 'gear' }))
     }));
-    vi.doMock('../../../../src/features/homeShortcuts/inventory/inventoryApi.js', () => ({
+    vi.doMock('../../../../src/features/home/shortcuts/inventory/inventoryApi.js', () => ({
       createItem: async (payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; },
       createItems: async (payloads) => payloads.map((payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; })
     }));
-    vi.doMock('../../../../src/features/homeShortcuts/inventory/itemDetail.js', () => ({ openEquipmentItemDetail: () => {} }));
-    const { addSharedItemsToInventory } = await import('../../../../src/features/homeShortcuts/inventory/catalogPicker.js');
+    vi.doMock('../../../../src/features/home/shortcuts/inventory/itemDetail.js', () => ({ openEquipmentItemDetail: () => {} }));
+    const { addSharedItemsToInventory } = await import('../../../../src/features/home/shortcuts/inventory/catalogPicker.js');
     const missing = [];
     await addSharedItemsToInventory([{ id: 'pack', name: 'Dotazione da esploratore', category: 'gear' }], { id: 'c1', user_id: 'u1' }, {}, { onMissingContents: (pack, names) => missing.push(...names) });
     const container = created.find((row) => row.shared_item_id === 'pack');

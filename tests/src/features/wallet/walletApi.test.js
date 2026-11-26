@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { createWalletRepository } from '../../../../src/features/homeShortcuts/inventory/wallet/services/wallet.repository.js';
+import { createWalletRepository } from '../../../../src/features/home/shortcuts/inventory/wallet/services/wallet.repository.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,9 +12,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/homeShortcuts/inventory/wallet/walletApi.js', () => {
+describe('src/features/home/shortcuts/inventory/wallet/walletApi.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/homeShortcuts/inventory/wallet/walletApi.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/inventory/wallet/walletApi.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

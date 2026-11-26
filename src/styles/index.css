@@ -24,6 +24,6 @@
 @import './theme.css';
 @import '../shared/dice-roller/styles.css';
 @import './shellExperience.css';
-@import '../features/homeShortcuts/layout/tabletLayout.css';
+@import '../features/home/layout/tabletLayout.css';
 @import '../features/home/fantasyTheme.css';
 @import '../features/home/characterSheetPolish.css';

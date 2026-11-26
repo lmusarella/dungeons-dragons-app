@@ -6,6 +6,9 @@ describe('main bootstrap flow', () => {
     const source = readFileSync('src/main.js', 'utf8');
     expect(source).toContain("registerRoute('login'");
     expect(source).toContain("registerRoute('home'");
+    expect(source).not.toContain("registerRoute('inventory'");
+    expect(source).not.toContain("registerRoute('familiars'");
+    expect(source).not.toContain("registerRoute('journal'");
     expect(source).toContain('initRouter()');
     expect(source).toContain('const hadServiceWorkerController = Boolean(navigator.serviceWorker?.controller)');
     expect(source).toContain("navigator.serviceWorker.addEventListener('controllerchange'");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expandSpellSourceSelection, groupSpellSources, normalizeSpellSource } from '../../../../src/features/homeShortcuts/spells/sources.js';
+import { expandSpellSourceSelection, groupSpellSources, normalizeSpellSource } from '../../../../src/features/home/shortcuts/spells/sources.js';
 
 describe('spell source filters', () => {
   it('groups typographic apostrophe variants without losing their raw database values', () => {

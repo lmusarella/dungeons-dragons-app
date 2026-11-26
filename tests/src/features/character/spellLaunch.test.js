@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildSpellSection } from '../../../../src/features/homeShortcuts/spells/view.js';
+import { buildSpellSection } from '../../../../src/features/home/shortcuts/spells/view.js';
 describe('compact spell launch reference', () => {
   it('keeps casting facts compact and moves calculated damage into its roll action', () => {
     const html = buildSpellSection({ data: { is_spellcaster: true, proficiency_bonus: 3, abilities: { int: 16 }, spellcasting: { can_prepare: true, ability: 'int', slots: { 1: 1 }, slots_max: { 1: 1 } }, spells: [{ id: 'fire', name: 'Fuoco', level: 1, prep_state: 'prepared', cast_time: 'Azione', components: 'V, S', attack_roll: true, attack_range_type: 'melee', range: '36 m', damage_die: '2d6', damage_modifier: 3, damage_type: 'fire' }] } });

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { getContainerDescendants } from '../../../../src/features/homeShortcuts/inventory/controller.js';
+import { getContainerDescendants } from '../../../../src/features/home/shortcuts/inventory/controller.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -12,9 +12,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/features/homeShortcuts/inventory/controller.js', () => {
+describe('src/features/home/shortcuts/inventory/controller.js', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);
@@ -25,7 +25,7 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('uses compact category buttons in the shortcut and image-led container insertion cards', () => {
-    const source = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     const modalStyles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('inventory-category-pills');
@@ -52,9 +52,9 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('supports a quantity for every selected quick-loot catalog item', () => {
-    const home = readFileSync('src/features/homeFooterShortcuts/loot/actions.js', 'utf8');
-    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
-    const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
+    const home = readFileSync('src/features/home/footerShortcuts/loot/actions.js', 'utf8');
+    const inventory = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const picker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(home).toContain('allowQuantities: true');
     expect(picker).toContain('selected_quantity: Math.max(1');
@@ -100,32 +100,32 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('preserves weapon properties when copying a compendium weapon into inventory', () => {
-    const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
-    const detail = readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8');
-    const itemDetailController = readFileSync('src/features/homeShortcuts/inventory/itemDetailController.js', 'utf8');
+    const picker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
+    const detail = readFileSync('src/features/home/shortcuts/inventory/itemDetail.js', 'utf8');
+    const itemDetailController = readFileSync('src/features/home/shortcuts/inventory/itemDetailController.js', 'utf8');
     expect(picker).not.toContain("'cost', 'weapon_properties', 'grip_type'");
     expect(detail).toContain('normalizeWeaponProperties(item)');
     expect(itemDetailController).toContain('openItemDetails(item, { attackDetail: Boolean');
   });
 
   it('preserves the stealth disadvantage rule when copying armor into inventory', () => {
-    const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
-    const modal = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
+    const picker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
+    const modal = readFileSync('src/features/home/shortcuts/inventory/modals.js', 'utf8');
     expect(picker).not.toContain("'armor_dexterity_cap', 'minimum_strength', 'stealth_disadvantage'");
     expect(modal).toContain("name: 'stealth_disadvantage'");
     expect(modal).toContain("stealth_disadvantage: formData.get('stealth_disadvantage') === 'on'");
   });
 
   it('preserves and edits the armor Strength requirement', () => {
-    const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
-    const modal = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
+    const picker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
+    const modal = readFileSync('src/features/home/shortcuts/inventory/modals.js', 'utf8');
     expect(picker).not.toContain("'armor_dexterity_cap', 'minimum_strength'");
     expect(modal).toContain("name: 'minimum_strength'");
     expect(modal).toContain("minimum_strength: Math.max(0, Number(formData.get('minimum_strength')) || 0)");
   });
 
   it('lays out the inventory coin actions symmetrically', () => {
-    const shortcut = readFileSync('src/features/homeShortcuts/inventory/index.js', 'utf8');
+    const shortcut = readFileSync('src/features/home/shortcuts/inventory/index.js', 'utf8');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(shortcut).toContain("walletActions.append(actionButtons.get('pay'))");
     expect(shortcut).toContain('if (exchange) walletActions.append(exchange)');
@@ -150,7 +150,7 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('offers keeping or deleting the contents when removing a non-empty container', () => {
-    const source = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
     const styles = readFileSync('src/styles/theme.css', 'utf8');
     expect(source).toContain('name="container_delete_mode" value="keep"');
     expect(source).toContain('name="container_delete_mode" value="delete"');
@@ -160,8 +160,8 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('allows inserting existing or compendium items into a container', () => {
-    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
-    const picker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
+    const inventory = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const picker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
     expect(inventory).toContain("manualLabel: 'Dal mio inventario'");
     expect(inventory).toContain("catalogLabel: 'Dal compendio'");
     expect(inventory).toContain("defaultSource: 'manual'");
@@ -172,8 +172,8 @@ describe('src/features/homeShortcuts/inventory/controller.js', () => {
   });
 
   it('scrolls to the top when navigating into a container and persists its load rule', () => {
-    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
-    const modal = readFileSync('src/features/homeShortcuts/inventory/modals.js', 'utf8');
+    const inventory = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
+    const modal = readFileSync('src/features/home/shortcuts/inventory/modals.js', 'utf8');
     expect(inventory).toContain("scrollSurface.scrollTo({ top: 0, left: 0, behavior: 'auto' })");
     expect(modal).toContain("name: 'ignore_contents_weight'");
     expect(modal).toContain("formData.get('ignore_contents_weight') === 'on'");

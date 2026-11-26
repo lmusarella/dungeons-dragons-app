@@ -5,18 +5,18 @@ import {
   getCharacterMaxSpellLevel,
   getCharacterRulesVersion,
   inferCharacterCasterClasses
-} from '../../../../src/features/homeShortcuts/spells/preparation.js';
+} from '../../../../src/features/home/shortcuts/spells/preparation.js';
 
 describe('spell preparation helpers', () => {
   it('keeps always-ready spells out of the preparation catalog and relies on level filters only', () => {
-    const source = readFileSync('src/features/homeShortcuts/spells/modals.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/modals.js', 'utf8');
     expect(source).toContain("Number(entry.level) > 0 && entry.prep_state !== 'always'");
     expect(source).not.toContain('data-prepared-status-filter');
   });
 
   it('asks how selected catalog spells are assigned and reuses preparation card styling', () => {
     const home = readFileSync('src/features/home/home.js', 'utf8');
-    const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/picker.js', 'utf8');
     expect(home).not.toContain('data-spell-assignment-state');
     expect(source).toContain("preparedButton.name = 'assignment_prep_state'");
     expect(source).toContain("preparedButton.value = 'prepared'");
@@ -35,7 +35,7 @@ describe('spell preparation helpers', () => {
   });
 
   it('keeps the acquisition picker compact and makes selected cards legible', () => {
-    const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/picker.js', 'utf8');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
 
     expect(source).toContain('class="shared-spell-picker__property-filter" role="group" aria-label="Proprietà incantesimo"');
@@ -56,7 +56,7 @@ describe('spell preparation helpers', () => {
 
   it('integrates preparation into the spell launch shortcut only for prepared casters', () => {
     const home = readFileSync('src/features/home/home.js', 'utf8');
-    const layout = readFileSync('src/features/homeShortcuts/layout/tabletLayout.js', 'utf8');
+    const layout = readFileSync('src/features/home/layout/tabletLayout.js', 'utf8');
     const baseStyles = readFileSync('src/styles/base.css', 'utf8');
 
     expect(home).toContain('canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare)');

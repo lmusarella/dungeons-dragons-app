@@ -2,7 +2,7 @@ import { navigate } from '../../app/router.js';
 import { createToast, openConfirmModal, openFormModal } from '../../ui/components.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
-import { openSpellQuickDetailModal } from '../homeShortcuts/spells/modals.js';
+import { openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
 import { fetchSharedSpellsByIds } from './spellDetailApi.js';
 import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpellGroups, previewSpellReferences, saveSpellAlias, searchSpellsForAlias, setSpellReference } from './spellAliasesApi.js';
 import { KIND_LABELS, OWNER_LABELS, STATUS_LABELS, aliasScope, filterSpellGroups } from './spellAliasesModel.js';

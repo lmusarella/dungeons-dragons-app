@@ -1,5 +1,6 @@
 import './styles/index.css';
-import { renderLayout, updateHeaderInfo, updateOfflineBanner } from './ui/layout.js';
+import { renderLayout, updateOfflineBanner } from './app/shell/shell.js';
+import { updateHeaderInfo } from './app/shell/header.js';
 import { initRouter, registerRoute } from './app/router.js';
 import { initSession, ensureProfile, signOut } from './app/session.js';
 import { getState, setState, subscribe } from './app/state.js';
@@ -47,18 +48,6 @@ registerRoute('home', async (container) => {
 registerRoute('characters', async (container) => {
   const { renderCharacterSelect } = await import('./features/characterSelection/index.js');
   await renderCharacterSelect(container);
-});
-registerRoute('inventory', async (container) => {
-  const { renderInventory } = await import('./features/homeShortcuts/inventory/index.js');
-  await renderInventory(container);
-});
-registerRoute('familiars', async (container) => {
-  const { renderFamiliars } = await import('./features/homeShortcuts/familiars/index.js');
-  await renderFamiliars(container);
-});
-registerRoute('journal', async (container) => {
-  const { renderJournal } = await import('./features/homeShortcuts/journal/index.js');
-  await renderJournal(container);
 });
 registerRoute('library', async (container) => {
   const { renderLibrary } = await import('./features/library/index.js');

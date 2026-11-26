@@ -5,20 +5,20 @@ import {
   searchSharedSpells,
   updateSharedSpell
 } from '../home/services/spellbook.repository.js';
-import { itemCategories } from '../homeShortcuts/inventory/constants.js';
-import { getCategoryLabel } from '../homeShortcuts/inventory/utils.js';
-import { openItemModal } from '../homeShortcuts/inventory/modals.js';
-import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
+import { itemCategories } from '../home/shortcuts/inventory/constants.js';
+import { getCategoryLabel } from '../home/shortcuts/inventory/utils.js';
+import { openItemModal } from '../home/shortcuts/inventory/modals.js';
+import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.js';
 import { createToast, openConfirmModal } from '../../ui/components.js';
 import { getState } from '../../app/state.js';
 import { saveCharacterData } from '../home/data.js';
-import { openSpellDrawer, openSpellQuickDetailModal } from '../homeShortcuts/spells/modals.js';
+import { openSpellDrawer, openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './itemLibraryApi.js';
 import { canManageSharedCatalog } from './catalogPermissions.js';
-import { normalizeSpellSchool, spellSchoolLabels, spellSchoolsEqual } from '../homeShortcuts/spells/schools.js';
-import { groupSpellSources, normalizeSpellSource, spellSourceKey } from '../homeShortcuts/spells/sources.js';
-import { normalizeSpellPreparationState } from '../homeShortcuts/spells/preparation.js';
+import { normalizeSpellSchool, spellSchoolLabels, spellSchoolsEqual } from '../home/shortcuts/spells/schools.js';
+import { groupSpellSources, normalizeSpellSource, spellSourceKey } from '../home/shortcuts/spells/sources.js';
+import { normalizeSpellPreparationState } from '../home/shortcuts/spells/preparation.js';
 import './library.css';
 
 const SPELL_SCHOOLS = spellSchoolLabels;

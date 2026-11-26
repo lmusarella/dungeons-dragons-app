@@ -1,42 +1,42 @@
-import { openQuickRollEditor } from '../homeShortcuts/shared/quickRollEditor.js';
-import { bindHomeShortcuts } from '../homeShortcuts/controller.js';
+import { openQuickRollEditor } from './shortcuts/shared/quickRollEditor.js';
+import { bindHomeShortcuts } from './shortcuts/controller.js';
 import { fetchCharacters, fetchResources } from './services/character.repository.js';
-import { fetchItems } from '../homeShortcuts/inventory/inventoryApi.js';
+import { fetchItems } from './shortcuts/inventory/inventoryApi.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../app/state.js';
 import { buildSelect, createToast, openFormModal, setGlobalLoading } from '../../ui/components.js';
-import { hasCatalogSelection } from '../homeShortcuts/resources/catalogResourceSync.js';
+import { hasCatalogSelection } from './shortcuts/resources/catalogResourceSync.js';
 import { openCharacterDrawer } from './characterDrawer.js';
-import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from '../homeShortcuts/layout/tabletLayout.js';
-import { handleHitDiceShortcut } from '../homeFooterShortcuts/rest/actions.js';
+import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from './layout/tabletLayout.js';
+import { handleHitDiceShortcut } from './footerShortcuts/rest/actions.js';
 import {
   bindGlobalFabHandlers,
   getHomeContext,
   openDiceRollerModal,
   setLastHomeContainer
-} from '../homeFooterShortcuts/footerActions.js';
-export { bindGlobalFabHandlers } from '../homeFooterShortcuts/footerActions.js';
+} from './footerShortcuts/footerActions.js';
+export { bindGlobalFabHandlers } from './footerShortcuts/footerActions.js';
 import {
   buildCharacterOverview,
   buildEmptyState,
   buildProficiencyOverview
 } from './sections.js';
 import { buildHomeLayout } from './layoutView.js';
-import { buildHomeShortcutSources } from '../homeShortcuts/view.js';
-import { buildAttackSection } from '../homeShortcuts/attacks/index.js';
-import { buildSpellSection } from '../homeShortcuts/spells/index.js';
-import { buildResourceSections } from '../homeShortcuts/resources/index.js';
-import { buildSavingThrowSection } from '../homeShortcuts/savingThrows/index.js';
-import { buildSkillList, buildSpecialSkillList } from '../homeShortcuts/skills/index.js';
-import { fetchCompanions } from '../homeShortcuts/familiars/api.js';
+import { buildHomeShortcutSources } from './shortcuts/view.js';
+import { buildAttackSection } from './shortcuts/attacks/index.js';
+import { buildSpellSection } from './shortcuts/spells/index.js';
+import { buildResourceSections } from './shortcuts/resources/index.js';
+import { buildSavingThrowSection } from './shortcuts/savingThrows/index.js';
+import { buildSkillList, buildSpecialSkillList } from './shortcuts/skills/index.js';
+import { fetchCompanions } from './shortcuts/familiars/api.js';
 import { fetchCharacterSpells } from './services/spellbook.repository.js';
-import { dedupeCharacterSpells } from '../homeShortcuts/spells/preparation.js';
+import { dedupeCharacterSpells } from './shortcuts/spells/preparation.js';
 import { getActiveWildShape } from './statBlocks.js';
 import { buildWildShapeAdjustedCharacter, openWildShapePicker } from './flows/wildShapeFlow.js';
-import { mapCharacterSpellRowToSpell } from '../homeShortcuts/spells/model.js';
-import { openSharedSpellPicker } from '../homeShortcuts/spells/picker.js';
-import { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
-export { openSharedSpellPicker } from '../homeShortcuts/spells/picker.js';
-export { buildSavingThrowRollOptions } from '../homeShortcuts/savingThrows/model.js';
+import { mapCharacterSpellRowToSpell } from './shortcuts/spells/model.js';
+import { openSharedSpellPicker } from './shortcuts/spells/picker.js';
+import { buildSavingThrowRollOptions } from './shortcuts/savingThrows/model.js';
+export { openSharedSpellPicker } from './shortcuts/spells/picker.js';
+export { buildSavingThrowRollOptions } from './shortcuts/savingThrows/model.js';
 import {
   getAttackRollAdjustmentEntries,
   getAutomaticRollEffects,
@@ -54,7 +54,7 @@ import { buildHpActionFields } from './hpModal.js';
 import { damageTypeList, savingThrowList, skillList } from '../../shared/constants/character.js';
 import { getCharacterProgression } from '../dndCatalog/catalogRelations.js';
 import { resolveCharacterFeatureMechanics } from '../../shared/utils/featureMechanicsResolver.js';
-import { buildFeatureRollTables } from '../homeShortcuts/resources/view.js';
+import { buildFeatureRollTables } from './shortcuts/resources/view.js';
 import {
   formatSigned,
   getAbilityModifier,

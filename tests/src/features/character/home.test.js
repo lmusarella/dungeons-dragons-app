@@ -24,8 +24,8 @@ describe('src/features/home/home.js', () => {
   });
 
   it('adds catalog spells with the assignment state explicitly chosen by the user', () => {
-    const controller = readFileSync('src/features/homeShortcuts/spells/controller.js', 'utf8');
-    const model = readFileSync('src/features/homeShortcuts/spells/model.js', 'utf8');
+    const controller = readFileSync('src/features/home/shortcuts/spells/controller.js', 'utf8');
+    const model = readFileSync('src/features/home/shortcuts/spells/model.js', 'utf8');
     expect(controller).toContain("prepState: spell.assignment_prep_state === 'always' ? 'always' : 'prepared'");
     expect(controller).toContain("mapped[index].prep_state === 'always' ? 'always_prepared' : 'prepared'");
     expect(model).toContain('prep_state: normalizeSpellPreparationState(row.prep_state)');
@@ -63,7 +63,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('offers a large, searchable shared spell picker with filters and card details', () => {
-    const source = readFileSync('src/features/homeShortcuts/spells/picker.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/picker.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const picker = source;
 
@@ -109,7 +109,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('keeps spell creation and the shared collection inside the shortcut flow', () => {
-    const addFlow = readFileSync('src/features/homeShortcuts/spells/controller.js', 'utf8');
+    const addFlow = readFileSync('src/features/home/shortcuts/spells/controller.js', 'utf8');
     expect(addFlow).toContain('const present = (options) => presentSheetDetail(dialog, options)');
     expect(addFlow).not.toContain('openSpellSourceModal');
     expect(addFlow).toContain('openPicker(present, {');
@@ -125,7 +125,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('does not open dice automatically when consuming an ability option', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const useResource = source.slice(
       source.indexOf('const useResource = async'),
       source.indexOf('const requestResourceUse = async')
@@ -135,7 +135,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('shows ability option selection inside the shortcut dialog', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const requestHandler = source.slice(
       source.indexOf('const requestResourceUse = async'),
       source.indexOf('const editResource')
@@ -146,13 +146,13 @@ describe('src/features/home/home.js', () => {
   });
 
   it('opens spell details inside the launch shortcut dialog', () => {
-    const spellDetails = readFileSync('src/features/homeShortcuts/spells/controller.js', 'utf8');
+    const spellDetails = readFileSync('src/features/home/shortcuts/spells/controller.js', 'utf8');
     expect(spellDetails).toContain('String(spell.id) === String(id)');
     expect(spellDetails).toContain("present: (options) => presentSheetDetail(button.closest('dialog'), options)");
   });
 
   it('keeps the death save dice modal open after a roll', () => {
-    const source = readFileSync('src/features/homeShortcuts/savingThrows/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/savingThrows/controller.js', 'utf8');
     const deathSaveHandler = source.slice(
       source.indexOf("const deathSaveManagerButton = container.querySelector('[data-manage-death-saves]')"),
       source.indexOf("container.querySelectorAll('[data-weakness-level]')")
@@ -162,7 +162,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('consumes the selected slot and opens configured spell damage dice', () => {
-    const launchHandler = readFileSync('src/features/homeShortcuts/spells/controller.js', 'utf8');
+    const launchHandler = readFileSync('src/features/home/shortcuts/spells/controller.js', 'utf8');
     expect(launchHandler).toContain('consumeSpellSlot(character, selectedLevel');
     expect(launchHandler).toContain('buildSpellDamageOverlayConfig(spell, level)');
     expect(launchHandler).toContain('openDiceOverlay');
@@ -170,7 +170,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('asks for confirmation when only a higher-level spell slot remains', () => {
-    const source = readFileSync('src/features/homeShortcuts/spells/model.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/model.js', 'utf8');
     const slotPicker = source.slice(
       source.indexOf('async function chooseSpellSlotLevel')
     );
@@ -179,7 +179,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('opens a compact amount picker when consuming a pool resource', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const requestHandler = source.slice(
       source.indexOf('const requestResourceUse'),
       source.indexOf('const editResource')
@@ -196,7 +196,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('consumes the configured child cost and rejects insufficient parent resources', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const useHandler = source.slice(
       source.indexOf('const useResource'),
       source.indexOf('const editResource')
@@ -208,7 +208,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('asks for the cost when a child resource has a variable cost', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/controller.js', 'utf8');
     const useHandler = source.slice(
       source.indexOf('const requestResourceUse'),
       source.indexOf('const editResource')
@@ -219,7 +219,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('supports attack and damage rolls for unarmed attacks', () => {
-    const source = readFileSync('src/features/homeShortcuts/attacks/controller.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/attacks/controller.js', 'utf8');
     expect(source).toContain("rollKey.startsWith('unarmed:')");
     expect(source).toContain('(Array.isArray(data.unarmed_attacks) ? data.unarmed_attacks : [])');
     expect(source).toContain('`unarmed:${index}`');
@@ -229,7 +229,7 @@ describe('src/features/home/home.js', () => {
 
   it('keeps equipment assignment in inventory instead of a duplicate home shortcut', () => {
     const source = readFileSync('src/features/home/home.js', 'utf8');
-    const inventory = readFileSync('src/features/homeShortcuts/inventory/controller.js', 'utf8');
+    const inventory = readFileSync('src/features/home/shortcuts/inventory/controller.js', 'utf8');
     expect(source).not.toContain('data-open-equipment-mannequin');
     expect(source).not.toContain('buildEquipSection');
     expect(inventory).toContain('openEquipmentPicker({');
@@ -245,10 +245,10 @@ describe('src/features/home/home.js', () => {
 
   it('routes footer game actions directly and uses aligned compact dialogs', () => {
     const source = readFileSync('src/features/home/home.js', 'utf8');
-    const fab = readFileSync('src/features/homeFooterShortcuts/footerActions.js', 'utf8');
-    const diceActions = readFileSync('src/features/homeFooterShortcuts/dice/actions.js', 'utf8');
-    const catalogPicker = readFileSync('src/features/homeShortcuts/inventory/catalogPicker.js', 'utf8');
-    const walletActions = readFileSync('src/features/homeFooterShortcuts/wallet/actions.js', 'utf8');
+    const fab = readFileSync('src/features/home/footerShortcuts/footerActions.js', 'utf8');
+    const diceActions = readFileSync('src/features/home/footerShortcuts/dice/actions.js', 'utf8');
+    const catalogPicker = readFileSync('src/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
+    const walletActions = readFileSync('src/features/home/footerShortcuts/wallet/actions.js', 'utf8');
     const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
     expect(fab).toContain("event.target.closest('[data-game-action]')");
     expect(fab).not.toContain("event.target.closest('[data-actions-fab]')");
@@ -280,10 +280,10 @@ describe('src/features/home/home.js', () => {
 
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {
     const source = readFileSync('src/features/home/home.js', 'utf8');
-    const shortcutController = readFileSync('src/features/homeShortcuts/controller.js', 'utf8');
-    const skills = readFileSync('src/features/homeShortcuts/skills/model.js', 'utf8');
-    const savingThrows = readFileSync('src/features/homeShortcuts/savingThrows/model.js', 'utf8');
-    const editor = readFileSync('src/features/homeShortcuts/shared/generalModifiers.js', 'utf8');
+    const shortcutController = readFileSync('src/features/home/shortcuts/controller.js', 'utf8');
+    const skills = readFileSync('src/features/home/shortcuts/skills/model.js', 'utf8');
+    const savingThrows = readFileSync('src/features/home/shortcuts/savingThrows/model.js', 'utf8');
+    const editor = readFileSync('src/features/home/shortcuts/shared/generalModifiers.js', 'utf8');
     expect(source).not.toContain("container.querySelectorAll('[data-edit-general-modifier]')");
     expect(shortcutController).toContain('bindGeneralModifierEditors({');
     expect(editor).toContain('presentSheetDetail(dialog, options)');
@@ -296,7 +296,7 @@ describe('src/features/home/home.js', () => {
   });
 
   it('carries imported spellbook metadata into character spell details', () => {
-    const source = readFileSync('src/features/homeShortcuts/spells/model.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/spells/model.js', 'utf8');
     expect(source).toContain('material: source.material || null');
     expect(source).toContain('upcast_description: source.upcast_description || null');
     expect(source).toContain('source_url: source.source_url || null');

@@ -5,7 +5,7 @@ vi.mock('../../../../src/ui/components.js', () => ({
 vi.mock('../../../../src/features/home/data.js', () => ({ saveCharacterData: vi.fn() }));
 import { openFormModal } from '../../../../src/ui/components.js';
 import { saveCharacterData } from '../../../../src/features/home/data.js';
-import { openQuickRollEditor } from '../../../../src/features/homeShortcuts/shared/quickRollEditor.js';
+import { openQuickRollEditor } from '../../../../src/features/home/shortcuts/shared/quickRollEditor.js';
 describe('shortcut roll creation', () => {
   const character = { id: 'hero', data: { abilities: { str: 16, dex: 14 }, proficiency_bonus: 4, hp: { current: 20 }, special_skill_rolls: [{ id: 'old', name: 'Existing' }], unarmed_attacks: [{ name: 'Pugno' }] } };
   beforeEach(() => {

@@ -16,9 +16,9 @@ import {
   savingThrowList,
   skillList
 } from '../../shared/constants/character.js';
-import { weaponMasteries2024 } from '../homeShortcuts/inventory/weaponProperties.js';
+import { weaponMasteries2024 } from './shortcuts/inventory/weaponProperties.js';
 import { getAbilityModifier, normalizeNumber } from '../../shared/utils/character.js';
-import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../homeShortcuts/spells/preparation.js';
+import { getCharacterRulesVersion, inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from './shortcuts/spells/preparation.js';
 
 
 function attachDrawerNumberStepper(input, {

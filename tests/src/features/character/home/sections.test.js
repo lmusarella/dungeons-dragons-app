@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildHomeLayout } from '../../../../../src/features/home/layoutView.js';
-import { buildHomeShortcutSources } from '../../../../../src/features/homeShortcuts/view.js';
+import { buildHomeShortcutSources } from '../../../../../src/features/home/shortcuts/view.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -20,8 +20,8 @@ function readShortcutViews() {
     'savingThrows',
     'skills',
     'resources'
-  ].map((domain) => readFileSync(`src/features/homeShortcuts/${domain}/view.js`, 'utf8')).join('\n');
-  return `${views}\n${readFileSync('src/features/homeShortcuts/shared/actionIcons.js', 'utf8')}`;
+  ].map((domain) => readFileSync(`src/features/home/shortcuts/${domain}/view.js`, 'utf8')).join('\n');
+  return `${views}\n${readFileSync('src/features/home/shortcuts/shared/actionIcons.js', 'utf8')}`;
 }
 
 describe('src/features/home/sections.js', () => {
@@ -75,7 +75,7 @@ describe('src/features/home/sections.js', () => {
   });
 
   it('renders proficiency summaries without decorative diamonds', () => {
-    const source = readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/attacks/view.js', 'utf8');
     const attackSummary = source.slice(
       source.indexOf('<section class="attack-turn-summary"'),
       source.indexOf('<div class="attack-turn-summary__primary"')
@@ -86,7 +86,7 @@ describe('src/features/home/sections.js', () => {
 
   it('renders the combat vitals panel with readable stats and preserved controls', () => {
     const source = readFileSync('src/features/home/sections.js', 'utf8');
-    const resourceSource = readFileSync('src/features/homeShortcuts/resources/view.js', 'utf8');
+    const resourceSource = readFileSync('src/features/home/shortcuts/resources/view.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     expect(source).not.toContain('Difesa e vitalità');
     expect(source).toContain('class="combat-vitals-grid"');
@@ -122,7 +122,7 @@ describe('src/features/home/sections.js', () => {
   });
 
   it('groups linked ability options under their parent resource', () => {
-    const source = readFileSync('src/features/homeShortcuts/resources/view.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/resources/view.js', 'utf8');
     expect(source).toContain('resources.filter((resource) => !resource.parent_resource_id)');
     expect(source).toContain('child_resource_count');
     expect(source).toContain('opzioni');
@@ -206,7 +206,7 @@ describe('src/features/home/sections.js', () => {
     expect(source).toContain('attack-action-button--damage');
     expect(source).not.toContain('attack-action-button--mode');
     expect(source).not.toContain('const WEAPON_MODE_ICON');
-    expect(readFileSync('src/features/homeShortcuts/inventory/itemDetail.js', 'utf8')).toContain('weapon-grip-picker');
+    expect(readFileSync('src/features/home/shortcuts/inventory/itemDetail.js', 'utf8')).toContain('weapon-grip-picker');
     expect(source).toContain('attack-action-button__svg');
     expect(styles).toContain('.modifier-card--mastery .skill-card__status::before');
     expect(styles).toContain('.modifier-card--proficiency .saving-throw-card__status::before');
@@ -224,7 +224,7 @@ describe('src/features/home/sections.js', () => {
   });
 
   it('renders unarmed attacks alongside equipped weapons', () => {
-    const source = readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/attacks/view.js', 'utf8');
     expect(source).toContain('const unarmedAttacks = Array.isArray(data.unarmed_attacks)');
     expect(source).toContain('data-roll-attack="unarmed:${index}"');
     expect(source).toContain('data-roll-damage="unarmed:${index}"');
@@ -235,9 +235,9 @@ describe('src/features/home/sections.js', () => {
 
   it('shows editable general modifiers in the related play shortcuts', () => {
     const source = [
-      readFileSync('src/features/homeShortcuts/attacks/view.js', 'utf8'),
-      readFileSync('src/features/homeShortcuts/skills/view.js', 'utf8'),
-      readFileSync('src/features/homeShortcuts/savingThrows/view.js', 'utf8')
+      readFileSync('src/features/home/shortcuts/attacks/view.js', 'utf8'),
+      readFileSync('src/features/home/shortcuts/skills/view.js', 'utf8'),
+      readFileSync('src/features/home/shortcuts/savingThrows/view.js', 'utf8')
     ].join('\n');
     const styles = readFileSync('src/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');

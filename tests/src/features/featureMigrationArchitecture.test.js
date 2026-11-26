@@ -14,21 +14,21 @@ describe('feature migration boundaries', () => {
   });
 
   it('mantiene inventory interamente nel dominio home shortcut', () => {
-    const source = readFileSync('src/features/homeShortcuts/inventory/inventoryApi.js', 'utf8');
+    const source = readFileSync('src/features/home/shortcuts/inventory/inventoryApi.js', 'utf8');
     expect(source).toContain('./services/inventory.repository.js');
     expect(source).not.toContain("from '../../../lib/supabase.js'");
   });
 
   it('assegna il repository dei compagni alla feature familiars', () => {
-    const facade = readFileSync('src/features/homeShortcuts/familiars/api.js', 'utf8');
-    const repository = readFileSync('src/features/homeShortcuts/familiars/services/familiars.repository.js', 'utf8');
+    const facade = readFileSync('src/features/home/shortcuts/familiars/api.js', 'utf8');
+    const repository = readFileSync('src/features/home/shortcuts/familiars/services/familiars.repository.js', 'utf8');
     expect(facade).toContain("./services/familiars.repository.js");
     expect(repository).toContain('client = supabase');
   });
 
   it('separa selezione personaggio, risorse e moduli condivisi', () => {
     expect(existsSync('src/features/characterSelection/controller.js')).toBe(true);
-    expect(existsSync('src/features/homeShortcuts/resources/catalogResourceSync.js')).toBe(true);
+    expect(existsSync('src/features/home/shortcuts/resources/catalogResourceSync.js')).toBe(true);
     expect(existsSync('src/shared/constants/character.js')).toBe(true);
     expect(existsSync('src/shared/utils/character.js')).toBe(true);
     expect(existsSync('src/shared/utils/featureMechanicsResolver.js')).toBe(true);

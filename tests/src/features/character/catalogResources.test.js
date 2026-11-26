@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { evaluateFormula, resolveProgression, resolveRecovery, buildFormulaContext } from '../../../../src/shared/utils/resourceFormula.js';
-import { planCatalogResources } from '../../../../src/features/homeShortcuts/resources/characterResourceResolver.js';
+import { planCatalogResources } from '../../../../src/features/home/shortcuts/resources/characterResourceResolver.js';
 
 const feature = (id, name, extra = {}) => ({ id, name, rules_version: '2014', activation_type: 'action', resource_model: null, ...extra });
 const pool = (id, key, extra = {}) => ({ id, resource_key: key, name: key, rules_version: '2014', ...extra });

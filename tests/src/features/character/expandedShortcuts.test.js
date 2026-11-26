@@ -1,18 +1,18 @@
 import {describe,it,expect} from 'vitest';
-import {buildResourceFacts} from '../../../../src/features/homeShortcuts/resources/resourceFacts.js';
-import {buildAttackSection} from '../../../../src/features/homeShortcuts/attacks/view.js';
+import {buildResourceFacts} from '../../../../src/features/home/shortcuts/resources/resourceFacts.js';
+import {buildAttackSection} from '../../../../src/features/home/shortcuts/attacks/view.js';
 import {readFileSync} from 'node:fs';
 const readPlayCardSources = () => [
-  'src/features/homeShortcuts/layout/playCards.js',
-  'src/features/homeShortcuts/shared/playCardUtils.js',
-  'src/features/homeShortcuts/attacks/playCards.js',
-  'src/features/homeShortcuts/spells/playCards.js',
-  'src/features/homeShortcuts/resources/playCards.js'
+  'src/features/home/layout/playCards.js',
+  'src/features/home/shortcuts/shared/playCardUtils.js',
+  'src/features/home/shortcuts/attacks/playCards.js',
+  'src/features/home/shortcuts/spells/playCards.js',
+  'src/features/home/shortcuts/resources/playCards.js'
 ].map((path) => readFileSync(path, 'utf8')).join('\n');
 const readFilterSources = () => [
-  'src/features/homeShortcuts/shared/abilityFilterUi.js',
-  'src/features/homeShortcuts/skills/filters.js',
-  'src/features/homeShortcuts/savingThrows/filters.js'
+  'src/features/home/shortcuts/shared/abilityFilterUi.js',
+  'src/features/home/shortcuts/skills/filters.js',
+  'src/features/home/shortcuts/savingThrows/filters.js'
 ].map((path) => readFileSync(path, 'utf8')).join('\n');
 
 describe('expanded shortcut reference',()=>{
@@ -48,9 +48,9 @@ describe('expanded shortcut reference',()=>{
   it('keeps the attack count clean and renames the spell shortcut',()=>{
     const character={data:{extra_attacks:2,abilities:{str:16}}};
     const html=buildAttackSection(character,[]);
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
-    const spellsShortcut=readFileSync('src/features/homeShortcuts/spells/index.js','utf8');
-    const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
+    const spellsShortcut=readFileSync('src/features/home/shortcuts/spells/index.js','utf8');
+    const sections=readFileSync('src/features/home/shortcuts/spells/view.js','utf8');
     expect(html).toContain('<strong>3</strong>');
     expect(html).not.toContain('Attacco Extra');
     expect(spellsShortcut).toContain("title: 'Lista incantesimi'");
@@ -58,9 +58,9 @@ describe('expanded shortcut reference',()=>{
     expect(sections).not.toContain('buildCompactSpellSlots(character)');
   });
   it('opens a dedicated attack configurator for unarmed attacks and inventory weapons',()=>{
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
-    const attackController=readFileSync('src/features/homeShortcuts/attacks/controller.js','utf8');
-    const editor=readFileSync('src/features/homeShortcuts/attacks/quickAttacks.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
+    const attackController=readFileSync('src/features/home/shortcuts/attacks/controller.js','utf8');
+    const editor=readFileSync('src/features/home/shortcuts/attacks/quickAttacks.js','utf8');
     expect(layout).toContain("configure.textContent = 'Configura attacco'");
     expect(layout).toContain('configuration.onConfigureAttack()');
     expect(attackController).toContain('openAttackConfigurator(character, items');
@@ -71,12 +71,12 @@ describe('expanded shortcut reference',()=>{
   });
   it('keeps parent ability cards option-first and exposes the eight-action footer',()=>{
     const cards=readPlayCardSources();
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
-    const footer=readFileSync('src/features/homeFooterShortcuts/registry.js','utf8')
-      + readFileSync('src/features/homeFooterShortcuts/dice/index.js','utf8')
-      + readFileSync('src/features/homeFooterShortcuts/rest/index.js','utf8')
-      + readFileSync('src/features/homeFooterShortcuts/wallet/index.js','utf8')
-      + readFileSync('src/features/homeFooterShortcuts/loot/index.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
+    const footer=readFileSync('src/features/home/footerShortcuts/registry.js','utf8')
+      + readFileSync('src/features/home/footerShortcuts/dice/index.js','utf8')
+      + readFileSync('src/features/home/footerShortcuts/rest/index.js','utf8')
+      + readFileSync('src/features/home/footerShortcuts/wallet/index.js','utf8')
+      + readFileSync('src/features/home/footerShortcuts/loot/index.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(cards).toContain('if (dice && !options)');
     expect(cards).toContain("options ? 'Scegli opzione'");
@@ -92,8 +92,8 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('grid-column: 1 !important; grid-row: 2');
   });
   it('surfaces saving throws and labeled weapon facts in shortcut card footers',()=>{
-    const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8')
-      + readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
+    const sections=readFileSync('src/features/home/shortcuts/resources/view.js','utf8')
+      + readFileSync('src/features/home/shortcuts/spells/view.js','utf8');
     const cards=readPlayCardSources();
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-resource-saving-throw');
@@ -107,9 +107,9 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('.play-card__weapon-fact');
   });
   it('unifies consumable and always-active powers under one sticky filter',()=>{
-    const sections=readFileSync('src/features/homeShortcuts/resources/view.js','utf8');
+    const sections=readFileSync('src/features/home/shortcuts/resources/view.js','utf8');
     const cards=readPlayCardSources();
-    const catalog=readFileSync('src/features/homeShortcuts/layout/catalogLayout.js','utf8');
+    const catalog=readFileSync('src/features/home/layout/catalogLayout.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-resource-damage-type');
     expect(cards).toContain("if (castTime)");
@@ -125,9 +125,9 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('.play-card__button-damage-type');
   });
   it('keeps saving throws only in the spell footer, not in facts or detail metadata',()=>{
-    const sections=readFileSync('src/features/homeShortcuts/spells/view.js','utf8');
+    const sections=readFileSync('src/features/home/shortcuts/spells/view.js','utf8');
     const cards=readPlayCardSources();
-    const modals=readFileSync('src/features/homeShortcuts/spells/modals.js','utf8');
+    const modals=readFileSync('src/features/home/shortcuts/spells/modals.js','utf8');
     expect(sections).toContain("[['Tempo', spell.cast_time], ['Gittata', spell.range], ['Componenti', spell.components], ['Durata', spell.duration]]");
     expect(sections).toContain('data-spell-damage-type');
     expect(cards).toContain('savingThrowInfo(card.dataset.spellSavingThrow)');
@@ -136,13 +136,13 @@ describe('expanded shortcut reference',()=>{
   });
   it('adds the active character name to every root shortcut title',()=>{
     const home=readFileSync('src/features/home/home.js','utf8');
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
     expect(home).toContain("characterName: activeCharacter?.name || ''");
     expect(layout).toContain('const dialogTitle = characterName ? `${title} di ${characterName}` : title');
     expect(layout).toContain('heading.textContent = dialogTitle');
   });
   it('styles lateral shortcuts as compact command menus matching the footer shell',()=>{
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
     const sections=readFileSync('src/features/home/sections.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(layout).not.toContain("'Competenze', 'Lingue e competenze extra'");
@@ -159,12 +159,12 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('border-radius: 20px');
   });
   it('uses contextual loaders and integrates the transaction ledger below coins',()=>{
-    const inventory=readFileSync('src/features/homeShortcuts/inventory/index.js','utf8');
-    const views=readFileSync('src/features/homeShortcuts/shared/shortcutUi.js','utf8');
-    const familiarsShortcut=readFileSync('src/features/homeShortcuts/familiars/index.js','utf8');
-    const inventoryFeature=readFileSync('src/features/homeShortcuts/inventory/controller.js','utf8');
-    const familiars=readFileSync('src/features/homeShortcuts/familiars/controller.js','utf8');
-    const journal=readFileSync('src/features/homeShortcuts/journal/controller.js','utf8');
+    const inventory=readFileSync('src/features/home/shortcuts/inventory/index.js','utf8');
+    const views=readFileSync('src/features/home/shortcuts/shared/shortcutUi.js','utf8');
+    const familiarsShortcut=readFileSync('src/features/home/shortcuts/familiars/index.js','utf8');
+    const inventoryFeature=readFileSync('src/features/home/shortcuts/inventory/controller.js','utf8');
+    const familiars=readFileSync('src/features/home/shortcuts/familiars/controller.js','utf8');
+    const journal=readFileSync('src/features/home/shortcuts/journal/controller.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(inventory).toContain("showShortcutLoader(host, 'Caricamento inventario')");
     expect(views).toContain('export function showShortcutLoader');
@@ -186,9 +186,9 @@ describe('expanded shortcut reference',()=>{
     expect(journal).toContain("container.dataset.shortcutChanged = 'true'");
   });
   it('keeps preparation scrollable and restores tablet recovery gestures',()=>{
-    const home=readFileSync('src/features/homeFooterShortcuts/rest/actions.js','utf8');
+    const home=readFileSync('src/features/home/footerShortcuts/rest/actions.js','utf8');
     const detail=readFileSync('src/shared/modal/sheetDetail.js','utf8');
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     const diceStyles=readFileSync('src/shared/dice-roller/styles.css','utf8');
     expect(detail).toContain("detailClasses.includes('modal-card--prepared-spells')");
@@ -212,9 +212,9 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('border-radius: 50% !important');
   });
   it('filters skill cards by proficiency rank without a redundant hint',()=>{
-    const sections=readFileSync('src/features/homeShortcuts/skills/view.js','utf8');
+    const sections=readFileSync('src/features/home/shortcuts/skills/view.js','utf8');
     const groups=readFilterSources();
-    const layout=readFileSync('src/features/homeShortcuts/layout/tabletLayout.js','utf8');
+    const layout=readFileSync('src/features/home/layout/tabletLayout.js','utf8');
     const styles=readFileSync('src/features/home/fantasyTheme.css','utf8');
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${skill.ability}"');
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${abilityKey}"');

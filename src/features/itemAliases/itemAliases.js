@@ -3,7 +3,7 @@ import { createToast, openConfirmModal, openFormModal } from '../../ui/component
 import { escapeHtml } from '../../shared/utils/html.js';
 import { canManageSharedCatalog } from '../library/catalogPermissions.js';
 import { getSharedItemsByIds } from '../library/itemLibraryApi.js';
-import { openEquipmentItemDetail } from '../homeShortcuts/inventory/itemDetail.js';
+import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.js';
 import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItemsForAlias, setEntryItem } from './itemAliasesApi.js';
 import { SOURCE_LABELS, STATUS_LABELS, aliasScope, applyAliasOverrides, filterGroups, summarizeOrigins } from './itemAliasesModel.js';
 import './itemAliases.css';

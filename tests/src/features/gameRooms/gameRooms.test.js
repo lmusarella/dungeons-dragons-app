@@ -5,7 +5,7 @@ import { tacticalRangeCells } from '../../../../src/features/gameRooms/gameRooms
 describe('game rooms entry point and Supabase integration', () => {
   it('registers the authenticated route and exposes it from the main menu', () => {
     const main = readFileSync('src/main.js', 'utf8');
-    const layout = readFileSync('src/ui/layout.js', 'utf8');
+    const layout = readFileSync('src/app/shell/header.js', 'utf8');
     const router = readFileSync('src/app/router.js', 'utf8');
     expect(main).toContain("registerRoute('game-rooms'");
     expect(layout).toContain("route: 'game-rooms'");
