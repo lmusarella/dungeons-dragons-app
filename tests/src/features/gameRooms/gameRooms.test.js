@@ -53,7 +53,7 @@ describe('game rooms entry point and Supabase integration', () => {
       readFileSync('src/app/features/gameRooms/gameRooms.controller.js', 'utf8'),
       readFileSync('src/app/features/gameRooms/gameRooms.view.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
+    const styles = readFileSync('src/styles/features/gameRooms.css', 'utf8');
     expect(view).toContain('data-create-room');
     expect(view).toContain('data-join-room');
     expect(view).toContain('Crea stanza di gioco');
@@ -140,7 +140,7 @@ describe('game rooms entry point and Supabase integration', () => {
       readFileSync('src/app/features/gameRooms/gameRooms.controller.js', 'utf8'),
       readFileSync('src/app/features/gameRooms/gameRooms.view.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/app/features/gameRooms/gameRooms.css', 'utf8');
+    const styles = readFileSync('src/styles/features/gameRooms.css', 'utf8');
     expect(view).toContain('game-room-legend__difficult');
     expect(view).toContain('game-room-legend__obstacle');
     expect(view).toContain('game-room-legend__attack');

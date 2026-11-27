@@ -66,7 +66,7 @@ describe('home character modals', () => {
       source.indexOf('export function openResourceDetail'),
       source.indexOf('export function openSpellDrawer')
     );
-    expect(compactModal).toContain('modal-form-grid hp-shortcut-fields resource-pool-consume');
+    expect(compactModal).toContain('modal-form-grid ui-form-grid hp-shortcut-fields resource-pool-consume');
     expect(compactModal).toContain('Quantità da consumare');
     expect(compactModal).toContain('attachModalValueStepper');
     expect(compactModal).not.toContain('detail-rich-text');
@@ -77,7 +77,7 @@ describe('home character modals', () => {
     const source = readModalSources();
     const management = readFileSync('src/app/shared/modal/detailManagement.js', 'utf8');
     const layout = readFileSync('src/app/core/shell/shell.view.js', 'utf8');
-    const shellStyles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const shellStyles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(source).toContain('attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })');
     expect(management).toContain("modal.querySelector('[data-form-header-actions]')");
     expect(management).toContain("actions.closest('.sheet-management-menu')");
@@ -113,7 +113,7 @@ describe('home character modals', () => {
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
     const spellSource = readFileSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
@@ -141,8 +141,8 @@ describe('home character modals', () => {
 
   it('renders a structured parent overview and linked ability cards', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('resource-parent-overview');
     expect(source).toContain('spell-manual power-manual');
     expect(source).toContain("title: 'Scheda abilità'");
@@ -179,7 +179,7 @@ describe('home character modals', () => {
 
   it('configures child resource costs and disables unaffordable options', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
     const picker = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
@@ -203,7 +203,7 @@ describe('home character modals', () => {
 
   it('uses a guided create and edit flow for abilities', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/theme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/theme.css', 'utf8');
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
 
     expect(editor).toContain("{ label: 'Identità', hint: 'Nome, organizzazione e descrizione', sections: [identitySection, descriptionSection] }");
@@ -244,7 +244,7 @@ describe('home character modals', () => {
 
   it('keeps the variable child cost as a compact toggle', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
     expect(editor).toContain("variableResourceCostField.className = 'field ability-parent-toggle condition-modal__item'");
     expect(editor).toContain('diceov-toggle condition-modal__toggle ability-parent-toggle__control');
@@ -264,8 +264,8 @@ describe('home character modals', () => {
 
   it('removes the obsolete spell source chooser and its styles', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(source).not.toContain('openSpellSourceModal');
     expect(styles).not.toContain('spell-source-picker');
     expect(styles).not.toContain('modal-card--spell-source');
@@ -291,8 +291,8 @@ describe('home character modals', () => {
 
   it('renders an accessible preparation workflow with live selection feedback', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/base.css', 'utf8')
-      + readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     const preparedModal = source.slice(source.indexOf('export function openPreparedSpellsModal'));
 
     expect(preparedModal).not.toContain('prepared-spells-modal__intro');
@@ -361,7 +361,7 @@ describe('home character modals', () => {
 
   it('renders imported material, upcast and source metadata in spell details', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     const detail = source.slice(
       source.indexOf('export function openSpellQuickDetailModal'),
       source.indexOf('export function openPreparedSpellsModal')
@@ -399,7 +399,7 @@ describe('home character modals', () => {
 
   it('uses a guided create and edit flow for spells', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/theme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/theme.css', 'utf8');
     const editor = source.slice(
       source.indexOf('export function openSpellDrawer'),
       source.indexOf('export function openSpellQuickDetailModal')

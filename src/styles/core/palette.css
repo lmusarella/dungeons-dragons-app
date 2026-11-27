@@ -138,4 +138,8 @@
   --purple-650: #5e4a8f;
   --purple-650-rgb: 94 74 143;
   --purple-700: #674c70;
+
+  /* Elevation primitives consumed through semantic tokens. */
+  --shadow-sm-value: 0 2px 8px rgb(var(--black-rgb) / 0.05);
+  --shadow-focus-value: 0 0 0 3px rgb(var(--wine-700-rgb) / 0.15);
 }

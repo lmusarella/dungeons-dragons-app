@@ -39,7 +39,7 @@ describe('inventory equipment management', () => {
 
   it('keeps catalog-only facts and 2024 weapon mastery in the shared detail', () => {
     const detail = readFileSync('src/app/features/home/shortcuts/inventory/itemDetail.controller.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(detail).toContain('catalogMode ? null');
     expect(detail).toContain('slots.length && !catalogMode');
     expect(detail).toContain('getWeaponMasterySummary(item.weapon_mastery)');

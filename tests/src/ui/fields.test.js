@@ -36,9 +36,9 @@ describe('ui/fields', () => {
       required: true, min: 1, max: 20, helpText: 'Da 1 a 20'
     });
     const input = field.children[1];
-    expect(field.className).toBe('field');
-    expect(input).toMatchObject({ tagName: 'INPUT', name: 'level', type: 'number', value: '3', required: true, min: '1', max: '20' });
-    expect(field.children[2]).toMatchObject({ tagName: 'SMALL', className: 'field__help', textContent: 'Da 1 a 20' });
+    expect(field.className).toBe('field ui-field');
+    expect(input).toMatchObject({ tagName: 'INPUT', className: 'ui-control', name: 'level', type: 'number', value: '3', required: true, min: '1', max: '20' });
+    expect(field.children[2]).toMatchObject({ tagName: 'SMALL', className: 'field__help ui-field__help', textContent: 'Da 1 a 20' });
   });
 
   it('crea textarea e select senza dipendenze dalla feature chiamante', () => {

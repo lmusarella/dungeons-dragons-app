@@ -20,20 +20,21 @@ function applyControlOptions(control, options = {}) {
   if (hasValue(rows)) control.rows = Number(rows);
   if (ariaLabel) control.setAttribute('aria-label', ariaLabel);
   if (describedBy) control.setAttribute('aria-describedby', describedBy);
-  if (className) control.className = className;
+  control.className = ['ui-control', className].filter(Boolean).join(' ');
   return control;
 }
 
 function createFieldShell({ label = '', helpText = '', fieldClass = '' } = {}) {
   const wrapper = document.createElement('label');
-  wrapper.className = ['field', fieldClass].filter(Boolean).join(' ');
+  wrapper.className = ['field', 'ui-field', fieldClass].filter(Boolean).join(' ');
   const labelElement = document.createElement('span');
+  labelElement.className = 'ui-field__label';
   labelElement.textContent = label;
   wrapper.appendChild(labelElement);
   let helpElement = null;
   if (helpText) {
     helpElement = document.createElement('small');
-    helpElement.className = 'field__help';
+    helpElement.className = 'field__help ui-field__help';
     helpElement.textContent = helpText;
   }
   return { wrapper, helpElement };

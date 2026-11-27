@@ -10,7 +10,6 @@
 .sheet-dashboard .home-column--center { min-width: 0; grid-column: 2; grid-row: 1; }
 .sheet-shortcuts { display: grid; gap: 12px; }
 .sheet-shortcuts--left { grid-column: 1; grid-row: 1; }
-.sheet-shortcuts--right { display: none; }
 .sheet-shortcut {
   display: grid; grid-template-columns: 36px 1fr; align-items: center;
   column-gap: 10px; row-gap: 4px; min-height: 92px; padding: 16px 12px;
@@ -65,12 +64,12 @@
 .sheet-dashboard .combat-stat { padding: 10px; }
 .sheet-dashboard .hp-panel { padding: 10px; }
 .sheet-dashboard .hp-panel-status-row { gap: 8px; }
-.sheet-detail.modal-card { padding: 0; margin: auto; color: var(--ink); }
+.sheet-detail.modal-card { padding: 0; margin: auto; color: var(--color-ink); }
 .sheet-detail > .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .sheet-detail .modal-title { margin: 0; }
 .sheet-detail-close { min-height: 44px; }
 .sheet-detail > .modal-body { max-height: calc(85dvh - 85px); overflow-y: auto; padding: 0 20px 20px; }
-.sheet-detail .home-scroll-body, .sheet-detail .home-scroll-panel { overflow: visible; max-height: none; }
+.sheet-detail .home-scroll-body { overflow: visible; max-height: none; }
 .sheet-detail .home-card { margin: 0; }
 @media (max-width: 1100px) {
   .home-layout.sheet-dashboard { grid-template-columns: 142px minmax(0, 1fr); gap: 10px; padding: 12px; }
@@ -106,17 +105,11 @@
   color: #263a34;
 }
 .app-shell[data-route='home'] .sheet-dashboard .home-column--center :is(.character-name, .stat-card > strong, .combat-stat > strong, .hp-bar-label__value, .combat-status-card__value) {
-  color: #233b33 !important;
+  color: #233b33;
 }
 .sheet-dashboard .stat-card > strong { font-size: 20px; }
 .sheet-dashboard .stat-card > span:not(.stat-card__modifier) { font-size: 12px; }
 .sheet-dashboard .character-summary-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.sheet-dashboard .sheet-shortcut--inline {
-  grid-template-columns: 24px 1fr; min-height: 48px; padding: 8px 10px;
-}
-.sheet-dashboard .sheet-shortcut--inline > span { width: 24px; height: 24px; color: #526c60; }
-.sheet-dashboard .sheet-shortcut--inline small { display: none; }
-.sheet-dashboard .sheet-shortcut--inline:hover { background: var(--green-100); }
 .sheet-dashboard .profile-status-card__label { font-size: 11px; }
 /* Leave space above the global action button instead of covering the dice shortcut. */
 .home-layout.sheet-dashboard { padding-bottom: 18px; }
@@ -155,9 +148,6 @@
 }
 .sheet-detail--rolls .sheet-roll-options > .card-header,
 .sheet-detail--rolls .sheet-roll-options > .eyebrow { display: none; }
-.sheet-detail--rolls .sheet-roll-hint {
-  margin: 0 0 16px; color: #53645a; font-size: 14px;
-}
 .sheet-detail--rolls .detail-section { margin: 0; padding: 0; }
 .sheet-detail--rolls .detail-grid.detail-grid--compact {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));

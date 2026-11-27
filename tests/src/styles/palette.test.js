@@ -3,8 +3,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { collectUses, walkCss } from '../../../scripts/lib/palette.mjs';
 
-const palette = readFileSync('src/styles/palette.css', 'utf8');
-const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+const palette = readFileSync('src/styles/core/palette.css', 'utf8');
+const tokens = readFileSync('src/styles/core/tokens.css', 'utf8');
 const walk = (dir) => readdirSync(dir).flatMap((entry) => {
   const path = join(dir, entry);
   return statSync(path).isDirectory() ? walk(path) : [path];

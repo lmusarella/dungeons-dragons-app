@@ -8,7 +8,7 @@ import { getSharedItemsByIds } from '../library/services/itemLibrary.service.js'
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
 import { clearEntryItem, deleteAlias, loadReferenceGroups, saveAlias, searchItemsForAlias, setEntryItem } from './itemAliasActions.controller.js';
 import { applyAliasOverrides, filterGroups } from './itemAliases.model.js';
-import './itemAliases.css';
+import '../../../styles/features/itemAliases.css';
 
 
 /** Finestra con ricerca/autocomplete e anteprima: restituisce l'oggetto scelto (UUID) o null. */

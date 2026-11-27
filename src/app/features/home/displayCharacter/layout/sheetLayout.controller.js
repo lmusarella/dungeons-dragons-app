@@ -103,7 +103,7 @@ export function mountTabletLayout(container, configuration = {}) {
     const events = new AbortController();
     dialog._sheetEvents = events;
     dialog.replaceChildren();
-    dialog.className = 'modal-card modal-card--wide sheet-detail';
+    dialog.className = 'modal-card modal-card--wide sheet-detail ui-modal ui-modal--lg';
     dialog.setAttribute('aria-label', dialogTitle);
     dialog.dataset.sheetPanel = panelIdentifier;
     dialog.presentForm = options => presentSheetDetail(dialog, options);
@@ -116,14 +116,14 @@ export function mountTabletLayout(container, configuration = {}) {
     }
     const close = document.createElement('button');
     close.type = 'button';
-    close.className = 'ghost-button sheet-detail-close';
+    close.className = 'ghost-button sheet-detail-close ui-button ui-button--secondary';
     close.textContent = 'Chiudi ×';
     close.addEventListener('click', () => { delete dialog.dataset.resumePanel; delete dialog.dataset.resourceId; dialog.close(); }, { signal: events.signal });
     dialog.addEventListener('cancel', () => { delete dialog.dataset.resumePanel; }, { signal: events.signal });
     const header = document.createElement('header');
-    header.className = 'modal-header';
+    header.className = 'modal-header ui-modal__header';
     const heading = document.createElement('h2');
-    heading.className = 'modal-title';
+    heading.className = 'modal-title ui-modal__title';
     heading.textContent = dialogTitle;
     const navigation = document.createElement('div');
     navigation.className = 'sheet-modal-navigation';
@@ -154,13 +154,13 @@ export function mountTabletLayout(container, configuration = {}) {
       }
     }
     const footer = document.createElement('footer');
-    footer.className = 'modal-footer sheet-view-footer';
+    footer.className = 'modal-footer sheet-view-footer ui-modal__footer';
     close.textContent = 'Chiudi';
     footer.append(close);
     header.append(navigation, heading, headerActions);
     node.classList.add('sheet-modal-content');
     const body = document.createElement('div');
-    body.className = 'modal-body';
+    body.className = 'modal-body ui-modal__body';
     body.append(node);
     dialog.append(header, body, footer);
     prepareCatalogLayout(dialog);

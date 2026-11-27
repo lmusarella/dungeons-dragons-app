@@ -59,7 +59,7 @@ export async function openResourcePoolConsumeModal(resource) {
   if (!remaining) return null;
 
   const content = document.createElement('div');
-  content.className = 'modal-form-grid hp-shortcut-fields resource-pool-consume';
+  content.className = 'modal-form-grid ui-form-grid hp-shortcut-fields resource-pool-consume';
 
   const availability = document.createElement('p');
   availability.className = 'resource-pool-consume__availability';
@@ -81,7 +81,7 @@ export async function openResourcePoolConsumeModal(resource) {
   }
 
   const row = document.createElement('div');
-  row.className = 'modal-form-row modal-form-row--balanced hp-shortcut-fields__row';
+  row.className = 'modal-form-row ui-form-row modal-form-row--balanced ui-form-row--balanced hp-shortcut-fields__row';
   row.appendChild(amountField);
   content.append(availability, row);
 
@@ -103,7 +103,7 @@ export async function openVariableResourceCostModal(resource, parentResource) {
   if (!remaining) return null;
 
   const content = document.createElement('div');
-  content.className = 'modal-form-grid hp-shortcut-fields resource-pool-consume';
+  content.className = 'modal-form-grid ui-form-grid hp-shortcut-fields resource-pool-consume';
   const availability = document.createElement('p');
   availability.className = 'resource-pool-consume__availability';
   availability.innerHTML = `<span>Risorsa disponibile</span><strong>${remaining}/${maxUses}</strong>`;
@@ -122,7 +122,7 @@ export async function openVariableResourceCostModal(resource, parentResource) {
     attachModalValueStepper(amountInput, { min: 1, max: remaining });
   }
   const row = document.createElement('div');
-  row.className = 'modal-form-row modal-form-row--balanced hp-shortcut-fields__row';
+  row.className = 'modal-form-row ui-form-row modal-form-row--balanced ui-form-row--balanced hp-shortcut-fields__row';
   row.appendChild(amountField);
   content.append(availability, row);
 
@@ -381,12 +381,12 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
     attachNumberStepper(input, labels);
   };
   const form = document.createElement('div');
-  form.className = 'drawer-form modal-form-grid';
+  form.className = 'drawer-form modal-form-grid ui-form-grid';
   const buildSection = ({ title, description, content, variant = '' }) => {
     const section = document.createElement('section');
-    section.className = ['ability-modal-section', variant].filter(Boolean).join(' ');
+    section.className = ['ability-modal-section', 'ui-form-section', variant].filter(Boolean).join(' ');
     const header = document.createElement('div');
-    header.className = 'ability-modal-section__header';
+    header.className = 'ability-modal-section__header ui-form-section__header';
     header.innerHTML = `
       <h4>${title}</h4>
       ${description ? `<p class="muted">${description}</p>` : ''}
@@ -601,7 +601,7 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
     content: [buildRow([damageDiceNotationField, damageModifierField, resourceDamageTypeField, resourceSavingThrowField], 'compact')]
   });
   const descriptionSection = document.createElement('section');
-  descriptionSection.className = 'ability-modal-section ability-modal-section--description ability-modal-section--description-plain';
+  descriptionSection.className = 'ability-modal-section ui-form-section ability-modal-section--description ability-modal-section--description-plain';
   descriptionSection.appendChild(descriptionField);
 
   const wizard = document.createElement('div');

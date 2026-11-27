@@ -78,7 +78,7 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
   it('builds a focused roster-first shortcut with explicit attack actions', () => {
     const source = readFamiliarsSource();
     const shortcut = readFileSync('src/app/features/home/shortcuts/familiars/index.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain('play-card play-card--attack familiar-attack-card');
     expect(source).toContain('data-roll-attack="${escapeHtml(companion.id)}:${index}"');
     expect(source).toContain('Tiro per colpire');
@@ -96,7 +96,7 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
 
   it('renders softly contrasted familiar panels and full attack actions', () => {
     const source = readFamiliarsSource();
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
 
     expect(source).toContain('familiars-layout--refined');
     expect(source).toContain('familiars-quick-panel--refined');

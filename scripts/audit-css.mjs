@@ -87,6 +87,7 @@ for (const path of sourceFiles) {
 const tokenSet = usedTokens;
 const rawSource = sourceFiles.map((path) => readFileSync(path, 'utf8')).join('\n');
 const classStatus = (name) => {
+  if (name.startsWith('ui-')) return 'dynamic'; // Public CSS library contract; consumers migrate incrementally.
   if (tokenSet.has(name)) return 'used';
   for (const prefix of prefixes) if (prefix.length >= 3 && name.startsWith(prefix)) return 'dynamic';
   for (const suffix of suffixes) if (suffix.length >= 4 && name.endsWith(suffix)) return 'dynamic';
@@ -230,7 +231,7 @@ for (const [name, defs] of keyframeDefs) {
   defs.forEach(({ node }) => mutations.push({ type: 'remove', node }));
 }
 
-const CENTRAL_SHEETS = new Set(['src/styles/palette.css', 'src/styles/tokens.css']);
+const CENTRAL_SHEETS = new Set(['src/styles/core/palette.css', 'src/styles/core/tokens.css']);
 for (const [name, defs] of varDefs) {
   if (varUse.has(name) || tokenSet.has(name)) continue;
   const central = defs.every(({ sheet }) => CENTRAL_SHEETS.has(sheet.name));
@@ -362,10 +363,26 @@ const cap = (items, limit = VERBOSE ? Infinity : 15) => items.slice(0, limit);
 section('Stylesheets');
 for (const sheet of sheets) console.log(`${sheet.name.padEnd(58)} ${String(sheet.text.split('\n').length).padStart(6)} lines  ${(sheet.text.length / 1024).toFixed(0).padStart(5)} KB  !important: ${importantByFile.find(([name]) => name === sheet.name)[1]}`);
 section('Stylesheets not imported by any module');
-const importedText = sourceFiles.filter((path) => path.endsWith('.js')).map((path) => readFileSync(path, 'utf8')).join('\n') + (existsSync(join(root, ENTRY)) ? readFileSync(join(root, ENTRY), 'utf8') : '');
+const reachableSheets = new Set();
+const addReachableSheet = (path) => {
+  if (!existsSync(path)) return;
+  const name = rel(path);
+  if (reachableSheets.has(name)) return;
+  reachableSheets.add(name);
+  const source = readFileSync(path, 'utf8');
+  for (const match of source.matchAll(/@import\s+(?:url\()?['"](\.[^'"]+\.css)['"]/g)) {
+    addReachableSheet(resolve(path, '..', match[1]));
+  }
+};
+if (existsSync(join(root, ENTRY))) addReachableSheet(join(root, ENTRY));
+for (const path of sourceFiles.filter((entry) => entry.endsWith('.js'))) {
+  const source = readFileSync(path, 'utf8');
+  for (const match of source.matchAll(/import\s+['"]([^'"]+\.css)(?:\?[^'"]*)?['"]/g)) {
+    addReachableSheet(resolve(path, '..', match[1]));
+  }
+}
 for (const sheet of sheets) {
-  const base = sheet.name.split('/').pop();
-  if (!importedText.includes(base)) console.log(sheet.name);
+  if (!reachableSheets.has(sheet.name)) console.log(sheet.name);
 }
 section(`Rules whose selectors can never match (${report.deadRules.length})`);
 cap(report.deadRules).forEach((entry) => console.log(`${entry.location}  ${entry.selector.slice(0, 110)}  -> ${entry.dead.join(' ')}`));
@@ -388,7 +405,7 @@ cap(report.shadowed).forEach((entry) => console.log(`${entry.from} ${entry.prop}
 section(`Selectors defined in more than one stylesheet (${multiFile.length})`);
 cap(multiFile.sort((a, b) => b[1].size - a[1].size)).forEach(([selector, files]) => console.log(`${[...files].map((file) => file.split('/').pop()).join(', ').padEnd(60)} ${selector.slice(0, 90)}`));
 
-const paletteTokens = [...(sheets.find((sheet) => sheet.name === 'src/styles/palette.css')?.text ?? '').matchAll(/^\s*(--[a-z]+(?:-\d+)?):\s*(#[0-9a-f]{6});/gm)].map((match) => {
+const paletteTokens = [...(sheets.find((sheet) => sheet.name === 'src/styles/core/palette.css')?.text ?? '').matchAll(/^\s*(--[a-z]+(?:-\d+)?):\s*(#[0-9a-f]{6});/gm)].map((match) => {
   const rgb = [1, 3, 5].map((index) => parseInt(match[2].slice(index, index + 2), 16));
   return { name: match[1], rgb, lab: toLab(rgb) };
 });

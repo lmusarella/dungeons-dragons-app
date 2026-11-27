@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 describe('src/app/features/library/library.controller.js', () => {
   it('renders the refined centralized archive shell and filters', () => {
     const source = readFileSync('src/app/features/library/library.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/library/library.view.js', 'utf8');
-    const styles = readFileSync('src/app/features/library/library.css', 'utf8');
+    const styles = readFileSync('src/styles/features/library.css', 'utf8');
 
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');

@@ -1,5 +1,5 @@
 import { GRID_COLORS } from './constants.js';
-import './gameRooms.css';
+import '../../../styles/features/gameRooms.css';
 import { getState } from '../../core/state/state.js';
 import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';

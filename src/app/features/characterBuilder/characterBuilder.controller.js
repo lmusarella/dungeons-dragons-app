@@ -18,7 +18,7 @@ import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.
 import { applyStartingEquipmentOnce, buildStartingEquipmentRecord, fetchStartingEquipment } from '../startingEquipment/startingEquipment.controller.js';
 import { categoryFilter, entryEquipmentType, resolveEquipment } from '../startingEquipment/startingEquipment.model.js';
 import { bindBundleItems } from '../startingEquipment/bundle.view.js';
-import './characterBuilder.css';
+import '../../../styles/features/characterBuilder.css';
 
 function createState() {
   return {

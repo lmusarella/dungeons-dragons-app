@@ -1,4 +1,4 @@
-import './bundle.css';
+import '../../../styles/features/startingEquipment.css';
 import { escapeHtml } from '../../shared/utils/html.js';
 
 export function bundleEntryLabel(entry) {

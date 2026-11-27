@@ -157,9 +157,9 @@ export function buildCharacterEditorView({ character, characterData, characterRu
   abilityMetaGrid.appendChild(buildInput({ label: 'Iniziativa', name: 'initiative', type: 'number', value: characterData.initiative ?? 0 }));
   abilityMetaGrid.appendChild(buildInput({ label: 'Velocità', name: 'speed', type: 'number', value: characterData.speed ?? 0 }));
   const darkvisionField = document.createElement('div');
-  darkvisionField.className = 'modal-toggle-field compact-darkvision-toggle';
+  darkvisionField.className = 'modal-toggle-field ui-toggle-field compact-darkvision-toggle';
   darkvisionField.innerHTML = `
-    <span class="modal-toggle-field__label">Scurovisione</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Scurovisione</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="darkvision_enabled" ${characterData.darkvision_enabled ? 'checked' : ''} />
       <span class="diceov-toggle-track" aria-hidden="true"></span>

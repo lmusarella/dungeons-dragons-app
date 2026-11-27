@@ -1,6 +1,6 @@
 export function buildModalRow(elements, variant = 'balanced') {
   const row = document.createElement('div');
-  row.className = `modal-form-row modal-form-row--${variant}`;
+  row.className = `modal-form-row ui-form-row modal-form-row--${variant} ui-form-row--${variant}`;
   elements.filter(Boolean).forEach((element) => row.appendChild(element));
   return row;
 }

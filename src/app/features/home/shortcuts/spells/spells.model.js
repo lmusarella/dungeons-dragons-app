@@ -164,7 +164,7 @@ export async function chooseSpellSlotLevel(character, spell) {
   options.forEach((option) => select.add(new Option(`${option.level}° livello (${option.available} slot)`, String(option.level))));
   field.append(select);
   const content = document.createElement('div');
-  content.className = 'modal-form-grid';
+  content.className = 'modal-form-grid ui-form-grid';
   content.append(field);
   const formData = await openFormModal({
     title: spell?.name ? `Lancia ${spell.name}` : 'Scegli slot incantesimo',

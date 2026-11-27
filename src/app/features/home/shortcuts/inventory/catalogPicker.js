@@ -70,21 +70,21 @@ function presentPickerDetail(modal, options = {}) {
     headerActions.dataset.formHeaderActions = '';
     modal.querySelector('.modal-header__top')?.append(headerActions);
     const form = document.createElement('form');
-    form.className = 'modal-form picker-nested-detail';
+    form.className = 'modal-form picker-nested-detail ui-stack';
     const fields = document.createElement('div');
-    fields.className = 'modal-body';
+    fields.className = 'modal-body ui-modal__body';
     fields.dataset.formFields = '';
     if (typeof options.content === 'string') fields.innerHTML = options.content;
     else if (options.content) fields.append(options.content);
     const footer = document.createElement('footer');
-    footer.className = 'modal-footer sheet-view-footer';
-    footer.innerHTML = '<div class="modal-actions"><div class="modal-actions__left"><button class="ghost-button" type="button" data-picker-detail-back>‹ Indietro</button></div><div class="modal-actions__right"></div></div>';
+    footer.className = 'modal-footer sheet-view-footer ui-modal__footer';
+    footer.innerHTML = '<div class="modal-actions ui-cluster"><div class="modal-actions__left"><button class="ghost-button ui-button ui-button--secondary" type="button" data-picker-detail-back>‹ Indietro</button></div><div class="modal-actions__right"></div></div>';
     const primaryActions = footer.querySelector('.modal-actions__right');
     const hasPrimaryAction = options.showFooter !== false && options.submitLabel !== 'Chiudi';
     if (hasPrimaryAction) {
       const submit = document.createElement('button');
       submit.type = 'submit';
-      submit.className = 'primary';
+      submit.className = 'primary ui-button ui-button--primary';
       submit.dataset.formSubmit = '';
       submit.textContent = options.submitLabel || 'Conferma';
       primaryActions.append(submit);

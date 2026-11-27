@@ -1,12 +1,12 @@
 /* Shared application chrome: keep the authored imagery, unify the surfaces. */
 .app-shell .app-header {
-  min-height: 72px;
-  height: 72px;
+  min-height: var(--app-header-height);
+  height: var(--app-header-height);
   padding: 8px 16px;
   border-bottom: 1px solid rgb(var(--clay-800-rgb) / .34);
   background-image:
     linear-gradient(90deg, rgb(var(--paper-50-rgb) / .94), rgb(var(--paper-100-rgb) / .82)),
-    url('/img/sfondo_header_1.webp') !important;
+    url('/img/sfondo_header_1.webp');
   background-position: center;
   background-size: auto, cover;
   box-shadow: 0 8px 24px rgb(var(--wine-900-rgb) / .13);
@@ -23,10 +23,10 @@
 }
 .app-brand { display: grid; gap: 0; }
 .app-brand__eyebrow {
-  color: var(--umber-500) !important;
-  font-size: .5rem !important;
-  font-weight: 850 !important;
-  letter-spacing: .15em !important;
+  color: var(--umber-500);
+  font-size: .5rem;
+  font-weight: 850;
+  letter-spacing: .15em;
   line-height: 1.2;
   text-transform: uppercase;
 }
@@ -37,10 +37,10 @@
   letter-spacing: -.01em;
 }
 .app-brand__caption {
-  color: var(--color-ink-muted) !important;
-  font-size: .54rem !important;
-  font-weight: 750 !important;
-  letter-spacing: .1em !important;
+  color: var(--color-ink-muted);
+  font-size: .54rem;
+  font-weight: 750;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 .header-meta-item {
@@ -92,7 +92,7 @@
   padding: clamp(18px, 3vw, 38px);
   background-image:
     linear-gradient(120deg, rgb(var(--wine-900-rgb) / .48), rgb(var(--wine-850-rgb) / .22)),
-    url('/img/sfondo_login.jpg') !important;
+    url('/img/sfondo_login.jpg');
   background-position: center;
   background-size: cover;
 }
@@ -147,7 +147,7 @@
 .login-story__features span { padding: 7px 11px; border: 1px solid rgb(var(--paper-100-rgb) / .2); border-radius: 999px; background: rgb(var(--paper-50-rgb) / .08); color: var(--paper-100); font-size: .64rem; font-weight: 750; }
 .login-story__footer { margin: 0; color: #c8b6a7; font-size: .66rem; }
 .login-panel { display: grid; place-items: center; padding: 28px; background: rgb(var(--paper-50-rgb) / .96); }
-.login-card.login-card--refined { width: min(420px, 100%); max-width: none; margin: 0; padding: 34px; border: 1px solid var(--color-border); border-radius: 23px; background: var(--color-surface) !important; box-shadow: 0 18px 45px rgb(var(--clay-800-rgb) / .13); }
+.login-card.login-card--refined { width: min(420px, 100%); max-width: none; margin: 0; padding: 34px; border: 1px solid var(--color-border); border-radius: 23px; background: var(--color-surface); box-shadow: 0 18px 45px rgb(var(--clay-800-rgb) / .13); }
 .login-card--refined .login-header { padding-bottom: 0; border: 0; }
 .login-card--refined .login-title { color: var(--shell-ink); font: 650 1.48rem/1.1 'Fraunces', Georgia, serif; }
 .login-card--refined .login-subtitle { margin: 0 0 22px; color: var(--shell-muted); }
@@ -168,7 +168,7 @@
   overflow: auto;
   background-image:
     linear-gradient(120deg, rgb(var(--wine-900-rgb) / .52), rgb(var(--clay-800-rgb) / .18)),
-    url('/img/sfondo_selezione.webp') !important;
+    url('/img/sfondo_selezione.webp');
   background-position: center;
   background-size: cover;
 }

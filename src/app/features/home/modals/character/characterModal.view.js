@@ -11,7 +11,7 @@ export function buildRollAdjustmentFields(character, items = []) {
     skills: stored.skills || {}
   };
   const form = document.createElement('div');
-  form.className = 'modal-form-grid compact-settings-form compact-settings-form--rolls';
+  form.className = 'modal-form-grid ui-form-grid compact-settings-form compact-settings-form--rolls';
   const buildRows = (title, scope, entries) => {
     const section = document.createElement('section');
     section.className = 'character-edit-section compact-settings-section';
@@ -62,7 +62,7 @@ export function buildDamageDefenseFields(character) {
     return groups;
   }, {});
   const form = document.createElement('div');
-  form.className = 'modal-form-grid compact-settings-form compact-settings-form--defenses';
+  form.className = 'modal-form-grid ui-form-grid compact-settings-form compact-settings-form--defenses';
   form.innerHTML = Object.entries(grouped).map(([group, types]) => `
     <section class="character-edit-section compact-settings-section">
       <h4>${group}</h4>

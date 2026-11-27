@@ -57,7 +57,7 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
 
   it('presents the character editor as a horizontal guided workflow', () => {
     const source = editorSource;
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain("stepperNav.className = 'character-edit-stepper-nav'");
     expect(source).toContain("stepperActions.classList.add('character-edit-stepper-actions--footer')");
     expect(styles).toMatch(/\.character-edit-stepper\s*\{[^}]*grid-template-rows:\s*auto minmax\(0,1fr\)/s);
@@ -70,7 +70,7 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
 
   it('groups related character data and restores the roll-adjustment step after defenses', () => {
     const source = editorSource;
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(source).toContain("title: 'Identità & Background'");
     expect(source).toContain("title: 'Caratteristiche & Vita'");
     expect(source).toContain("title: 'Abilità & Competenze'");

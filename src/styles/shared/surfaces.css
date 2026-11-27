@@ -1,0 +1,18 @@
+:is(.card, .ui-surface) {
+  border: 1px solid var(--umber-700);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+:is(.card, .ui-card) {
+  margin: var(--space-5) var(--space-6);
+  padding: var(--radius-xl);
+}
+
+:is(.card, .ui-card) p {
+  font-size: var(--font-size-md);
+}
+
+.ui-surface--muted { background: var(--color-surface-alt); }
+.ui-surface--accent { background: var(--color-surface-accent); }

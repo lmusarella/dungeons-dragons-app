@@ -20,6 +20,15 @@ describe('src/app/core/shell', () => {
     'header.constants.js'
   ].map(file => readFileSync(`src/app/core/shell/${file}`, 'utf8')).join('\n');
 
+  it('uses the shared UI contracts for shell modals', () => {
+    expect(source).toContain('modal ui-modal-host');
+    expect(source).toContain('modal-card ui-modal');
+    expect(source).toContain('modal-header ui-modal__header');
+    expect(source).toContain('modal-body ui-modal__body');
+    expect(source).toContain('modal-footer ui-modal__footer');
+    expect(source).toContain('ui-button ui-button--primary');
+  });
+
   it('defines module-level API surface', () => {
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
@@ -31,8 +40,8 @@ describe('src/app/core/shell', () => {
   });
 
   it('keeps the branded header and menu without redundant navigation launchers', () => {
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
-    const baseStyles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
+    const baseStyles = readFileSync('src/styles/core/base.css', 'utf8');
 
     expect(source).toContain('class="app-brand"');
     expect(source).toContain('app-brand__eyebrow');
@@ -53,7 +62,7 @@ describe('src/app/core/shell', () => {
   });
 
   it('uses the shared centered header structure for rest confirmations', () => {
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(source).toContain('modal-header__top modal-header__top--confirm');
     expect(styles).toContain('.modal[data-confirm-modal] .modal-header__top--confirm');
   });

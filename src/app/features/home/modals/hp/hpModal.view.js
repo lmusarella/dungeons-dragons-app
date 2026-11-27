@@ -17,7 +17,7 @@ export function buildHpShortcutFields(
     attachNumberStepper(input, labels);
   };
   const wrapper = document.createElement('div');
-  wrapper.className = 'modal-form-grid hp-shortcut-fields';
+  wrapper.className = 'modal-form-grid ui-form-grid hp-shortcut-fields';
   const amountField = buildInput({ label: 'Valore', name: 'amount', type: 'number', value: '1' });
   amountField.classList.add('hp-shortcut-fields__amount');
   const amountInput = amountField.querySelector('input');
@@ -28,14 +28,14 @@ export function buildHpShortcutFields(
   }
 
   const primaryRow = document.createElement('div');
-  primaryRow.className = 'modal-form-row modal-form-row--balanced hp-shortcut-fields__row';
+  primaryRow.className = 'modal-form-row ui-form-row modal-form-row--balanced ui-form-row--balanced hp-shortcut-fields__row';
   primaryRow.appendChild(amountField);
 
   if (allowTempHp) {
     const tempHpField = document.createElement('div');
-    tempHpField.className = 'modal-toggle-field';
+    tempHpField.className = 'modal-toggle-field ui-toggle-field';
     tempHpField.innerHTML = `
-      <span class="modal-toggle-field__label">HP temporanei</span>
+      <span class="modal-toggle-field__label ui-toggle-field__label">HP temporanei</span>
       <label class="diceov-toggle condition-modal__toggle">
         <input type="checkbox" name="temp_hp" />
         <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -73,10 +73,10 @@ export function buildHpShortcutFields(
   const canUse = remaining > 0 && hitDiceSides;
 
   const hitDiceField = document.createElement('div');
-  hitDiceField.className = 'modal-toggle-field';
+  hitDiceField.className = 'modal-toggle-field ui-toggle-field';
   const hitDiceLabel = hitDice.die ? `${hitDice.die}` : 'dado vita';
   hitDiceField.innerHTML = `
-    <span class="modal-toggle-field__label">Usa dado vita (${hitDiceLabel}) · rimasti ${remaining}/${hitDiceMax || '-'}</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Usa dado vita (${hitDiceLabel}) · rimasti ${remaining}/${hitDiceMax || '-'}</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="use_hit_dice" ${canUse ? '' : 'disabled'} />
       <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -92,7 +92,7 @@ export function buildHpShortcutFields(
   enhanceNumericField(hitDiceCountField, { decrementLabel: 'Riduci dadi vita', incrementLabel: 'Aumenta dadi vita' });
 
   const hitDiceRow = document.createElement('div');
-  hitDiceRow.className = 'modal-form-row modal-form-row--balanced hp-shortcut-fields__row';
+  hitDiceRow.className = 'modal-form-row ui-form-row modal-form-row--balanced ui-form-row--balanced hp-shortcut-fields__row';
   hitDiceRow.append(hitDiceField, hitDiceCountField);
   wrapper.appendChild(hitDiceRow);
 

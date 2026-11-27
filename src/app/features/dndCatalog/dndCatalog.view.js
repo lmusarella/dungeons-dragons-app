@@ -237,16 +237,16 @@ export function fieldInput(key, value = '') {
   const meta = FIELD_META[key] || {};
   const safeValue = escapeHtml(value ?? '');
   if (meta.type === 'textarea') {
-    return `<label class="dnd-catalog-form__wide"><span>${escapeHtml(meta.label)}</span><textarea name="${key}" rows="5" placeholder="${escapeHtml(meta.placeholder || '')}">${safeValue}</textarea></label>`;
+    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control" name="${key}" rows="5" placeholder="${escapeHtml(meta.placeholder || '')}">${safeValue}</textarea></label>`;
   }
   if (meta.type === 'json') {
     const jsonValue = value && typeof value === 'object' ? JSON.stringify(value, null, 2) : value || '';
-    return `<label class="dnd-catalog-form__wide"><span>${escapeHtml(meta.label)}</span><textarea name="${key}" rows="7" spellcheck="false" placeholder="${escapeHtml(meta.placeholder || '')}">${escapeHtml(jsonValue)}</textarea><small>JSON avanzato opzionale; lascia vuoto per nessuna meccanica aggiuntiva.</small></label>`;
+    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control" name="${key}" rows="7" spellcheck="false" placeholder="${escapeHtml(meta.placeholder || '')}">${escapeHtml(jsonValue)}</textarea><small class="ui-field__help">JSON avanzato opzionale; lascia vuoto per nessuna meccanica aggiuntiva.</small></label>`;
   }
   if (meta.type === 'checkbox') {
-    return `<label class="dnd-catalog-check"><input type="checkbox" name="${key}" ${value ? 'checked' : ''}><span>${escapeHtml(meta.label)}</span></label>`;
+    return `<label class="dnd-catalog-check ui-field"><input type="checkbox" name="${key}" ${value ? 'checked' : ''}><span class="ui-field__label">${escapeHtml(meta.label)}</span></label>`;
   }
-  return `<label><span>${escapeHtml(meta.label || key)}</span><input name="${key}" type="${meta.type || 'text'}" value="${safeValue}" placeholder="${escapeHtml(meta.placeholder || '')}"></label>`;
+  return `<label class="ui-field"><span class="ui-field__label">${escapeHtml(meta.label || key)}</span><input class="ui-control" name="${key}" type="${meta.type || 'text'}" value="${safeValue}" placeholder="${escapeHtml(meta.placeholder || '')}"></label>`;
 }
 
 export function card(catalog, item) {

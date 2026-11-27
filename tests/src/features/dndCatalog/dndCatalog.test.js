@@ -83,8 +83,12 @@ describe('catalogo D&D condiviso', () => {
 
   it('riutilizza il linguaggio visivo dell archivio centralizzato e mostra i dati strutturati', () => {
     const source = readFileSync('src/app/features/dndCatalog/dndCatalog.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.view.js', 'utf8');
-    const styles = readFileSync('src/app/features/dndCatalog/dndCatalog.css', 'utf8');
-    expect(source).toContain("import '../library/library.css'");
+    const styles = readFileSync('src/styles/features/dndCatalog.css', 'utf8');
+    expect(source).toContain("import '../../../styles/features/library.css'");
+    expect(source).toContain('dnd-catalog-modal ui-modal-host');
+    expect(source).toContain('dnd-catalog-modal__panel ui-modal ui-modal--lg');
+    expect(source).toContain('class="ui-control"');
+    expect(source).toContain('ui-button ui-button--primary');
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');
     expect(source).toContain('renderCatalogAdvancedDetails(catalog, item)');

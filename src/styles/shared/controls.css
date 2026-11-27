@@ -1,0 +1,58 @@
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:where(button, .bottom-nav a, .menu-item, .ui-button) {
+  transition: var(--transition-interactive);
+  will-change: transform;
+}
+
+:where(button, .bottom-nav a, .menu-item, .ui-button):hover {
+  filter: brightness(1.04);
+}
+
+:where(button, .bottom-nav a, .menu-item, .ui-button):active,
+:where(button, .bottom-nav a, .menu-item, .ui-button).is-pressed {
+  transform: translateY(1px) scale(0.97);
+}
+
+:where(button, .bottom-nav a, .menu-item, .ui-button):focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.5);
+  outline-offset: 2px;
+}
+
+:is(.primary, .ui-button--primary),
+:is(.ghost-button, .ui-button--secondary) {
+  display: inline-flex;
+  min-height: var(--control-height-lg);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+}
+
+:is(.primary, .ui-button--primary) {
+  padding: var(--space-5) 18px;
+  background: var(--accent);
+  color: var(--white);
+}
+
+:is(.ghost-button, .ui-button--secondary) {
+  padding: 10px var(--space-6);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+:is(.ghost-button--compact, .ui-button--compact) {
+  min-height: var(--control-height-sm);
+  padding: var(--space-3) 10px;
+  font-size: 0.85rem;
+}

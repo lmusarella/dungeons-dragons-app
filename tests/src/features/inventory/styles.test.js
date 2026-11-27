@@ -3,27 +3,27 @@ import { readFileSync } from 'node:fs';
 
 describe('inventory accordion styles', () => {
   it('keeps scrolling inside each accordion instead of the full inventory list', () => {
-    const source = readFileSync('src/styles/theme.css', 'utf8');
+    const source = readFileSync('src/styles/core/theme.css', 'utf8');
 
     expect(source).toMatch(/\.inventory-list-scroll\s*{[^}]*max-height:\s*none;[^}]*overflow:\s*visible;/s);
     expect(source).toMatch(/\.inventory-group--container\s*>\s*\.inventory-group__children,[\s\S]*?\.inventory-loose-accordion\s*>\s*\.inventory-group__children\s*{[^}]*max-height:[^;]+;[^}]*overflow:\s*auto;/s);
   });
 
   it('uses the emphasized container treatment for the loose items accordion', () => {
-    const source = readFileSync('src/styles/theme.css', 'utf8');
+    const source = readFileSync('src/styles/core/theme.css', 'utf8');
 
     expect(source).toMatch(/\.inventory-group--container\.inventory-container-accordion,\s*\.inventory-loose-accordion\s*{[^}]*border:\s*2px solid rgb\(var\(--umber-450-rgb\) \/ 0\.68\);/s);
     expect(source).toMatch(/\.inventory-container-accordion__summary,\s*\.inventory-loose-accordion__summary\s*{[^}]*background:\s*linear-gradient\(135deg, var\(--paper-150\), var\(--color-surface-alt\)\);/s);
   });
   it('lays out additional weapon grips on one compact line', () => {
-    const source = readFileSync('src/styles/theme.css', 'utf8');
+    const source = readFileSync('src/styles/core/theme.css', 'utf8');
     expect(source).toContain('grid-template-areas: "name die damage attack type remove"');
     expect(source).toContain('min-width: 690px');
     expect(source).toContain('.weapon-damage-mode-field--attack-modifier { grid-area: attack; }');
   });
 
   it('styles the anatomical equipment picker and contextual equip action', () => {
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
     expect(styles).toContain('.item-equip-3d__viewer canvas');
     expect(styles).not.toContain('.item-equip-3d__marker');
     expect(styles).toContain('.item-equip-3d__selected-chip');

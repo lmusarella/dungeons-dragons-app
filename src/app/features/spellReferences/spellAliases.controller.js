@@ -8,7 +8,7 @@ import { openSpellQuickDetailModal } from '../home/shortcuts/spells/quickDetail/
 import { fetchSharedSpellsByIds } from './services/spellDetail.repository.js';
 import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpellGroups, previewSpellReferences, saveSpellAlias, searchSpellsForAlias, setSpellReference } from './spellAliasActions.controller.js';
 import { filterSpellGroups } from './spellAliases.model.js';
-import '../itemAliases/itemAliases.css';
+import '../../../styles/features/itemAliases.css';
 
 const levelLabel = (level) => (Number(level) === 0 ? 'Trucchetto' : `${level}° livello`);
 

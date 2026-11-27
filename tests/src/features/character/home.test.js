@@ -64,7 +64,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
 
   it('offers a large, searchable shared spell picker with filters and card details', () => {
     const source = readFileSync('src/app/features/home/shortcuts/spells/picker.js', 'utf8');
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
     const picker = source;
 
     expect(picker).toContain("content.className = 'shared-spell-picker'");
@@ -249,7 +249,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     const diceActions = readFileSync('src/app/features/home/footerShortcuts/dice/dice.controller.js', 'utf8');
     const catalogPicker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
     const walletActions = readFileSync('src/app/features/home/footerShortcuts/wallet/wallet.controller.js', 'utf8');
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(fab).toContain("event.target.closest('[data-game-action]')");
     expect(fab).not.toContain("event.target.closest('[data-actions-fab]')");
     expect(fab).not.toContain('openHomeDiceShortcut');
@@ -266,7 +266,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   it('removes the redundant character header and keeps editing inside the wide profile card', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/displayCharacter/sheetActions.controller.js', 'utf8');
     const sections = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/characterSheetPolish.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/characterSheetPolish.css', 'utf8');
     expect(source).not.toContain('character-sheet-header__crest');
     expect(source).not.toContain('Panoramica di gioco');
     expect(sections).toContain('character-edit-trigger character-edit-trigger--identity');

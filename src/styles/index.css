@@ -15,9 +15,15 @@
  * feature and are imported by its entry module; they always load after this file.
  */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-@import './palette.css';
-@import './tokens.css';
-@import './base.css';
-@import './theme.css';
-@import '../app/shared/dice-roller/styles.css';
-@import './shellExperience.css';
+@import './core/palette.css';
+@import './core/tokens.css';
+@import './shared/typography.css';
+@import './shared/controls.css';
+@import './shared/forms.css';
+@import './shared/modals.css';
+@import './shared/layout.css';
+@import './shared/surfaces.css';
+@import './core/base.css';
+@import './core/theme.css';
+@import './shared/diceRoller.css';
+@import './core/shellExperience.css';

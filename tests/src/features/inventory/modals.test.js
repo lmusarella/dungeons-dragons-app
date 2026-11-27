@@ -12,6 +12,14 @@ function extractNamedExports(source) {
 }
 
 describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
+  it('uses the shared modal contract for nested catalog details', () => {
+    const source = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
+    expect(source).toContain('picker-nested-detail ui-stack');
+    expect(source).toContain('modal-body ui-modal__body');
+    expect(source).toContain('sheet-view-footer ui-modal__footer');
+    expect(source).toContain('ui-button ui-button--primary');
+  });
+
   it('defines module-level API surface', () => {
     const source = readFileSync('src/app/features/home/shortcuts/inventory/modals.js', 'utf8');
     const exports = extractNamedExports(source);
@@ -26,8 +34,8 @@ describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
   it('groups item editor fields in the requested rows', () => {
     const source = readFileSync('src/app/features/home/shortcuts/inventory/modals.js', 'utf8');
     const constants = readFileSync('src/app/features/home/shortcuts/inventory/inventory.constants.js', 'utf8');
-    const styles = readFileSync('src/styles/base.css', 'utf8');
-    const theme = readFileSync('src/styles/theme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const theme = readFileSync('src/styles/core/theme.css', 'utf8');
 
     expect(source).toContain("const categorySelect = buildSelect(itemCategories, item?.category ?? 'loot')");
     expect(source).toContain("categoryField.className = 'item-category-card-list'");

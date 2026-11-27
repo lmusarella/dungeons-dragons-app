@@ -502,9 +502,9 @@ function openFileInNewTab(url) {
 
 function buildJournalModalSection(title, description, children = []) {
   const section = document.createElement('section');
-  section.className = 'journal-modal-section';
+  section.className = 'journal-modal-section ui-form-section';
   section.innerHTML = `
-    <div class="journal-modal-section__header">
+    <div class="journal-modal-section__header ui-form-section__header">
       <h4>${title}</h4>
       ${description ? `<p class="muted">${description}</p>` : ''}
     </div>
@@ -515,7 +515,7 @@ function buildJournalModalSection(title, description, children = []) {
 
 async function openSessionFileUploadModal(file) {
   const content = document.createElement('div');
-  content.className = 'drawer-form modal-form-grid journal-file-modal';
+  content.className = 'drawer-form modal-form-grid ui-form-grid journal-file-modal';
   content.appendChild(buildJournalModalSection('Dettagli file', 'Rinomina il file e collegalo a una sessione, se utile.', [
     buildInput({ label: 'Nome file visibile', name: 'display_name', value: file.name }),
     buildInput({ label: 'Sessione (opzionale)', name: 'session_no', type: 'number' })
@@ -547,11 +547,11 @@ async function openSessionFileUploadModal(file) {
 
 async function openEntryModal(character, entry, tags, selectedTags, onSave) {
   const content = document.createElement('div');
-  content.className = 'drawer-form modal-form-grid journal-entry-modal';
+  content.className = 'drawer-form modal-form-grid ui-form-grid journal-entry-modal';
   const titleField = buildInput({ label: 'Titolo', name: 'title', value: entry?.title ?? '' });
 
   const metaRow = document.createElement('div');
-  metaRow.className = 'modal-form-row journal-entry-modal__meta';
+  metaRow.className = 'modal-form-row ui-form-row journal-entry-modal__meta';
   metaRow.appendChild(titleField);
   metaRow.appendChild(buildInput({
     label: 'Data',
@@ -650,9 +650,9 @@ async function openEntryModal(character, entry, tags, selectedTags, onSave) {
 
 function buildToggleField({ label, name, checked = false }) {
   const field = document.createElement('label');
-  field.className = 'modal-toggle-field journal-entry-modal__pin-toggle';
+  field.className = 'modal-toggle-field ui-toggle-field journal-entry-modal__pin-toggle';
   field.innerHTML = `
-    <span class="modal-toggle-field__label">${label}</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">${label}</span>
     <span class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="${name}" ${checked ? 'checked' : ''} />
       <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -787,7 +787,7 @@ function unprefixLine(textarea, prefix) {
 
 async function openQuickAppendModal(entry, onSave) {
   const content = document.createElement('div');
-  content.className = 'drawer-form modal-form-grid journal-quick-modal';
+  content.className = 'drawer-form modal-form-grid ui-form-grid journal-quick-modal';
   const quickTextareaField = buildTextarea({
     label: `Aggiungi testo a "${entry.title || 'Senza titolo'}"`,
     name: 'append_content',
@@ -843,7 +843,7 @@ ${appendContent}`
 
 async function openTagModal(character, tags, onSave) {
   const content = document.createElement('div');
-  content.className = 'drawer-form modal-form-grid journal-tag-manager';
+  content.className = 'drawer-form modal-form-grid ui-form-grid journal-tag-manager';
   content.appendChild(buildJournalModalSection('Nuovo tag', 'Crea etichette brevi per catalogare le voci del diario.', [
     buildInput({ label: 'Nome nuovo tag', name: 'name' })
   ]));

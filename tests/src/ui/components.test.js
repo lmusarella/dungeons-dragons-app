@@ -70,7 +70,7 @@ describe('src/app/shared/ui/components.js', () => {
     const openConfirmModalStart = source.indexOf('export function openConfirmModal');
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openConfirmModalSource = source.slice(openConfirmModalStart, openFormModalStart);
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
 
     expect(openConfirmModalSource).toContain("modal.classList.add('open', 'modal--foreground')");
     expect(openConfirmModalSource).toContain("modal.classList.remove('open', 'modal--foreground')");

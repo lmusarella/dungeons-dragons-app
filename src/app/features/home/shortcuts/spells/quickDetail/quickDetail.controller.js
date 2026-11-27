@@ -50,7 +50,7 @@ async function chooseCastSlotLevel(character, spell) {
   castSlotSelect.name = 'cast_slot_level';
   field.appendChild(castSlotSelect);
   const content = document.createElement('div');
-  content.className = 'modal-form-grid';
+  content.className = 'modal-form-grid ui-form-grid';
   content.appendChild(field);
   const formData = await openFormModal({
     title: spell?.name ? `Lancia ${spell.name}` : 'Scegli slot incantesimo',

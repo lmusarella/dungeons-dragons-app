@@ -36,7 +36,7 @@ describe('spell preparation helpers', () => {
 
   it('keeps the acquisition picker compact and makes selected cards legible', () => {
     const source = readFileSync('src/app/features/home/shortcuts/spells/picker.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
 
     expect(source).toContain('class="shared-spell-picker__property-filter" role="group" aria-label="Proprietà incantesimo"');
     expect(source).not.toContain('<span class="shared-spell-picker__filter-label">Proprietà</span>');
@@ -48,8 +48,8 @@ describe('spell preparation helpers', () => {
     expect(styles).toContain('.spell-manual__description { width: 100%; max-width: none;');
     expect(styles).toContain('.shared-spell-picker__source-filter { grid-area: source; align-self: end; }');
     expect(styles).toContain('.shared-spell-picker__source-filter > summary { height: 40px; min-height: 40px;');
-    expect(styles).toContain('.shared-spell-picker__select.is-active {\n  border-color: var(--accent) !important; background: var(--accent) !important; color: var(--paper-50) !important;');
-    expect(styles).toContain('background: var(--color-surface) !important; color: var(--accent) !important; opacity: 1;');
+    expect(styles).toContain('.shared-spell-picker__select.is-active {\n  border-color: var(--accent); background: var(--accent); color: var(--paper-50);');
+    expect(styles).toContain('background: var(--color-surface); color: var(--accent); opacity: 1;');
     expect(styles).toContain('.shared-spell-picker__state {\n  grid-column: 1 / -1; width: 100%; min-height: 260px;');
     expect(styles).toContain('.shared-spell-picker__state--loading {\n  position: absolute; inset: 0; z-index: 2; min-height: 0; place-content: center;');
   });
@@ -57,7 +57,7 @@ describe('spell preparation helpers', () => {
   it('integrates preparation into the spell launch shortcut only for prepared casters', () => {
     const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
     const layout = readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js', 'utf8');
-    const baseStyles = readFileSync('src/styles/base.css', 'utf8');
+    const baseStyles = readFileSync('src/styles/core/base.css', 'utf8');
 
     expect(home).toContain('canPrepareSpells: Boolean(activeCharacter?.data?.spellcasting?.can_prepare)');
     expect(layout).toContain("prepareControl.classList.add('sheet-spell-action', 'sheet-spell-action--prepare')");

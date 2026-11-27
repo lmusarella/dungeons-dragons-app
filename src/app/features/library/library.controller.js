@@ -27,7 +27,7 @@ import {
   syncDeletedLibrarySpell,
   syncUpdatedLibrarySpell
 } from './librarySpells.controller.js';
-import './library.css';
+import '../../../styles/features/library.css';
 
 
 async function loadWholeCatalog(search, pageSize) {

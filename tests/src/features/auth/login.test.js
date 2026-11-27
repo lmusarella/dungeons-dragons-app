@@ -25,7 +25,7 @@ describe('src/app/features/auth/login.controller.js', () => {
 
   it('renders the refined login card and profile note', () => {
     const source = readFileSync('src/app/features/auth/login.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/auth/login.view.js', 'utf8');
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(source).toContain('login-card--refined');
     expect(source).toContain('login-experience');
     expect(source).toContain('login-story');

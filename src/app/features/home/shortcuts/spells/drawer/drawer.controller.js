@@ -45,7 +45,7 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
   };
   const canPrepare = !catalogMode && Boolean(character?.data?.is_spellcaster);
   const form = document.createElement('div');
-  form.className = 'drawer-form modal-form-grid spell-form spell-editor-form';
+  form.className = 'drawer-form modal-form-grid ui-form-grid spell-form spell-editor-form';
   const buildSection = (title, description = '') => {
     const section = document.createElement('section');
     section.className = 'spell-form-section';

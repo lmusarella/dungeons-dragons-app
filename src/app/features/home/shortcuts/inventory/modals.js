@@ -20,12 +20,12 @@ export async function openItemModal(character, item, items = [], onSave, options
     });
   };
   const fields = document.createElement('div');
-  fields.className = 'drawer-form modal-form-grid item-editor-form';
+  fields.className = 'drawer-form modal-form-grid ui-form-grid item-editor-form';
   const buildSection = (title, elements = [], { icon = '', description = '', className = '' } = {}) => {
     const section = document.createElement('section');
-    section.className = ['item-modal-section', className].filter(Boolean).join(' ');
+    section.className = ['item-modal-section', 'ui-form-section', className].filter(Boolean).join(' ');
     const header = document.createElement('div');
-    header.className = 'item-modal-section__header';
+    header.className = 'item-modal-section__header ui-form-section__header';
     if (icon) {
       const iconEl = document.createElement('span');
       iconEl.className = 'item-modal-section__icon';
@@ -297,7 +297,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   );
 
   const proficiencySection = document.createElement('div');
-  proficiencySection.className = 'drawer-form modal-form-grid';
+  proficiencySection.className = 'drawer-form modal-form-grid ui-form-grid';
   const weaponTypeField = document.createElement('label');
   weaponTypeField.className = 'field';
   weaponTypeField.innerHTML = '<span>Tipo arma</span>';

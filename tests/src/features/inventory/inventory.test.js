@@ -32,8 +32,8 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
       readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/inventory/inventory.view.js', 'utf8'),
       readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
-    const modalStyles = readFileSync('src/styles/theme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const modalStyles = readFileSync('src/styles/core/theme.css', 'utf8');
     expect(source).toContain('inventory-category-pills');
     expect(source).not.toContain('data-search');
     expect(source).not.toContain('inventory-search');
@@ -61,7 +61,7 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
     const home = readFileSync('src/app/features/home/footerShortcuts/loot/loot.controller.js', 'utf8');
     const inventory = readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8');
     const picker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(home).toContain('allowQuantities: true');
     expect(picker).toContain('selected_quantity: Math.max(1');
     expect(picker).toContain('shared_item_qty_${escapeHtml(item.id)}');
@@ -101,8 +101,8 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
     expect(styles).toContain('.modal-card--shortcut-size');
     expect(styles).toContain('.catalog-pagination');
     expect(picker).not.toContain('form.classList.add(...detailClasses)');
-    expect(readFileSync('src/styles/base.css', 'utf8')).toContain('.picker-nested-detail');
-    expect(readFileSync('src/styles/base.css', 'utf8')).toContain('.sheet-inline-detail.modal-card--shared-item-picker');
+    expect(readFileSync('src/styles/core/base.css', 'utf8')).toContain('.picker-nested-detail');
+    expect(readFileSync('src/styles/core/base.css', 'utf8')).toContain('.sheet-inline-detail.modal-card--shared-item-picker');
   });
 
   it('preserves weapon properties when copying a compendium weapon into inventory', () => {
@@ -132,7 +132,7 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
 
   it('lays out the inventory coin actions symmetrically', () => {
     const shortcut = readFileSync('src/app/features/home/shortcuts/inventory/index.js', 'utf8');
-    const styles = readFileSync('src/app/features/home/fantasyTheme.css', 'utf8');
+    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
     expect(shortcut).toContain("walletActions.append(actionButtons.get('pay'))");
     expect(shortcut).toContain('if (exchange) walletActions.append(exchange)');
     expect(shortcut).toContain("walletActions.append(actionButtons.get('receive'))");
@@ -160,7 +160,7 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
       readFileSync('src/app/features/home/shortcuts/inventory/dialogs.js', 'utf8'),
       readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/styles/theme.css', 'utf8');
+    const styles = readFileSync('src/styles/core/theme.css', 'utf8');
     expect(source).toContain('name="container_delete_mode" value="keep"');
     expect(source).toContain('name="container_delete_mode" value="delete"');
     expect(source).toContain('container-delete-choice__card');

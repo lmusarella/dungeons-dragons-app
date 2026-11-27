@@ -39,9 +39,9 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
   combatSection.appendChild(combatValuesGrid);
 
   const weaponMasteryFeatureField = document.createElement('div');
-  weaponMasteryFeatureField.className = 'modal-toggle-field';
+  weaponMasteryFeatureField.className = 'modal-toggle-field ui-toggle-field';
   weaponMasteryFeatureField.innerHTML = `
-    <span class="modal-toggle-field__label">Maestria armi</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Maestria armi</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="weapon_mastery_enabled" />
       <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -52,9 +52,9 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     weaponMasteryFeatureInput.checked = hasWeaponMasteryFeature;
   }
   const spellcasterField = document.createElement('div');
-  spellcasterField.className = 'modal-toggle-field';
+  spellcasterField.className = 'modal-toggle-field ui-toggle-field';
   spellcasterField.innerHTML = `
-    <span class="modal-toggle-field__label">Incantatore</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Incantatore</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="is_spellcaster" />
       <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -65,9 +65,9 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     spellcasterInput.checked = Boolean(characterData.is_spellcaster);
   }
   const wildShapeField = document.createElement('div');
-  wildShapeField.className = 'modal-toggle-field';
+  wildShapeField.className = 'modal-toggle-field ui-toggle-field';
   wildShapeField.innerHTML = `
-    <span class="modal-toggle-field__label">Può trasformarsi</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Può trasformarsi</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="wild_shape_enabled" />
       <span class="diceov-toggle-track" aria-hidden="true"></span>
@@ -178,9 +178,9 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
   slotRechargeSelect.name = 'spell_slot_recharge';
   slotRechargeField.appendChild(slotRechargeSelect);
   const canPrepareField = document.createElement('div');
-  canPrepareField.className = 'modal-toggle-field';
+  canPrepareField.className = 'modal-toggle-field ui-toggle-field';
   canPrepareField.innerHTML = `
-    <span class="modal-toggle-field__label">Incantatore con preparazione</span>
+    <span class="modal-toggle-field__label ui-toggle-field__label">Incantatore con preparazione</span>
     <label class="diceov-toggle condition-modal__toggle">
       <input type="checkbox" name="spell_can_prepare" />
       <span class="diceov-toggle-track" aria-hidden="true"></span>

@@ -15,7 +15,7 @@ async function configureLongRestWeaponMasteries(character, items, onRefresh) {
     .map((item) => item.weapon_mastery))];
   if (!available.length) return;
   const content = document.createElement('div');
-  content.className = 'drawer-form modal-form-grid';
+  content.className = 'drawer-form modal-form-grid ui-form-grid';
   content.innerHTML = `
     <p class="muted">A fine riposo lungo puoi riconfigurare le maestrie tra quelle disponibili sulle armi nel tuo inventario.</p>
     <div class="weapon-mastery-list">

@@ -75,7 +75,7 @@ describe('src/app/features/home/shortcuts/inventory/inventoryFields.view.js', ()
   });
 
   it('renders the refined inventory item hierarchy and empty state', () => {
-    const styles = readFileSync('src/styles/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8');
     const itemMarkup = buildInventoryTree([{
       id: 'sword-1',
       name: 'Spada lunga',

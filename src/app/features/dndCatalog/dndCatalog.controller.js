@@ -28,8 +28,8 @@ import {
   getSubclassProgressions,
   getSpeciesDetails
 } from './services/catalogRelations.repository.js';
-import '../library/library.css';
-import './dndCatalog.css';
+import '../../../styles/features/library.css';
+import '../../../styles/features/dndCatalog.css';
 
 
 function slugify(value = '') {
@@ -39,8 +39,8 @@ function slugify(value = '') {
 
 function modalShell(content, className = '', onClose = null) {
   const backdrop = document.createElement('div');
-  backdrop.className = `dnd-catalog-modal ${className}`;
-  backdrop.innerHTML = `<div class="dnd-catalog-modal__backdrop" data-modal-close></div><section class="dnd-catalog-modal__panel" role="dialog" aria-modal="true">${content}</section>`;
+  backdrop.className = `dnd-catalog-modal ui-modal-host ${className}`;
+  backdrop.innerHTML = `<div class="dnd-catalog-modal__backdrop ui-modal__backdrop" data-modal-close></div><section class="dnd-catalog-modal__panel ui-modal ui-modal--lg" role="dialog" aria-modal="true">${content}</section>`;
   document.body.appendChild(backdrop);
   const close = () => { if (!backdrop.isConnected) return; backdrop.remove(); onClose?.(); };
   backdrop.querySelectorAll('[data-modal-close]').forEach((button) => button.addEventListener('click', close));
@@ -57,19 +57,19 @@ async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
   const image = sanitizeImageUrl(item.image_url);
   const relationsSection = `<section class="dnd-catalog-detail__relations"><h3>${catalog.key === 'features' ? 'Concesso da' : catalog.key === 'classes' ? 'Progressione della classe' : catalog.key === 'subclasses' ? 'Abilità della sottoclasse' : catalog.key === 'species' ? 'Abilità della specie' : catalog.key === 'backgrounds' ? 'Abilità del background' : 'Privilegi e abilità collegate'}</h3><div data-record-relations><div class="dnd-catalog-inline-loader"><span></span>Caricamento collegamenti…</div></div></section>`;
   const { backdrop, close } = modalShell(`
-    <header class="dnd-catalog-detail__header">
+    <header class="dnd-catalog-detail__header ui-modal__header">
       <div>${image ? `<img src="${image}" alt="">` : `<span class="dnd-catalog-detail__icon">${catalog.icon}</span>`}</div>
       <section><small>${escapeHtml(catalog.singular)} · Regole ${escapeHtml(item.rules_version || '—')}</small><h2>${escapeHtml(catalogName(item, 'Senza nome'))}</h2><p>${escapeHtml(catalogSourceLabel(item.source) || 'Fonte non indicata')}</p></section>
-      <div class="dnd-catalog-detail__tools">${canManage ? '<button type="button" class="dnd-catalog-detail__delete" data-record-delete title="Elimina" aria-label="Elimina">🗑</button>' : ''}<button type="button" class="dnd-catalog-modal__close" data-modal-close aria-label="Chiudi">×</button></div>
+      <div class="dnd-catalog-detail__tools">${canManage ? '<button type="button" class="dnd-catalog-detail__delete ui-button" data-record-delete title="Elimina" aria-label="Elimina">🗑</button>' : ''}<button type="button" class="dnd-catalog-modal__close ui-button" data-modal-close aria-label="Chiudi">×</button></div>
     </header>
-    <div class="dnd-catalog-detail__content">
+    <div class="dnd-catalog-detail__content ui-modal__body">
       ${renderCatalogAdvancedDetails(catalog, item)}
       ${['species', 'species-variants'].includes(catalog.key) ? '<div data-record-asi></div>' : ''}
       ${catalog.key === 'classes' ? renderClassSummary(item) : ''}
       ${['classes', 'backgrounds'].includes(catalog.key) ? '<div data-record-equipment></div>' : ''}
       ${['subclasses', 'species', 'backgrounds'].includes(catalog.key) ? `${renderCatalogDescription(item)}${relationsSection}` : `${relationsSection}${renderCatalogDescription(item)}`}
     </div>
-    <footer class="dnd-catalog-modal__actions"><button type="button" data-record-back>← Indietro</button>${canManage ? '<button type="button" data-record-edit class="primary">Modifica</button>' : ''}</footer>
+    <footer class="dnd-catalog-modal__actions ui-modal__footer ui-cluster"><button type="button" class="ui-button ui-button--secondary" data-record-back>← Indietro</button>${canManage ? '<button type="button" data-record-edit class="primary ui-button ui-button--primary">Modifica</button>' : ''}</footer>
   `, 'dnd-catalog-detail');
   let currentTab = nav.tab || 'progression';
   const reopenSelf = () => openRecordDetail(catalog, item, canManage, callbacks, { ...nav, tab: currentTab });
@@ -228,17 +228,17 @@ function openRecordForm(catalog, item, onSave, onClose = null) {
   const editing = Boolean(item?.id);
   const fields = catalog.fields || [];
   const { backdrop, close } = modalShell(`
-    <form class="dnd-catalog-form">
-      <header><div><small>${editing ? 'Modifica' : 'Nuovo contenuto'}</small><h2>${escapeHtml(catalog.singular)}</h2></div><button type="button" class="dnd-catalog-modal__close" data-modal-close aria-label="Chiudi">×</button></header>
+    <form class="dnd-catalog-form ui-stack">
+      <header class="ui-modal__header"><div><small>${editing ? 'Modifica' : 'Nuovo contenuto'}</small><h2>${escapeHtml(catalog.singular)}</h2></div><button type="button" class="dnd-catalog-modal__close ui-button" data-modal-close aria-label="Chiudi">×</button></header>
       <div class="dnd-catalog-form__grid">
-        <label><span>Nome *</span><input name="name" value="${escapeHtml(item?.name || '')}" required autocomplete="off"></label>
-        <label><span>Nome italiano</span><input name="name_it" value="${escapeHtml(item?.name_it || '')}" autocomplete="off"></label>
-        <label><span>Versione *</span><select name="rules_version" required>${RULES_VERSIONS.map((version) => `<option value="${version}" ${String(item?.rules_version || '2024') === version ? 'selected' : ''}>${version}</option>`).join('')}</select></label>
-        <label class="dnd-catalog-form__wide"><span>Descrizione italiana</span><textarea name="description_it" rows="5">${escapeHtml(item?.description_it || '')}</textarea></label>
+        <label class="ui-field"><span class="ui-field__label">Nome *</span><input class="ui-control" name="name" value="${escapeHtml(item?.name || '')}" required autocomplete="off"></label>
+        <label class="ui-field"><span class="ui-field__label">Nome italiano</span><input class="ui-control" name="name_it" value="${escapeHtml(item?.name_it || '')}" autocomplete="off"></label>
+        <label class="ui-field"><span class="ui-field__label">Versione *</span><select class="ui-control" name="rules_version" required>${RULES_VERSIONS.map((version) => `<option value="${version}" ${String(item?.rules_version || '2024') === version ? 'selected' : ''}>${version}</option>`).join('')}</select></label>
+        <label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">Descrizione italiana</span><textarea class="ui-control" name="description_it" rows="5">${escapeHtml(item?.description_it || '')}</textarea></label>
         ${fields.map((key) => fieldInput(key, item?.[key])).join('')}
       </div>
       <p class="dnd-catalog-form__error" data-form-error hidden></p>
-      <footer><button type="button" data-modal-close>Annulla</button><button class="primary" type="submit">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></footer>
+      <footer class="ui-modal__footer ui-cluster"><button type="button" class="ui-button ui-button--secondary" data-modal-close>Annulla</button><button class="primary ui-button ui-button--primary" type="submit">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></footer>
     </form>`, '', onClose);
   const form = backdrop.querySelector('form');
   form.addEventListener('submit', async (event) => {

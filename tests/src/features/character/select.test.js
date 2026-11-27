@@ -25,7 +25,7 @@ describe('src/app/features/characterSelection/characterSelection.controller.js',
 
   it('renders character counts and a dedicated empty state', () => {
     const source = readFileSync('src/app/features/characterSelection/characterSelection.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterSelection/characterSelection.view.js', 'utf8');
-    const styles = readFileSync('src/styles/shellExperience.css', 'utf8');
+    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(source).toContain('character-select-header__count');
     expect(source).toContain('character-select-experience');
     expect(source).toContain('character-card-status');

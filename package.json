@@ -10,7 +10,9 @@
     "test": "vitest",
     "audit:unused": "node scripts/audit-unused.mjs",
     "audit:duplicates": "node scripts/audit-duplicates.mjs",
-    "audit:css": "node scripts/audit-css.mjs"
+    "audit:css": "node scripts/audit-css.mjs",
+    "analyze:css": "node scripts/analyze-css-system.mjs",
+    "normalize:home-css": "node scripts/normalize-home-css.mjs --write"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4"
