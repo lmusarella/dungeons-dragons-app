@@ -1,6 +1,22 @@
 import { ITEM_VALUE_DENOMINATIONS, LEGACY_COIN_VALUES } from './wallet/coin.constants.js';
-import { bodyPartLabels, categoryLabels } from './constants.js';
-import { formatCoin } from './format.js';
+import { bodyPartLabels, categoryLabels } from './inventory.constants.js';
+
+export function formatWeight(value, unit = 'lb') {
+  if (value === null || value === undefined || value === '') return '-';
+  const weight = Number(value);
+  if (!Number.isFinite(weight)) return '-';
+  return `${weight.toFixed(2).replace(/\.00$/, '')} ${unit}`;
+}
+
+export function formatCoin(value, label) {
+  const amount = Number(value ?? 0);
+  return `${Number.isFinite(amount) ? amount : 0} ${label}`;
+}
+
+export function formatWallet(wallet) {
+  if (!wallet) return '-';
+  return ['pp', 'gp', 'sp', 'cp'].map(coin => formatCoin(wallet[coin], coin)).join(' · ');
+}
 export { getEquipSlots } from '../../../../shared/domain/equipment.js';
 
 

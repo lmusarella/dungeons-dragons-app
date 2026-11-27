@@ -1,8 +1,8 @@
-import { EQUIPPED_CONTAINER_ID, LOCATION_CONTAINER_PREFIX } from './constants.js';
+import { EQUIPPED_CONTAINER_ID, LOCATION_CONTAINER_PREFIX } from './inventory.constants.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { buildCompactItemList } from './compactTables.view.js';
 import { calcItemWeight, calcSelectionCarriedWeight } from './weight.js';
-import { formatWeight } from './format.js';
+import { formatWeight } from './utils.js';
 import { getEquipSlots, getInventoryItemValueDisplay, splitCopperValue } from './utils.js';
 
 export { EQUIPPED_CONTAINER_ID };

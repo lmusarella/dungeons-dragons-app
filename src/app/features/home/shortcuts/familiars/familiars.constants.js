@@ -1,3 +1,5 @@
+export const COMPANIONS_TABLE = 'character_companions';
+
 export const KIND_OPTIONS = [
   { value: 'familiar', label: 'Famiglio' },
   { value: 'summon', label: 'Evocazione' },

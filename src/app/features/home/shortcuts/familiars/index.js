@@ -1,4 +1,4 @@
-import { showShortcutLoader } from '../shared/shortcutUi.js';
+import { bindShortcutRefreshOnClose, showShortcutLoader } from '../shared/shortcutUi.js';
 
 export const familiarsShortcut = {
   key: 'familiars', icon: '♞', title: 'Famigli & Evocazioni', hint: 'Alleati e creature'
@@ -90,13 +90,10 @@ export function mountFamiliarsShortcut(addPanel, configuration = {}) {
     }
   };
   shortcut.addEventListener('click', dialog.loadShortcut);
-  dialog.addEventListener('close', () => {
+  bindShortcutRefreshOnClose(dialog, host, configuration.onRefresh, () => {
     delete host.dataset.familiarDetailOpen;
     delete host.dataset.selectedCompanion;
-    if (host.dataset.shortcutChanged !== 'true') return;
-    delete host.dataset.shortcutChanged;
-    configuration.onRefresh?.();
-  }, { signal: dialog._sheetEvents.signal });
+  });
 }
 
-export * from './api.js';
+export * from './services/familiars.repository.js';

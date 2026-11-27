@@ -7,7 +7,7 @@ import { openConditionsModal, openWeaknessModal, parseDamageDefensesForm } from 
 import { buildDamageDefenseFields, buildRollAdjustmentFields } from '../modals/character/characterModal.view.js';
 import { saveCharacterData } from './characterPersistence.controller.js';
 import { buildHpActionFields } from '../modals/hp/hpModal.view.js';
-import { buildSavingThrowRollOptions } from '../shortcuts/savingThrows/model.js';
+import { buildSavingThrowRollOptions } from '../shortcuts/savingThrows/savingThrows.model.js';
 
 export function createSheetActions({ renderHome, getHomeContext, openDiceRollerModal }) {
   async function handleConditionsAction(container) {

@@ -2,7 +2,7 @@ import { getState, updateCache } from '../../../../core/state/state.js';
 import { createToast, openFormModal } from '../../../../shared/ui/components.js';
 import { bindMoneyReasonPicker, moneyBundleFields } from '../../shortcuts/inventory/inventoryFields.view.js';
 import { buildCoinBundleMovement } from '../../shortcuts/inventory/wallet/coinMovements.js';
-import { createTransaction, fetchWallet } from '../../shortcuts/inventory/wallet/walletApi.js';
+import { createTransaction, fetchWallet } from '../../shortcuts/inventory/wallet/services/wallet.repository.js';
 import { attachModalValueStepper } from '../../modals/hp/hpModal.controller.js';
 
 export async function handleWalletShortcut(direction, { activeCharacter, canEditCharacter, onRefresh }) {

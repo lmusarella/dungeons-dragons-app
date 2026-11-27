@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 function readModalSources() {
   return [
     'src/app/features/home/shortcuts/resources/modals.js',
-    'src/app/features/home/shortcuts/spells/modals.js',
     'src/app/features/home/shortcuts/spells/drawer/drawer.controller.js',
     'src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js',
     'src/app/features/home/shortcuts/spells/preparation/preparation.controller.js',

@@ -1,4 +1,4 @@
-import { DEFAULT_MESSAGES } from './constants.js';
+import { DEFAULT_MESSAGES } from './journal.constants.js';
 
 function isLocalHostname(hostname = '') {
   return hostname === 'localhost'

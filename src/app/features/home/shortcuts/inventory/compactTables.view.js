@@ -1,7 +1,7 @@
 import { coinIcons } from './wallet/coinAssets.constants.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { getCategoryLabel, getInventoryItemValueDisplay, normalizeTransactionAmount } from './utils.js';
-import { formatWeight } from './format.js';
+import { formatWeight } from './utils.js';
 import { calcItemWeight } from './weight.js';
 import { COIN_KEYS, isCoinExchange } from './wallet/coinMovements.js';
 

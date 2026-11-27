@@ -6,13 +6,13 @@ La home del personaggio compone le shortcut, ma non ne possiede più configurazi
 
 Ogni dominio vive in `src/app/features/home/shortcuts/<dominio>`:
 
-- `attacks`: registry, view, controller dei tiri, configuratore, range e utility di dominio per armi e colpi senz'armi.
-- `spells`: registry, view, controller di preparazione/lancio, gestione slot, utility danni, modello di mapping, scuole, sorgenti e picker del catalogo condiviso.
+- `attacks`: registry, view e un controller unico per tiri, configuratore, range, play card e calcoli di dominio.
+- `spells`: registry, view con play card, controller di lancio, gestione slot, modello con mapping, danni, scuole e sorgenti, più i flussi autonomi di picker e preparazione.
 - `savingThrows`: registry, view, modello delle opzioni di tiro, controller dei TS ordinari e gestione dei TS contro morte.
-- `resources`: registry, view, resolver, sincronizzazione catalogo, fatti e modali delle risorse; il controller gestisce creazione, uso, recupero, figli, costo variabile, dettagli e tiri.
+- `resources`: registry, view con play card, resolver, sincronizzazione catalogo e modali con i fatti della risorsa; il controller gestisce creazione, uso, recupero, figli, costo variabile, dettagli e tabelle di tiro.
 - `inventory`: registry, controller, viste, modali, cataloghi, utility e repository. Contiene i sottodomini `equipment` (picker e mannequin 3D) e `wallet` (saldo, movimenti e persistenza monetaria).
-- `familiars`: registry, controller, API e repository del foglio compagno.
-- `journal`: registry, controller, API e repository del diario.
+- `familiars`: registry, controller, modello e repository del foglio compagno.
+- `journal`: registry, controller e repository del diario.
 - `skills`: registry e view dei tiri abilità ordinari e speciali; i tiri personalizzati non costituiscono un dominio separato.
 - `shared`: infrastruttura UI comune, loader, tab, filtri dei cataloghi, editor rapido dei tiri, tempi d'azione e asset di presentazione condivisi.
 - `shortcuts.view.js`: compone esclusivamente le sorgenti delle shortcut; non contiene logica di dominio.
@@ -31,9 +31,11 @@ Ogni dominio vive in `src/app/features/home/footerShortcuts/<dominio>`:
 
 ## Regola di estensione
 
-Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `<dominio>.view.js`, gli handler in `<dominio>.controller.js` e registrarsi nel registry corretto. Modello, picker e utility specifiche restano nello stesso dominio. `home/displayCharacter/displayCharacter.controller.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/displayCharacter/displayCharacter.view.js` compone la scheda centrale e le sezioni generali del personaggio. Le costanti della Home, dei suoi flussi e dei repository sono in `home/home.constants.js`.
+Una nuova shortcut deve avere un proprio folder, esportare una definizione stabile da `index.js`, collocare il markup in `<dominio>.view.js`, gli handler in `<dominio>.controller.js` e registrarsi nel registry corretto. Modelli e costanti di dominio usano rispettivamente `<dominio>.model.js` e `<dominio>.constants.js`; picker, repository e utility specifiche restano nello stesso dominio con nomi che ne dichiarano la responsabilità. `home/displayCharacter/displayCharacter.controller.js` può comporre la vista, iniettare dipendenze e coordinare il refresh, ma non deve incorporare il flusso operativo della shortcut. `home/displayCharacter/displayCharacter.view.js` compone la scheda centrale e le sezioni generali del personaggio. Le costanti della Home, dei suoi flussi e dei repository sono in `home/home.constants.js`.
 
-I domini migrati non mantengono copie o facade nelle vecchie cartelle di feature: gli import applicativi e i test devono puntare all'entrypoint o ai moduli interni di `home/shortcuts/<dominio>`.
+I domini migrati non mantengono copie o facade `*Api.js`: `index.js` riesporta direttamente i contratti pubblici del controller o del repository, mentre gli import interni puntano al modulo proprietario. Gli import applicativi e i test devono usare l'entrypoint quando consumano il dominio e il modulo interno soltanto quando verificano una responsabilità specifica.
+
+Le utility condivise tra più shortcut vivono in `home/shortcuts/shared`; una utility usata da un solo dominio confluisce nel relativo controller, modello o view. Non si crea un file per una singola costante, una mera riesportazione, una play card isolata o pochi helper privati. I controller complessi possono essere suddivisi per flusso operativo (per esempio picker, preparazione, equipaggiamento, sincronizzazione o modali) soltanto quando il modulo risultante mantiene una responsabilità autonoma.
 
 Le utility realmente trasversali ai domini vivono in `src/app/shared/<ambito>`:
 

@@ -1,4 +1,4 @@
-import { ABILITY_FILTER_OPTIONS, createProficiencyCard } from '../shared/abilityFilterUi.js';
+import { ABILITY_FILTER_OPTIONS, createProficiencyCard } from '../shared/shortcutUi.js';
 
 export function mergeSkillRolls(layout) {
   const skills = layout.querySelector('.home-feature-panel--skills');

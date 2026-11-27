@@ -1,4 +1,4 @@
-import { SPELLCASTER_CLASS_OPTIONS, PREPARATION_PRIORITY } from './constants.js';
+import { SPELLCASTER_CLASS_OPTIONS, PREPARATION_PRIORITY } from './spells.constants.js';
 export { SPELLCASTER_CLASS_OPTIONS };
 
 

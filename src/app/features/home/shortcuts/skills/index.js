@@ -8,4 +8,4 @@ export const skillsShortcut = {
 
 export { buildSkillList, buildSpecialSkillList } from './skills.view.js';
 export { bindSkillsShortcut } from './skills.controller.js';
-export { buildAbilityRollOptions, buildSkillRollOptions, buildSpecialSkillRollOptions } from './model.js';
+export { buildAbilityRollOptions, buildSkillRollOptions, buildSpecialSkillRollOptions } from './skills.model.js';

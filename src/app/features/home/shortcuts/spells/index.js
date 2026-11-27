@@ -8,11 +8,10 @@ export const spellsShortcut = {
 
 export { bindSpellShortcut } from './spells.controller.js';
 export { consumeSpellSlot, restoreSpellSlot } from './data.js';
-export { buildSpellAttackRollOptions, chooseSpellSlotLevel, mapCharacterSpellRowToSpell, mapSharedSpellToCharacterSpell } from './model.js';
-export { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
+export * from './spells.model.js';
+export { openSpellDrawer } from './drawer/drawer.controller.js';
+export { openSpellQuickDetailModal } from './quickDetail/quickDetail.controller.js';
+export { openPreparedSpellsModal } from './preparation/preparation.controller.js';
 export { openSharedSpellPicker } from './picker.js';
-export { buildSpellDamageOverlayConfig } from './utils.js';
-export { buildSpellSection } from './spells.view.js';
+export { buildSpellPlayCard, buildSpellSection } from './spells.view.js';
 export * from './preparation.js';
-export * from './schools.js';
-export * from './sources.js';

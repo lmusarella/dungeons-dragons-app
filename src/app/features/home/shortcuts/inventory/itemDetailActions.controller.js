@@ -1,6 +1,6 @@
 import { getState, updateCache } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal } from '../../../../shared/ui/components.js';
-import { updateItem } from './inventoryApi.js';
+import { updateItem } from './services/inventory.repository.js';
 import { openEquipmentItemDetail } from './itemDetail.controller.js';
 import { openItemModal } from './modals.js';
 import { getWeightUnit } from './utils.js';

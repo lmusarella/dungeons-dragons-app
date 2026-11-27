@@ -1,13 +1,14 @@
 import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal } from '../../../../shared/ui/components.js';
 import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
-import { openPreparedSpellsModal, openSpellDrawer, openSpellQuickDetailModal } from './modals.js';
+import { openSpellDrawer } from './drawer/drawer.controller.js';
+import { openSpellQuickDetailModal } from './quickDetail/quickDetail.controller.js';
+import { openPreparedSpellsModal } from './preparation/preparation.controller.js';
 import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 import { consumeSpellSlot, restoreSpellSlot } from './data.js';
-import { buildSpellDamageOverlayConfig } from './utils.js';
+import { buildSpellDamageOverlayConfig, chooseSpellSlotLevel, mapSharedSpellToCharacterSpell } from './spells.model.js';
 import { assignSharedSpellToCharacter, fetchCharacterSpells, removeCharacterSpell } from '../../services/spellbook.repository.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
-import { chooseSpellSlotLevel, mapSharedSpellToCharacterSpell } from './model.js';
 
 async function deleteSpell(character, spell, onRefresh) {
   if (!spell || !character) return;

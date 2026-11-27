@@ -2,7 +2,7 @@ import { getState, updateCache } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal, openFormModal } from '../../../../shared/ui/components.js';
 import { fetchResources, updateResourcesReset } from '../../services/character.repository.js';
 import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
-import { openPreparedSpellsModal } from '../../shortcuts/spells/modals.js';
+import { openPreparedSpellsModal } from '../../shortcuts/spells/preparation/preparation.controller.js';
 import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../shortcuts/inventory/weaponProperties.js';

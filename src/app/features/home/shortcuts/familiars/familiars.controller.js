@@ -1,7 +1,7 @@
-import { normalizeStatBlock, getSavingThrowModifier } from './model.js';
-import { KIND_OPTIONS } from './constants.js';
+import { normalizeStatBlock, getSavingThrowModifier } from './familiars.model.js';
+import { KIND_OPTIONS } from './familiars.constants.js';
 import { buildFamiliarsView } from './familiars.view.js';
-import { createCompanion, deleteCompanion, fetchCompanions, updateCompanion } from './api.js';
+import { createCompanion, deleteCompanion, fetchCompanions, updateCompanion } from './services/familiars.repository.js';
 import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
 import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../../shared/ui/components.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';

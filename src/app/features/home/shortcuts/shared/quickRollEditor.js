@@ -1,6 +1,6 @@
 import { buildInput, buildSelect, openFormModal } from '../../../../shared/ui/components.js';
 import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
-import { calculateUnarmedAttackBonuses } from '../attacks/utils.js';
+import { calculateUnarmedAttackBonuses } from '../attacks/attacks.controller.js';
 
 export async function openQuickRollEditor(character, kind, onRender, { index = null } = {}) {
   if (!character) return;

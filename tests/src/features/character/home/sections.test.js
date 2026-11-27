@@ -21,7 +21,7 @@ function readShortcutViews() {
     'skills',
     'resources'
   ].map((domain) => readFileSync(`src/app/features/home/shortcuts/${domain}/${domain}.view.js`, 'utf8')).join('\n');
-  return `${views}\n${readFileSync('src/app/features/home/shortcuts/shared/actionIcons.js', 'utf8')}`;
+  return `${views}\n${readFileSync('src/app/features/home/shortcuts/shared/actionTime.js', 'utf8')}`;
 }
 
 describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () => {

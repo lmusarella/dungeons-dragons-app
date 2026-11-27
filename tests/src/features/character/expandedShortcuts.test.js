@@ -1,16 +1,16 @@
 import {describe,it,expect} from 'vitest';
-import {buildResourceFacts} from '../../../../src/app/features/home/shortcuts/resources/resourceFacts.js';
+import {buildResourceFacts} from '../../../../src/app/features/home/shortcuts/resources/modals.js';
 import {buildAttackSection} from '../../../../src/app/features/home/shortcuts/attacks/attacks.view.js';
 import {readFileSync} from 'node:fs';
 const readPlayCardSources = () => [
   'src/app/features/home/displayCharacter/layout/catalogLayout.view.js',
   'src/app/features/home/shortcuts/shared/playCardUtils.js',
-  'src/app/features/home/shortcuts/attacks/playCards.js',
-  'src/app/features/home/shortcuts/spells/playCards.js',
-  'src/app/features/home/shortcuts/resources/playCards.js'
+  'src/app/features/home/shortcuts/attacks/attacks.controller.js',
+  'src/app/features/home/shortcuts/spells/spells.view.js',
+  'src/app/features/home/shortcuts/resources/resources.view.js'
 ].map((path) => readFileSync(path, 'utf8')).join('\n');
 const readFilterSources = () => [
-  'src/app/features/home/shortcuts/shared/abilityFilterUi.js',
+  'src/app/features/home/shortcuts/shared/shortcutUi.js',
   'src/app/features/home/shortcuts/shared/constants.js',
   'src/app/features/home/shortcuts/skills/filters.js',
   'src/app/features/home/shortcuts/savingThrows/filters.js'
@@ -61,7 +61,7 @@ describe('expanded shortcut reference',()=>{
   it('opens a dedicated attack configurator for unarmed attacks and inventory weapons',()=>{
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
     const attackController=readFileSync('src/app/features/home/shortcuts/attacks/attacks.controller.js','utf8');
-    const editor=readFileSync('src/app/features/home/shortcuts/attacks/quickAttacks.js','utf8');
+    const editor=readFileSync('src/app/features/home/shortcuts/attacks/attacks.controller.js','utf8');
     expect(layout).toContain("configure.textContent = 'Configura attacco'");
     expect(layout).toContain('configuration.onConfigureAttack()');
     expect(attackController).toContain('openAttackConfigurator(character, items');
@@ -180,8 +180,9 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain('.inventory-money-workspace');
     expect(views).toContain("loader.classList.add('is-leaving')");
     expect(styles).toContain('.shortcut-context-loader.is-leaving { opacity: 0; pointer-events: none; }');
-    expect(inventory).toContain("host.dataset.shortcutChanged !== 'true'");
-    expect(familiarsShortcut).toContain("host.dataset.shortcutChanged !== 'true'");
+    expect(views).toContain("host.dataset.shortcutChanged !== 'true'");
+    expect(inventory).toContain('bindShortcutRefreshOnClose(dialog, host, configuration.onRefresh)');
+    expect(familiarsShortcut).toContain('bindShortcutRefreshOnClose(dialog, host, configuration.onRefresh');
     expect(inventoryFeature).toContain("container.dataset.shortcutChanged = 'true'");
     expect(familiars).toContain("container.dataset.shortcutChanged = 'true'");
     expect(journal).toContain("container.dataset.shortcutChanged = 'true'");

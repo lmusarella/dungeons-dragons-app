@@ -11,15 +11,13 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/shortcuts/inventory/inventoryApi.js', () => {
-  it('mantiene una facade pubblica e isola Supabase nel repository', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/inventoryApi.js', 'utf8');
+describe('inventory repository public operations', () => {
+  it('espone direttamente le operazioni dal repository locale', () => {
+    const source = readFileSync('src/app/features/home/shortcuts/inventory/services/inventory.repository.js', 'utf8');
     const repository = readFileSync('src/app/features/home/shortcuts/inventory/services/inventory.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
-    expect(exports).toHaveLength(0);
-    expect(source).toContain("from './services/inventory.repository.js'");
-    expect(source).not.toContain('supabase');
+    expect(exports).toEqual(expect.arrayContaining(['fetchItems', 'createItem', 'createItems', 'updateItem', 'deleteItem']));
     expect(repository).toContain('client = supabase');
     expect(repository).toContain(".from('items')");
   });

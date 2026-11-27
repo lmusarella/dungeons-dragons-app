@@ -2,7 +2,7 @@ import {
   buildAbilityRollOptions,
   buildSkillRollOptions,
   buildSpecialSkillRollOptions
-} from './model.js';
+} from './skills.model.js';
 
 function openSelectedRoll({
   options,

@@ -25,7 +25,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
 
   it('adds catalog spells with the assignment state explicitly chosen by the user', () => {
     const controller = readFileSync('src/app/features/home/shortcuts/spells/spells.controller.js', 'utf8');
-    const model = readFileSync('src/app/features/home/shortcuts/spells/model.js', 'utf8');
+    const model = readFileSync('src/app/features/home/shortcuts/spells/spells.model.js', 'utf8');
     expect(controller).toContain("prepState: spell.assignment_prep_state === 'always' ? 'always' : 'prepared'");
     expect(controller).toContain("mapped[index].prep_state === 'always' ? 'always_prepared' : 'prepared'");
     expect(model).toContain('prep_state: normalizeSpellPreparationState(row.prep_state)');
@@ -170,7 +170,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   });
 
   it('asks for confirmation when only a higher-level spell slot remains', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/spells/model.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/spells/spells.model.js', 'utf8');
     const slotPicker = source.slice(
       source.indexOf('async function chooseSpellSlotLevel')
     );
@@ -281,8 +281,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/displayCharacter/sheetActions.controller.js', 'utf8');
     const shortcutController = readFileSync('src/app/features/home/shortcuts/shortcuts.controller.js', 'utf8');
-    const skills = readFileSync('src/app/features/home/shortcuts/skills/model.js', 'utf8');
-    const savingThrows = readFileSync('src/app/features/home/shortcuts/savingThrows/model.js', 'utf8');
+    const skills = readFileSync('src/app/features/home/shortcuts/skills/skills.model.js', 'utf8');
+    const savingThrows = readFileSync('src/app/features/home/shortcuts/savingThrows/savingThrows.model.js', 'utf8');
     const editor = readFileSync('src/app/features/home/shortcuts/shared/generalModifiers.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/shared/constants.js', 'utf8');
     expect(source).not.toContain("container.querySelectorAll('[data-edit-general-modifier]')");
     expect(shortcutController).toContain('bindGeneralModifierEditors({');
@@ -296,7 +296,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   });
 
   it('carries imported spellbook metadata into character spell details', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/spells/model.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/spells/spells.model.js', 'utf8');
     expect(source).toContain('material: source.material || null');
     expect(source).toContain('upcast_description: source.upcast_description || null');
     expect(source).toContain('source_url: source.source_url || null');

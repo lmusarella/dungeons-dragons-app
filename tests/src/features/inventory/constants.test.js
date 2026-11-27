@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/shortcuts/inventory/constants.js', () => {
+describe('inventory constants', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/inventory/constants.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/inventory/inventory.constants.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

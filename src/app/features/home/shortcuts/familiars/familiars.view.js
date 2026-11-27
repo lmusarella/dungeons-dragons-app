@@ -1,8 +1,8 @@
 import { ABILITY_KEYS, abilityShortLabel } from '../../../../shared/constants/character.js';
 import { formatSigned, getAbilityModifier } from '../../../../shared/utils/character.js';
 import { escapeHtml } from '../../../../shared/utils/html.js';
-import { normalizeStatBlock } from './model.js';
-import { KIND_OPTIONS, SPEED_LABELS } from './constants.js';
+import { normalizeStatBlock } from './familiars.model.js';
+import { KIND_OPTIONS, SPEED_LABELS } from './familiars.constants.js';
 
 export function buildFamiliarsView({ companions, showsShortcutDetail, selectedCompanionId }) {
   return `

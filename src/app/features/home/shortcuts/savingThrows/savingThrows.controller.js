@@ -2,7 +2,7 @@ import { createToast, openFormModal } from '../../../../shared/ui/components.js'
 import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
 import { applyDeathSaveRoll } from '../../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
-import { buildSavingThrowRollOptions } from './model.js';
+import { buildSavingThrowRollOptions } from './savingThrows.model.js';
 
 function buildDeathSaveManagerContent(deathSaves = {}) {
   const successes = Math.max(0, Math.min(3, Number(deathSaves.successes) || 0));

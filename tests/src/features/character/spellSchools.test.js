@@ -3,7 +3,7 @@ import {
   isKnownSpellSchool,
   normalizeSpellSchool,
   spellSchoolsEqual
-} from '../../../../src/app/features/home/shortcuts/spells/schools.js';
+} from '../../../../src/app/features/home/shortcuts/spells/spells.model.js';
 
 describe('spell school normalization', () => {
   it('links lowercase imported values to the canonical Italian label', () => {

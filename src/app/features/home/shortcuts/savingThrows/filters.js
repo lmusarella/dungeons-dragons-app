@@ -1,4 +1,4 @@
-import { ABILITY_FILTER_OPTIONS, createProficiencyCard } from '../shared/abilityFilterUi.js';
+import { ABILITY_FILTER_OPTIONS, createProficiencyCard } from '../shared/shortcutUi.js';
 
 export function installSavingThrowFilters(root, proficiencyBonus = '', abilityModifiers = {}) {
   const cards = [...(root?.querySelectorAll('[data-saving-throw-card]') || [])];

@@ -14,8 +14,7 @@ import {
   activateModalWizardStep, buildModalRow as buildRow,
   validateModalWizardStep
 } from '../../../../../shared/modal/modalForm.js';
-import { normalizeSpellSchool } from '../schools.js';
-import { normalizeSpellSource } from '../sources.js';
+import { normalizeSpellSchool, normalizeSpellSource } from '../spells.model.js';
 
 
 function normalizeSpellCastTime(castTime) {

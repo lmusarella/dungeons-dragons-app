@@ -1,8 +1,8 @@
 import { coinIcons } from './wallet/coinAssets.constants.js';
-import { TRANSACTION_SCROLL_THRESHOLD } from './constants.js';
+import { TRANSACTION_SCROLL_THRESHOLD } from './inventory.constants.js';
 import { isCoinExchange } from './wallet/coinMovements.js';
 import { buildCompactItemList } from './compactTables.view.js';
-import { formatWeight } from './format.js';
+import { formatWeight } from './utils.js';
 import { calcItemWeight } from './weight.js';
 import {
   getCategoryLabel,
@@ -11,7 +11,7 @@ import {
   getItemStatusLabels,
   normalizeTransactionAmount
 } from './utils.js';
-import { ammunitionTypeLabels, damageTypeLabels, itemCategories } from './constants.js';
+import { ammunitionTypeLabels, damageTypeLabels, itemCategories } from './inventory.constants.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 
 function buildTransactionAmount(amount) {

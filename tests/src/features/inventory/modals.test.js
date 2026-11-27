@@ -25,7 +25,7 @@ describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
 
   it('groups item editor fields in the requested rows', () => {
     const source = readFileSync('src/app/features/home/shortcuts/inventory/modals.js', 'utf8');
-    const constants = readFileSync('src/app/features/home/shortcuts/inventory/constants.js', 'utf8');
+    const constants = readFileSync('src/app/features/home/shortcuts/inventory/inventory.constants.js', 'utf8');
     const styles = readFileSync('src/styles/base.css', 'utf8');
     const theme = readFileSync('src/styles/theme.css', 'utf8');
 

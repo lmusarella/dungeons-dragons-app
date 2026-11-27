@@ -4,7 +4,7 @@ import { createToast, openConfirmModal, openFormModal } from '../../shared/ui/co
 import { escapeHtml } from '../../shared/utils/html.js';
 import { bindAliasFilters, bindAliasToggle, createAliasManagerState, runAliasCommand } from '../../shared/patterns/aliasManager.js';
 import { canManageSharedCatalog } from '../library/services/catalogPermissions.service.js';
-import { openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
+import { openSpellQuickDetailModal } from '../home/shortcuts/spells/quickDetail/quickDetail.controller.js';
 import { fetchSharedSpellsByIds } from './services/spellDetail.repository.js';
 import { clearSpellReference, deleteSpellAlias, importSpellReferences, loadSpellGroups, previewSpellReferences, saveSpellAlias, searchSpellsForAlias, setSpellReference } from './spellAliasActions.controller.js';
 import { filterSpellGroups } from './spellAliases.model.js';

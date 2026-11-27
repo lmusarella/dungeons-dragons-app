@@ -1,5 +1,5 @@
 import { createToast } from '../../../../../shared/ui/components.js';
-import { updateItem } from '../inventoryApi.js';
+import { updateItem } from '../services/inventory.repository.js';
 import { getEquipSlots } from '../utils.js';
 
 export async function equipInventoryItem(character, item, equipSlots, currentItems) {

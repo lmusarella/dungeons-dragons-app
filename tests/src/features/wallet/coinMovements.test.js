@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildCoinMovement, buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from '../../../../src/app/features/home/shortcuts/inventory/wallet/coinMovements.js';
 vi.mock('../../../../src/app/core/database/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
 import { supabase } from '../../../../src/app/core/database/supabase.js';
-import { createTransaction } from '../../../../src/app/features/home/shortcuts/inventory/wallet/walletApi.js';
+import { createTransaction } from '../../../../src/app/features/home/shortcuts/inventory/wallet/services/wallet.repository.js';
 describe('coin movements and ledger', () => {
   it('creates signed additions and withdrawals without changing the original balance', () => {
     const wallet = { gp: 5 };

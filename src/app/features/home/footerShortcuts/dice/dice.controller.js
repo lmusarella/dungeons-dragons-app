@@ -1,8 +1,8 @@
 import { createToast } from '../../../../shared/ui/components.js';
 import { buildAttackRollOptions } from '../../shortcuts/attacks/attacks.controller.js';
-import { buildSavingThrowRollOptions } from '../../shortcuts/savingThrows/model.js';
-import { buildSkillRollOptions, buildSpecialSkillRollOptions } from '../../shortcuts/skills/model.js';
-import { buildSpellAttackRollOptions } from '../../shortcuts/spells/model.js';
+import { buildSavingThrowRollOptions } from '../../shortcuts/savingThrows/savingThrows.model.js';
+import { buildSkillRollOptions, buildSpecialSkillRollOptions } from '../../shortcuts/skills/skills.model.js';
+import { buildSpellAttackRollOptions } from '../../shortcuts/spells/spells.model.js';
 
 export function handleDiceShortcut(type, context) {
   const {

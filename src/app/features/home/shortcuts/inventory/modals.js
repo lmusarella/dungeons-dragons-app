@@ -1,6 +1,6 @@
-import { createItem, updateItem } from './inventoryApi.js';
+import { createItem, updateItem } from './services/inventory.repository.js';
 import { buildInput, buildSelect, buildTextarea, createToast, openFormModal, setGlobalLoading, attachNumberStepper } from '../../../../shared/ui/components.js';
-import { ammunitionTypes, armorTypes, damageTypeOptions, itemCategories, weaponAbilities, weaponRanges, weaponTypes } from './constants.js';
+import { ammunitionTypes, armorTypes, damageTypeOptions, itemCategories, weaponAbilities, weaponRanges, weaponTypes } from './inventory.constants.js';
 import { weaponMasteryOptions } from './weaponProperties.js';
 import { combineCoinValue, getCompatibleEquipSlots, getEquipSlots, splitCopperValue } from './utils.js';
 import { buildEquipmentCompatibilityPicker3D } from './equipment/equipmentMannequin.controller.js';

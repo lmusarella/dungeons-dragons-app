@@ -4,8 +4,8 @@ import { bundleEntryLabel } from '../../../startingEquipment/bundle.view.js';
 import { createToast, openFormModal } from '../../../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { getCategoryLabel } from './utils.js';
-import { createItem, createItems } from './inventoryApi.js';
-import { itemCategories } from './constants.js';
+import { createItem, createItems } from './services/inventory.repository.js';
+import { itemCategories } from './inventory.constants.js';
 import { openEquipmentItemDetail } from './itemDetail.controller.js';
 
 export async function openItemSourceModal({

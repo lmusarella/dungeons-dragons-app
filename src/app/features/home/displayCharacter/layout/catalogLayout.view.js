@@ -1,6 +1,6 @@
-import { buildAttackPlayCard } from '../../shortcuts/attacks/playCards.js';
-import { buildResourcePlayCard } from '../../shortcuts/resources/playCards.js';
-import { buildSpellPlayCard } from '../../shortcuts/spells/playCards.js';
+import { buildAttackPlayCard } from '../../shortcuts/attacks/attacks.controller.js';
+import { buildResourcePlayCard } from '../../shortcuts/resources/resources.view.js';
+import { buildSpellPlayCard } from '../../shortcuts/spells/spells.view.js';
 import { textElement } from '../../shortcuts/shared/playCardUtils.js';
 
 export function prepareCatalogLayout(dialog) {

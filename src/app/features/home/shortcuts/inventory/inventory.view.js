@@ -1,5 +1,5 @@
 import { escapeHtml } from '../../../../shared/utils/html.js';
-import { categories } from './constants.js';
+import { categories } from './inventory.constants.js';
 import { renderWalletSummary } from './wallet/wallet.view.js';
 import { buildCompactTransactionList } from './compactTables.view.js';
 import { buildTransactionList } from './inventoryFields.view.js';

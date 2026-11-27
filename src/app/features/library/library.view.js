@@ -1,6 +1,6 @@
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { getCategoryLabel } from '../home/shortcuts/inventory/utils.js';
-import { normalizeSpellSchool } from '../home/shortcuts/spells/schools.js';
+import { normalizeSpellSchool } from '../home/shortcuts/spells/spells.model.js';
 
 export function buildLibraryView(canManageCatalog, SPELL_SCHOOLS, SPELL_CASTER_CLASSES, itemCategories) {
   return `

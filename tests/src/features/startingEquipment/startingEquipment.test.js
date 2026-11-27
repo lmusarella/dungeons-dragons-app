@@ -125,12 +125,12 @@ describe('applicazione unica nell’inventario', () => {
     const transactions = [];
     let inventory = [];
     vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: {} }));
-    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/inventoryApi.js', () => ({ fetchItems: async () => inventory }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/services/inventory.repository.js', () => ({ fetchItems: async () => inventory }));
     vi.doMock('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js', () => ({
       addSharedItemsToInventory: async (items) => { items.forEach((item) => { added.push({ id: item.id, qty: item.selected_quantity }); inventory.push({ shared_item_id: item.id, qty: item.selected_quantity }); }); }
     }));
     vi.doMock('../../../../src/app/features/library/services/itemLibrary.service.js', () => ({ getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id })) }));
-    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/wallet/walletApi.js', () => ({
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/wallet/services/wallet.repository.js', () => ({
       fetchTransactions: async () => transactions,
       createTransaction: async (payload) => { transactions.push(payload); }
     }));

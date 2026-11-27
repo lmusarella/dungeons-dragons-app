@@ -11,9 +11,9 @@ function extractNamedExports(source) {
   return [...names];
 }
 
-describe('src/app/features/home/shortcuts/journal/journalApi.js', () => {
+describe('journal repository public operations', () => {
   it('defines module-level API surface', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/journal/journalApi.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/journal/services/journal.repository.js', 'utf8');
     const exports = extractNamedExports(source);
     expect(source.trim().length).toBeGreaterThan(40);
     expect(exports.length).toBeGreaterThan(0);

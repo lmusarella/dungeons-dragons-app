@@ -4,11 +4,10 @@ import {
 import { consumeSpellSlot } from '../data.js';
 import { openDiceOverlay } from '../../../../../shared/dice-roller/overlay/dice.js';
 import { getCastableSpellSlotLevels } from '../../../../../shared/utils/character.js';
-import { buildSpellDamageOverlayConfig } from '../utils.js';
+import { buildSpellDamageOverlayConfig, normalizeSpellSchool } from '../spells.model.js';
 import { attachUnifiedDetailActions } from '../../../../../shared/modal/detailManagement.js';
 import { hasUsableDetailImage } from '../../../../../shared/modal/modalForm.js';
 import { escapeHtml, renderSimpleMarkup, sanitizeExternalUrl } from '../../../../../shared/utils/html.js';
-import { normalizeSpellSchool } from '../schools.js';
 
 function openSpellDamageOverlay(character, spell, castLevel = null) {
   const overlayConfig = buildSpellDamageOverlayConfig(spell, castLevel);

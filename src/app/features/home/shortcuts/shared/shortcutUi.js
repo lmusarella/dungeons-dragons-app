@@ -67,3 +67,21 @@ export function showShortcutLoader(host, label = 'Caricamento contenuti') {
     }, 140);
   };
 }
+
+export function bindShortcutRefreshOnClose(dialog, host, onRefresh, onClose) {
+  dialog.addEventListener('close', () => {
+    onClose?.();
+    if (host.dataset.shortcutChanged !== 'true') return;
+    delete host.dataset.shortcutChanged;
+    onRefresh?.();
+  }, { signal: dialog._sheetEvents.signal });
+}
+
+export { ABILITY_FILTER_OPTIONS } from './constants.js';
+
+export function createProficiencyCard(proficiencyBonus) {
+  const card = document.createElement('div');
+  card.className = 'skill-filter-proficiency';
+  card.innerHTML = `<small>Bonus competenza</small><strong>${proficiencyBonus}</strong>`;
+  return card;
+}

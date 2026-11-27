@@ -16,7 +16,7 @@ import {
   unlinkTagFromAllEntries,
   attachTag,
   detachTag
-} from './journalApi.js';
+} from './services/journal.repository.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../../core/state/state.js';
 import {
   appendSpeechTranscript,

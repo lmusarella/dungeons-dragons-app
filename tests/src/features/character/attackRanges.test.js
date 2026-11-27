@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { weaponAttackVariants, weaponForAttackRange } from '../../../../src/app/features/home/shortcuts/attacks/attackRanges.js';
+import { weaponAttackVariants, weaponForAttackRange } from '../../../../src/app/features/home/shortcuts/attacks/attacks.controller.js';
 import { buildAttackSection } from '../../../../src/app/features/home/shortcuts/attacks/attacks.view.js';
 import { buildSpellSection } from '../../../../src/app/features/home/shortcuts/spells/spells.view.js';
 describe('hybrid weapon categories', () => {

@@ -1,8 +1,8 @@
 import { STARTING_EQUIPMENT_REASON } from './startingEquipment.constants.js';
-import { fetchItems } from '../home/shortcuts/inventory/inventoryApi.js';
+import { fetchItems } from '../home/shortcuts/inventory/services/inventory.repository.js';
 import { addSharedItemsToInventory } from '../home/shortcuts/inventory/catalogPicker.js';
 import { getSharedItemsByIds } from '../library/services/itemLibrary.service.js';
-import { createTransaction, fetchTransactions } from '../home/shortcuts/inventory/wallet/walletApi.js';
+import { createTransaction, fetchTransactions } from '../home/shortcuts/inventory/wallet/services/wallet.repository.js';
 import { updateCharacter } from '../home/services/character.repository.js';
 import { fetchBundleContents } from './services/bundle.repository.js';
 import { fetchStartingEquipmentRows } from './services/startingEquipment.repository.js';

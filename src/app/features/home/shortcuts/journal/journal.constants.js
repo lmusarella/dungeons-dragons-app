@@ -1,3 +1,5 @@
+export const SESSION_FILES_BUCKET = 'journal-session-files';
+
 export const DEFAULT_MESSAGES = Object.freeze({
   idle: 'Tocca il microfono per dettare. Il testo resta modificabile.',
   idleIOS: 'Su iPhone e iPad la dettatura pu\u00f2 interrompersi prima del previsto. Puoi sempre continuare a scrivere manualmente.',

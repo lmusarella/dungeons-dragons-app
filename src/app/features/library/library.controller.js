@@ -7,19 +7,19 @@ import {
   searchSharedSpells,
   updateSharedSpell
 } from '../home/services/spellbook.repository.js';
-import { itemCategories } from '../home/shortcuts/inventory/constants.js';
+import { itemCategories } from '../home/shortcuts/inventory/inventory.constants.js';
 import { openItemModal } from '../home/shortcuts/inventory/modals.js';
 import { openEquipmentItemDetail } from '../home/shortcuts/inventory/itemDetail.controller.js';
 import { createToast, openConfirmModal } from '../../shared/ui/components.js';
 import { getState } from '../../core/state/state.js';
 import { saveCharacterData } from '../home/displayCharacter/characterPersistence.controller.js';
-import { openSpellDrawer, openSpellQuickDetailModal } from '../home/shortcuts/spells/modals.js';
+import { openSpellDrawer } from '../home/shortcuts/spells/drawer/drawer.controller.js';
+import { openSpellQuickDetailModal } from '../home/shortcuts/spells/quickDetail/quickDetail.controller.js';
 import { escapeHtml } from '../../shared/utils/html.js';
 import { createSharedItem, deleteSharedItem, searchSharedItems, updateSharedItem } from './services/itemLibrary.service.js';
 import { canManageSharedCatalog } from './services/catalogPermissions.service.js';
 import { spellSchoolLabels } from '../../shared/constants/spells.js';
-import { spellSchoolsEqual } from '../home/shortcuts/spells/schools.js';
-import { groupSpellSources, spellSourceKey } from '../home/shortcuts/spells/sources.js';
+import { groupSpellSources, spellSchoolsEqual, spellSourceKey } from '../home/shortcuts/spells/spells.model.js';
 import {
   activeLibraryCharacter,
   buildCharacterSpellFromShared,

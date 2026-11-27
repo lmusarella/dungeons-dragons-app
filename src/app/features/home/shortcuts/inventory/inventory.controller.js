@@ -1,4 +1,4 @@
-import { categories } from './constants.js';
+import { categories } from './inventory.constants.js';
 import { COIN_VALUES, COIN_LABELS } from './wallet/coin.constants.js';
 import { buildInventoryView } from './inventory.view.js';
 import { getContainerView, buildContainerCatalog } from './containerCatalog.js';
@@ -6,7 +6,7 @@ import { buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from './wa
 import { openEquipmentItemDetail } from './itemDetail.controller.js';
 import { openEquipmentPicker } from './equipment/equipmentPicker.controller.js';
 import { openEquipmentMannequin } from './equipment/equipmentMannequin.controller.js';
-import { fetchItems, updateItem, deleteItem } from './inventoryApi.js';
+import { fetchItems, updateItem, deleteItem } from './services/inventory.repository.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../../shared/ui/components.js';
 import {
@@ -15,18 +15,18 @@ import {
   fetchTransactions,
   updateTransaction,
   deleteTransaction
-} from './wallet/walletApi.js';
+} from './wallet/services/wallet.repository.js';
 import { openItemModal } from './modals.js';
 import { addSharedItemsToInventory, openItemSourceModal, openSharedItemPicker } from './catalogPicker.js';
 import { bindMoneyReasonPicker, buildInventoryTree, exchangeFields, moneyBundleFields, moneyFields } from './inventoryFields.view.js';
 import { getWeightUnit, normalizeTransactionAmount } from './utils.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
-import { getContainerDescendants, ensureWallet } from './model.js';
+import { getContainerDescendants, ensureWallet } from './inventory.model.js';
 import { chooseContainerDeleteMode, openLooseItemsPicker } from './dialogs.js';
 import { attachInventoryAmountStepper } from './bindings.js';
 import { equipInventoryItem } from './equipment/commands.js';
 
-export { getContainerDescendants } from './model.js';
+export { getContainerDescendants } from './inventory.model.js';
 
 
 const missingContentsHandler = (collected) => ({ onMissingContents: (pack, names) => collected.push(`${pack.name}: ${names.join(', ')}`) });

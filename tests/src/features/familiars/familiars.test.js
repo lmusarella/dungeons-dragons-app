@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const readFamiliarsSource = () => ['familiars.controller.js', 'familiars.view.js', 'constants.js', 'model.js']
+const readFamiliarsSource = () => ['familiars.controller.js', 'familiars.view.js', 'familiars.constants.js', 'familiars.model.js']
   .map((file) => readFileSync('src/app/features/home/shortcuts/familiars/' + file, 'utf8')).join('\n');
 
 describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', () => {

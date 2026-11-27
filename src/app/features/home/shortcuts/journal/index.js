@@ -1,4 +1,4 @@
-import { showShortcutLoader, tabShortcutViews } from '../shared/shortcutUi.js';
+import { bindShortcutRefreshOnClose, showShortcutLoader, tabShortcutViews } from '../shared/shortcutUi.js';
 
 export const journalShortcut = {
   key: 'journal', icon: '☷', title: 'Diario', hint: 'Appunti e sessioni'
@@ -66,11 +66,7 @@ export function mountJournalShortcut(addPanel, configuration = {}) {
     }
   };
   shortcut.addEventListener('click', dialog.loadShortcut);
-  dialog.addEventListener('close', () => {
-    if (host.dataset.shortcutChanged !== 'true') return;
-    delete host.dataset.shortcutChanged;
-    configuration.onRefresh?.();
-  }, { signal: dialog._sheetEvents.signal });
+  bindShortcutRefreshOnClose(dialog, host, configuration.onRefresh);
 }
 
-export * from './journalApi.js';
+export * from './services/journal.repository.js';

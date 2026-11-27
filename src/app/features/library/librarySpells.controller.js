@@ -1,7 +1,7 @@
 import { getState } from '../../core/state/state.js';
 import { saveCharacterData } from '../home/displayCharacter/characterPersistence.controller.js';
 import { normalizeSpellPreparationState } from '../home/shortcuts/spells/preparation.js';
-import { normalizeSpellSource } from '../home/shortcuts/spells/sources.js';
+import { normalizeSpellSource } from '../home/shortcuts/spells/spells.model.js';
 
 export function activeLibraryCharacter() {
   const state = getState();

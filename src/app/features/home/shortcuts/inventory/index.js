@@ -1,4 +1,4 @@
-import { showShortcutLoader, tabShortcutViews } from '../shared/shortcutUi.js';
+import { bindShortcutRefreshOnClose, showShortcutLoader, tabShortcutViews } from '../shared/shortcutUi.js';
 
 export const inventoryShortcut = {
   key: 'inventory', icon: '◇', title: 'Inventario', hint: 'Zaino, oggetti e monete'
@@ -86,13 +86,9 @@ export function mountInventoryShortcut(addPanel, configuration = {}) {
     }
   };
   shortcut.addEventListener('click', dialog.loadInventory);
-  dialog.addEventListener('close', () => {
-    if (host.dataset.shortcutChanged !== 'true') return;
-    delete host.dataset.shortcutChanged;
-    configuration.onRefresh?.();
-  }, { signal: dialog._sheetEvents.signal });
+  bindShortcutRefreshOnClose(dialog, host, configuration.onRefresh);
 }
 
-export * from './inventoryApi.js';
+export * from './services/inventory.repository.js';
 export * from './wallet/index.js';
 export * from './equipment/index.js';

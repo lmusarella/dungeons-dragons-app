@@ -1,7 +1,7 @@
 import { PART_DEFINITIONS, BASE_COLOR, EQUIPPED_COLOR, HOVER_COLOR, SELECTED_COLOR, COMPATIBLE_COLOR, INACTIVE_COLOR, CATEGORY_COMPATIBLE_PARTS } from './constants.js';
 import { openFormModal } from '../../../../../shared/ui/components.js';
 import { buildMannequinContent } from './equipmentMannequin.view.js';
-import { bodyPartLabels } from '../constants.js';
+import { bodyPartLabels } from '../inventory.constants.js';
 import { getCategoryLabel, getCompatibleEquipSlots } from '../utils.js';
 import { ensureLegacyThree } from './legacyThree.js';
 import { getEquipSlots } from '../utils.js';

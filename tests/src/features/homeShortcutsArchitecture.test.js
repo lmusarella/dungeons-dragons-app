@@ -16,7 +16,7 @@ describe('home shortcut architecture', () => {
     ['attacks', 'spells', 'savingThrows', 'resources', 'inventory', 'familiars', 'journal']
       .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/${domain}.controller.js`)).toBe(true));
     expect(existsSync('src/app/features/home/shortcuts/spells/data.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/spells/modals.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/drawer/drawer.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/drawer/drawer.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/quickDetail/quickDetail.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js')).toBe(true);
@@ -25,17 +25,16 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/shortcuts/skills/filters.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/savingThrows/filters.js')).toBe(true);
     ['attacks', 'spells', 'resources'].forEach((domain) => {
-      expect(existsSync(`src/app/features/home/shortcuts/${domain}/playCards.js`)).toBe(true);
+      expect(existsSync(`src/app/features/home/shortcuts/${domain}/playCards.js`)).toBe(false);
     });
-    expect(existsSync('src/app/features/home/shortcuts/spells/utils.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/savingThrows/model.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/spells/spells.model.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/savingThrows/savingThrows.model.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/resources/resources.view.js')).toBe(true);
     ['attacks', 'spells', 'savingThrows', 'skills', 'resources']
       .forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/${domain}.view.js`)).toBe(true));
     expect(existsSync('src/app/features/home/shortcuts/resources/characterResourceResolver.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/resources/modals.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/resources/resourceFacts.js')).toBe(true);
-    expect(existsSync('src/app/features/home/shortcuts/resources/featureRollTables.js')).toBe(true);
+    expect(existsSync('src/app/features/home/shortcuts/resources/resources.controller.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/shared/catalogFilters.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/shared/quickRollEditor.js')).toBe(true);
     expect(existsSync('src/app/features/home/shortcuts/shared/generalModifiers.js')).toBe(true);

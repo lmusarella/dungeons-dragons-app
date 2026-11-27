@@ -38,7 +38,7 @@ describe('inserimento di una dotazione in inventario', () => {
       searchSharedItems: async () => ({ items: [], total: 0 }),
       getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id, category: 'gear' }))
     }));
-    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/inventoryApi.js', () => ({
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/services/inventory.repository.js', () => ({
       createItem: async (payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; },
       createItems: async (payloads) => payloads.map((payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; })
     }));

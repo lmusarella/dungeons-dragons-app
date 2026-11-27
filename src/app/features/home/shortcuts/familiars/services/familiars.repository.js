@@ -1,4 +1,4 @@
-import { COMPANIONS_TABLE } from './familiars.constants.js';
+import { COMPANIONS_TABLE } from '../familiars.constants.js';
 import { supabase } from '../../../../../core/database/supabase.js';
 
 
