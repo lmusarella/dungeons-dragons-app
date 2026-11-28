@@ -2,6 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {buildResourceFacts} from '../../../../src/app/features/home/shortcuts/resources/modals.js';
 import {buildAttackSection} from '../../../../src/app/features/home/shortcuts/attacks/attacks.view.js';
 import {readFileSync} from 'node:fs';
+import {readHomeThemeStyles} from '../../../helpers/styles.js';
 const readPlayCardSources = () => [
   'src/app/features/home/displayCharacter/layout/catalogLayout.view.js',
   'src/app/features/home/shortcuts/shared/playCardUtils.js',
@@ -78,7 +79,7 @@ describe('expanded shortcut reference',()=>{
       + readFileSync('src/app/features/home/footerShortcuts/rest/index.js','utf8')
       + readFileSync('src/app/features/home/footerShortcuts/wallet/index.js','utf8')
       + readFileSync('src/app/features/home/footerShortcuts/loot/index.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(cards).toContain('if (dice && !options)');
     expect(cards).toContain("options ? 'Scegli opzione'");
     ['Dadi','Riposo breve','Riposo lungo','Paga','Ricevi','Loot rapido'].forEach(label=>expect(footer).toContain(`'${label}'`));
@@ -90,13 +91,13 @@ describe('expanded shortcut reference',()=>{
     expect(layout).toContain('layout.after(toolbar)');
     expect(layout).not.toContain('layout.append(toolbar)');
     expect(styles).toContain('grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) var(--game-footer-height)');
-    expect(styles).toContain('grid-column: 1 !important; grid-row: 2');
+    expect(styles).toContain('grid-column: 1; grid-row: 2');
   });
   it('surfaces saving throws and labeled weapon facts in shortcut card footers',()=>{
     const sections=readFileSync('src/app/features/home/shortcuts/resources/resources.view.js','utf8')
       + readFileSync('src/app/features/home/shortcuts/spells/spells.view.js','utf8');
     const cards=readPlayCardSources();
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(sections).toContain('data-resource-saving-throw');
     expect(sections).toContain('data-spell-saving-throw');
     expect(cards).toContain('savingThrowInfo(card.dataset.resourceSavingThrow)');
@@ -111,7 +112,7 @@ describe('expanded shortcut reference',()=>{
     const sections=readFileSync('src/app/features/home/shortcuts/resources/resources.view.js','utf8');
     const cards=readPlayCardSources();
     const catalog=readFileSync('src/app/features/home/displayCharacter/layout/catalogLayout.view.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(sections).toContain('data-resource-damage-type');
     expect(cards).toContain("if (castTime)");
     expect(cards).toContain("card.dataset.resourceAction = castTime || ''");
@@ -145,7 +146,7 @@ describe('expanded shortcut reference',()=>{
   it('styles lateral shortcuts as compact command menus matching the footer shell',()=>{
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
     const sections=readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(layout).not.toContain("'Competenze', 'Lingue e competenze extra'");
     expect(layout).not.toContain('proficiencyShortcut');
     expect(sections).not.toContain('character-proficiency-section');
@@ -166,7 +167,7 @@ describe('expanded shortcut reference',()=>{
     const inventoryFeature=readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js','utf8');
     const familiars=readFileSync('src/app/features/home/shortcuts/familiars/familiars.controller.js','utf8');
     const journal=readFileSync('src/app/features/home/shortcuts/journal/journal.controller.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(inventory).toContain("showShortcutLoader(host, 'Caricamento inventario')");
     expect(views).toContain('export function showShortcutLoader');
     expect(views).toContain("host.closest('.modal-body') || host");
@@ -191,14 +192,14 @@ describe('expanded shortcut reference',()=>{
     const home=readFileSync('src/app/features/home/footerShortcuts/rest/rest.controller.js','utf8');
     const detail=readFileSync('src/app/shared/modal/sheetDetail.js','utf8');
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     const diceStyles=readFileSync('src/styles/shared/diceRoller.css','utf8');
     expect(detail).toContain("detailClasses.includes('modal-card--prepared-spells')");
     expect(detail).toContain("dialog.classList.toggle('sheet-detail--preparing', isPreparationView)");
     expect(home).toContain("container?.querySelector(\"dialog.sheet-detail[data-sheet-panel='Lancia incantesimi']\")");
     expect(home).toContain('spellShortcut.showModal()');
     expect(home.indexOf('spellShortcut.showModal()')).toBeLessThan(home.lastIndexOf('await openPreparedSpellsModal(afterMastery'));
-    expect(styles).toContain(".sheet-detail--preparing .sheet-modal-actions > [data-add-spell] { display: none !important; }");
+    expect(styles).toContain(".sheet-detail--preparing .sheet-modal-actions > [data-add-spell] { display: none; }");
     expect(styles).toContain('.sheet-detail--preparing .prepared-spells-modal__catalog');
     expect(styles).toContain('touch-action: pan-y; -webkit-overflow-scrolling: touch;');
     expect(layout).toContain('function installSheetPullToRefresh(scroller)');
@@ -208,7 +209,7 @@ describe('expanded shortcut reference',()=>{
     expect(diceStyles).toMatch(/#dice-overlay #diceRoller,[\s\S]*#dice-overlay #canvas \{[\s\S]*touch-action: none;/);
   });
   it('keeps spell slot charges circular and easy to scan',()=>{
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(styles).toContain('flex: 0 0 15px');
     expect(styles).toContain('aspect-ratio: 1');
     expect(styles).toContain('border-radius: 50%');
@@ -217,7 +218,7 @@ describe('expanded shortcut reference',()=>{
     const sections=readFileSync('src/app/features/home/shortcuts/skills/skills.view.js','utf8');
     const groups=readFilterSources();
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
-    const styles=readFileSync('src/styles/features/home/fantasyTheme.css','utf8');
+    const styles=readHomeThemeStyles();
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${skill.ability}"');
     expect(sections).toContain('data-skill-rank="${rank}" data-skill-ability="${abilityKey}"');
     expect(groups).toContain('export function installSkillRankFilters');

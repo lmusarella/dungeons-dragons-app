@@ -1,0 +1,157 @@
+/* Unified visual language: ivory, wine and antique gold. */
+.sheet-dashboard .character-avatar { border-radius: inherit; }
+/* One modal surface, header, typography and controls for shared dialogs and sheet dialogs. */
+body .modal-overlay { background: rgb(var(--wine-950-rgb) / 0.65); backdrop-filter: blur(5px); }
+/* All catalog shortcuts use the same wide, responsive grid. */
+/* Dialog alignment: one shell, one header, one content surface. */
+/* Legacy detail controls were absolutely positioned relative to the card. */
+/* Spell catalog follows the same wide grid and neutral content surface. */
+/* Vitals: health takes the full first row, then three equally sized stats. */
+/* Detail pages fill the shell; only the header provides backward navigation. */
+/* The shell owns its footer; only the content area scrolls. */
+/* Game cards: title first, values second, controls in a dedicated action row. */
+/* Compact catalog cards: content determines height, no separate action footer. */
+/* Standalone play cards. No legacy modifier-card layout or floating badges. */
+/* Inline resource counts, readable charges, and always-active descriptions. */
+/* Compact resource header: name and action; uses stay together below. */
+/* Actions live in the filter and detail; card titles have the entire row. */
+/* Detailed power reference and unified skill rolls. */
+/* Full inventory renderer fitted into the existing modal shell. */
+/* Focused shortcut views: one task per page, shared card and action language. */
+/* Inventory table, coin movements, and the two-stage equip flow. */
+/* Currency controls flank the balance; the active tab provides the title. */
+/* Spell launch filters and equipment overview. */
+/* Dense play metadata: timing, origin and damage taxonomy stay readable at tablet size. */
+/* Spell detail: a compact manual page rather than a generic content card. */
+/* Spell editor: live summary plus progressive disclosure for uncommon upcast fields. */
+body .modal-toggle-field__label small { display: block; margin-top: 2px; color: var(--umber-600); font-size: 9px; font-weight: 500; }
+/* Preparation cards share the same compact visual grammar as launch cards. */
+/* Final compact pass: action timing, preparation and transaction currency stay instantly scannable. */
+/* Manual-style power detail: the same hierarchy used by spell references. */
+/* Spell preparation uses the exact launch-card grammar, with only decision data. */
+/* The information area opens details; operational actions remain isolated below. */
+/* Combat and spell shortcuts expose the roll values directly on their CTAs. */
+/* The central sheet reads like a compact character folio. */
+/* Familiars shortcut: roster first, then a focused three-view creature sheet. */
+/* Character overview actions moved into focused management dialogs. */
+.status-launch-card--death .status-launch-card__icon { background: var(--color-surface-accent); color: var(--accent); font-family: Georgia,serif; font-size: 20px; }
+/* Touch-first condition picker, hit-point actions and special skill editor. */
+/* Final character-sheet composition: one wide page, no nested central scrollbar. */
+/* Form modals opened from the sheet share a centered header and a padded action bar. */
+/* Final interaction pass: compact combat cards and deterministic CTA alignment. */
+/* Unified spell launcher and cleaner attack metadata. */
+/* Detail and shortcut consistency pass. */
+/* Sticky spell controls, operational power footers and a scrollable preparation catalog. */
+/* Persistent preparation controls, option-first abilities and the play footer. */
+/* Preparation filters remain a compact command bar while only the spell grid scrolls. */
+/* Spell creation uses the same parchment-and-wine language as spell details. */
+body .modal-quick-property { min-width: 150px; }
+body .modal-quick-property select { min-height: 38px; }
+/* Shared spell collection. */
+/* Pool abilities expose both value and percentage without opening the detail. */
+/* Compact character command sheet: information density without visual noise. */
+.character-identity__kicker { color: var(--umber-500); font-size: 9px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
+.character-level-seal {
+  display: grid; min-width: 51px; padding: 5px 7px; place-items: center;
+  border: 1px solid var(--gold-250); border-radius: 10px; background: var(--color-surface-alt); color: var(--wine-800);
+}
+.character-level-seal small { color: var(--umber-500); font-size: 7px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.character-level-seal strong { font: 750 18px/1 'Fraunces',Georgia,serif; }
+/* Skill shortcut: compact filters and roll cards with an immediate hierarchy. */
+/* Character editor: horizontal steps and a consistent form canvas. */
+/* Unified ability catalog: one sticky filter for consumable and always-on powers. */
+/* Side shortcuts behave as compact command menus, matching the sticky footer. */
+/* Ability type selector and compact damage taxonomy inside the roll action. */
+/* Contextual shortcut loading keeps the active dialog visible and understandable. */
+/* Inventory shortcut: one compact item toolbar and one financial workspace. */
+/* Manual filters use a compact checklist: multiple books can stay active together. */
+/* On the sheet route the chrome never moves: only the central character column scrolls. */
+/* Tablet character sheet: independent ability cards and a deliberate story action. */
+.background-modal-hero__background { color: var(--umber-650); font-size: 12px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+/* Final shell structure: the footer is a sibling of the dashboard and therefore spans the app. */
+/* Native dialogs live in the top layer: feedback must be mounted inside that same layer. */
+body dialog[open] > .toast-container--dialog { z-index: 2147483647; }
+body dialog[open] > .dialog-loading-overlay { z-index: 2147483646; }
+/* The shortcut shell already owns the overflow trigger: actions are direct menu rows, never nested dots. */
+/* Global roll and damage modifiers: visible at a glance, editable in context. */
+/* Character dashboard: every primary number is either actionable or intentionally passive. */
+.status-launch-card__icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--paper-200); color: var(--accent); font-size: 16px; }
+.status-launch-card--weakness .status-launch-card__icon { background: var(--paper-150); color: var(--umber-400); }
+.status-launch-card__copy { display: grid; min-width: 0; gap: 1px; }
+.status-launch-card__copy > span { color: var(--clay-550); font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.status-launch-card__copy > strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; font-size: 16px; line-height: 1.05; }
+.status-launch-card__copy > strong small { margin-left: 2px; font: 700 9px/1 system-ui,sans-serif; color: var(--umber-600); }
+.status-launch-card__copy > small { overflow: hidden; color: var(--clay-550); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
+.status-launch-card__arrow { color: #9a6c79; font: 500 25px/1 Georgia,serif; }
+.weakness-modal { display: grid; gap: 14px; }
+.weakness-modal__intro { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-alt); }
+.weakness-modal__intro > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--gold-200); color: var(--umber-850); font-size: 20px; }
+.weakness-modal__intro div { display: grid; gap: 2px; }
+.weakness-modal__intro strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; }
+.weakness-modal__intro small { color: var(--umber-600); }
+.weakness-modal__list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.weakness-modal__item { position: relative; display: grid; grid-template-columns: 36px minmax(0,1fr) 22px; align-items: center; gap: 9px; min-height: 64px; padding: 9px 10px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); cursor: pointer; }
+.weakness-modal__item input { position: absolute; opacity: 0; pointer-events: none; }
+.weakness-modal__level { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--color-surface-alt); color: var(--umber-650); font: 800 14px/1 system-ui,sans-serif; }
+.weakness-modal__copy { display: grid; gap: 3px; }
+.weakness-modal__copy strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; font-size: 13px; }
+.weakness-modal__copy small { color: var(--clay-550); font-size: 10px; line-height: 1.3; }
+.weakness-modal__check { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--color-surface-alt); color: transparent; font-size: 11px; }
+.weakness-modal__item.is-selected { border-color: var(--wine-550); background: var(--paper-250); box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .12); }
+.weakness-modal__item.is-selected .weakness-modal__level { background: var(--accent); color: var(--white); }
+.weakness-modal__item.is-selected .weakness-modal__check { background: var(--accent); color: var(--white); }
+/* Configurable spell lists: class sources are explicit and compact in the character wizard. */
+/* One scroll owner for the sheet: every section remains in normal flow and reachable. */
+/* Dense character sheet: one visual rhythm, no nested card competing with another. */
+/* Slot summary: labels and charge dots share one compact line. */
+/* Spell provenance is visible without competing with the spell name. */
+/* Compact spell acquisition: preparation-style cards and two explicit final actions. */
+/* Spell preparation belongs to the launch workflow and shares its header actions. */
+/* Familiar shortcut: persistent roster, clear active identity, and combat-first hierarchy. */
+/* Keep the four character actions balanced after all legacy tablet overrides. */
+/* Character sheet information architecture: grouped, proportional sections. */
+/* Final placement of core statistics and the two-level hit-point display. */
+/* Compact inspiration, combat concentration and wild-shape management. */
+/* Align secondary combat cards and improve identity actions. */
+/* Combat vitals: initiative, life, then a stacked wild-shape/hit-dice column. */
+/* Compact wild-shape control; give hit-dice the remaining vertical space. */
+/* Final character-sheet density and readability pass. */
+/* Clean character identity hero. */
+/* Proficiencies modal: only knowledge tabs and a standard left close action. */
+/* Tablet labels need a full two-line text box instead of clipping. */
+/* Inventory currency page: actions belong to the workspace, not each coin. */
+.feature-mechanics {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--feature-color, var(--accent)) 32%, var(--color-border));
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgb(var(--accent-rgb) / .08), rgb(var(--paper-100-rgb) / .74));
+}
+.feature-mechanics > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.feature-mechanics > header strong { color: var(--wine-800); font-family: Georgia, serif; }
+.feature-mechanics__card { padding: 12px; border: 1px solid rgb(var(--accent-rgb) / .2); border-radius: 13px; background: rgb(var(--paper-50-rgb) / .9); }
+.feature-mechanics__heading { display: flex; justify-content: space-between; gap: 10px; }
+.feature-mechanics__heading small { color: var(--umber-500); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.feature-mechanics__heading h4 { margin: 3px 0 0; color: var(--wine-800); font-family: Georgia, serif; font-size: 1rem; }
+.feature-mechanics__card > p { margin: 8px 0 10px; color: var(--umber-350); font-size: .86rem; line-height: 1.45; }
+.feature-roll-table__actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.feature-roll-table__actions button, .feature-mechanics__formula { min-height: 34px; padding: 7px 11px; font-size: .78rem; }
+.feature-roll-table__result { display: grid; gap: 8px; margin-top: 10px; padding: 10px; border-radius: 12px; background: var(--color-surface-alt); box-shadow: inset 3px 0 var(--wine-700); }
+.feature-roll-table__outcome { display: grid; grid-template-columns: 38px 1fr; gap: 10px; align-items: start; }
+.feature-roll-table__outcome > span { display: grid; place-items: center; width: 38px; aspect-ratio: 1; border-radius: 50%; background: var(--accent); color: var(--white); font-weight: 800; }
+.feature-roll-table__outcome div { display: grid; gap: 4px; }
+.feature-roll-table__outcome small { color: var(--umber-500); text-transform: uppercase; font-weight: 800; }
+.feature-roll-table__outcome button, .feature-roll-table__choices button { border: 1px solid rgb(var(--accent-rgb) / .3); border-radius: 9px; background: var(--color-surface); color: var(--accent); text-align: left; }
+.feature-roll-table__outcome button { justify-self: start; padding: 5px 8px; }
+.feature-roll-table__outcome button.is-selected, .feature-roll-table__choices button.is-selected { background: var(--accent); color: var(--white); }
+.feature-roll-table__complete { display: grid; max-height: 300px; overflow: auto; gap: 1px; margin-top: 9px; border: 1px solid var(--color-border); border-radius: 11px; }
+.feature-roll-table__complete > div { display: grid; grid-template-columns: 44px 1fr; gap: 8px; padding: 8px 10px; background: rgb(var(--paper-50-rgb) / .94); font-size: .8rem; line-height: 1.4; }
+.feature-roll-table__complete > div:nth-child(even) { background: var(--color-surface-alt); }
+.feature-roll-table__complete strong { color: var(--accent); }
+.feature-roll-table__choices { display: grid; gap: 5px; max-height: 280px; overflow: auto; }
+.feature-roll-table__choices button { display: grid; grid-template-columns: 36px 1fr; gap: 8px; padding: 8px; }
+@media (max-width: 720px) {
+  .feature-mechanics > header { align-items: flex-start; flex-direction: column; }
+  .feature-roll-table__actions > button { flex: 1 1 auto; } }

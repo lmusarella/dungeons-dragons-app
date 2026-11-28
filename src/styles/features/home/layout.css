@@ -1,0 +1,223 @@
+/* Home route structure and shared feature-panel hierarchy. */
+
+.home-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 auto 8px;
+  padding: 12px 12px;
+  max-width: 1320px;
+}
+
+.home-column {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.home-card {
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-surface) 100%);
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+
+.home-section h2,
+.home-section h3 {
+  margin: 0;
+}
+
+.home-scroll-body {
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+@media (min-width: 768px) {
+  .home-layout { gap: 8px; }
+}
+
+@media (min-width: 1024px) {
+  .home-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.7fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+}
+
+/* Compact character combat vitals */
+
+/* Compact combat vitals refinements */
+
+/* Familiar overview aligned with the character combat summary */
+
+/* Familiar image preview and HP controls */
+
+/* Resource pools, detail actions, and direct character HP controls. */
+
+/* Feature cards: skills, attacks and spells */
+.home-feature-panel {
+  --feature-color: var(--accent);
+  --feature-color-rgb: var(--accent-rgb);
+  overflow: hidden;
+  border-color: rgb(var(--feature-color-rgb) / 0.22);
+}
+
+/* Skills */
+
+/* Attacks */
+
+/* Spells */
+
+/* Saving throws, special rolls and resources */
+
+/* Modal, proficiencies and equipped items refinement */
+
+/* Extra proficiencies */
+.proficiency-overview {
+  margin-top: 4px;
+}
+
+.proficiency-tabs {
+  gap: 9px;
+}
+
+.proficiency-tab-bar {
+  gap: 5px;
+  padding: 5px;
+  background: var(--color-surface);
+}
+
+.proficiency-tab-bar .tab-bar__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 9px;
+  color: var(--umber-350);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.proficiency-tab-bar .tab-bar__button small {
+  min-width: 19px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgb(var(--umber-350-rgb) / 0.1);
+  color: var(--color-ink-muted);
+  font-size: 0.56rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.proficiency-tab-bar .tab-bar__button:hover,
+.proficiency-tab-bar .tab-bar__button:focus-visible {
+  background: rgb(var(--teal-650-rgb) / 0.08);
+  outline: none;
+}
+
+.proficiency-tab-bar .tab-bar__button.is-active {
+  background: var(--teal-650);
+  color: var(--paper-50);
+  box-shadow: 0 4px 10px rgb(var(--teal-650-rgb) / 0.18);
+}
+
+.proficiency-tab-bar .tab-bar__button.is-active small {
+  background: rgb(var(--white-rgb) / 0.18);
+  color: var(--white);
+}
+
+.proficiency-tabs .proficiency-panel {
+  min-height: 58px;
+  padding: 11px 12px;
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface));
+}
+
+.proficiency-chip-list {
+  gap: 6px;
+  margin-top: 0;
+}
+
+.proficiency-chip {
+  margin-right: 0;
+  padding: 4px 9px;
+  border: 1px solid var(--paper-200);
+  background: var(--color-surface-alt);
+  color: var(--umber-700);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.proficiency-chip--talent {
+  border-color: var(--green-50);
+  background: var(--gray-50);
+  color: var(--teal-650);
+}
+
+.proficiency-panel .weapon-mastery-list {
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  width: 100%;
+}
+
+.proficiency-panel .weapon-mastery-card__body {
+  padding: 9px 10px;
+  border: 1px solid var(--paper-100);
+  border-radius: 11px;
+  background: rgb(var(--white-rgb) / 0.56);
+}
+
+.proficiency-panel .weapon-mastery-card__body strong {
+  color: var(--teal-650);
+}
+
+@media (max-width: 560px) {
+  .proficiency-tab-bar { flex-wrap: nowrap; overflow-x: auto; }
+  .proficiency-tab-bar .tab-bar__button { flex: 0 0 auto; }
+}
+
+/* Stronger section hierarchy and contextual menu (section colours live in tokens.css) */
+
+.home-feature-panel {
+  border: 2px solid rgb(var(--feature-color-rgb) / 0.52);
+  box-shadow:
+    inset 0 4px 0 var(--feature-color),
+    0 10px 24px rgb(var(--feature-color-rgb) / 0.13);
+}
+
+.home-feature-panel .detail-card,
+.home-feature-panel .modifier-card,
+.home-feature-panel .resource-card,
+.home-feature-panel .spell-list-accordion {
+  border-color: rgb(var(--feature-color-rgb) / 0.32);
+}
+
+.spell-prepared-list__card.resource-card,
+.home-feature-panel--resources .resource-card {
+  border-width: 2px;
+  border-bottom-width: 2px;
+}
+
+.home-column--center > .home-card {
+  border: 2px solid rgb(var(--umber-400-rgb) / 0.46);
+  box-shadow: inset 0 4px 0 var(--section-warm), 0 10px 24px rgb(var(--umber-750-rgb) / 0.11);
+}
+
+.home-column--center > .home-card > .card-header {
+  padding-top: 3px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid rgb(var(--umber-400-rgb) / 0.28);
+}
+
+.home-column--center > .home-card > .card-header .eyebrow {
+  color: var(--section-warm);
+  font-weight: 900;
+}
+
+.proficiency-tab-bar {
+  border-width: 2px;
+  border-color: rgb(var(--section-teal-rgb) / 0.34);
+}
+
+.proficiency-tabs .proficiency-panel {
+  border-width: 2px;
+  border-color: rgb(var(--section-teal-rgb) / 0.32);
+}

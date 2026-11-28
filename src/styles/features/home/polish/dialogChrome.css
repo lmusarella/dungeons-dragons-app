@@ -1,0 +1,50 @@
+body dialog.sheet-detail .play-card--spell .play-card__header { position: relative; }
+body dialog.sheet-detail .play-card--spell .play-card__spell-state {
+  position: absolute; top: 0; right: 0; display: inline-flex; max-width: 102px; min-height: 21px; align-items: center;
+  padding: 4px 7px; border: 1px solid var(--sand-300); border-radius: 999px; background: var(--color-surface-alt);
+  color: var(--wine-600); font: 800 8px/1.15 'Segoe UI',Arial,sans-serif; letter-spacing: .025em; text-align: center;
+}
+body dialog.sheet-detail .play-card--spell .play-card__spell-state--prepared {
+  border-color: #9ebaa7; background: var(--green-50); color: var(--green-650);
+}
+body dialog.sheet-detail .play-card--spell .play-card__spell-state--always {
+  border-color: #c0a3c5; background: var(--color-surface-accent); color: var(--purple-700);
+}
+
+body .sheet-dashboard .sheet-detail > .modal-header {
+  display: grid; grid-template-columns: minmax(48px,1fr) minmax(180px,2fr) minmax(48px,1fr); align-items: center;
+  gap: 14px; padding: 16px 22px;
+}
+body .sheet-dashboard .sheet-detail > .modal-header .sheet-modal-navigation { grid-column: 1; justify-self: start; }
+body .sheet-dashboard .sheet-detail > .modal-header .modal-title { grid-column: 2; width: 100%; text-align: center; }
+body .sheet-dashboard .sheet-detail > .modal-header .sheet-modal-actions { grid-column: 3; justify-self: end; }
+body .modal-card.sheet-detail > .sheet-view-footer > .modal-actions { width: 100%; margin: 0; }
+body .modal-card.sheet-detail > .sheet-view-footer > .sheet-detail-close {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border: 1px solid var(--sand-300);
+  border-radius: 11px;
+  background: var(--color-surface);
+  color: var(--accent);
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgb(var(--clay-800-rgb) / .08);
+}
+body .modal-card.sheet-detail > .sheet-view-footer > .sheet-detail-close::before {
+  content: '×';
+  font-size: 18px;
+  line-height: 1;
+}
+body .modal-card.sheet-detail > .sheet-view-footer > .sheet-detail-close:is(:hover,:focus-visible) {
+  border-color: var(--accent);
+  background: var(--color-surface-accent);
+}
+
+body .modal-card--proficiencies .proficiency-tab-bar .tab-bar__button { color: var(--wine-800); font-weight: 800; }
+body .modal-card--proficiencies .proficiency-tab-bar .tab-bar__button small { color: var(--wine-800); }
+body .modal-card--proficiencies .proficiency-tab-bar .tab-bar__button.is-active {
+  background: var(--accent); color: var(--paper-50);
+}
+body .modal-card--proficiencies .proficiency-tab-bar .tab-bar__button.is-active :is(span,small) { color: var(--paper-50); }

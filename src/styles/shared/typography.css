@@ -38,3 +38,8 @@ a {
   font-size: var(--font-size-2xl);
   line-height: 1.1;
 }
+
+.muted {
+  color: var(--umber-350);
+  font-size: 0.85rem;
+}

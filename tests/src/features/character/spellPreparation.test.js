@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readHomeThemeStyles } from '../../../helpers/styles.js';
 import {
   dedupeCharacterSpells,
   getCharacterMaxSpellLevel,
@@ -36,14 +37,14 @@ describe('spell preparation helpers', () => {
 
   it('keeps the acquisition picker compact and makes selected cards legible', () => {
     const source = readFileSync('src/app/features/home/shortcuts/spells/picker.js', 'utf8');
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
 
     expect(source).toContain('class="shared-spell-picker__property-filter" role="group" aria-label="Proprietà incantesimo"');
     expect(source).not.toContain('<span class="shared-spell-picker__filter-label">Proprietà</span>');
     expect(styles).toContain("'levels levels levels levels levels levels levels levels levels levels levels levels'");
     expect(styles).toContain("'classes classes classes classes classes classes classes classes classes classes classes reset'");
     expect(styles).toContain('.shared-spell-picker__spell-main .play-card__title {\n  grid-row: 2;');
-    expect(styles).toContain('padding: 9px 10px 7px !important');
+    expect(styles).toContain('padding: 9px 10px 7px');
     expect(styles).toContain('.shared-spell-picker__spell-arrow');
     expect(styles).toContain('.spell-manual__description { width: 100%; max-width: none;');
     expect(styles).toContain('.shared-spell-picker__source-filter { grid-area: source; align-self: end; }');

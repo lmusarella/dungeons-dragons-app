@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readHomePolishStyles, readSpellStyles } from '../../../helpers/styles.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -64,7 +65,9 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
 
   it('offers a large, searchable shared spell picker with filters and card details', () => {
     const source = readFileSync('src/app/features/home/shortcuts/spells/picker.js', 'utf8');
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readSpellStyles()
+      + readFileSync('src/styles/shared/modals.css', 'utf8');
     const picker = source;
 
     expect(picker).toContain("content.className = 'shared-spell-picker'");
@@ -266,7 +269,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
   it('removes the redundant character header and keeps editing inside the wide profile card', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/displayCharacter/sheetActions.controller.js', 'utf8');
     const sections = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
-    const styles = readFileSync('src/styles/features/home/characterSheetPolish.css', 'utf8');
+    const styles = readHomePolishStyles();
     expect(source).not.toContain('character-sheet-header__crest');
     expect(source).not.toContain('Panoramica di gioco');
     expect(sections).toContain('character-edit-trigger character-edit-trigger--identity');
@@ -275,7 +278,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     expect(styles).toContain(".app-shell[data-route='home'] > .app-main");
     expect(styles).toContain('grid-template-columns: 160px minmax(300px,1fr)');
     expect(styles).toContain('width: 160px; height: 160px; min-height: 160px; max-height: 160px');
-    expect(styles).toContain('grid-template-columns: repeat(4,minmax(0,1fr)) !important; grid-auto-rows: minmax(46px,1fr)');
+    expect(styles).toContain('grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(46px,1fr)');
   });
 
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {

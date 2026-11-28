@@ -1,0 +1,38 @@
+/* Shortcut rail: large targets, readable descriptions and a restrained color code. */
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left {
+  display: grid; height: 100%; padding: 9px; gap: 6px; align-content: stretch;
+  grid-auto-rows: minmax(46px,1fr); border: 1px solid rgb(var(--gold-350-rgb) / .8); border-radius: 20px;
+  background: linear-gradient(180deg,rgb(var(--paper-50-rgb) / .98),rgb(var(--paper-100-rgb) / .97));
+  box-shadow: 0 16px 36px rgb(var(--wine-950-rgb) / .2); overflow: hidden; scrollbar-width: none;
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left::-webkit-scrollbar { display: none; }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:not(.sheet-shortcut--inline) {
+  --shortcut-accent: var(--wine-600); --shortcut-tint: var(--wine-100);
+  display: grid; grid-template-columns: 34px minmax(0,1fr); grid-template-rows: auto auto; min-height: 46px; height: 100%;
+  align-content: center; column-gap: 9px; row-gap: 4px; padding: 6px 9px;
+  border: 1px solid color-mix(in srgb,var(--shortcut-accent) 24%,var(--color-border)); border-radius: 13px;
+  background: linear-gradient(100deg,var(--shortcut-tint),var(--color-surface) 68%); color: var(--color-ink);
+  box-shadow: 0 2px 7px rgb(var(--clay-800-rgb) / .07); transition: transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut > span {
+  grid-column: 1; grid-row: 1 / 3; display: grid; width: 34px; height: 34px; place-items: center; align-self: center;
+  border-radius: 10px; background: var(--shortcut-accent); color: var(--paper-50); font-size: 16px; box-shadow: 0 3px 8px color-mix(in srgb,var(--shortcut-accent) 22%,transparent);
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut strong {
+  grid-column: 2; align-self: end; overflow: visible; color: var(--color-ink); font: 800 12px/1.1 'Segoe UI',Arial,sans-serif; white-space: normal;
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut small {
+  display: block; grid-column: 2; align-self: start; overflow: hidden; color: var(--clay-550); font-size: 8.5px; font-weight: 650; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap;
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:hover,
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:focus-visible {
+  border-color: var(--shortcut-accent); box-shadow: 0 7px 16px color-mix(in srgb,var(--shortcut-accent) 17%,transparent); transform: translateX(2px);
+}
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(2) { --shortcut-accent: var(--purple-650); --shortcut-tint: var(--wine-100); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(3) { --shortcut-accent: var(--blue-600); --shortcut-tint: var(--gray-50); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(4) { --shortcut-accent: #9a594f; --shortcut-tint: var(--paper-250); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(5) { --shortcut-accent: var(--green-600); --shortcut-tint: var(--green-100); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(6) { --shortcut-accent: var(--umber-500); --shortcut-tint: var(--paper-100); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(7) { --shortcut-accent: var(--teal-600); --shortcut-tint: var(--gray-50); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(8) { --shortcut-accent: var(--wine-600); --shortcut-tint: var(--wine-100); }
+.app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left .sheet-shortcut:nth-child(9) { --shortcut-accent: #586a91; --shortcut-tint: var(--blue-100); }

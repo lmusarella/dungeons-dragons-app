@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readHomeThemeStyles, readResourceStyles, readSpellStyles } from '../../../../helpers/styles.js';
 
 function readModalSources() {
   return [
@@ -113,7 +114,7 @@ describe('home character modals', () => {
   it('keeps option dice in the selection flow and reports the filtered spell total', () => {
     const source = readModalSources();
     const spellSource = readFileSync('src/app/features/home/shortcuts/spells/preparation/preparation.controller.js', 'utf8');
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
     const optionModal = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
@@ -142,7 +143,9 @@ describe('home character modals', () => {
   it('renders a structured parent overview and linked ability cards', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/core/base.css', 'utf8')
-      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+      + readResourceStyles()
+      + readSpellStyles()
+      + readHomeThemeStyles();
     expect(source).toContain('resource-parent-overview');
     expect(source).toContain('spell-manual power-manual');
     expect(source).toContain("title: 'Scheda abilità'");
@@ -179,7 +182,7 @@ describe('home character modals', () => {
 
   it('configures child resource costs and disables unaffordable options', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8') + readResourceStyles();
     const picker = source.slice(
       source.indexOf('export async function openResourceOptionModal'),
       source.indexOf('export function openResourceDetail')
@@ -244,7 +247,7 @@ describe('home character modals', () => {
 
   it('keeps the variable child cost as a compact toggle', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8') + readResourceStyles();
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
     expect(editor).toContain("variableResourceCostField.className = 'field ability-parent-toggle condition-modal__item'");
     expect(editor).toContain('diceov-toggle condition-modal__toggle ability-parent-toggle__control');
@@ -265,7 +268,7 @@ describe('home character modals', () => {
   it('removes the obsolete spell source chooser and its styles', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/core/base.css', 'utf8')
-      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+      + readHomeThemeStyles();
     expect(source).not.toContain('openSpellSourceModal');
     expect(styles).not.toContain('spell-source-picker');
     expect(styles).not.toContain('modal-card--spell-source');
@@ -292,7 +295,8 @@ describe('home character modals', () => {
   it('renders an accessible preparation workflow with live selection feedback', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/core/base.css', 'utf8')
-      + readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+      + readSpellStyles()
+      + readHomeThemeStyles();
     const preparedModal = source.slice(source.indexOf('export function openPreparedSpellsModal'));
 
     expect(preparedModal).not.toContain('prepared-spells-modal__intro');
@@ -361,7 +365,7 @@ describe('home character modals', () => {
 
   it('renders imported material, upcast and source metadata in spell details', () => {
     const source = readModalSources();
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
     const detail = source.slice(
       source.indexOf('export function openSpellQuickDetailModal'),
       source.indexOf('export function openPreparedSpellsModal')

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readJournalStyles } from '../../../helpers/styles.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -25,15 +26,18 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
 
   it('renders the refined journal hierarchy without replacing its backgrounds', () => {
     const source = readFileSync('src/app/features/home/shortcuts/journal/journal.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/journal/journal.view.js', 'utf8');
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
-    const refinementStart = styles.indexOf('/* FAB, journal and secondary screens refinement');
-    const refinementEnd = styles.indexOf('/* Stronger section hierarchy and contextual menu */');
-    const refinement = styles.slice(refinementStart, refinementEnd);
+    const styles = readJournalStyles();
+    const refinement = [
+      styles.match(/\.journal-hero-card--refined\s*\{[^}]*\}/s)?.[0] || '',
+      styles.match(/\.journal-section-card--refined\s*\{[^}]*\}/s)?.[0] || ''
+    ].join('\n');
 
     expect(source).toContain('journal-hero-card--refined');
     expect(source).toContain('journal-section-card--refined');
     expect(source).toContain('journal-entry-card__marker');
     expect(styles).toContain('.journal-entry-card--entry:hover');
+    expect(refinement).toContain('.journal-hero-card--refined');
+    expect(refinement).toContain('.journal-section-card--refined');
     expect(refinement).not.toMatch(/background(?:-image|-color)?\s*:/);
   });
 });

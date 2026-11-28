@@ -5,10 +5,11 @@
  *
  *   1. palette.css       colour primitives (the only raw colour values)
  *   2. tokens.css        role aliases and global custom properties
- *   3. base.css          reset, typography, shared components, legacy page layouts
- *   4. theme.css         paper/parchment surfaces layered on top of base.css
- *   5. dice-roller       dice overlay (self-contained, `diceov-*` namespace)
- *   6. shellExperience   app shell, login, character select, quick-action modals
+ *   3. shared UI         reusable forms, modals, drawers, feedback and details
+ *   4. shell/base        application shell plus the remaining legacy foundations
+ *   5. theme.css         paper/parchment surfaces layered on top of base.css
+ *   6. dice-roller       dice overlay (self-contained, `diceov-*` namespace)
+ *   7. shellExperience   app shell, login, character select, quick-action modals
  *
  * Feature stylesheets that are only needed by a lazy route (home, library,
  * game rooms, catalog, builder, aliases, starting equipment) stay next to their
@@ -21,9 +22,15 @@
 @import './shared/controls.css';
 @import './shared/forms.css';
 @import './shared/modals.css';
+@import './shared/drawers.css';
+@import './shared/feedback.css';
+@import './shared/details.css';
+@import './shared/tabs.css';
 @import './shared/layout.css';
 @import './shared/surfaces.css';
+@import './core/shell.css';
 @import './core/base.css';
+@import './shared/compendium.css';
 @import './core/theme.css';
 @import './shared/diceRoller.css';
 @import './core/shellExperience.css';

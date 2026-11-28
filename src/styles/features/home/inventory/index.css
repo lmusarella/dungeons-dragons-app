@@ -1,0 +1,5 @@
+/* Inventory visual domain. Import order is the local cascade contract. */
+@import './layout.css';
+@import './itemEditor.css';
+@import './equipment.css';
+@import './wallet.css';

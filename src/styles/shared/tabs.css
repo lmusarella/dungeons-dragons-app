@@ -1,0 +1,39 @@
+/* Shared tab navigation and panel visibility contract. */
+
+.proficiency-tabs {
+  display: grid;
+}
+
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: var(--color-surface);
+  border: 1px solid var(--paper-100);
+  border-radius: 14px;
+  padding: 6px;
+}
+
+.tab-bar__button {
+  border: none;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.tab-bar__button.is-active {
+  background: var(--color-surface-alt);
+  color: var(--umber-800);
+  box-shadow: inset 0 0 0 1px var(--paper-100);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.is-active {
+  display: block;
+}

@@ -1,0 +1,319 @@
+/* Attack shortcut cards, damage actions and compact attack presentation. */
+.attack-card {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.attack-card:hover,
+.attack-card:focus-within {
+  border-color: var(--gold-350);
+  box-shadow: 0 6px 16px rgb(var(--accent-rgb) / 0.16);
+  transform: translateY(-1px);
+}
+
+.attack-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.attack-card__title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.attack-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.attack-card--wild-shape {
+  border-color: rgb(var(--accent-rgb) / 0.35);
+  background: var(--color-surface);
+}
+
+.home-feature-panel--attacks .tag-row .chip {
+  margin-right: 0;
+  border: 1px solid rgb(var(--red-600-rgb) / 0.16);
+  background: var(--paper-250);
+  color: #7e342d;
+  font-weight: 700;
+}
+
+.attack-card.modifier-card:not(.resource-card) {
+  position: relative;
+  gap: 10px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--red-600-rgb) / 0.22);
+  background: linear-gradient(135deg, var(--color-surface), var(--paper-250));
+  box-shadow: 0 4px 13px rgb(var(--umber-750-rgb) / 0.08);
+}
+
+.attack-card.modifier-card:not(.resource-card)::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--color-danger);
+}
+
+.attack-card--creature.modifier-card:not(.resource-card)::before { background: var(--green-550); }
+
+.attack-card--unarmed.modifier-card:not(.resource-card)::before { background: var(--umber-500); }
+
+.attack-card.modifier-card:not(.resource-card):hover,
+.attack-card.modifier-card:not(.resource-card):focus-within {
+  border-color: rgb(var(--red-600-rgb) / 0.48);
+  box-shadow: 0 9px 22px rgb(var(--red-600-rgb) / 0.14);
+  transform: translateY(-2px);
+}
+
+.attack-card__body { width: 100%; }
+
+.attack-card__title { width: 100%; gap: 7px; }
+
+.attack-card__name { color: var(--umber-800); font-size: 0.88rem; font-weight: 800; }
+
+.attack-card__damage {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  background: rgb(var(--red-600-rgb) / 0.09);
+  color: #6f2e28;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
+.attack-card__damage small { font-size: 0.51rem; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.attack-card__meta .muted { color: var(--color-ink-muted); font-size: 0.67rem; }
+
+.attack-card__actions .icon-button {
+  width: 31px;
+  height: 31px;
+  border: 1px solid rgb(var(--red-600-rgb) / 0.18);
+  background: var(--color-surface);
+  box-shadow: 0 3px 8px rgb(var(--umber-750-rgb) / 0.08);
+}
+
+@media (max-width: 420px) {
+  .attack-card.modifier-card:not(.resource-card) { grid-template-columns: minmax(0, 1fr) auto; }
+  .attack-card__actions { justify-content: flex-end; }
+}
+
+.home-feature-panel--attacks {
+  --feature-color: var(--section-red);
+  --feature-color-rgb: var(--section-red-rgb);
+}
+
+.attack-card.modifier-card:not(.resource-card) {
+  border-width: 2px;
+}
+
+.attack-action-button {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--paper-200);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--umber-350);
+  box-shadow: 0 2px 6px rgb(var(--umber-800-rgb) / 0.08);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.attack-action-button__svg circle {
+  fill: currentColor;
+  stroke: none;
+}
+
+.attack-action-button--damage {
+  border-color: #d4a99b;
+  background: var(--paper-250);
+  color: #914b3b;
+}
+
+.attack-action-button:hover,
+.attack-action-button:focus-visible {
+  outline: none;
+  transform: translateY(-1px);
+  border-color: #9f8c75;
+  background: var(--color-surface);
+  box-shadow: 0 4px 9px rgb(var(--umber-800-rgb) / 0.13);
+}
+
+.attack-action-button--damage:hover,
+.attack-action-button--damage:focus-visible {
+  border-color: #b97867;
+  background: var(--color-surface-accent);
+}
+
+.attack-card__actions {
+  align-self: stretch;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .attack-card__actions {
+    grid-column: 2;
+    flex-wrap: wrap;
+  }
+}
+
+.attack-card.modifier-card:not(.resource-card) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+  min-height: 54px;
+  padding: 7px 8px 7px 7px;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__body {
+  min-width: 0;
+  gap: 3px;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.8rem;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__meta {
+  min-width: 0;
+  gap: 5px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__damage {
+  flex: 0 0 auto;
+  padding: 2px 6px;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__meta .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__actions {
+  align-self: center;
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-action-button {
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  min-height: 30px;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "sigil title"
+    "sigil meta";
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 3px;
+}
+
+.attack-card__sigil {
+  grid-area: sigil;
+  width: 38px;
+  height: 38px;
+  flex-direction: column;
+  gap: 1px;
+  border-color: rgb(var(--red-600-rgb) / 0.28);
+  background: var(--paper-250);
+  color: #873a32;
+  line-height: 1;
+}
+
+.attack-card__sigil small {
+  max-width: 34px;
+  overflow: hidden;
+  font-size: 0.5rem;
+  font-weight: 850;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.attack-card__sigil strong {
+  font-size: 0.82rem;
+  font-weight: 900;
+}
+
+.attack-card--creature .attack-card__sigil {
+  border-color: #bdd9ca;
+  background: var(--gray-50);
+  color: var(--green-550);
+}
+
+.attack-card--unarmed .attack-card__sigil {
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--umber-400);
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__title {
+  grid-area: title;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__meta {
+  grid-area: meta;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__meta .muted {
+  font-size: 0.7rem;
+  line-height: 1.25;
+}
+
+.attack-card.modifier-card:not(.resource-card) .attack-card__damage {
+  font-size: 0.72rem;
+}
+
+.attack-action-button__svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.9;
+}

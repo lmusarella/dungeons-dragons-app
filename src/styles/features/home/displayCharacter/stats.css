@@ -1,0 +1,128 @@
+/* Character ability and compact statistic card presentation. */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.stat-grid--compact {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+}
+
+.stat-grid--compact .stat-card {
+  padding: 6px;
+  font-size: 0.7rem;
+}
+
+.stat-grid--compact .stat-card strong {
+  font-size: 0.9rem;
+}
+
+.stat-grid--compact .stat-card__modifier {
+  width: 24px;
+  height: 24px;
+  font-size: 0.65rem;
+  top: -6px;
+  right: -6px;
+}
+
+.stat-grid--abilities {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stat-card {
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-alt));
+  border: 3px solid var(--paper-100);
+  border-radius: 12px;
+  padding: 8px;
+  text-align: center;
+  position: relative;
+}
+
+.stat-card__modifier {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid rgb(var(--white-rgb) / 0.45);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--white);
+  box-shadow: 0 4px 8px rgb(var(--accent-rgb) / 0.25);
+}
+
+.stat-card--str {
+  background: var(--paper-250);
+  border-color: #f1c9b1;
+}
+
+.stat-card--dex {
+  background: var(--green-50);
+  border-color: #bfe3d3;
+}
+
+.stat-card--con {
+  background: var(--color-surface-alt);
+  border-color: #f3cfac;
+}
+
+.stat-card--int {
+  background: var(--blue-100);
+  border-color: #bfd5f4;
+}
+
+.stat-card--wis {
+  background: #f2f0ff;
+  border-color: var(--purple-200);
+}
+
+.stat-card--cha {
+  background: var(--color-surface-accent);
+  border-color: #f1bfd4;
+}
+
+.stat-card--str .stat-card__modifier {
+  background: #d64541;
+  box-shadow: 0 4px 8px rgba(214, 69, 65, 0.3);
+}
+
+.stat-card--dex .stat-card__modifier {
+  background: #3bb273;
+  box-shadow: 0 4px 8px rgba(59, 178, 115, 0.3);
+}
+
+.stat-card--con .stat-card__modifier {
+  background: #e08c3c;
+  box-shadow: 0 4px 8px rgb(var(--gold-400-rgb) / 0.3);
+}
+
+.stat-card--int .stat-card__modifier {
+  background: #4a7bd9;
+  box-shadow: 0 4px 8px rgba(74, 123, 217, 0.3);
+}
+
+.stat-card--wis .stat-card__modifier {
+  background: #7d63d2;
+  box-shadow: 0 4px 8px rgba(125, 99, 210, 0.3);
+}
+
+.stat-card--cha .stat-card__modifier {
+  background: #d96aa3;
+  box-shadow: 0 4px 8px rgba(217, 106, 163, 0.3);
+}
+
+.stat-card--wild-shape small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--umber-500);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

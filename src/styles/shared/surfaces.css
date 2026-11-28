@@ -16,3 +16,92 @@
 
 .ui-surface--muted { background: var(--color-surface-alt); }
 .ui-surface--accent { background: var(--color-surface-accent); }
+
+.modifier-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 12px;
+  border: 3px solid var(--paper-100);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-alt));
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.06);
+}
+
+.modifier-card--proficiency {
+  border-color: #64b48c;
+  background: linear-gradient(135deg, var(--green-50), var(--green-50));
+  box-shadow: inset 0 0 0 1px rgba(100, 180, 140, 0.35), 0 4px 10px rgb(var(--green-550-rgb) / 0.12);
+}
+
+.modifier-card--mastery {
+  border-color: #8666f2;
+  background: linear-gradient(135deg, #efe7ff, var(--purple-200));
+  box-shadow: inset 0 0 0 1px rgba(134, 102, 242, 0.35), 0 4px 10px rgb(var(--purple-650-rgb) / 0.15);
+}
+
+.modifier-card--interactive {
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.modifier-card--interactive:hover,
+.modifier-card--interactive:focus-visible {
+  border-color: var(--gold-350);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.1), 0 6px 16px rgb(var(--accent-rgb) / 0.16);
+  transform: translateY(-1px);
+}
+
+.modifier-card--interactive:focus-visible {
+  outline: 2px solid rgb(var(--accent-rgb) / 0.35);
+  outline-offset: 2px;
+}
+
+.modifier-card>div {
+  display: flex;
+  gap: 3px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.modifier-value {
+  min-width: 48px;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--umber-800);
+  background: var(--white);
+  border-radius: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--paper-100);
+}
+
+@media (min-width: 768px) {
+  .card {
+    margin: 0 auto;
+    max-width: 900px;
+  }
+}
+
+.weapon-mastery-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.weapon-mastery-card {
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.weapon-mastery-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weapon-mastery-card__body small {
+  color: rgb(var(--gray-900-rgb) / 0.68);
+  line-height: 1.35;
+}

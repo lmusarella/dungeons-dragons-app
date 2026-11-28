@@ -24,6 +24,7 @@
   /* paper / parchment surfaces */
   --paper-50: #fffaf0;
   --paper-50-rgb: 255 250 240;
+  --paper-75: #ffe4c4;
   --paper-100: #eadfc9;
   --paper-100-rgb: 234 223 201;
   --paper-150: #efd9aa;
@@ -37,6 +38,8 @@
   --sand-200: #d7c1a0;
   --sand-200-rgb: 215 193 160;
   --sand-300: #c9ac8d;
+  --sand-350: #b99478;
+  --sand-400: #c8b6a7;
 
   /* gold: highlights and rewards */
   --gold-100: #ffdc7a;
@@ -78,8 +81,12 @@
   --umber-900-rgb: 81 63 55;
 
   /* clay: muted rose-browns */
+  --clay-100: #ffc4bb;
   --clay-250: #e0b4b4;
   --clay-250-rgb: 224 180 180;
+  --clay-350: #eb8f82;
+  --clay-350-rgb: 235 143 130;
+  --clay-500: #9e6c55;
   --clay-550: #826a65;
   --clay-800: #492b25;
   --clay-800-rgb: 73 43 37;
@@ -123,10 +130,13 @@
   --green-700-rgb: 61 99 48;
 
   /* teal: legacy app accent */
+  --teal-100: #b9ddd5;
+  --teal-200: #9cc4bd;
   --teal-600: #2f6c64;
   --teal-600-rgb: 47 108 100;
   --teal-650: #3b5d60;
   --teal-650-rgb: 59 93 96;
+  --teal-700: #28494c;
 
   /* blue */
   --blue-100: #e0e9f4;

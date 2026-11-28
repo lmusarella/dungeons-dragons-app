@@ -1,0 +1,175 @@
+/* Skill and special-skill shortcut card presentation. */
+.skill-card.modifier-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 54px;
+  padding: 7px 9px 7px 7px;
+  overflow: hidden;
+  border: 1px solid var(--paper-100);
+  background: linear-gradient(135deg, rgb(var(--paper-50-rgb) / 0.98), rgb(var(--paper-50-rgb) / 0.96));
+  box-shadow: 0 3px 10px rgb(var(--umber-800-rgb) / 0.07);
+  text-align: left;
+}
+
+.skill-card.modifier-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--sand-300);
+}
+
+.skill-card.modifier-card--proficiency {
+  border-color: rgb(var(--green-550-rgb) / 0.35);
+  background: linear-gradient(135deg, var(--gray-100), var(--gray-50));
+}
+
+.skill-card.modifier-card--proficiency::before {
+  background: var(--green-550);
+}
+
+.skill-card.modifier-card--mastery {
+  border-color: rgb(var(--teal-650-rgb) / 0.36);
+  background: linear-gradient(135deg, var(--white), var(--gray-50));
+}
+
+.skill-card.modifier-card--mastery::before {
+  background: #4f7475;
+}
+
+.skill-card.modifier-card--interactive:hover,
+.skill-card.modifier-card--interactive:focus-visible {
+  border-color: rgb(var(--green-550-rgb) / 0.55);
+  box-shadow: 0 8px 20px rgb(var(--green-550-rgb) / 0.14);
+  transform: translateY(-2px);
+}
+
+.skill-card__ability {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(var(--umber-700-rgb) / 0.12);
+  border-radius: 11px;
+  background: var(--color-surface-alt);
+  color: var(--umber-700);
+  font-size: 0.67rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  box-shadow: inset 0 1px 0 rgb(var(--white-rgb) / 0.7);
+}
+
+.skill-card__ability--str,
+.skill-card__ability--con { background: var(--paper-250); color: #8d3e2f; }
+
+.skill-card__ability--dex { background: var(--green-50); color: var(--green-650); }
+
+.skill-card__ability--int { background: var(--blue-100); color: #315f91; }
+
+.skill-card__ability--wis { background: var(--gray-50); color: var(--purple-650); }
+
+.skill-card__ability--cha { background: var(--color-surface-accent); color: var(--wine-550); }
+
+.skill-card__content {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.skill-card__name {
+  overflow: hidden;
+  color: var(--umber-800);
+  font-size: 0.82rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.skill-card__status {
+  color: var(--color-ink-muted);
+  font-size: 0.62rem;
+  font-weight: 650;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.modifier-card--proficiency .skill-card__status { color: var(--green-550); }
+
+.skill-card__modifier.modifier-value {
+  display: grid;
+  min-width: 37px;
+  color: var(--umber-800);
+  font-size: 1rem;
+  font-weight: 850;
+  line-height: 1;
+  text-align: right;
+}
+
+.skill-card__modifier small {
+  color: var(--umber-600);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.special-skill-card.modifier-card {
+  border-color: rgb(var(--umber-500-rgb) / 0.24);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface));
+}
+
+.special-skill-card.modifier-card::before { background: var(--umber-500); }
+
+.special-skill-card.modifier-card--proficiency { border-color: rgb(var(--green-550-rgb) / 0.35); background: linear-gradient(135deg, var(--gray-100), var(--gray-50)); }
+
+.special-skill-card.modifier-card--proficiency::before { background: var(--green-550); }
+
+.special-skill-card.modifier-card--mastery { border-color: rgb(var(--umber-500-rgb) / 0.42); background: linear-gradient(135deg, var(--color-surface), var(--color-surface-alt)); }
+
+.special-skill-card.modifier-card--mastery::before { background: var(--umber-500); }
+
+.special-skill-card.modifier-card--mastery .skill-card__status { color: var(--umber-400); }
+
+.home-feature-panel--skills {
+  --feature-color: var(--section-green);
+  --feature-color-rgb: var(--section-green-rgb);
+}
+
+.home-feature-panel--special-skills {
+  --feature-color: var(--section-gold);
+  --feature-color-rgb: var(--section-gold-rgb);
+}
+
+.skill-card.modifier-card--mastery,
+.special-skill-card.modifier-card--mastery {
+  border-color: rgb(var(--umber-500-rgb) / 0.5);
+  box-shadow: inset 3px 0 0 rgb(var(--umber-500-rgb) / 0.76), 0 3px 9px rgb(var(--umber-500-rgb) / 0.09);
+}
+
+.modifier-card--mastery .skill-card__status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid rgb(var(--umber-500-rgb) / 0.5);
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  color: #684114;
+  font-weight: 900;
+}
+
+.modifier-card--mastery .skill-card__status::before {
+  content: '★';
+  font-size: 0.52rem;
+}
+
+.skill-card.modifier-card--mastery .skill-card__ability,
+.special-skill-card.modifier-card--mastery .skill-card__ability {
+  border-color: rgb(var(--umber-500-rgb) / 0.62);
+  box-shadow: 0 0 0 1px rgb(var(--umber-500-rgb) / 0.09);
+}

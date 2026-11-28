@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readFamiliarStyles, readHomeThemeStyles } from '../../../helpers/styles.js';
 
 const readFamiliarsSource = () => ['familiars.controller.js', 'familiars.view.js', 'familiars.constants.js', 'familiars.model.js']
   .map((file) => readFileSync('src/app/features/home/shortcuts/familiars/' + file, 'utf8')).join('\n');
@@ -78,7 +79,7 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
   it('builds a focused roster-first shortcut with explicit attack actions', () => {
     const source = readFamiliarsSource();
     const shortcut = readFileSync('src/app/features/home/shortcuts/familiars/index.js', 'utf8');
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
     expect(source).toContain('play-card play-card--attack familiar-attack-card');
     expect(source).toContain('data-roll-attack="${escapeHtml(companion.id)}:${index}"');
     expect(source).toContain('Tiro per colpire');
@@ -96,7 +97,7 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
 
   it('renders softly contrasted familiar panels and full attack actions', () => {
     const source = readFamiliarsSource();
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFamiliarStyles();
 
     expect(source).toContain('familiars-layout--refined');
     expect(source).toContain('familiars-quick-panel--refined');

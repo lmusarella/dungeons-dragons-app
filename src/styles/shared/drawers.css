@@ -1,0 +1,49 @@
+/* Shared off-canvas drawer foundation. Route-specific content stays with its owner. */
+.drawer {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 40;
+}
+
+.drawer.open {
+  display: block;
+}
+
+.drawer-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.drawer-panel {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(440px, 100%);
+  background: var(--color-surface);
+  padding: 16px;
+  overflow-y: auto;
+  border: 1px solid rgb(var(--paper-100-rgb) / 0.7);
+  border-radius: 20px;
+}
+
+.drawer.drawer--menu-background .drawer-panel {
+  background-image: linear-gradient(rgb(var(--gray-900-rgb) / 0.62), rgb(var(--gray-900-rgb) / 0.62)), url('/img/sfondo_menu.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.drawer-close {
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 768px) {
+  .drawer-panel {
+    width: 420px;
+  }
+}

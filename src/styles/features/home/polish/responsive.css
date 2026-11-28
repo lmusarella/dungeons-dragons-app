@@ -1,0 +1,67 @@
+.death-save-manager__reset {
+  display: inline-flex; min-height: 40px; align-items: center; gap: 7px; padding: 8px 14px;
+  border: 1px solid #b78c76; border-radius: 11px; background: var(--color-surface);
+  color: var(--accent); font-weight: 800; cursor: pointer;
+}
+.death-save-manager__reset:hover,.death-save-manager__reset:focus-visible {
+  border-color: var(--accent); background: var(--paper-250);
+}
+.app-shell[data-route='home'] .sheet-pull-refresh { grid-column: 1 / -1; grid-row: 1; }
+
+@media (max-width: 1050px) {
+  body dialog.sheet-detail--familiars { width: calc(100vw - 18px); height: calc(100dvh - 18px); }
+  body dialog.sheet-detail--familiars .companion-shortcut-layout {
+    grid-template-columns: 1fr; grid-template-rows: auto minmax(0,1fr); grid-template-areas: 'quick' 'detail';
+  }
+  body dialog.sheet-detail--familiars .companion-roster { max-height: 116px; padding: 9px; }
+  body dialog.sheet-detail--familiars .familiars-quick-panel__header { min-height: 34px; padding-bottom: 6px; }
+  body dialog.sheet-detail--familiars .familiars-quick-list { display: flex; flex-direction: row; overflow-x: auto; overflow-y: hidden; }
+  body dialog.sheet-detail--familiars .familiar-quick-card { width: 205px; min-width: 205px; min-height: 62px; flex: 0 0 205px; grid-template-columns: 42px minmax(0,1fr); padding: 7px; }
+  body dialog.sheet-detail--familiars .familiar-quick-card__avatar { width: 42px; height: 42px; }
+  body dialog.sheet-detail--familiars .companion-shortcut-overview { grid-template-columns: 1fr; }
+  .app-shell[data-route='home'] .home-layout.sheet-dashboard { grid-template-columns: 190px minmax(0,1fr); gap: 12px; padding-inline: 12px; }
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary {
+    grid-template-columns: 140px minmax(250px,1fr); min-height: 175px;
+  }
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame { width: 140px; height: 140px; min-height: 140px; max-height: 140px; }
+  .app-shell[data-route='home'] .sheet-dashboard .hp-panel-status-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-vitals-grid { grid-template-columns: minmax(96px,1.2fr) minmax(0,4.8fr) minmax(135px,2fr); }
+}
+@media (max-width: 760px) {
+  body dialog.sheet-detail--familiars > .modal-body { padding: 8px; }
+  body dialog.sheet-detail--familiars .companion-sheet-hero { grid-template-columns: auto minmax(0,1fr); padding: 10px; }
+  body dialog.sheet-detail--familiars .familiar-dashboard { padding: 9px; }
+  body .sheet-detail--familiars .familiar-ability-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body .sheet-detail--familiars .companion-shortcut-layout.is-empty .familiars-detail-area { padding: 8px; }
+  .app-shell[data-route='home'] { --game-footer-height: 118px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer { grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(46px,1fr); }
+  body .avatar-upload { grid-template-columns: 1fr; }
+  body .avatar-upload__preview { min-height: 220px; max-height: 300px; }
+  body .character-edit-form--guided .roll-adjustment-editor__grid { grid-template-columns: 1fr; }
+  body .character-edit-form--guided .roll-adjustment-editor__row { grid-template-columns: minmax(95px,1fr) minmax(100px,.8fr) minmax(125px,1fr); }
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary,
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary--no-avatar {
+    grid-template-columns: 120px minmax(0,1fr); min-height: 0; padding: 11px;
+  }
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame { width: 120px; height: 120px; min-height: 120px; max-height: 120px; }
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-actions {
+    grid-column: 2; grid-row: 2; grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-vitals-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-vitals-card { grid-column: 1 / -1; grid-row: 1; }
+  body .app-shell[data-route='home'] .sheet-dashboard .character-manual :is(.combat-stat--armor,.combat-stat--hit-dice) { grid-column: auto; grid-row: 2; }
+  body .sheet-dashboard .sheet-detail > .modal-header { grid-template-columns: 44px minmax(0,1fr) 44px; gap: 8px; padding-inline: 14px; }
+  body [data-form-modal] .modal-card .modal-body { padding-inline: 16px; }
+  body [data-form-modal] .modal-card .modal-footer { padding: 14px 16px 18px; }
+  body .sheet-detail--rolls .skill-filter-toolbar { grid-template-columns: 1fr; }
+  body .sheet-detail[data-sheet-panel='Tiri salvezza'] .detail-grid--compact { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .sheet-detail[data-sheet-panel='Attacchi'] .attack-turn-summary { display: grid; grid-template-columns: 1fr; }
+  body .sheet-detail[data-sheet-panel='Attacchi'] .attack-turn-summary > * { min-width: 0; }
+}
+@media (max-width: 580px) {
+  .app-shell[data-route='home'] { --game-footer-height: 214px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer { grid-template-columns: repeat(2,minmax(0,1fr)); grid-auto-rows: minmax(46px,1fr); }
+  .app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left { height: auto; overflow: visible; }
+}

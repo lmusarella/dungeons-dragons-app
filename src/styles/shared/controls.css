@@ -56,3 +56,104 @@ button {
   padding: var(--space-3) 10px;
   font-size: 0.85rem;
 }
+
+.icon-button {
+  border-radius: 999px;
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+}
+
+.icon-button--add {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.icon-button--swap {
+  color: var(--accent);
+}
+
+.icon-button--danger {
+  border-color: rgb(var(--red-600-rgb) / 0.4);
+}
+
+.chip {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--color-surface-alt);
+  font-size: 0.75rem;
+  margin-right: 6px;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #7b6d53;
+  font-size: 0.75rem;
+  color: var(--white);
+}
+
+.character-toggle-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-competency-row .toggle-pill,
+.compact-special-skill-row .toggle-pill,
+.compact-pill-grid .toggle-pill {
+  padding: 4px 7px;
+  gap: 4px;
+  font-size: 0.72rem;
+}
+
+.compact-pill-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.toggle-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  font-size: 0.75rem;
+}
+
+.toggle-pill input {
+  accent-color: var(--accent);
+}
+
+/* Compact attacks, spell preparation and aligned section actions */
+.icon-button--section-add {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--white);
+  box-shadow: 0 3px 8px rgb(var(--accent-rgb) / 0.18);
+}
+
+.icon-button--section-add:hover,
+.icon-button--section-add:focus-visible {
+  border-color: var(--umber-800);
+  background: var(--umber-800);
+  color: var(--white);
+  box-shadow: 0 5px 12px rgb(var(--accent-rgb) / 0.24);
+}

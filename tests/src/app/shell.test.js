@@ -41,7 +41,7 @@ describe('src/app/core/shell', () => {
 
   it('keeps the branded header and menu without redundant navigation launchers', () => {
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
-    const baseStyles = readFileSync('src/styles/core/base.css', 'utf8');
+    const shellStyles = readFileSync('src/styles/core/shell.css', 'utf8');
 
     expect(source).toContain('class="app-brand"');
     expect(source).toContain('app-brand__eyebrow');
@@ -58,7 +58,8 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('aria-current="page"');
     expect(source).not.toContain("route: 'settings'");
     expect(source).toContain("menuButton.setAttribute('aria-expanded', 'true')");
-    expect(baseStyles).toContain('.menu-navigation .menu-item.is-active');
+    expect(shellStyles).toContain('.menu-navigation .menu-item.is-active');
+    expect(shellStyles).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i);
   });
 
   it('uses the shared centered header structure for rest confirmations', () => {

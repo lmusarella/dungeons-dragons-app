@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildInventoryTree, moneyBundleFields, moneyFields, buildLootFields } from '../../../../src/app/features/home/shortcuts/inventory/inventoryFields.view.js';
+import { readInventoryStyles } from '../../../helpers/styles.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -75,7 +76,7 @@ describe('src/app/features/home/shortcuts/inventory/inventoryFields.view.js', ()
   });
 
   it('renders the refined inventory item hierarchy and empty state', () => {
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readInventoryStyles();
     const itemMarkup = buildInventoryTree([{
       id: 'sword-1',
       name: 'Spada lunga',

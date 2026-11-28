@@ -1,0 +1,177 @@
+/* Last-layer rules for the primary character card and its management dialogs. */
+.app-shell[data-route='home'] > .app-main {
+  width: 100%; margin-left: 0;
+}
+.app-shell[data-route='home'] .home-layout.sheet-dashboard {
+  width: 100%; max-width: none; height: 100%; min-height: 0; margin: 0; padding: 12px 12px 12px;
+  grid-template-columns: clamp(220px,17vw,246px) minmax(0,1fr); gap: 10px; overflow-x: hidden; overflow-y: auto;
+  align-items: start; scrollbar-gutter: auto; scrollbar-width: none; overscroll-behavior-y: auto; touch-action: pan-y;
+}
+.app-shell[data-route='home'] .home-layout.sheet-dashboard::-webkit-scrollbar { display: none; }
+.app-shell[data-route='home'] .sheet-dashboard .home-column--center {
+  width: 100%; min-width: 0; max-width: none; max-height: none; margin: 0; justify-self: stretch;
+  overflow: visible; padding: 0; scrollbar-gutter: auto;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-sheet-card {
+  display: block; width: 100%; max-width: none; height: auto; min-height: 0; margin: 0; padding: 10px; overflow: visible;
+  border-radius: 20px; background: linear-gradient(145deg,rgb(var(--paper-50-rgb) / .98),rgb(var(--paper-100-rgb) / .98));
+  box-shadow: 0 18px 42px rgb(var(--wine-950-rgb) / .2), inset 0 0 0 4px rgb(var(--paper-100-rgb) / .86);
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-sheet-card > .character-manual {
+  display: grid; width: 100%; height: auto; min-height: 0; padding: 0; overflow: visible;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary {
+  position: relative; display: grid; grid-template-columns: 160px minmax(300px,1fr); grid-template-rows: auto auto; align-content: start; align-items: start;
+  gap: 10px clamp(16px,2vw,26px); width: 100%; padding: 10px;
+  border: 1px solid var(--color-border); border-radius: 17px; background: rgb(var(--paper-50-rgb) / .58); box-shadow: inset 0 1px 0 rgb(var(--white-rgb) / .8);
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary--no-avatar {
+  grid-template-columns: minmax(300px,1fr);
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame {
+  position: relative; display: block; overflow: hidden; appearance: none; cursor: default;
+  grid-column: 1; grid-row: 1 / 3; width: 160px; height: 160px; min-height: 160px; max-height: 160px; padding: 5px;
+  border: 1px solid var(--gold-400); border-radius: 15px; background: var(--color-surface-alt);
+  box-shadow: inset 0 0 0 3px var(--paper-100),0 8px 20px rgb(var(--umber-750-rgb) / .16);
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame--editable {
+  cursor: pointer; color: var(--wine-800); text-align: center;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame--editable:focus-visible {
+  outline: 3px solid rgb(var(--accent-rgb) / .34); outline-offset: 3px;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-edit-hint {
+  position: absolute; z-index: 3; right: 13px; bottom: 13px; left: 13px; display: flex; min-height: 34px; align-items: center; justify-content: center;
+  border: 1px solid rgb(var(--paper-100-rgb) / .55); border-radius: 10px; background: rgb(var(--wine-800-rgb) / .86); color: var(--paper-50);
+  font-size: 10px; font-weight: 800; letter-spacing: .04em; opacity: 0; transform: translateY(5px); transition: opacity .18s ease,transform .18s ease;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-frame--editable:is(:hover,:focus-visible) .character-avatar-edit-hint { opacity: 1; transform: translateY(0); }
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-placeholder {
+  display: grid; width: 100%; height: 100%; min-height: 0; place-content: center; gap: 4px; border-radius: 10px;
+  background: linear-gradient(145deg,var(--color-surface-alt),var(--paper-150)); color: var(--wine-600);
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-placeholder strong { font: 500 34px/1 'Fraunces',Georgia,serif; }
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar-placeholder small { font-size: 10px; font-weight: 800; }
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-avatar {
+  width: 100%; height: 100%; border-radius: 10px; object-fit: cover; object-position: center 22%;
+}
+.sheet-dashboard .character-manual .character-profile-body { position: relative; grid-column: 2; grid-row: 1; min-width: 0; padding: 2px 0; align-self: stretch; }
+.sheet-dashboard .character-manual .character-identity { height: 100%; }
+.sheet-dashboard .character-manual .character-identity__traits { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; flex-wrap: wrap; gap: 6px; }
+.sheet-dashboard .character-manual .character-identity__kicker { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-dashboard .character-manual :is(.character-identity__kicker--race,.character-identity__kicker--background,.character-identity__kicker--alignment) {
+  padding-left: 0; border-left: 0;
+}
+.sheet-dashboard .character-manual .character-edit-trigger--identity {
+  display: inline-flex; min-height: 31px; flex: 0 0 auto; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--wine-800); border-radius: 10px;
+  background: linear-gradient(145deg,var(--accent),var(--wine-800)); color: var(--paper-50); box-shadow: 0 4px 10px rgb(var(--wine-800-rgb) / .18),inset 0 1px 0 rgb(var(--white-rgb) / .18);
+  cursor: pointer; transition: transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.sheet-dashboard .character-manual .character-edit-trigger--identity:is(:hover,:focus-visible) { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 6px 14px rgb(var(--wine-800-rgb) / .24); }
+.sheet-dashboard .character-manual .character-edit-trigger--identity:focus-visible { outline: 3px solid rgb(var(--accent-rgb) / .25); outline-offset: 2px; }
+.sheet-dashboard .character-manual .character-edit-trigger--identity svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+.sheet-dashboard .character-manual .character-edit-trigger--identity span { color: inherit; font-size: 9px; font-weight: 850; white-space: nowrap; }
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-name {
+  margin: 7px 0 3px; font-size: clamp(30px,3.2vw,46px); line-height: 1; letter-spacing: -.025em;
+}
+.sheet-dashboard .character-manual .character-level-seal { min-width: 58px; padding: 6px 9px; position: static; z-index: 1; }
+.sheet-dashboard .character-manual .character-level-seal strong { font-size: 21px; }
+.sheet-dashboard .character-manual .character-meta {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 0;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-actions {
+  grid-column: 2; grid-row: 2; display: grid; grid-template-rows: 54px; align-content: start; gap: 8px;
+  align-self: start; margin: 0; padding: 0; overflow: visible;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .profile-status-card {
+  min-height: 0; padding: 10px 11px; border-radius: 13px;
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-actions .profile-status-card {
+  position: relative; overflow: hidden; border-color: var(--color-border);
+  background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));
+}
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-actions .profile-status-card__label {
+  color: var(--wine-650); font-size: 9px; line-height: 1.15; letter-spacing: .06em;
+}
+.app-shell[data-route='home'] .sheet-dashboard .hp-panel-status-row {
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)) minmax(210px,1.8fr); gap: 7px; width: 100%;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats .combat-stat {
+  min-width: 0; min-height: 58px; padding: 6px 8px; border: 1px solid var(--color-border);
+  border-radius: 13px; background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats .combat-stat__icon { width: 28px; height: 28px; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats .combat-stat__label {
+  overflow: hidden; font-size: 8.5px; line-height: 1.12; text-overflow: ellipsis;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-quick-stats .combat-stat > strong {
+  overflow: hidden; font-size: clamp(17px,1.55vw,23px); text-overflow: ellipsis; white-space: nowrap;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--proficiency .combat-stat__icon { background: var(--color-surface-alt); color: var(--umber-650); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--defenses .combat-stat__icon { background: var(--color-surface-accent); color: var(--wine-600); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--defenses .combat-stat__label {
+  overflow: visible; font-size: 6.5px; line-height: 1.08; text-overflow: clip; white-space: normal;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chips {
+  display: flex; min-width: 0; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chips::-webkit-scrollbar { display: none; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip {
+  display: inline-flex; min-width: 0; align-items: center; gap: 5px; padding: 4px 8px 4px 5px;
+  border: 1px solid var(--sand-300); border-radius: 999px; background: var(--color-surface-alt); color: var(--umber-900);
+  font: 800 9.5px/1 'Segoe UI',Arial,sans-serif; box-shadow: 0 2px 5px rgb(var(--clay-800-rgb) / .08); white-space: nowrap;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip small {
+  display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 50%;
+  background: var(--umber-650); color: var(--paper-50); font-size: 8px; font-weight: 900;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip--resistance { border-color: #a9c7b3; background: var(--green-50); color: var(--green-650); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip--immunity { border-color: #c3a8c9; background: var(--color-surface-accent); color: var(--purple-700); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip--resistance small { background: var(--green-650); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat__defense-chip--immunity small { background: var(--purple-700); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-vitals-grid {
+  grid-template-columns: minmax(108px,1.2fr) minmax(0,4.8fr) minmax(150px,2fr); gap: 8px;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--armor { grid-column: 1; grid-row: 1; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-vitals-card { grid-column: 2; grid-row: 1; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--hit-dice { grid-column: 3; grid-row: 1; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--sense,
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--hit-dice {
+  min-width: 0; background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--hit-dice .combat-stat__icon { background: var(--green-100); color: var(--green-700); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--perception .combat-stat__icon { background: var(--color-surface-accent); color: var(--purple-700); }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--darkvision .combat-stat__icon { background: var(--blue-100); color: #405d78; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--darkvision > strong { font-size: 13px; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-bar-label__title,
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--hit-dice .combat-stat__label {
+  color: var(--color-ink); font-size: 12px; font-weight: 750; letter-spacing: 0; text-transform: none;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-bar-label__title { font-size: 12px; font-weight: 850; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-bar-label > .hp-bar-track {
+  flex: 1 1 auto; min-width: 90px; height: 12px; margin: 0 8px;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-bar-label__value { flex: 0 0 auto; font-size: 18px; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-bar-label__percent { flex: 0 0 auto; font-size: 12px; font-weight: 850; }
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--darkvision > strong small,
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .combat-stat--speed > strong small {
+  margin-left: 2px; font: 750 9px/1 'Segoe UI',Arial,sans-serif; color: var(--clay-550);
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-panel-status-row .status-launch-card {
+  min-height: 76px; padding: 8px 10px; gap: 8px; border-radius: 15px;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-panel-status-row .status-launch-card__icon {
+  width: 36px; height: 36px; border-radius: 11px; font-size: 16px;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-panel-status-row .status-launch-card__copy > span {
+  font-size: 9px; letter-spacing: .06em;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-panel-status-row .status-launch-card__copy > strong {
+  margin-top: 2px; font-size: 17px; line-height: 1.1;
+}
+body .app-shell[data-route='home'] .sheet-dashboard .character-manual .hp-panel-status-row .status-launch-card__copy > small {
+  margin-top: 3px; font-size: 9px; line-height: 1.25;
+}

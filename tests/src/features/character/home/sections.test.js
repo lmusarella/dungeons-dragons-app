@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { buildHomeLayout } from '../../../../../src/app/features/home/displayCharacter/displayCharacter.view.js';
 import { buildHomeShortcutSources } from '../../../../../src/app/features/home/shortcuts/shortcuts.view.js';
+import { readDisplayCharacterStyles, readHomeThemeStyles, readInventoryStyles, readJournalStyles, readResourceStyles, readRollShortcutStyles, readSpellStyles } from '../../../../helpers/styles.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -37,7 +38,9 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
   });
   it('renders focused proficiency and death-save actions in the profile overview', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readDisplayCharacterStyles()
+      + readInventoryStyles();
     expect(source).toContain('data-manage-death-saves');
     expect(source).toContain('profile-status-card--proficiencies');
     expect(source).toContain('profile-status-card--background');
@@ -87,7 +90,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
   it('renders the combat vitals panel with readable stats and preserved controls', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     const resourceSource = readFileSync('src/app/features/home/shortcuts/resources/resources.view.js', 'utf8');
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8') + readDisplayCharacterStyles();
     expect(source).not.toContain('Difesa e vitalità');
     expect(source).toContain('class="combat-vitals-grid"');
     expect(source).toContain('class="combat-stat combat-stat--armor"');
@@ -117,7 +120,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(source).not.toContain('${weaknessEffectsTooltip}');
     expect(source).not.toContain('${conditionsEffectsTooltip}');
     expect(styles).toContain('.combat-vitals-grid');
-    expect(readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8')).toContain('.status-launch-card--weakness');
+    expect(readHomeThemeStyles()).toContain('.status-launch-card--weakness');
     expect(styles).toContain('@container (max-width: 470px)');
   });
 
@@ -131,7 +134,14 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
 
   it('renders distinct visual hierarchies for skills, attacks, and spells', () => {
     const source = `${readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8')}\n${readShortcutViews()}`;
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/core/base.css', 'utf8')
+      + readFileSync('src/styles/features/home/layout.css', 'utf8')
+      + readResourceStyles()
+      + readRollShortcutStyles()
+      + readJournalStyles()
+      + readInventoryStyles()
+      + readSpellStyles()
+      + readFileSync('src/styles/shared/modals.css', 'utf8');
     const shortcutSources = buildHomeShortcutSources({
       savingThrows: 'saves',
       skills: 'skills',
@@ -238,7 +248,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
       readFileSync('src/app/features/home/shortcuts/skills/skills.view.js', 'utf8'),
       readFileSync('src/app/features/home/shortcuts/savingThrows/savingThrows.view.js', 'utf8')
     ].join('\n');
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
     expect(source).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
     expect(source).toContain('const generalBonus = Number(data.saving_throw_bonus) || 0');
     expect(source).toContain('data-edit-general-modifier="skills"');

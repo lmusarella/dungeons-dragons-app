@@ -1,0 +1,318 @@
+body .sheet-detail .quick-roll-editor { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; max-width: 850px; margin: 0 auto; }
+body .sheet-detail .quick-roll-editor > p { grid-column: 1 / -1; margin: 0 0 8px; }
+body .sheet-detail .quick-roll-editor .field { min-width: 0; }
+body .sheet-detail .quick-roll-editor input,
+body .sheet-detail .quick-roll-editor select { min-height: 44px; }
+@media (max-width: 600px) {
+  body .sheet-detail .quick-roll-editor { grid-template-columns: 1fr; } }
+.character-edit-trigger {
+  display: inline-flex; min-height: 38px; align-items: center; gap: 7px; padding: 7px 11px;
+  border: 1px solid var(--gold-350); border-radius: 11px; background: rgb(var(--paper-50-rgb) / .84); color: var(--wine-800);
+  font-size: 11px; font-weight: 800; box-shadow: 0 3px 9px rgb(var(--clay-800-rgb) / .08);
+}
+.character-edit-trigger svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.character-edit-trigger:hover,.character-edit-trigger:focus-visible { border-color: var(--wine-550); background: var(--color-surface); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .09); }
+body .modal-card--character-editor {
+  width: min(1240px,calc(100vw - 24px)); height: min(92dvh,880px); max-height: 92dvh;
+  border-color: var(--gold-250); border-top-color: var(--accent);
+}
+body .modal-card--character-editor .modal-header { min-height: 58px; padding: 13px 18px 0; background: linear-gradient(180deg,var(--color-surface-alt),rgb(var(--paper-50-rgb) / 0)); }
+body .modal-card--character-editor .modal-title { color: var(--wine-800); font: 700 19px/1.15 'Fraunces',Georgia,serif; }
+body .modal-card--character-editor .modal-body { padding: 10px 14px; background: linear-gradient(180deg,var(--color-surface-alt),var(--color-surface)); }
+body .character-edit-form--guided .character-edit-stepper {
+  display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr);
+  gap: 9px; height: 100%;
+}
+body .character-edit-form--guided .character-edit-stepper-nav {
+  position: sticky; top: 0; z-index: 3; display: grid; grid-auto-flow: column;
+  grid-auto-columns: minmax(142px,1fr); grid-template-columns: none; align-content: stretch;
+  gap: 5px; max-width: 100%; padding: 6px; overflow-x: auto; overflow-y: hidden;
+  border: 1px solid var(--color-border); border-radius: 14px; background: rgb(var(--paper-100-rgb) / .96); box-shadow: 0 5px 14px rgb(var(--clay-800-rgb) / .08);
+  scrollbar-width: thin;
+}
+body .character-edit-form--guided .character-edit-stepper-nav li { min-width: 0; }
+body .character-edit-form--guided .character-edit-stepper-button {
+  width: 100%; min-height: 46px; align-items: center; gap: 7px; padding: 6px 8px;
+  border: 1px solid var(--color-border); border-radius: 10px; background: rgb(var(--paper-50-rgb) / .78); box-shadow: none;
+}
+body .character-edit-form--guided .character-edit-stepper-button .step-index { width: 25px; height: 25px; flex-basis: 25px; margin: 0; font-size: 10px; }
+body .character-edit-form--guided .character-edit-stepper-button.is-active { border-color: var(--wine-550); background: var(--color-surface); box-shadow: inset 0 -3px 0 var(--wine-700); transform: none; }
+body .character-edit-form--guided .character-edit-stepper-button.is-active .step-index { background: var(--accent); }
+body .character-edit-stepper-title { overflow: hidden; color: var(--wine-800); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+body .character-edit-stepper-description { display: none; }
+body .modal-card--character-editor .character-edit-stepper-content { min-height: 0; overflow-y: auto; padding: 1px 3px 3px; }
+body .modal-card--character-editor .character-edit-step { padding: 0; }
+body .modal-card--character-editor .character-edit-group { padding: 12px; border: 1px solid var(--color-border); border-radius: 15px; background: rgb(var(--paper-50-rgb) / .88); box-shadow: none; }
+body .modal-card--character-editor .character-edit-group__header { align-items: center; gap: 9px; margin-bottom: 10px; padding-bottom: 9px; }
+body .modal-card--character-editor .character-edit-group__icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; background: var(--color-surface-alt); }
+body .modal-card--character-editor .character-edit-group__heading h3 { color: var(--wine-800); font: 700 16px/1.15 'Fraunces',Georgia,serif; }
+body .modal-card--character-editor .character-edit-group__heading p { margin-top: 2px; font-size: 10px; }
+body .character-edit-form--guided .character-edit-group__content { gap: 9px; }
+body .character-edit-form--guided .character-edit-subsection { padding: 10px; border: 1px solid var(--paper-100); border-radius: 12px; background: rgb(var(--paper-50-rgb) / .9); box-shadow: none; }
+body .character-edit-form--guided :is(
+  .character-edit-group--identity-background,
+  .character-edit-group--core-stats,
+  .character-edit-group--skills-proficiencies
+) .character-edit-group__content {
+  display: grid; align-items: start;
+}
+body .character-edit-form--guided :is(
+  .character-edit-group--identity-background__content,
+  .character-edit-group--core-stats__content,
+  .character-edit-group--skills-proficiencies__content
+) { display: grid; align-items: start; }
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-group__content {
+  grid-template-columns: minmax(0,1fr);
+}
+body .character-edit-form--guided .character-edit-group--identity-background__content {
+  grid-template-columns: minmax(0,1fr);
+}
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--identity,
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--background,
+body .character-edit-form--guided .character-edit-group--identity-background__content > .character-edit-section {
+  display: grid; align-content: start; gap: 9px;
+}
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-grid,
+body .character-edit-form--guided .character-edit-group--identity-background__content .character-edit-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px;
+}
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--background .character-edit-grid,
+body .character-edit-form--guided .character-edit-group--identity-background__content .character-edit-section--background .character-edit-grid {
+  grid-template-columns: 1fr;
+}
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--background,
+body .character-edit-form--guided .character-edit-group--identity-background__content .character-edit-section--background {
+  grid-template-columns: minmax(220px,.35fr) minmax(0,1.65fr); align-items: end;
+}
+body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--background textarea {
+  min-height: 76px;
+}
+body .character-edit-form--guided .character-edit-group--core-stats .character-edit-group__content {
+  grid-template-columns: minmax(0,1.25fr) minmax(300px,.75fr);
+}
+body .character-edit-form--guided .character-edit-group--core-stats__content {
+  grid-template-columns: minmax(0,1.25fr) minmax(270px,.75fr);
+}
+body .character-edit-form--guided .character-edit-section--abilities,
+body .character-edit-form--guided .character-edit-section--vitals { grid-column: 1 / -1; }
+body .character-edit-form--guided .character-edit-group--core-stats .compact-ability-grid {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+}
+body .character-edit-form--guided .character-edit-group--core-stats__content .compact-ability-grid {
+  grid-template-columns: repeat(6,minmax(0,1fr));
+}
+body .character-edit-form--guided .character-edit-group--core-stats .compact-character-meta-grid {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+}
+body .character-edit-form--guided .character-edit-group--core-stats__content .compact-character-meta-grid {
+  grid-template-columns: repeat(5,minmax(0,1fr));
+}
+body .character-edit-form--guided .character-vitals-grid {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px;
+}
+body .character-edit-form--guided .character-edit-group--skills-proficiencies .character-edit-group__content {
+  grid-template-columns: minmax(0,1.35fr) minmax(320px,.65fr);
+}
+body .character-edit-form--guided .character-edit-group--skills-proficiencies__content {
+  grid-template-columns: minmax(0,1.35fr) minmax(290px,.65fr);
+}
+body .character-edit-form--guided .character-edit-section--skills { grid-column: 1; grid-row: 1 / 3; }
+body .character-edit-form--guided .character-edit-section--equipment-proficiencies { grid-column: 2; grid-row: 1; }
+body .character-edit-form--guided .character-edit-section--proficiency-notes { grid-column: 2; grid-row: 2; }
+body .character-edit-form--guided .character-edit-section--skills .compact-competency-grid {
+  grid-template-columns: repeat(3,minmax(175px,1fr)); gap: 5px;
+}
+body .character-edit-form--guided .character-edit-group--skills-proficiencies__content .compact-competency-grid {
+  grid-template-columns: repeat(3,minmax(175px,1fr)); gap: 5px;
+}
+body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content,
+body .character-edit-form--guided .character-edit-group--combat-magic__content {
+  display: grid; grid-template-columns: minmax(290px,.72fr) minmax(520px,1.28fr); align-items: start; gap: 9px;
+}
+body .character-edit-form--guided .character-edit-section--combat,
+body .character-edit-form--guided .character-edit-section--spellcasting { display: grid; align-content: start; gap: 9px; }
+body .character-edit-form--guided .character-edit-section--combat > h4,
+body .character-edit-form--guided .character-edit-section--spellcasting > h4,
+body .character-edit-form--guided .character-edit-section--weapon-masteries > h4 { margin: 0; }
+body .character-edit-form--guided .character-edit-section--combat .character-edit-grid {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 7px;
+}
+body .character-edit-form--guided .character-edit-group--combat-magic__content:has(.character-edit-section--spellcasting[hidden]),
+body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content:has(.character-edit-section--spellcasting[hidden]) {
+  grid-template-columns: minmax(0,1fr);
+}
+body .character-edit-form--guided .character-edit-group--combat-magic__content:has(.character-edit-section--spellcasting[hidden]) .character-combat-values-grid,
+body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content:has(.character-edit-section--spellcasting[hidden]) .character-combat-values-grid {
+  grid-template-columns: repeat(4,minmax(0,1fr));
+}
+body .character-edit-form--guided .character-combat-feature-grid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+}
+body .character-edit-form--guided .character-combat-feature-grid .modal-toggle-field {
+  min-height: 44px; margin: 0; padding: 7px 8px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface);
+}
+body .character-edit-form--guided .character-combat-feature-grid .modal-toggle-field__label {
+  font-size: 9px; line-height: 1.15;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .character-edit-grid {
+  grid-template-columns: minmax(160px,1.3fr) repeat(2,minmax(116px,.7fr)); gap: 7px;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-grid {
+  grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row {
+  grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px; padding: 6px; border-color: var(--color-border); border-radius: 9px; background: var(--color-surface);
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .field { gap: 2px; }
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .field > span {
+  min-height: 11px; font-size: 8px;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper {
+  grid-template-columns: 22px minmax(30px,1fr) 22px; min-height: 32px; gap: 2px;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper__button {
+  min-width: 22px; min-height: 30px; padding: 0; border-radius: 7px;
+}
+body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper input {
+  min-height: 30px; padding: 4px 2px;
+}
+body .character-edit-form--guided .spellcasting-options-grid {
+  display: grid; grid-template-columns: minmax(160px,.75fr) minmax(220px,1.25fr); gap: 7px; align-items: end;
+}
+body .character-edit-form--guided .spellcasting-options-grid .modal-toggle-field {
+  min-height: 40px; margin: 0; padding: 7px 9px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface);
+}
+body .character-edit-form--guided .character-edit-section--weapon-masteries {
+  grid-column: 1 / -1; padding: 10px;
+}
+body .character-edit-form--guided .character-edit-section--weapon-masteries .compact-settings-help { margin: 3px 0 8px; }
+body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-list {
+  grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px;
+}
+body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-card {
+  min-height: 74px; gap: 7px; padding: 8px; border-radius: 9px;
+}
+body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-card__body { gap: 2px; }
+body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-card__body strong { font-size: 10px; }
+body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-card__body small { font-size: 8px; line-height: 1.25; }
+body .character-edit-form--guided .compact-settings-form--defenses { display: grid; gap: 9px; }
+body .character-edit-form--guided .defense-editor-heading { display: block; }
+body .character-edit-form--guided .defense-editor-heading h4 { margin: 0; }
+body .character-edit-form--guided .defense-editor-heading .compact-settings-help { margin: 3px 0 0; }
+body .character-edit-form--guided .defense-type-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+body .character-edit-form--guided .defense-type-card {
+  display: grid; grid-template-columns: minmax(90px,1fr) auto auto; align-items: center; gap: 5px; min-width: 0; min-height: 43px; padding: 5px 6px 5px 10px;
+  border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface);
+}
+body .character-edit-form--guided .defense-type-card__name { display: grid; min-width: 0; }
+body .character-edit-form--guided .defense-type-card__name small { color: var(--umber-600); font-size: 7px; font-weight: 850; letter-spacing: .07em; line-height: 1; text-transform: uppercase; }
+body .character-edit-form--guided .defense-type-card__name strong { overflow: hidden; color: var(--umber-900); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+body .character-edit-form--guided .defense-choice { position: relative; cursor: pointer; }
+body .character-edit-form--guided .defense-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+body .character-edit-form--guided .defense-choice span {
+  display: grid; place-items: center; min-width: 66px; min-height: 28px; padding: 4px 7px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-ink-muted); font-size: 8px; font-weight: 850;
+}
+body .character-edit-form--guided .defense-choice input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+body .character-edit-form--guided .defense-choice--resistance input:checked + span { border-color: var(--gold-400); background: var(--paper-150); color: var(--umber-850); }
+body .character-edit-form--guided .defense-choice--immunity input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--paper-50); box-shadow: 0 2px 7px rgb(var(--wine-800-rgb) / .18); }
+body .character-edit-form--guided .character-edit-notes-grid { display: grid; gap: 7px; }
+body .character-edit-form--guided .character-edit-grid, body .character-edit-form--guided .compact-character-meta-grid, body .character-edit-form--guided .compact-setting-grid { gap: 9px; }
+body .character-edit-form--guided .field { display: grid; align-content: start; gap: 5px; margin: 0; }
+body .character-edit-form--guided .field > span { min-height: 14px; color: var(--umber-650); font-size: 9px; font-weight: 850; letter-spacing: .045em; text-transform: uppercase; }
+body .character-edit-form--guided .field input,
+body .character-edit-form--guided .field select,
+body .character-edit-form--guided .field textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-color: var(--color-border); border-radius: 9px; background: var(--color-surface); font-size: 12px; }
+body .character-edit-form--guided .field textarea { min-height: 94px; }
+body .character-edit-form--guided .character-edit-notes-grid textarea { resize: vertical; min-height: 58px; }
+body .modal-card--character-editor .number-stepper { min-height: 40px; }
+body .modal-card--character-editor .number-stepper input { min-height: 38px; }
+body .modal-card--character-editor .modal-footer { padding: 10px 18px 14px; border-top: 1px solid var(--color-border); background: var(--color-surface-alt); }
+body .modal-card--character-editor .modal-actions { margin: 0; }
+body .modal-card--character-editor .modal-actions.modal-actions--with-center {
+  display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; flex-wrap: nowrap;
+}
+body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__left { justify-self: start; margin: 0; }
+body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__center { justify-self: center; }
+body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__right { justify-self: end; }
+body .modal-card--character-editor .character-edit-stepper-actions { gap: 7px; }
+body .modal-card--character-editor .character-edit-stepper-actions button { min-height: 38px; }
+@media (max-width: 980px) {
+  body .character-edit-form--guided .character-edit-stepper-nav { position: sticky; display: grid; padding: 6px; }
+  body .character-edit-form--guided .character-edit-stepper-nav li { flex: initial; }
+  body .character-edit-form--guided .character-edit-stepper-button { min-height: 46px; }
+  body .character-edit-form--guided .character-edit-group--skills-proficiencies .character-edit-section--skills .compact-competency-grid {
+    grid-template-columns: repeat(2,minmax(170px,1fr));
+  }
+  body .character-edit-form--guided .character-edit-group--skills-proficiencies__content .compact-competency-grid {
+    grid-template-columns: repeat(2,minmax(170px,1fr));
+  }
+  body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content,
+  body .character-edit-form--guided .character-edit-group--combat-magic__content {
+    grid-template-columns: minmax(270px,.78fr) minmax(430px,1.22fr);
+  }
+  body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .character-edit-form--guided .defense-type-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 680px) {
+  body .character-edit-form--guided :is(
+    .character-edit-group--identity-background,
+    .character-edit-group--core-stats,
+    .character-edit-group--skills-proficiencies,
+    .character-edit-group--combat-magic
+  ) .character-edit-group__content { grid-template-columns: 1fr; }
+  body .character-edit-form--guided :is(
+    .character-edit-group--identity-background__content,
+    .character-edit-group--core-stats__content,
+    .character-edit-group--skills-proficiencies__content,
+    .character-edit-group--combat-magic__content
+  ) { grid-template-columns: 1fr; }
+  body .character-edit-form--guided .character-edit-group--core-stats .compact-ability-grid,
+  body .character-edit-form--guided .character-edit-group--core-stats .compact-character-meta-grid,
+  body .character-edit-form--guided .character-edit-group--core-stats__content .compact-ability-grid,
+  body .character-edit-form--guided .character-edit-group--core-stats__content .compact-character-meta-grid,
+  body .character-edit-form--guided .character-vitals-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body .character-edit-form--guided .character-edit-section--abilities, body .character-edit-form--guided .character-edit-section--vitals, body .character-edit-form--guided .character-edit-section--skills, body .character-edit-form--guided .character-edit-section--equipment-proficiencies, body .character-edit-form--guided .character-edit-section--proficiency-notes { grid-column: 1; grid-row: auto; }
+  body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-grid,
+  body .character-edit-form--guided .character-edit-section--weapon-masteries .weapon-mastery-list { grid-template-columns: 1fr; }
+  body .character-edit-form--guided .character-edit-section--spellcasting .character-edit-grid,
+  body .character-edit-form--guided .spellcasting-options-grid { grid-template-columns: 1fr; }
+  body .character-edit-form--guided .character-edit-group--identity-background .character-edit-grid,
+  body .character-edit-form--guided .character-edit-group--identity-background__content .character-edit-grid,
+  body .character-edit-form--guided .character-edit-group--combat-magic__content:has(.character-edit-section--spellcasting[hidden]) .character-combat-values-grid,
+  body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content:has(.character-edit-section--spellcasting[hidden]) .character-combat-values-grid { grid-template-columns: 1fr; }
+  body .character-edit-form--guided .character-edit-group--identity-background .character-edit-section--background,
+  body .character-edit-form--guided .character-edit-group--identity-background__content .character-edit-section--background,
+  body .character-edit-form--guided .defense-type-grid { grid-template-columns: 1fr; } }
+@media (max-width: 720px) {
+  .character-edit-trigger span { display: none; }
+  .character-edit-trigger { width: 38px; padding: 7px; justify-content: center; }
+  body .modal-card--character-editor { width: calc(100vw - 12px); height: 96dvh; max-height: 96dvh; } }
+body .character-edit-form--guided .character-general-modifier-field {
+  max-width: 250px; margin: 0 0 8px; padding: 7px 9px;
+  border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-alt);
+}
+body .character-edit-form--guided .character-general-modifier-field input { min-height: 34px; }
+body .character-edit-form--guided .spell-list-config {
+  display: grid; gap: 8px; padding: 9px; border: 1px solid var(--color-border); border-radius: 11px;
+  background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));
+}
+body .character-edit-form--guided .spell-list-config__heading {
+  display: flex; align-items: end; justify-content: space-between; gap: 12px;
+}
+body .character-edit-form--guided .spell-list-config__heading > div { display: grid; gap: 2px; }
+body .character-edit-form--guided .spell-list-config__heading strong { color: var(--wine-800); font: 750 12px/1.2 'Fraunces',Georgia,serif; }
+body .character-edit-form--guided .spell-list-config__heading small { color: var(--umber-600); font-size: 9px; }
+body .character-edit-form--guided .spell-list-config__edition { width: 118px; margin: 0; }
+body .character-edit-form--guided .spell-list-config__classes {
+  display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px;
+}
+body .character-edit-form--guided .spell-list-config__classes .toggle-pill { min-width: 0; }
+@media (max-width: 760px) {
+  body .character-edit-form--guided .spell-list-config__heading { align-items: stretch; flex-direction: column; }
+  body .character-edit-form--guided .spell-list-config__edition { width: 100%; }
+  body .character-edit-form--guided .spell-list-config__classes { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-utility .character-edit-trigger--identity {
+  width: 100%; min-height: 34px; justify-content: center;
+}
+@media (max-width: 760px) {
+  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-utility .character-edit-trigger--identity { width: auto; } }

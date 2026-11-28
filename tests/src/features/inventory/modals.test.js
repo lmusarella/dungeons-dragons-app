@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { readInventoryStyles } from '../../../helpers/styles.js';
 
 function extractNamedExports(source) {
   const names = new Set();
@@ -34,8 +35,8 @@ describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
   it('groups item editor fields in the requested rows', () => {
     const source = readFileSync('src/app/features/home/shortcuts/inventory/modals.js', 'utf8');
     const constants = readFileSync('src/app/features/home/shortcuts/inventory/inventory.constants.js', 'utf8');
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
-    const theme = readFileSync('src/styles/core/theme.css', 'utf8');
+    const styles = readInventoryStyles();
+    const theme = styles;
 
     expect(source).toContain("const categorySelect = buildSelect(itemCategories, item?.category ?? 'loot')");
     expect(source).toContain("categoryField.className = 'item-category-card-list'");

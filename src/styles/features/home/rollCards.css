@@ -1,0 +1,36 @@
+/* Shared proficiency and mastery treatment for roll shortcut cards. */
+.skill-card.modifier-card,
+.saving-throw-card.modifier-card,
+.special-skill-card.modifier-card {
+  border-width: 2px;
+}
+.skill-card.modifier-card--proficiency,
+.saving-throw-card.modifier-card--proficiency,
+.special-skill-card.modifier-card--proficiency {
+  border-color: rgb(var(--green-550-rgb) / 0.48);
+  box-shadow: inset 3px 0 0 rgb(var(--green-550-rgb) / 0.72), 0 3px 9px rgb(var(--green-550-rgb) / 0.08);
+}
+.modifier-card--proficiency .skill-card__status,
+.modifier-card--proficiency .saving-throw-card__status {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid rgb(var(--green-550-rgb) / 0.45);
+  border-radius: 999px;
+  background: var(--gray-50);
+  color: var(--green-650);
+  font-weight: 800;
+}
+.modifier-card--proficiency .skill-card__status::before,
+.modifier-card--proficiency .saving-throw-card__status::before {
+  content: '✓';
+  font-size: 0.55rem;
+  font-weight: 900;
+}
+.skill-card.modifier-card--proficiency .skill-card__ability,
+.saving-throw-card.modifier-card--proficiency .saving-throw-card__ability {
+  border-color: rgb(var(--green-550-rgb) / 0.58);
+  box-shadow: 0 0 0 1px rgb(var(--green-550-rgb) / 0.08);
+}

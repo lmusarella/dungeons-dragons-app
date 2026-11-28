@@ -33,9 +33,9 @@ Le regole condivise da più feature vanno promosse nel nucleo o in `src/styles/s
 - Non definire colori grezzi fuori da `palette.css`; usare token semantici.
 - Non creare un file CSS per poche regole: integrarle nella view o responsabilità proprietaria.
 - Eseguire `npm run audit:css` dopo ogni migrazione. Le regole morte possono essere rimosse solo dopo aver verificato classi costruite dinamicamente.
-- Eseguire `npm run normalize:home-css` per eliminare gli `!important` dalle sole proprietà visive di `fantasyTheme.css` e `characterSheetPolish.css`. Il comando è idempotente e non modifica layout, visibilità o posizionamento.
+- Eseguire `npm run normalize:home-css` per controllare e normalizzare gli `!important` delle sole proprietà visive nei moduli `home/theme` e `home/polish`. Il comando è idempotente e non modifica layout, visibilità o posizionamento.
 - Evitare selettori globali generici dentro una feature; usare il namespace della feature o della route.
 
 ## Migrazione controllata
 
-La priorità è la Home, dove `fantasyTheme.css`, `characterSheetPolish.css` e `tabletLayout.css` contengono la maggior parte degli override. La migrazione procede per responsabilità: layout, shell della scheda, shortcut, modali e responsive. Ogni blocco viene consolidato in una sola sorgente prima di eliminare gli `!important` associati. Gli override strutturali residui non vengono normalizzati automaticamente: vanno rimossi insieme alla regola legacy che stanno sostituendo e verificati ai breakpoint supportati. Metriche, obiettivi e sequenza operativa sono raccolti in `css-optimization.md`.
+La Home usa ora `fantasyTheme.css` e `characterSheetPolish.css` come entrypoint ordinati dei moduli `theme` e `polish`; `tabletLayout.css` resta il livello strutturale precedente. La migrazione procede per responsabilità: layout, shell della scheda, shortcut, modali e responsive. Ogni blocco viene consolidato in una sola sorgente prima di eliminare gli override associati. Gli override strutturali residui non vengono normalizzati automaticamente: vanno rimossi insieme alla regola legacy che stanno sostituendo e verificati ai breakpoint supportati. Metriche, obiettivi e sequenza operativa sono raccolti in `css-optimization.md`.

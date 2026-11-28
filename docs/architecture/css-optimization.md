@@ -4,17 +4,16 @@
 
 La scansione corrente rileva:
 
-- 17 stylesheet sotto un'unica radice `src/styles`;
-- 6.173 regole e 21.242 dichiarazioni;
-- 481 blocchi di dichiarazioni identici, ripetuti 2.093 volte;
-- 209 utilizzi di `!important`;
-- 362 colori letterali fuori dalla palette, con 288 valori distinti;
-- 144 valori distinti per `font-size`;
-- 36 valori distinti per `border-radius`;
-- 46 valori distinti per `gap`;
-- 239 valori distinti per `padding`;
-- 347 valori distinti per `grid-template-columns`;
-- 356 valori distinti per `box-shadow`.
+- 26 stylesheet sotto un'unica radice `src/styles`;
+- 6.198 regole e 21.322 dichiarazioni;
+- 483 blocchi di dichiarazioni identici, ripetuti 2.099 volte;
+- 206 utilizzi di `!important`;
+- 147 valori distinti per `font-size`;
+- 41 valori distinti per `border-radius`;
+- 52 valori distinti per `gap`;
+- 248 valori distinti per `padding`;
+- 350 valori distinti per `grid-template-columns`;
+- 357 valori distinti per `box-shadow`.
 
 I due poli principali sono `core/base.css` (10.938 righe) e la Home, che tra tema, polish e layout contiene 4.783 righe. Il problema non è quindi il numero di file, ma la presenza di più generazioni dello stesso sistema grafico e di varianti locali non governate da token.
 
@@ -34,6 +33,10 @@ src/styles/
     controls.css
     forms.css
     modals.css
+    drawers.css
+    feedback.css
+    details.css
+    tabs.css
     layout.css
     surfaces.css
     diceRoller.css
@@ -48,6 +51,36 @@ La prima migrazione applicativa copre i generatori condivisi: `fieldFactory` ass
 La seconda migrazione copre le modali custom del D&D Catalog e i dettagli annidati del picker inventario. Posizionamento, backdrop, shell, regioni, controlli e azioni provengono ora dalla libreria; i CSS delle feature conservano soltanto dimensioni, griglie e identità visiva specifiche del dominio.
 
 La terza migrazione porta nel contratto condiviso anche la struttura interna dei form: `ui-form-grid`, `ui-form-row`, varianti compatte e bilanciate, `ui-form-section` e `ui-toggle-field`. Le view di editor personaggio, HP, riposi, inventario, diario, risorse e incantesimi espongono sia le nuove classi sia gli alias legacy; le regole strutturali generiche non risiedono più in `core/base.css`.
+
+La quarta migrazione rimuove il vecchio override `bisque` della Library, elimina tutte le dichiarazioni sicuramente sovrascritte rilevate dall'audit e sposta nella palette i colori condivisi da Library e selettore oggetti. L'audit non rileva più dichiarazioni shadowed; gli `!important` sono scesi da 209 a 206 senza modificare i contratti delle view.
+
+La quinta migrazione avvia la decomposizione di `core/base.css`: la struttura applicativa di shell, header e navigazione vive in `core/shell.css`, mentre il contratto condiviso da Library e D&D Catalog vive in `shared/compendium.css`. I due moduli mantengono una posizione esplicita nella cascata globale e sono protetti da test architetturali; `base.css` scende da 10.632 a 10.370 righe.
+
+La sesta migrazione estrae l'intero dominio visivo Inventario in `features/home/inventory/`: `layout.css` gestisce shortcut, tabelle e picker; `itemEditor.css` il wizard dell'oggetto; `equipment.css` equipaggiamento e manichino; `wallet.css` monete e transazioni. `index.css` rende esplicito l'ordine locale della cascata. Le liste miste con diario, risorse e spell rimangono condivise. `base.css` scende a 8.022 righe, `theme.css` a 1.054 e `shellExperience.css` a 444. La geometria comune ai picker spell/oggetti è invece centralizzata in `shared/modals.css`.
+
+La settima migrazione sposta da `core/base.css` a `features/home/spells.css` la presentazione esclusiva di shortcut incantesimi, slot, preparazione e catalog picker. I selettori misti con item picker e libreria restano nei fogli condivisi; il foglio base scende sotto le 7.000 righe senza cambiare l'ordine dei successivi override Home.
+
+L'ottava migrazione introduce `features/home/resources.css` per schede risorsa, cariche, pool, accordion e modali di gestione delle abilità. Le regole che distinguono attacchi, spell ed equipaggiamento dalle `resource-card` restano nei rispettivi fogli, mentre il foglio base scende ulteriormente sotto le 6.000 righe.
+
+La nona migrazione separa le shortcut di tiro in `attacks.css`, `skills.css` e `savingThrows.css`. Le decorazioni comuni di competenza e maestria sono raccolte in `rollCards.css`; attacchi dei famigli, death saves e campi dell'editor personaggio restano nei rispettivi domini. `core/base.css` scende così poco sopra le 5.300 righe.
+
+La decima migrazione sposta roster, scheda, editor e combattimento dei famigli in `familiars.css`, mentre overview, voci, file, editor e dettatura del diario passano a `journal.css`. La sola lista condivisa del diario e una regola mista delle sezioni modali restano nel core; `base.css` scende sotto le 4.000 righe.
+
+L'undicesima migrazione introduce `features/home/displayCharacter/`: `profile.css` contiene identità, ritratto e background; `stats.css` le carte statistiche; `combat.css` salute, punti ferita, dadi vita e tiri contro morte. Le selection card `condition-modal` restano nel core perché condivise con editor e risorse. Il foglio base scende a circa 3.100 righe.
+
+La dodicesima migrazione crea i fogli lazy `features/characterEditor.css` e `features/characterSelection.css`, caricati dai rispettivi entrypoint. Il guscio riutilizzato da selezione, Library e D&D Catalog viene centralizzato in `shared/compendium.css`; shell, form state e selection card delle modali confluiscono invece in `shared/modals.css`. `base.css` scende a circa 2.000 righe.
+
+La tredicesima migrazione separa le primitive condivise in `drawers.css`, `feedback.css` e `details.css`. Il menu account contestuale viene assegnato a `core/shell.css`, mentre cronologia e accordion delle transazioni passano al dominio `features/home/inventory/wallet.css`. Le vecchie regole `.accordion` e `.accordion-stack`, prive di consumer applicativi, vengono eliminate. `base.css` scende sotto le 1.200 righe effettive e non contiene più shell di drawer, toast o detail card generiche.
+
+La quattordicesima migrazione completa la decomposizione del foglio legacy. Layout e gerarchia della Home confluiscono in `features/home/layout.css`; tab, controlli, superfici, loading state e utility vengono assegnati ai rispettivi moduli condivisi; regole di inventario, risorse, editor e Library tornano ai loro domini. La presentazione del login viene anteposta agli override già presenti in `shellExperience.css`, preservando la cascata. Dopo l'accorpamento della regola `body` nel tema, `base.css` rimane un foundation sheet di sole 14 righe, dedicato a `[hidden]`, blocco dello scroll di route e root applicativa.
+
+La quindicesima migrazione normalizza l'intera cascata della Home. I 157 `!important` presenti nei fogli Home vengono rimossi facendo affidamento sull'ordine dichiarato in `features/home/index.css`; 22 regole `[hidden]` specifiche e ridondanti vengono eliminate perché il contratto globale le copre già. `fantasyTheme.css` e `characterSheetPolish.css` non contengono più override forzati, mentre il totale applicativo degli `!important` scende da 206 a 49.
+
+La sedicesima migrazione trasforma `fantasyTheme.css` in un entrypoint di sola composizione e distribuisce il tema finale della Home in dodici fogli ordinati per responsabilità: foundation, editor, familiari, inventario, incantesimi, risorse, attacchi, tiri, diario, personaggio, shell e modali. Il livello del tema nella cascata rimane invariato, immediatamente prima di `characterSheetPolish.css`; il precedente monolite di 3.728 righe lascia una foundation di 157 righe e moduli di dominio caricati soltanto con la Home.
+
+La diciassettesima migrazione applica lo stesso contratto al polish finale. `characterSheetPolish.css` diventa un entrypoint di composizione e le sue regole vengono distribuite in dieci blocchi contigui: scheda, rail delle shortcut, pannelli di tiro, azioni footer, chrome dei dialog, roster e dashboard familiari, responsive, azioni di dettaglio e azioni personaggio. Nessuna regola viene riordinata: gli import ricostruiscono esattamente la sequenza precedente, mantenendo il polish come ultimo livello della cascata Home.
+
+La diciottesima migrazione consolida tutti gli undici gruppi di selettori che l'audit dimostra unificabili senza interferenze di specificità. La shell non contiene più colori esadecimali o RGB letterali: le quattro tonalità residue del menu contestuale diventano primitive `teal` e `clay` della palette. L'audit resta conservativo sui duplicati che partecipano intenzionalmente a livelli o breakpoint differenti.
 
 Non conviene fondere tutto in un unico foglio. Conviene invece avere un solo contratto per ogni componente e mantenere entrypoint lazy per non caricare gli stili delle feature non aperte.
 

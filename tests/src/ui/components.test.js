@@ -70,7 +70,7 @@ describe('src/app/shared/ui/components.js', () => {
     const openConfirmModalStart = source.indexOf('export function openConfirmModal');
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openConfirmModalSource = source.slice(openConfirmModalStart, openFormModalStart);
-    const styles = readFileSync('src/styles/core/base.css', 'utf8');
+    const styles = readFileSync('src/styles/shared/modals.css', 'utf8');
 
     expect(openConfirmModalSource).toContain("modal.classList.add('open', 'modal--foreground')");
     expect(openConfirmModalSource).toContain("modal.classList.remove('open', 'modal--foreground')");
@@ -80,10 +80,13 @@ describe('src/app/shared/ui/components.js', () => {
 
   it('mounts loading and toast feedback inside an open native dialog top layer', () => {
     const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
+    const feedbackStyles = readFileSync('src/styles/shared/feedback.css', 'utf8');
     expect(source).toContain("document.querySelectorAll('dialog[open]')");
     expect(source).toContain("overlay.dataset.dialogLoader = ''");
     expect(source).toContain("container.dataset.dialogToastContainer = ''");
     expect(source).toContain('openDialog.appendChild(container)');
+    expect(feedbackStyles).toContain('.toast-container');
+    expect(feedbackStyles).toContain('.toast.toast-leaving');
   });
 
 });

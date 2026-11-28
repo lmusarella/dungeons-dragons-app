@@ -1,0 +1,76 @@
+/* Reusable detail content primitives. */
+.picker-nested-detail {
+  width: 100%;
+  min-width: 0;
+}
+
+.detail-rich-text {
+  color: var(--umber-750);
+  white-space: break-spaces;
+}
+
+.detail-rich-text p,
+.detail-rich-text h4,
+.detail-rich-text ul,
+.detail-rich-text blockquote {
+  margin: 0 0 8px;
+}
+
+.detail-rich-text ul {
+  padding-left: 20px;
+}
+
+.detail-rich-text blockquote {
+  padding: 6px 10px;
+  border-left: 3px solid #7b9b9f;
+  background: rgb(var(--white-rgb) / 0.7);
+  border-radius: 6px;
+}
+
+.detail-section {
+  margin-top: 8px;
+}
+
+.detail-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.detail-grid--compact {
+  gap: 6px;
+}
+
+.detail-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--paper-100);
+  background: var(--color-surface);
+}
+
+.detail-card--text {
+  align-items: flex-start;
+}
+
+.detail-card--text p {
+  margin: 0;
+}
+
+.proficiency-tabs .detail-card.tab-panel {
+  display: none;
+}
+
+.proficiency-tabs .detail-card.tab-panel.is-active {
+  display: block;
+}
+
+.detail-card label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

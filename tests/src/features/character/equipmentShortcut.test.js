@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getItemCostDisplay } from '../../../../src/app/features/home/shortcuts/inventory/itemDetail.controller.js';
 import { readFileSync } from 'node:fs';
+import { readHomeThemeStyles } from '../../../helpers/styles.js';
 
 describe('inventory equipment management', () => {
   it('removes the redundant equipment shortcut from the character home', () => {
@@ -39,7 +40,7 @@ describe('inventory equipment management', () => {
 
   it('keeps catalog-only facts and 2024 weapon mastery in the shared detail', () => {
     const detail = readFileSync('src/app/features/home/shortcuts/inventory/itemDetail.controller.js', 'utf8');
-    const styles = readFileSync('src/styles/features/home/fantasyTheme.css', 'utf8');
+    const styles = readHomeThemeStyles();
     expect(detail).toContain('catalogMode ? null');
     expect(detail).toContain('slots.length && !catalogMode');
     expect(detail).toContain('getWeaponMasterySummary(item.weapon_mastery)');

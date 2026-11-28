@@ -1,3 +1,55 @@
+/* Centralized library */
+.library-shell--refined {
+  border-width: 1px;
+  border-color: rgb(var(--umber-700-rgb) / 0.28);
+  box-shadow: 0 14px 34px rgb(var(--umber-800-rgb) / 0.11);
+}
+
+.library-hero--refined {
+  align-items: center;
+  padding-bottom: 13px;
+  border-bottom: 1px solid rgb(var(--umber-700-rgb) / 0.15);
+}
+
+.library-hero__icon {
+  float: left;
+  align-items: center;
+  justify-content: center;
+  margin-right: 9px;
+}
+
+.library-hero--refined .title-car-select {
+  margin-top: 2px;
+}
+
+.library-add-button {
+  min-height: 39px;
+  border-radius: 11px;
+  font-weight: 800;
+}
+
+.library-filter-panel--refined {
+  border-width: 1px;
+  border-color: var(--paper-200);
+  border-radius: 13px;
+}
+
+.library-results-heading {
+  padding: 9px 11px;
+  border: 1px solid var(--paper-200);
+  border-radius: 11px;
+}
+
+.library-spell-card {
+  border-color: var(--paper-100);
+}
+
+.library-spell-card:hover,
+.library-spell-card:focus-visible {
+  border-color: #8ba5a0;
+  box-shadow: 0 7px 17px rgb(var(--teal-650-rgb) / 0.11);
+}
+
 .library-view {
   min-height: 100dvh;
   padding: clamp(14px, 2vw, 28px);
@@ -135,7 +187,7 @@
   transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 .library-entry-card::before { display: none; }
-.library-entry-card:hover, .library-entry-card:focus-visible { border-color: #9e6c55; box-shadow: 0 11px 25px rgb(var(--clay-800-rgb) / .15); outline: none; transform: translateY(-2px); }
+.library-entry-card:hover, .library-entry-card:focus-visible { border-color: var(--clay-500); box-shadow: 0 11px 25px rgb(var(--clay-800-rgb) / .15); outline: none; transform: translateY(-2px); }
 .library-spell-card:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
 .library-spell-card { min-height: 0; }
 .library-spell-card .library-entry-card__body { align-content: center; gap: 9px; padding: 12px 14px; }

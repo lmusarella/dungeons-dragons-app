@@ -1,0 +1,136 @@
+body .sheet-detail .catalog-pages .attack-card__sigil {
+  grid-column: 1; grid-row: 1 / 3; width: 54px; height: 58px; padding: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--paper-200); border: 0; border-radius: 16px;
+}
+body .sheet-detail .catalog-pages .attack-card__sigil strong { font-size: 24px; line-height: 1.1; }
+body .sheet-detail .catalog-pages .attack-card__title { grid-column: 2; align-self: center; }
+body .sheet-detail .catalog-pages .attack-card__meta { grid-column: 2; display: flex; flex-wrap: wrap; }
+body .sheet-detail .catalog-pages .attack-card__damage { display: inline-flex; gap: 6px; align-items: baseline; background: transparent; }
+body .sheet-detail .catalog-pages .attack-card__damage small { font-size: 10px; color: var(--clay-550); }
+body .sheet-detail .catalog-pages .attack-action-button { width: 42px; min-width: 42px; height: 42px; min-height: 42px; border-radius: 13px; padding: 10px; }
+body .sheet-detail .catalog-pages .catalog-game-card .attack-card__name { font-size: 16px; line-height: 1.35; }
+body .sheet-detail .catalog-pages .catalog-game-card .attack-card__sigil small { font-size: 9px; line-height: 1.2; }
+body .sheet-detail .catalog-pages .catalog-game-card .attack-card__sigil {
+  width: 42px; height: 46px; min-width: 42px; padding: 5px; border-radius: 11px;
+}
+body .sheet-detail .catalog-pages .catalog-game-card .attack-card__sigil strong { font-size: 20px; }
+body .sheet-detail .catalog-pages .attack-card__meta { gap: 3px 6px; font-size: 11px; }
+body .sheet-detail .catalog-pages .attack-card__damage { font-size: 13px; }
+body .sheet-detail .catalog-pages .catalog-game-card .attack-action-button {
+  width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 8px;
+}
+body .sheet-detail .catalog-pages .catalog-game-card .attack-action-button__svg { width: 18px; height: 18px; }
+body .sheet-detail .play-card__header--image .attack-item-thumbnail { grid-column: 1; grid-row: 1 / 3; width: 54px; height: 60px; object-fit: contain; border-radius: 12px; background: var(--color-surface-alt); }
+body .sheet-detail .attack-catalog-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 900px) {
+  body .sheet-detail .attack-catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 600px) {
+  body .sheet-detail .attack-catalog-grid { grid-template-columns: 1fr; }
+}
+body .sheet-detail .attack-turn-summary {
+  display: grid; grid-template-columns: minmax(190px,.8fr) minmax(320px,1.4fr) auto;
+  gap: 12px; align-items: stretch; margin: 0 0 14px; padding: 11px;
+  border: 1px solid var(--color-border); border-radius: 17px; background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt));
+}
+body .sheet-detail .attack-turn-summary__primary,
+body .sheet-detail .attack-turn-summary__bonuses > span,
+body .sheet-detail .attack-turn-summary__form {
+  display: flex; align-items: center; gap: 9px; min-width: 0; padding: 9px 11px;
+  border: 1px solid var(--color-border); border-radius: 12px; background: rgb(var(--paper-50-rgb) / .76);
+}
+body .sheet-detail .attack-turn-summary__icon {
+  display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center;
+  border-radius: 10px; background: var(--accent); color: var(--paper-100); font-size: 17px;
+}
+body .sheet-detail .attack-turn-summary__primary > span:nth-child(2),
+body .sheet-detail .attack-turn-summary__form { flex-wrap: wrap; }
+body .sheet-detail .attack-turn-summary small,
+body .sheet-detail .attack-turn-summary em { color: var(--umber-600); font-size: 9px; font-style: normal; font-weight: 650; text-transform: uppercase; letter-spacing: .035em; }
+body .sheet-detail .attack-turn-summary strong { color: var(--wine-800); font: 700 19px/1 'Fraunces',Georgia,serif; }
+body .sheet-detail .attack-turn-summary__primary > span:nth-child(2) { display: flex; flex-direction: column; gap: 3px; }
+body .sheet-detail .attack-turn-summary__primary > em { margin-left: auto; padding: 5px 7px; border-radius: 999px; background: var(--color-surface-accent); color: var(--accent); }
+body .sheet-detail .attack-turn-summary__bonuses { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+body .sheet-detail .attack-turn-summary__bonuses > span { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+body .sheet-detail .attack-turn-summary__bonuses strong { grid-column: 2; grid-row: 1 / 3; align-self: center; white-space: nowrap; font-size: 16px; }
+body .sheet-detail .attack-turn-summary__bonuses strong i { color: var(--sand-300); font-style: normal; }
+body .sheet-detail .attack-turn-summary__form { display: grid; gap: 2px; }
+body .sheet-detail .attack-turn-summary__form span { color: var(--umber-600); font-size: 10px; }
+body .sheet-detail .play-card--attack .play-card__content:empty { display: none; min-height: 0; }
+@media (max-width: 900px) {
+  body .sheet-detail .attack-turn-summary { grid-template-columns: 1fr 1.5fr; }
+  body .sheet-detail .attack-turn-summary__form { grid-column: 1 / -1; }
+}
+@media (max-width: 650px) {
+  body .sheet-detail .attack-turn-summary { grid-template-columns: 1fr; }
+  body .sheet-detail .attack-turn-summary__form { grid-column: auto; }
+}
+.hp-action-editor__damage-options { display: grid; grid-template-columns: minmax(280px,1fr); align-items: stretch; gap: 10px; }
+.hp-action-editor__damage-options:has(.hp-action-editor__max-choice input:checked) { grid-template-columns: minmax(280px,1fr) minmax(220px,.72fr); }
+.hp-action-editor__damage-options:has(.hp-action-editor__max-choice input:checked) .hp-action-editor__max-field { display: grid; }
+@media (max-width: 700px) {
+  .hp-action-editor__choices,.hp-action-editor__choices.has-wild-shape,.hp-action-editor__damage-options,.hp-action-editor__damage-options:has(.hp-action-editor__max-choice input:checked),.wild-shape-picker__grid { grid-template-columns: 1fr; }
+}
+body dialog.sheet-detail .attack-turn-summary {
+  display: grid; grid-template-columns: minmax(180px,.75fr) minmax(300px,1.25fr);
+  gap: 10px; margin: 0 0 12px; padding: 10px;
+  border: 1px solid var(--sand-300); border-radius: 16px;
+  background: linear-gradient(135deg,var(--color-surface) 0%,var(--color-surface-alt) 100%);
+}
+body dialog.sheet-detail .attack-turn-summary__primary { display: flex; align-items: center; gap: 10px; }
+body dialog.sheet-detail .attack-turn-summary__bonuses { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+body dialog.sheet-detail .attack-turn-summary__bonuses > span {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 8px;
+  padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 11px; background: rgb(var(--paper-50-rgb) / .82);
+}
+body dialog.sheet-detail .play-card__damage-type {
+  color: var(--umber-650); font-size: 9px; font-weight: 750; letter-spacing: .045em; text-transform: uppercase;
+}
+body dialog.sheet-detail .play-card__damage-actions {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: auto;
+}
+@media (max-width: 650px) {
+  body dialog.sheet-detail .attack-turn-summary { grid-template-columns: 1fr; }
+}
+body dialog.sheet-detail .play-card--attack .play-card__header { position: relative; padding-right: 82px; }
+body dialog.sheet-detail .play-card--attack .play-card__trait--corner {
+  position: absolute; top: 0; right: 0; z-index: 1;
+  padding: 4px 8px; border: 1px solid var(--color-border); border-radius: 999px;
+  background: var(--color-surface-alt); color: var(--color-ink-muted); font-size: 9px; font-weight: 750;
+  letter-spacing: .035em; text-transform: uppercase; white-space: nowrap;
+}
+body dialog.sheet-detail .play-card--attack .play-card__trait--corner.is-magic {
+  border-color: #b9a3c9; background: var(--color-surface-accent); color: var(--purple-700);
+}
+body dialog.sheet-detail .play-card__weapon-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+body dialog.sheet-detail .play-card__weapon-fact {
+  display: inline-flex; align-items: baseline; gap: 5px; width: auto; padding: 5px 8px;
+  border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-alt); color: var(--wine-800);
+  font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+body dialog.sheet-detail .play-card__weapon-fact small { color: var(--umber-450); font-size: 8px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+body dialog.sheet-detail .play-card__weapon-fact strong { font-size: 10px; }
+body dialog.sheet-detail .play-card__button--damage .play-card__button-damage-type {
+  display: inline-flex; align-items: center; margin-left: 3px; padding: 0;
+  border: 0; border-radius: 0; opacity: .72;
+  font-size: 8px; font-weight: 850; letter-spacing: .055em; line-height: 1.2; text-transform: uppercase;
+}
+body .sheet-detail .roll-general-modifier button,
+body .sheet-detail .attack-turn-summary__edit {
+  display: grid; width: 32px; height: 32px; flex: 0 0 32px; place-items: center; padding: 0;
+  border: 1px solid var(--gold-350); border-radius: 9px; background: var(--color-surface); color: var(--accent);
+  box-shadow: 0 2px 6px rgb(var(--wine-750-rgb) / .08); cursor: pointer; transition: .15s ease;
+}
+body .sheet-detail .roll-general-modifier button:hover,
+body .sheet-detail .roll-general-modifier button:focus-visible,
+body .sheet-detail .attack-turn-summary__edit:hover,
+body .sheet-detail .attack-turn-summary__edit:focus-visible {
+  border-color: var(--accent); background: var(--accent); color: var(--paper-50); outline: 0; transform: translateY(-1px);
+}
+body dialog.sheet-detail .attack-turn-summary { position: relative; padding-right: 50px; }
+body .sheet-detail .attack-turn-summary__edit { position: absolute; z-index: 2; top: 10px; right: 10px; }
+@media (max-width: 620px) {
+  body dialog.sheet-detail .attack-turn-summary { padding-right: 44px; }
+  body .sheet-detail .attack-turn-summary__edit { top: 7px; right: 7px; }
+}
