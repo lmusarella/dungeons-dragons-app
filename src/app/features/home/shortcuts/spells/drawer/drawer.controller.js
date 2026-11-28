@@ -48,11 +48,11 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
   form.className = 'drawer-form modal-form-grid ui-form-grid spell-form spell-editor-form';
   const buildSection = (title, description = '') => {
     const section = document.createElement('section');
-    section.className = 'spell-form-section';
+    section.className = 'spell-form-section ui-form-section';
     section.innerHTML = `
-      <div class="spell-form-section__header">
-        <h4>${title}</h4>
-        ${description ? `<p class="muted">${description}</p>` : ''}
+      <div class="spell-form-section__header ui-form-section__header">
+        <h4 class="ui-form-section__title">${title}</h4>
+        ${description ? `<p class="ui-form-section__description">${description}</p>` : ''}
       </div>
     `;
     return section;

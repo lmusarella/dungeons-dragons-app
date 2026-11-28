@@ -42,7 +42,7 @@ body .journal-entry-detail__hero {
   border: 1px solid var(--color-border); border-radius: 14px; background: linear-gradient(135deg,var(--color-surface-alt),var(--color-surface));
 }
 body .journal-entry-detail__hero :is(p,h3) { margin: 0; }
-body .journal-entry-detail__hero h3 { margin-top: 4px; color: var(--wine-800); font: 750 24px/1.15 'Fraunces',Georgia,serif; }
+body .journal-entry-detail__hero h3 { margin-top: 4px; color: var(--wine-800); font: 750 24px/1.15 var(--font-family-display); }
 body .journal-entry-detail__date { margin-top: 5px; color: var(--color-ink-muted); font-size: 11px; }
 body .journal-entry-detail__content {
   min-height: 180px; padding: 18px; border: 1px solid var(--paper-100); border-radius: 14px;

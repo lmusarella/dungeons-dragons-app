@@ -2,6 +2,9 @@
 .ui-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-gap, var(--space-4)); }
 .ui-grid { display: grid; grid-template-columns: repeat(var(--ui-columns, 1), minmax(0, 1fr)); gap: var(--ui-gap, var(--space-5)); }
 .ui-grid--auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ui-column-min, 220px)), 1fr)); }
+.ui-grid--auto--xs { --ui-column-min: 80px; --ui-gap: var(--space-4); }
+.ui-grid--auto--sm { --ui-column-min: 140px; --ui-gap: var(--space-4); }
+.ui-grid--auto--lg { --ui-column-min: 260px; }
 .ui-sidebar { display: grid; grid-template-columns: minmax(0, var(--ui-sidebar-width, 280px)) minmax(0, 1fr); gap: var(--ui-gap, var(--space-6)); }
 .ui-full { grid-column: 1 / -1; }
 .ui-scroll { min-height: 0; overflow: auto; }
@@ -38,18 +41,4 @@
   flex-wrap: wrap;
 }
 
-.compact-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
 
-.compact-field-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 10px;
-}
-
-.compact-grid-fields {
-  gap: 6px;
-}

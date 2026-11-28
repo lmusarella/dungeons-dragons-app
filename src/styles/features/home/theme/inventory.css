@@ -20,7 +20,7 @@ body .sheet-detail .equipment-shortcut-card:focus-visible { outline: 2px solid v
 body .sheet-detail .equipment-item-detail { display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,260px); }
 body .sheet-detail .equipment-item-detail:not(:has(.equipment-item-detail__body)) { grid-template-columns: 1fr; }
 body .sheet-detail .equipment-item-detail__image { width: 100%; max-height: 280px; object-fit: contain; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); margin-bottom: 16px; }
-body .sheet-detail .equipment-item-detail h3 { font-family: 'Fraunces',Georgia,serif; color: var(--wine-800); font-size: 19px; }
+body .sheet-detail .equipment-item-detail h3 { font-family: var(--font-family-display); color: var(--wine-800); font-size: 19px; }
 body .sheet-detail .equipment-item-detail__description { font-size: 15px; line-height: 1.65; white-space: pre-line; }
 body .sheet-detail .equipment-item-detail__body { border-radius: 20px; }
 body .sheet-detail [data-item-body-view] .equipment-mannequin { display: block; min-height: 0; padding: 0; }
@@ -235,7 +235,7 @@ body .modal-card--equipment-item-detail .equipment-rule-card {
   border: 1px solid var(--gold-250); border-radius: 12px; background: linear-gradient(135deg,var(--color-surface),var(--color-surface-alt));
 }
 body .modal-card--equipment-item-detail .equipment-rule-card > span { color: var(--umber-500); font-size: 10.5px; font-weight: 850; letter-spacing: .09em; text-transform: uppercase; }
-body .modal-card--equipment-item-detail .equipment-rule-card > strong { color: var(--wine-800); font: 700 16px/1.25 'Fraunces',Georgia,serif; }
+body .modal-card--equipment-item-detail .equipment-rule-card > strong { color: var(--wine-800); font: 700 16px/1.25 var(--font-family-display); }
 body .modal-card--equipment-item-detail .equipment-rule-card > p { margin: 0; color: var(--color-ink-muted); font-size: 12.5px; line-height: 1.5; }
 body .modal-card--equipment-item-detail .equipment-rule-card > small { color: var(--umber-500); font-size: 11px; font-weight: 750; }
 body .modal-card--equipment-item-detail .equipment-armor-summary {
@@ -255,7 +255,7 @@ body .modal-card--equipment-item-detail .equipment-weapon-properties { clear: bo
 body .modal-card--equipment-item-detail .equipment-weapon-properties__list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
 body .modal-card--equipment-item-detail .equipment-weapon-property { margin-top: 0; }
 body .modal-card--equipment-item-detail .equipment-item-lore { clear: both; padding-top: 8px; }
-body .modal-card--equipment-item-detail .equipment-item-lore h3 { margin: 0 0 5px; color: var(--wine-800); font: 700 15px/1.2 'Fraunces',Georgia,serif; }
+body .modal-card--equipment-item-detail .equipment-item-lore h3 { margin: 0 0 5px; color: var(--wine-800); font: 700 15px/1.2 var(--font-family-display); }
 body .modal-card--equipment-item-detail .equipment-item-detail__description { margin: 0; color: var(--umber-900); font-size: 13px; line-height: 1.5; }
 body .modal-card--equipment-item-detail .equipment-item-detail__body {
   width: min(100%,290px); justify-self: end; padding: 10px; border: 1px solid var(--color-border); border-radius: 16px; background: linear-gradient(145deg,var(--color-surface-alt),var(--color-surface));
@@ -294,7 +294,7 @@ body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-pic
 }
 body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader.is-leaving { opacity: 0; pointer-events: none; }
 body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader > span:last-child { display: grid; justify-items: center; gap: 4px; text-align: center; }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader strong { font: 700 17px/1.2 'Fraunces',Georgia,serif; }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader strong { font: 700 17px/1.2 var(--font-family-display); }
 body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader small { color: var(--umber-600); font-size: 11px; }
 body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader__spinner {
   width: 34px; height: 34px; border: 3px solid var(--color-border); border-top-color: var(--accent); border-radius: 50%;

@@ -1,0 +1,82 @@
+/*
+ * Shared data-table contract. Features compose this instead of redefining the
+ * table anatomy (full width, collapsed borders, accent header, muted row
+ * headers, paper separators). Domain-specific sizing (column widths, padding,
+ * font scale, min-width) stays in the feature stylesheet.
+ */
+
+.ui-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.ui-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  color: var(--umber-900);
+}
+
+.ui-table :is(th, td) {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--paper-100);
+}
+
+.ui-table thead th {
+  background: var(--accent);
+  color: var(--paper-50);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ui-table tbody th {
+  background: var(--color-surface-alt);
+  color: var(--accent);
+}
+
+.ui-table tbody tr:hover {
+  background: var(--color-surface-alt);
+}
+
+.ui-table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.ui-table__number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Muted header for compact, in-panel tables (e.g. wallet/inventory shortcuts). */
+.ui-table--muted thead th {
+  background: var(--color-surface-alt);
+  color: var(--wine-600);
+}
+
+/* Sticky header for tall scrollable tables. */
+.ui-table--sticky thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* Centered cells for numeric/progression grids. */
+.ui-table--centered :is(th, td) {
+  text-align: center;
+}
+
+.ui-table--centered tbody th {
+  text-align: center;
+}
+
+/* Zebra striping for dense progression rows. */
+.ui-table--striped tbody tr:nth-child(even) td {
+  background: var(--color-surface);
+}
+
+/* Padding variants. */
+.ui-table--compact :is(th, td) { padding: 7px 10px; }
+.ui-table--relaxed :is(th, td) { padding: 11px 13px; }

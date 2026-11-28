@@ -34,7 +34,7 @@ body .modal-toggle-field__label small { display: block; margin-top: 2px; color: 
 /* The central sheet reads like a compact character folio. */
 /* Familiars shortcut: roster first, then a focused three-view creature sheet. */
 /* Character overview actions moved into focused management dialogs. */
-.status-launch-card--death .status-launch-card__icon { background: var(--color-surface-accent); color: var(--accent); font-family: Georgia,serif; font-size: 20px; }
+.status-launch-card--death .status-launch-card__icon { background: var(--color-surface-accent); color: var(--accent); font-family: var(--font-family-serif); font-size: 20px; }
 /* Touch-first condition picker, hit-point actions and special skill editor. */
 /* Final character-sheet composition: one wide page, no nested central scrollbar. */
 /* Form modals opened from the sheet share a centered header and a padded action bar. */
@@ -56,7 +56,7 @@ body .modal-quick-property select { min-height: 38px; }
   border: 1px solid var(--gold-250); border-radius: 10px; background: var(--color-surface-alt); color: var(--wine-800);
 }
 .character-level-seal small { color: var(--umber-500); font-size: 7px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
-.character-level-seal strong { font: 750 18px/1 'Fraunces',Georgia,serif; }
+.character-level-seal strong { font: 750 18px/1 var(--font-family-display); }
 /* Skill shortcut: compact filters and roll cards with an immediate hierarchy. */
 /* Character editor: horizontal steps and a consistent form canvas. */
 /* Unified ability catalog: one sticky filter for consumable and always-on powers. */
@@ -79,22 +79,22 @@ body dialog[open] > .dialog-loading-overlay { z-index: 2147483646; }
 .status-launch-card--weakness .status-launch-card__icon { background: var(--paper-150); color: var(--umber-400); }
 .status-launch-card__copy { display: grid; min-width: 0; gap: 1px; }
 .status-launch-card__copy > span { color: var(--clay-550); font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-.status-launch-card__copy > strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; font-size: 16px; line-height: 1.05; }
+.status-launch-card__copy > strong { color: var(--wine-800); font-family: var(--font-family-display); font-size: 16px; line-height: 1.05; }
 .status-launch-card__copy > strong small { margin-left: 2px; font: 700 9px/1 system-ui,sans-serif; color: var(--umber-600); }
 .status-launch-card__copy > small { overflow: hidden; color: var(--clay-550); font-size: 9px; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
-.status-launch-card__arrow { color: #9a6c79; font: 500 25px/1 Georgia,serif; }
+.status-launch-card__arrow { color: #9a6c79; font: 500 25px/1 var(--font-family-serif); }
 .weakness-modal { display: grid; gap: 14px; }
 .weakness-modal__intro { display: flex; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface-alt); }
 .weakness-modal__intro > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--gold-200); color: var(--umber-850); font-size: 20px; }
 .weakness-modal__intro div { display: grid; gap: 2px; }
-.weakness-modal__intro strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; }
+.weakness-modal__intro strong { color: var(--wine-800); font-family: var(--font-family-display); }
 .weakness-modal__intro small { color: var(--umber-600); }
 .weakness-modal__list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 .weakness-modal__item { position: relative; display: grid; grid-template-columns: 36px minmax(0,1fr) 22px; align-items: center; gap: 9px; min-height: 64px; padding: 9px 10px; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); cursor: pointer; }
 .weakness-modal__item input { position: absolute; opacity: 0; pointer-events: none; }
 .weakness-modal__level { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: var(--color-surface-alt); color: var(--umber-650); font: 800 14px/1 system-ui,sans-serif; }
 .weakness-modal__copy { display: grid; gap: 3px; }
-.weakness-modal__copy strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; font-size: 13px; }
+.weakness-modal__copy strong { color: var(--wine-800); font-family: var(--font-family-display); font-size: 13px; }
 .weakness-modal__copy small { color: var(--clay-550); font-size: 10px; line-height: 1.3; }
 .weakness-modal__check { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--color-surface-alt); color: transparent; font-size: 11px; }
 .weakness-modal__item.is-selected { border-color: var(--wine-550); background: var(--paper-250); box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / .12); }
@@ -130,11 +130,11 @@ body dialog[open] > .dialog-loading-overlay { z-index: 2147483646; }
   background: linear-gradient(145deg, rgb(var(--accent-rgb) / .08), rgb(var(--paper-100-rgb) / .74));
 }
 .feature-mechanics > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.feature-mechanics > header strong { color: var(--wine-800); font-family: Georgia, serif; }
+.feature-mechanics > header strong { color: var(--wine-800); font-family: var(--font-family-serif); }
 .feature-mechanics__card { padding: 12px; border: 1px solid rgb(var(--accent-rgb) / .2); border-radius: 13px; background: rgb(var(--paper-50-rgb) / .9); }
 .feature-mechanics__heading { display: flex; justify-content: space-between; gap: 10px; }
 .feature-mechanics__heading small { color: var(--umber-500); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
-.feature-mechanics__heading h4 { margin: 3px 0 0; color: var(--wine-800); font-family: Georgia, serif; font-size: 1rem; }
+.feature-mechanics__heading h4 { margin: 3px 0 0; color: var(--wine-800); font-family: var(--font-family-serif); font-size: 1rem; }
 .feature-mechanics__card > p { margin: 8px 0 10px; color: var(--umber-350); font-size: .86rem; line-height: 1.45; }
 .feature-roll-table__actions { display: flex; flex-wrap: wrap; gap: 7px; }
 .feature-roll-table__actions button, .feature-mechanics__formula { min-height: 34px; padding: 7px 11px; font-size: .78rem; }

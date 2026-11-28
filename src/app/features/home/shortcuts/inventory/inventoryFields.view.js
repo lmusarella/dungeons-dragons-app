@@ -260,7 +260,7 @@ export function moneyFields({ amount = 0, coin = 'gp', reason = '', occurredOn, 
   const resolvedDate = occurredOn || new Date().toISOString().split('T')[0];
   const safeReason = escapeHtml(reason);
   return `
-    <div class="money-grid compact-grid-fields">
+    <div class="ui-grid ui-grid--auto ui-grid--auto--xs">
       <label class="field">
         <span>Quantità</span>
         <input name="amount" type="number" value="${amount}" min="0" />
@@ -280,7 +280,7 @@ export function moneyFields({ amount = 0, coin = 'gp', reason = '', occurredOn, 
     </label>
     </div>
     ${includeDirection ? `
-      <div class="money-grid compact-grid-fields">
+      <div class="ui-grid ui-grid--auto ui-grid--auto--xs">
         <label class="field">
           <span>Direzione</span>
           <select name="direction">
@@ -443,12 +443,12 @@ export function walletEditFields(wallet = {}) {
     cp: Number(wallet.cp ?? 0)
   };
   return `
-    <div class="wallet-edit-grid compact-grid-fields">
-      <div class="compact-field-grid">
+    <div class="ui-stack">
+      <div class="ui-grid ui-grid--auto ui-grid--auto--sm">
         ${buildCoinField('Platino', 'pp', values.pp, coinIcons.pp, 'coin-avatar--pp')}
         ${buildCoinField('Oro', 'gp', values.gp, coinIcons.gp, 'coin-avatar--gp')}
       </div>
-      <div class="compact-field-grid">
+      <div class="ui-grid ui-grid--auto ui-grid--auto--sm">
         ${buildCoinField('Argento', 'sp', values.sp, coinIcons.sp, 'coin-avatar--sp')}
         ${buildCoinField('Rame', 'cp', values.cp, coinIcons.cp, 'coin-avatar--cp')}
       </div>
@@ -462,7 +462,7 @@ export function buildLootFields() {
   };
   return `
    <div class="quick-loot-form">
-    <div class="compact-field-grid quick-loot-form__basics">
+    <div class="ui-grid quick-loot-form__basics">
       <label class="field">
         <span>Nome</span>
         <input name="name" placeholder="Es. Pozione di guarigione" required />

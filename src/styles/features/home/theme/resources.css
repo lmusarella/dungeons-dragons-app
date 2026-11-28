@@ -175,7 +175,7 @@ body .sheet-detail .power-manual .resource-parent-overview {
   display: block; margin: 0; padding: 20px 26px 24px; border: 0; border-radius: 0; background: transparent;
 }
 body .sheet-detail .power-manual .resource-parent-overview__content { display: grid; gap: 14px; }
-body :is(.sheet-detail,.modal-card--resource-detail) .power-manual .resource-parent-overview .detail-rich-text { width: 100%; max-width: none; color: var(--umber-900); font: 400 14px/1.65 Georgia,'Times New Roman',serif; }
+body :is(.sheet-detail,.modal-card--resource-detail) .power-manual .resource-parent-overview .detail-rich-text { width: 100%; max-width: none; color: var(--umber-900); font: 400 14px/1.65 var(--font-family-serif); }
 body .sheet-detail .power-manual .resource-detail-options { margin: 0 24px 24px; border-color: var(--color-border); background: rgb(var(--paper-50-rgb) / .72); }
 body .sheet-detail .power-manual .resource-pool--detail { margin: 0; }
 .quick-skill-editor__ability-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }

@@ -260,12 +260,10 @@ body .sheet-detail .play-card__header--image .play-card__title { grid-column: 2;
 body .modal-card.sheet-detail > .sheet-view-footer > .modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 body .modal-card.sheet-detail > .sheet-view-footer .modal-actions__center { flex: 1; display: flex; justify-content: center; }
 body .modal-card.sheet-detail > .sheet-view-footer .modal-actions__right { margin-left: auto; }
-body .sheet-detail .compact-table-wrap { overflow-x: auto; width: 100%; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
-body .sheet-detail .shortcut-table { width: 100%; border-collapse: collapse; text-align: left; font: 400 13px/1.35 'Inter','Segoe UI',sans-serif; color: var(--umber-900); }
-body .sheet-detail .shortcut-table th { padding: 10px 12px; background: var(--color-surface-alt); color: var(--wine-600); font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
-body .sheet-detail .shortcut-table td { padding: 7px 12px; border-top: 1px solid var(--paper-100); vertical-align: middle; }
-body .sheet-detail .shortcut-table tbody tr:hover { background: var(--color-surface-alt); }
-body .sheet-detail .shortcut-table .table-number { font-variant-numeric: tabular-nums; white-space: nowrap; }
+body .sheet-detail .compact-table-wrap { border-radius: 14px; }
+body .sheet-detail .shortcut-table { font: 400 13px/1.35 'Inter','Segoe UI',sans-serif; }
+body .sheet-detail .shortcut-table th { padding: 10px 12px; font-size: 10px; font-weight: 650; }
+body .sheet-detail .shortcut-table td { padding: 7px 12px; }
 body .sheet-detail .compact-item-name { display: flex; align-items: center; gap: 9px; min-height: 34px; }
 body .sheet-detail .compact-item-name img { width: 30px; height: 34px; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
 body .sheet-detail .compact-item-symbol { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 7px; background: var(--color-surface-alt); color: var(--umber-500); flex-shrink: 0; }
@@ -336,7 +334,7 @@ body .sheet-detail .play-card__button--launch:hover { border-color: var(--umber-
 }
 body .modal-card--proficiencies { width: min(1040px,calc(100vw - 32px)); max-height: min(88dvh,780px); overflow: hidden; border: 1px solid var(--gold-350); border-radius: 24px; background: var(--color-surface-alt); }
 body .modal-card--proficiencies > .modal-header { min-height: 70px; padding: 18px 26px; border-bottom: 1px solid var(--gold-350); background: linear-gradient(135deg,var(--accent),var(--wine-800)); color: var(--paper-50); }
-body .modal-card--proficiencies > .modal-header .modal-title { color: var(--paper-50); font: 750 clamp(20px,2.2vw,28px)/1.1 'Fraunces',Georgia,serif; text-align: center; }
+body .modal-card--proficiencies > .modal-header .modal-title { color: var(--paper-50); font: 750 clamp(20px,2.2vw,28px)/1.1 var(--font-family-display); text-align: center; }
 body .modal-card--proficiencies .modal-body { overflow-y: auto; padding: 18px 22px; background: linear-gradient(180deg,var(--color-surface),var(--color-surface-alt)); }
 body .modal-card--proficiencies > .modal-footer { padding: 12px 22px; border-top: 1px solid var(--color-border); background: var(--color-surface-alt); }
 body [data-form-modal] .modal-card > .modal-header > .modal-divider { display: none; }
@@ -382,9 +380,9 @@ body .modal-card--background .background-modal-hero {
   background: radial-gradient(circle at 90% 10%,rgb(var(--gold-400-rgb) / .2),transparent 18rem),linear-gradient(135deg,var(--color-surface),var(--paper-150));
 }
 body .modal-card--background .background-modal-hero__eyebrow { color: var(--umber-500); }
-body .modal-card--background .background-modal-hero strong { color: var(--wine-800); font: 750 28px/1.1 'Fraunces',Georgia,serif; }
+body .modal-card--background .background-modal-hero strong { color: var(--wine-800); font: 750 28px/1.1 var(--font-family-display); }
 body .modal-card--background .background-modal-card { min-height: 280px; border-color: var(--color-border); background: rgb(var(--paper-50-rgb) / .92); }
-body .modal-card--background .background-modal-description { margin: 0; color: var(--color-ink); font: 500 15px/1.85 Georgia,serif; white-space: pre-wrap; }
+body .modal-card--background .background-modal-description { margin: 0; color: var(--color-ink); font: 500 15px/1.85 var(--font-family-serif); white-space: pre-wrap; }
 body .sheet-detail .sheet-management-menu > .modal-header__actions .detail-overflow-menu__action {
   width: 156px; min-height: 38px;
 }

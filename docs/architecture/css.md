@@ -16,7 +16,7 @@ Tutti gli stili vivono sotto `src/styles`, divisi per responsabilità. Il nucleo
 ## Struttura
 
 - `src/styles/core`: fondamenta globali, token, tema e shell;
-- `src/styles/shared`: contratti condivisi per tipografia, controlli, form, modali, layout, superfici e componenti autonomi;
+- `src/styles/shared`: contratti condivisi per tipografia, controlli, form, modali, tabelle, layout, superfici e componenti autonomi;
 - `src/styles/features`: entrypoint e override posseduti da una singola feature.
 
 ## Feature

@@ -36,12 +36,12 @@ export async function openItemModal(character, item, items = [], onSave, options
     const headingGroup = document.createElement('div');
     headingGroup.className = 'item-modal-section__heading';
     const heading = document.createElement('h4');
-    heading.className = 'item-modal-section__title';
+    heading.className = 'item-modal-section__title ui-form-section__title';
     heading.textContent = title;
     headingGroup.appendChild(heading);
     if (description) {
       const helper = document.createElement('p');
-      helper.className = 'item-modal-section__description';
+      helper.className = 'item-modal-section__description ui-form-section__description';
       helper.textContent = description;
       headingGroup.appendChild(helper);
     }

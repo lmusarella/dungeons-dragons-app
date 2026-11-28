@@ -11,24 +11,24 @@ export function buildAliasesView() {
     <header class="ia__header"><div><small>Amministrazione</small><h1>Associa incantesimi</h1><p>Collega i riferimenti inglesi presenti nei JSON di classi, sottoclassi, specie e varianti agli incantesimi di <code>shared_spells</code>. I selettori dinamici (<code>choose</code>/<code>all</code>) non compaiono: restano regole, non incantesimi concessi.</p></div>
       <div class="ia-actions"><button type="button" class="ia-button" data-ia-preview>Anteprima estrazione</button><button type="button" class="ia-button" data-ia-import>Importa riferimenti dai JSON</button><button type="button" class="ia-button" data-ia-back>← Catalogo</button></div></header>
     <div class="ia__filters">
-      <label><span>Cerca</span><input type="search" data-ia-filter="text" placeholder="Riferimento, incantesimo o provenienza"></label>
-      <label><span>Provenienza</span><select data-ia-filter="owner"><option value="">Tutte</option>${Object.entries(OWNER_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
-      <label><span>Tipo</span><select data-ia-filter="kind"><option value="">Tutti</option>${Object.entries(KIND_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
-      <label><span>Edizione</span><select data-ia-filter="version"><option value="">Tutte</option><option value="2014">2014</option><option value="2024">2024</option></select></label>
-      <label><span>Stato</span><select data-ia-filter="status"><option value="">Tutti</option>${Object.entries(STATUS_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
+      <label><span>Cerca</span><input class="ui-control ui-control--compact" type="search" data-ia-filter="text" placeholder="Riferimento, incantesimo o provenienza"></label>
+      <label><span>Provenienza</span><select class="ui-control ui-control--compact" data-ia-filter="owner"><option value="">Tutte</option>${Object.entries(OWNER_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
+      <label><span>Tipo</span><select class="ui-control ui-control--compact" data-ia-filter="kind"><option value="">Tutti</option>${Object.entries(KIND_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
+      <label><span>Edizione</span><select class="ui-control ui-control--compact" data-ia-filter="version"><option value="">Tutte</option><option value="2014">2014</option><option value="2024">2024</option></select></label>
+      <label><span>Stato</span><select class="ui-control ui-control--compact" data-ia-filter="status"><option value="">Tutti</option>${Object.entries(STATUS_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
     </div>
     <p class="ia__count" data-ia-count></p>
-    <div class="ia__table" data-ia-table><div class="ia-empty">Caricamento…</div></div>
+    <div class="ia__table ui-table-wrap" data-ia-table><div class="ia-empty">Caricamento…</div></div>
   </section>`;
 }
 
 export function buildAliasPickerView(reference, rulesVersion, current) {
   return `<p class="ia-picker__ref"><code>${escapeHtml(reference)}</code>${rulesVersion ? ` <em class="ia-badge ia-badge--scope">Edizione ${escapeHtml(rulesVersion)}</em>` : ''}</p>
-    <label class="ia-field"><span>Cerca incantesimo${rulesVersion ? ` (prima l’edizione ${escapeHtml(rulesVersion)})` : ''}</span><input type="search" data-ia-query placeholder="Es. Dardo incantato" autocomplete="off"></label>
+    <label class="ia-field"><span>Cerca incantesimo${rulesVersion ? ` (prima l’edizione ${escapeHtml(rulesVersion)})` : ''}</span><input class="ui-control ui-control--compact" type="search" data-ia-query placeholder="Es. Dardo incantato" autocomplete="off"></label>
     ${rulesVersion ? '<label class="ia-field"><span><input type="checkbox" data-ia-other> Mostra anche l’altra edizione (collegamento esplicito)</span></label>' : ''}
     <input type="hidden" name="cross_version" value="">
     <div class="ia-results" data-ia-results role="listbox"><p class="ia-empty">Digita almeno due lettere.</p></div>
-    <label class="ia-field"><span>Incantesimo selezionato</span><input type="text" name="spell_label" readonly required value="${escapeHtml(current?.name || '')}" placeholder="Nessuno"></label>
+    <label class="ia-field"><span>Incantesimo selezionato</span><input class="ui-control ui-control--compact" type="text" name="spell_label" readonly required value="${escapeHtml(current?.name || '')}" placeholder="Nessuno"></label>
     <input type="hidden" name="shared_spell_id" value="${escapeHtml(current?.id || '')}">
     <p class="ia-preview" data-ia-preview></p>`;
 }
@@ -42,7 +42,7 @@ const originsHtml = (group) => group.origins.map((origin, index) => {
 }).join('');
 
 export function buildAliasesTable(visible, expanded) {
-  return `<table><thead><tr><th>Incantesimo originale</th><th>Provenienza</th><th>Occ.</th><th>Stato</th><th>Incantesimo italiano</th><th></th></tr></thead><tbody>${visible.map((group) => {
+  return `<table class="ui-table"><thead><tr><th>Incantesimo originale</th><th>Provenienza</th><th>Occ.</th><th>Stato</th><th>Incantesimo italiano</th><th></th></tr></thead><tbody>${visible.map((group) => {
       const names = [...new Set(group.origins.map((origin) => `${OWNER_LABELS[origin.ownerType] || origin.ownerType}: ${origin.ownerName}`))];
       const open = expanded.has(group.id);
       return `<tr data-ia-group="${escapeHtml(group.id)}"><td><code>${escapeHtml(group.ref)}</code><small>Edizione ${escapeHtml(group.rulesVersion || '—')}${group.versionMismatch ? ' · incantesimo di altra edizione' : ''}</small></td>

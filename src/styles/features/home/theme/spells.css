@@ -199,12 +199,12 @@ body .spell-manual__hero { display: flex; align-items: center; gap: 18px; paddin
 body .spell-manual__crest, body .spell-manual__image {
   display: grid; place-items: center; width: 74px; height: 74px; flex: 0 0 74px;
   border: 1px solid var(--gold-400); border-radius: 50%; background: var(--accent); color: var(--paper-100);
-  font: 700 30px/1 'Fraunces',Georgia,serif; box-shadow: inset 0 0 0 5px var(--paper-100);
+  font: 700 30px/1 var(--font-family-display); box-shadow: inset 0 0 0 5px var(--paper-100);
 }
 body .spell-manual__image { object-fit: cover; }
 body .spell-manual__heading { min-width: 0; }
 body .spell-manual__kicker { display: block; color: var(--umber-500); font-size: 11px; font-weight: 750; letter-spacing: .09em; text-transform: uppercase; }
-body .spell-manual__heading h3 { margin: 3px 0 8px; color: var(--wine-800); font: 700 clamp(24px,3vw,34px)/1.05 'Fraunces',Georgia,serif; }
+body .spell-manual__heading h3 { margin: 3px 0 8px; color: var(--wine-800); font: 700 clamp(24px,3vw,34px)/1.05 var(--font-family-display); }
 body .spell-manual__traits { display: flex; flex-wrap: wrap; gap: 6px; }
 body .spell-manual__traits span { padding: 4px 8px; border-radius: 999px; background: var(--color-surface-accent); color: var(--accent); font-size: 10px; font-weight: 700; }
 body .spell-manual__facts { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); margin: 0; border-bottom: 1px solid var(--color-border); }
@@ -219,11 +219,11 @@ body .spell-manual__damage {
 body .spell-manual__damage-icon { color: var(--accent); font-size: 20px; }
 body .spell-manual__damage div { display: grid; gap: 2px; }
 body .spell-manual__damage small { color: var(--umber-450); font-size: 9px; font-weight: 750; text-transform: uppercase; }
-body .spell-manual__damage strong { color: var(--wine-800); font: 700 18px/1.1 'Fraunces',Georgia,serif; }
+body .spell-manual__damage strong { color: var(--wine-800); font: 700 18px/1.1 var(--font-family-display); }
 body .spell-manual__damage p { flex: 1 1 230px; margin: 0; color: var(--umber-650); font-size: 12px; }
 body .spell-manual__body { padding: 20px 26px 24px; }
-body .spell-manual__body > h4 { margin: 0 0 9px; color: var(--accent); font: 700 15px/1.2 'Fraunces',Georgia,serif; letter-spacing: .04em; text-transform: uppercase; }
-body .spell-manual__description { width: 100%; max-width: none; color: var(--umber-900); font: 400 14px/1.65 Georgia,'Times New Roman',serif; }
+body .spell-manual__body > h4 { margin: 0 0 9px; color: var(--accent); font: 700 15px/1.2 var(--font-family-display); letter-spacing: .04em; text-transform: uppercase; }
+body .spell-manual__description { width: 100%; max-width: none; color: var(--umber-900); font: 400 14px/1.65 var(--font-family-serif); }
 body .spell-manual__description p:first-child { margin-top: 0; }
 body .spell-manual__reference { display: flex; justify-content: space-between; gap: 12px; padding: 11px 26px; background: var(--color-surface-alt); border-top: 1px solid var(--color-border); color: var(--color-ink-muted); font-size: 10px; font-weight: 650; }
 body .spell-manual__material {
@@ -234,21 +234,21 @@ body .spell-manual__material {
 body .spell-manual__material-mark,
 body .spell-manual__upcast-mark {
   display: grid; width: 34px; height: 34px; place-items: center; border-radius: 10px;
-  background: var(--color-surface-alt); color: var(--accent); font: 800 14px/1 'Fraunces',Georgia,serif;
+  background: var(--color-surface-alt); color: var(--accent); font: 800 14px/1 var(--font-family-display);
 }
 body .spell-manual__material small {
   display: block; margin-bottom: 2px; color: var(--umber-450); font-size: 9px; font-weight: 800;
   letter-spacing: .055em; text-transform: uppercase;
 }
-body .spell-manual__material p { margin: 0; color: var(--umber-900); font: 400 12px/1.45 Georgia,'Times New Roman',serif; }
+body .spell-manual__material p { margin: 0; color: var(--umber-900); font: 400 12px/1.45 var(--font-family-serif); }
 body .spell-manual__upcast {
   display: grid; grid-template-columns: 38px minmax(0,1fr); gap: 12px; margin: 0 24px 20px; padding: 14px 16px;
   border: 1px solid var(--sand-300); border-radius: 13px;
   background: linear-gradient(110deg,var(--color-surface-alt),var(--color-surface-alt)); box-shadow: inset 3px 0 0 var(--wine-700);
 }
 body .spell-manual__upcast-mark { width: 38px; height: 38px; background: var(--accent); color: var(--paper-100); font-size: 18px; }
-body .spell-manual__upcast h4 { margin: 1px 0 6px; color: var(--accent); font: 700 14px/1.2 'Fraunces',Georgia,serif; text-transform: uppercase; }
-body .spell-manual__upcast .detail-rich-text { color: var(--umber-900); font: 400 12px/1.55 Georgia,'Times New Roman',serif; }
+body .spell-manual__upcast h4 { margin: 1px 0 6px; color: var(--accent); font: 700 14px/1.2 var(--font-family-display); text-transform: uppercase; }
+body .spell-manual__upcast .detail-rich-text { color: var(--umber-900); font: 400 12px/1.55 var(--font-family-serif); }
 body .spell-manual__upcast .detail-rich-text p { margin: 0; }
 body .spell-manual__classes { min-width: 0; }
 body .spell-manual__reference-meta { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 12px; text-align: right; }
@@ -266,7 +266,7 @@ body .spell-editor-overview {
 body .spell-editor-overview__sigil { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--gold-200); border-radius: 50%; color: var(--paper-100); font-size: 23px; }
 body .spell-editor-overview__identity { display: grid; gap: 2px; min-width: 0; }
 body .spell-editor-overview__identity small { color: var(--umber-500); font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; }
-body .spell-editor-overview__identity strong { overflow: hidden; color: var(--wine-800); font: 700 21px/1.15 'Fraunces',Georgia,serif; text-overflow: ellipsis; white-space: nowrap; }
+body .spell-editor-overview__identity strong { overflow: hidden; color: var(--wine-800); font: 700 21px/1.15 var(--font-family-display); text-overflow: ellipsis; white-space: nowrap; }
 body .spell-editor-overview__identity span { color: var(--umber-600); font-size: 11px; }
 body .spell-editor-overview__facts { display: flex; gap: 8px; }
 body .spell-editor-overview__facts > span { min-width: 76px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 10px; background: rgb(var(--paper-50-rgb) / .68); }
@@ -304,7 +304,7 @@ body .spell-range-flag {
   margin: 0; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 13px;
   background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt)); color: var(--wine-650);
 }
-body .spell-range-flag legend { padding: 0 5px; color: var(--wine-800); font: 700 13px/1.2 'Fraunces',Georgia,serif; }
+body .spell-range-flag legend { padding: 0 5px; color: var(--wine-800); font: 700 13px/1.2 var(--font-family-display); }
 body .spell-range-flag p { margin: 0 0 9px; color: var(--umber-600); font-size: 11px; }
 body .spell-range-flag__options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
 body .spell-range-flag__options label { position: relative; cursor: pointer; }
@@ -326,7 +326,7 @@ body .modal-card--prepared-spells .prepared-spells-modal__spell.play-card {
 }
 body .modal-card--prepared-spells .prepared-spells-modal__spell.is-prepared { border-color: #a86f84; background: linear-gradient(150deg,var(--color-surface),var(--color-surface-accent)); }
 body .modal-card--prepared-spells .prepared-spells-modal__spell-heading { display: grid; grid-template-columns: 1fr; gap: 3px; }
-body .modal-card--prepared-spells .prepared-spells-modal__toggle-name { margin: 0; color: var(--wine-800); font: 700 17px/1.2 'Fraunces',Georgia,serif; }
+body .modal-card--prepared-spells .prepared-spells-modal__toggle-name { margin: 0; color: var(--wine-800); font: 700 17px/1.2 var(--font-family-display); }
 body .modal-card--prepared-spells .prepared-spells-modal__card-actions { display: flex; flex-direction: row; gap: 6px; padding-top: 7px; border-top: 1px solid var(--paper-100); }
 body .modal-card--prepared-spells .prepared-spells-modal__card-actions .play-card__button { min-height: 34px; padding: 6px 10px; }
 body .modal-card--prepared-spells .prepared-spells-modal__toggle { flex: 1; }
@@ -382,7 +382,7 @@ body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-filter-
   max-width: none; color: var(--umber-600); font-size: 10px; font-weight: 750; line-height: 1.15; text-transform: uppercase;
 }
 body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-filter-stats .spell-stat strong {
-  color: var(--wine-800); font: 700 17px/1 'Fraunces',Georgia,serif;
+  color: var(--wine-800); font: 700 17px/1 var(--font-family-display);
 }
 body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-magic-summary {
   display: block; width: 100%; margin-bottom: 12px; padding: 12px 14px;
@@ -424,7 +424,7 @@ body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .spell-launch-st
   margin-bottom: 8px;
 }
 body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-magic-summary .spell-slot-label {
-  color: var(--color-ink); font: 750 15px/1.15 'Fraunces',Georgia,serif; letter-spacing: .01em; text-transform: none;
+  color: var(--color-ink); font: 750 15px/1.15 var(--font-family-display); letter-spacing: .01em; text-transform: none;
 }
 body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-magic-summary .spell-slot-row {
   grid-template-columns: auto minmax(0,1fr); min-height: 46px; padding: 7px 10px;
@@ -545,7 +545,7 @@ body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__rai
   display: grid; gap: 1px; min-width: 70px;
 }
 body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__rail-heading strong {
-  color: var(--wine-800); font: 750 14px/1.15 'Fraunces',Georgia,serif;
+  color: var(--wine-800); font: 750 14px/1.15 var(--font-family-display);
 }
 body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__rail-heading small {
   color: var(--umber-600); font-size: 12px; white-space: nowrap;
@@ -593,7 +593,7 @@ body :is(.modal-card--spell-editor,.sheet-inline-detail.modal-card--spell-editor
   padding-bottom: 8px; border-bottom: 1px solid var(--paper-100);
 }
 body :is(.modal-card--spell-editor,.sheet-inline-detail.modal-card--spell-editor) .spell-form-section__header h4 {
-  margin: 0; color: var(--wine-800); font: 750 15px/1.15 'Fraunces',Georgia,serif;
+  margin: 0; color: var(--wine-800); font: 750 15px/1.15 var(--font-family-display);
 }
 body :is(.modal-card--spell-editor,.sheet-inline-detail.modal-card--spell-editor) .spell-form-section__header p {
   max-width: 58ch; margin: 0; font-size: 10px; text-align: right;
@@ -611,12 +611,12 @@ body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--share
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__results-header,
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__paging { background: var(--color-surface-alt); border-color: var(--color-border); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__spell { color: var(--color-ink); }
-body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__results-header strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; }
+body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__results-header strong { color: var(--wine-800); font-family: var(--font-family-display); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__class-chip input:checked + span { border-color: var(--accent); background: var(--accent); color: var(--paper-50); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.field > span,.shared-spell-picker__filter-label,.shared-spell-picker__preview-eyebrow) { color: var(--umber-650); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.shared-spell-picker__preview-empty,.shared-spell-picker__state) { color: var(--color-ink-muted); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.shared-spell-picker__preview-empty,.shared-spell-picker__state) > span:not(.shared-spell-picker__spinner) { background: var(--color-surface-accent); color: var(--accent); }
-body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.shared-spell-picker__preview-empty,.shared-spell-picker__state) strong { color: var(--wine-800); font-family: 'Fraunces',Georgia,serif; }
+body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.shared-spell-picker__preview-empty,.shared-spell-picker__state) strong { color: var(--wine-800); font-family: var(--font-family-display); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) :is(.shared-spell-picker__preview-empty,.shared-spell-picker__state) p { color: var(--umber-600); }
 body :is(.modal-card--shared-spell-picker,.sheet-inline-detail.modal-card--shared-spell-picker) .shared-spell-picker__class-chip span { border-color: var(--color-border); background: var(--color-surface); color: var(--umber-650); }
 body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .catalog-magic-summary .charge-indicator {
@@ -654,7 +654,7 @@ body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__lis
   color: var(--umber-600); font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase;
 }
 body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__list-context strong {
-  overflow: hidden; color: var(--wine-800); font: 750 13px/1.2 'Fraunces',Georgia,serif; text-overflow: ellipsis; white-space: nowrap;
+  overflow: hidden; color: var(--wine-800); font: 750 13px/1.2 var(--font-family-display); text-overflow: ellipsis; white-space: nowrap;
 }
 body :is(.sheet-detail,.modal-card--prepared-spells) .prepared-spells-modal__list-context small {
   margin-left: 0; color: var(--umber-600); font-size: 12px; white-space: nowrap;

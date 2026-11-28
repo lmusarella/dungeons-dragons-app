@@ -388,8 +388,8 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
     const header = document.createElement('div');
     header.className = 'ability-modal-section__header ui-form-section__header';
     header.innerHTML = `
-      <h4>${title}</h4>
-      ${description ? `<p class="muted">${description}</p>` : ''}
+      <h4 class="ui-form-section__title">${title}</h4>
+      ${description ? `<p class="ui-form-section__description">${description}</p>` : ''}
     `;
     section.appendChild(header);
     content.filter(Boolean).forEach((element) => section.appendChild(element));

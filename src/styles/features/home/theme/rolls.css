@@ -5,7 +5,7 @@ body .modal-card--quick-skill-editor { width: min(900px,calc(100vw - 28px)); }
 .quick-skill-editor__hero { display: flex; align-items: center; gap: 11px; padding: 12px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: linear-gradient(135deg,var(--color-surface),var(--color-surface-alt)); }
 .quick-skill-editor__hero > span { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: var(--accent); color: var(--paper-50); font-size: 22px; }
 .quick-skill-editor__hero div { display: grid; gap: 2px; }
-.quick-skill-editor__hero strong { color: var(--wine-800); font: 800 17px/1.2 'Fraunces',Georgia,serif; }
+.quick-skill-editor__hero strong { color: var(--wine-800); font: 800 17px/1.2 var(--font-family-display); }
 .quick-skill-editor__hero small { color: var(--clay-550); }
 .quick-skill-editor__section { display: grid; gap: 13px; padding: 13px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
 .quick-skill-editor__name input { min-height: 48px; font-size: 16px; }
@@ -43,7 +43,7 @@ body dialog.sheet-detail .play-card__saving-throw {
   white-space: nowrap;
 }
 body dialog.sheet-detail .play-card__saving-throw small { color: #927080; font-size: 8px; font-weight: 800; letter-spacing: .05em; }
-body dialog.sheet-detail .play-card__saving-throw strong { font: 800 12px/1 'Fraunces',Georgia,serif; }
+body dialog.sheet-detail .play-card__saving-throw strong { font: 800 12px/1 var(--font-family-display); }
 body .sheet-detail--rolls .skill-filter-toolbar {
   position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; margin: 0 0 12px;
   border: 1px solid var(--color-border); border-radius: 13px; background: rgb(var(--paper-100-rgb) / .96); box-shadow: 0 5px 14px rgb(var(--clay-800-rgb) / .08); backdrop-filter: blur(8px);
@@ -118,7 +118,7 @@ body .sheet-detail .roll-general-modifier small {
   color: var(--umber-600); font-size: 9px; font-weight: 800; letter-spacing: .055em; text-transform: uppercase;
 }
 body .sheet-detail .roll-general-modifier strong {
-  color: var(--accent); font: 800 20px/1 'Fraunces',Georgia,serif; font-variant-numeric: tabular-nums;
+  color: var(--accent); font: 800 20px/1 var(--font-family-display); font-variant-numeric: tabular-nums;
 }
 body .general-modifier-editor { display: grid; gap: 14px; width: 100%; }
 body .general-modifier-editor__intro {

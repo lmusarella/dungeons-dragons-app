@@ -32,7 +32,7 @@ body .sheet-detail--familiars .companion-sheet-hero { display: grid; grid-templa
 body .sheet-detail--familiars .familiar-avatar { width: 72px; height: 72px; border: 2px solid var(--gold-400); border-radius: 50%; background: var(--accent); box-shadow: inset 0 0 0 4px var(--paper-100); }
 body .sheet-detail--familiars .familiar-sheet__identity { display: flex; min-width: 0; align-items: center; }
 body .sheet-detail--familiars .familiar-sheet__title { display: grid; gap: 7px; }
-body .sheet-detail--familiars .familiar-sheet__title > strong { color: var(--wine-800); font: 700 27px/1.05 'Fraunces',Georgia,serif; }
+body .sheet-detail--familiars .familiar-sheet__title > strong { color: var(--wine-800); font: 700 27px/1.05 var(--font-family-display); }
 body .sheet-detail--familiars .familiar-sheet__title .character-meta { display: flex; flex-wrap: wrap; gap: 5px; }
 body .sheet-detail--familiars .familiar-dashboard { padding: 14px; }
 body .sheet-detail--familiars .familiar-dashboard .shortcut-view-tabs { margin: 0 0 12px; }
@@ -73,7 +73,7 @@ body .familiar-quick-card.is-active {
 }
 body .familiar-quick-card__avatar { width: 46px; height: 46px; border-radius: 50%; }
 body .familiar-quick-card__body { flex: 1 1 auto; gap: 1px; }
-body .familiar-quick-card__body > strong { color: var(--wine-800); font: 750 12px/1.2 'Fraunces',Georgia,serif; }
+body .familiar-quick-card__body > strong { color: var(--wine-800); font: 750 12px/1.2 var(--font-family-display); }
 body .familiar-quick-card__body > span:not(.familiar-quick-card__health) { font-size: 8px; text-transform: uppercase; letter-spacing: .06em; }
 body .familiar-quick-card__body small { color: var(--umber-350); font-size: 9px; }
 body .familiar-quick-card__health { display: block; height: 3px; margin-top: 4px; overflow: hidden; border-radius: 99px; background: var(--paper-200); }

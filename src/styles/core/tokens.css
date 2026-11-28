@@ -24,6 +24,7 @@
   /* Typography scale. */
   --font-family-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-family-display: 'Fraunces', Georgia, serif;
+  --font-family-serif: Georgia, 'Times New Roman', serif;
   --font-size-md: 0.92rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.15rem;
@@ -50,6 +51,7 @@
   --modal-width-sm: 420px;
   --modal-width-md: 640px;
   --modal-width-lg: 920px;
+  --modal-width-xl: 1180px;
 
   /* Coin artwork shared by wallet, inventory and exchange views. */
   --coin-pp-image: url('/icons/moneta_platino.png');

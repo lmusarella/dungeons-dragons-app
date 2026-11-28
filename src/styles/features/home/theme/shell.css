@@ -16,7 +16,7 @@
 .sheet-dashboard .sheet-shortcut > span {
   display: grid; place-items: center; border-radius: 50%; background: rgb(var(--accent-rgb) / 0.07); color: var(--accent);
 }
-.sheet-dashboard .sheet-shortcut strong { margin-bottom: 3px; font-family: 'Fraunces', Georgia, serif; font-size: 15px; }
+.sheet-dashboard .sheet-shortcut strong { margin-bottom: 3px; font-family: var(--font-family-display); font-size: 15px; }
 .sheet-dashboard .sheet-shortcut small { color: #715e63; }
 .sheet-dashboard .sheet-shortcut:hover, .sheet-dashboard .sheet-quickbar button:hover { background: var(--color-surface-alt); border-color: var(--accent); }
 .sheet-dashboard .sheet-quickbar button span { color: var(--accent); }

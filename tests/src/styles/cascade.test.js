@@ -38,6 +38,7 @@ describe('stylesheet cascade', () => {
       'src/styles/shared/tabs.css',
       'src/styles/shared/layout.css',
       'src/styles/shared/surfaces.css',
+      'src/styles/shared/tables.css',
       'src/styles/core/shell.css',
       'src/styles/core/base.css',
       'src/styles/shared/compendium.css',

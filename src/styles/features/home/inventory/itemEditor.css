@@ -35,7 +35,7 @@
 
 @media (max-width: 620px) {
 
-  .item-editor-form .modal-form-row--compact, .item-editor-form .modal-form-row--balanced, .item-editor-form .compact-field-grid, .item-modal-toggle-list, .item-category-card-list, .item-editor-form .item-modal-row--classification, .item-editor-form .item-modal-row--weapon-primary, .item-editor-form .item-modal-row--weapon-range, .item-editor-form .item-modal-row--armor-primary {
+  .item-editor-form .modal-form-row--compact, .item-editor-form .modal-form-row--balanced, .item-modal-toggle-list, .item-category-card-list, .item-editor-form .item-modal-row--classification, .item-editor-form .item-modal-row--weapon-primary, .item-editor-form .item-modal-row--weapon-range, .item-editor-form .item-modal-row--armor-primary {
     grid-template-columns: 1fr;
   }
   .item-category-card-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -549,11 +549,6 @@
   font-size: .68rem;
 }
 
-.item-editor-form .compact-field-grid {
-  grid-template-columns: repeat(3, minmax(140px, 1fr));
-  gap: 12px;
-}
-
 .modal-card--item-editor .modal-footer {
   border-top: 1px solid rgb(var(--teal-650-rgb) / 0.14);
   padding-top: 12px;
@@ -573,7 +568,6 @@
 @media (max-width: 860px) {
   .item-editor-form .modal-form-row--compact,
   .item-editor-form .modal-form-row--balanced,
-  .item-editor-form .compact-field-grid,
   .item-editor-form .item-modal-row--classification,
   .item-editor-form .item-modal-row--weapon-primary,
   .item-editor-form .item-modal-row--weapon-range,

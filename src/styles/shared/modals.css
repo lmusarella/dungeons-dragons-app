@@ -45,6 +45,7 @@
 
 .ui-modal--sm { width: min(calc(100vw - 2 * var(--space-6)), var(--modal-width-sm)); }
 .ui-modal--lg { width: min(calc(100vw - 2 * var(--space-6)), var(--modal-width-lg)); }
+.ui-modal--xl { width: min(calc(100vw - 2 * var(--space-6)), var(--modal-width-xl)); }
 .ui-modal::backdrop { background: rgb(var(--black-rgb) / 0.52); backdrop-filter: blur(3px); }
 
 /* Full-height collection pickers shared by spells and inventory items. */

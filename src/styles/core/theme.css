@@ -536,7 +536,7 @@ body {
   top: 2px;
   left: 16px;
   color: rgb(var(--teal-650-rgb) / 0.28);
-  font-family: Georgia, serif;
+  font-family: var(--font-family-serif);
   font-size: 4rem;
   line-height: 1;
 }

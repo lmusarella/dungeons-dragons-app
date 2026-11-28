@@ -183,49 +183,6 @@
   justify-content: flex-end;
 }
 
-.resource-cta-button {
-  border: 1px solid var(--accent);
-  background: var(--accent);
-  color: var(--white);
-  border-radius: 10px;
-  width: 30px;
-  height: 30px;
-  font-size: 0.9rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.resource-cta-button--label {
-  width: auto;
-  min-width: 35px;
-
-  height: 26px;
-  font-size: 0.75rem;
-}
-
-.resource-cta-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.resource-action-button {
-  color: var(--accent);
-  border-radius: 10px;
-  min-height: 26px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.resource-icon-button {
-  width: 26px;
-  height: 26px;
-  padding: 0;
-}
-
 .resource-chip {
   display: inline-flex;
   align-items: center;

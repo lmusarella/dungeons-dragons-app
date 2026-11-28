@@ -1112,7 +1112,7 @@ header {
 #dice-overlay .diceov-header__identity small { color: var(--paper-200); font-size: 10px; line-height: 1.2; }
 #dice-overlay .diceov-eyebrow {
   color: var(--paper-50);
-  font: 750 clamp(16px, 2vw, 21px)/1.1 'Fraunces', Georgia, serif;
+  font: 750 clamp(16px, 2vw, 21px)/1.1 var(--font-family-display);
   letter-spacing: .02em;
   text-align: left;
   text-transform: none;
@@ -1495,7 +1495,7 @@ header {
 }
 #dice-overlay .diceov-tabletop-empty[hidden] { display: none; }
 #dice-overlay .diceov-tabletop-empty > span { display: grid; width: 58px; height: 58px; place-items: center; border: 1px solid rgb(var(--gold-200-rgb) / .38); border-radius: 18px; background: rgb(var(--white-rgb) / .08); font-size: 28px; }
-#dice-overlay .diceov-tabletop-empty strong { font: 750 22px/1.15 'Fraunces', Georgia, serif; }
+#dice-overlay .diceov-tabletop-empty strong { font: 750 22px/1.15 var(--font-family-display); }
 #dice-overlay .diceov-tabletop-empty small { max-width: 330px; color: var(--paper-200); font-size: 12px; }
 #dice-overlay .diceov-tabletop-feedback {
   position: absolute;
@@ -1587,7 +1587,7 @@ header {
   border: 1px solid rgb(var(--paper-100-rgb) / .24); border-radius: 10px; background: rgb(var(--white-rgb) / .09); font-size: 17px;
 }
 #dice-overlay .diceov-tabletop__header > span:last-child { display: grid; gap: 2px; }
-#dice-overlay .diceov-tabletop__header strong { font: 700 16px/1.1 'Fraunces', Georgia, serif; }
+#dice-overlay .diceov-tabletop__header strong { font: 700 16px/1.1 var(--font-family-display); }
 #dice-overlay .diceov-tabletop__header small { color: var(--paper-200); font-size: 10px; }
 #dice-overlay #diceRoller {
   width: 100%;

@@ -40,7 +40,7 @@ function slugify(value = '') {
 function modalShell(content, className = '', onClose = null) {
   const backdrop = document.createElement('div');
   backdrop.className = `dnd-catalog-modal ui-modal-host ${className}`;
-  backdrop.innerHTML = `<div class="dnd-catalog-modal__backdrop ui-modal__backdrop" data-modal-close></div><section class="dnd-catalog-modal__panel ui-modal ui-modal--lg" role="dialog" aria-modal="true">${content}</section>`;
+  backdrop.innerHTML = `<div class="dnd-catalog-modal__backdrop ui-modal__backdrop" data-modal-close></div><section class="dnd-catalog-modal__panel ui-modal ui-modal--xl" role="dialog" aria-modal="true">${content}</section>`;
   document.body.appendChild(backdrop);
   const close = () => { if (!backdrop.isConnected) return; backdrop.remove(); onClose?.(); };
   backdrop.querySelectorAll('[data-modal-close]').forEach((button) => button.addEventListener('click', close));

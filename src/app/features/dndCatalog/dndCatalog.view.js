@@ -52,7 +52,7 @@ export function renderChoiceGroups(groups) {
 export function renderClassTables(item, emptyMessage = 'Nessuna tabella di slot o risorse presente nei dati della classe.') {
   const tables = classProgressionTables(item);
   if (!tables.length) return `<p class="dnd-catalog-no-relations">${escapeHtml(emptyMessage)}</p>`;
-  return tables.map((table) => `<section class="dnd-class-progression-table"><header><h4>${escapeHtml(table.title)}</h4><small>${table.rows.length} livelli</small></header><div><table><thead><tr>${table.columns.map((column) => `<th>${escapeHtml(column)}</th>`).join('')}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell, index) => `<${index ? 'td' : 'th'}>${escapeHtml(progressionCell(cell))}</${index ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div></section>`).join('');
+  return tables.map((table) => `<section class="dnd-class-progression-table"><header><h4>${escapeHtml(table.title)}</h4><small>${table.rows.length} livelli</small></header><div><table class="ui-table ui-table--sticky ui-table--centered ui-table--striped"><thead><tr>${table.columns.map((column) => `<th>${escapeHtml(column)}</th>`).join('')}</tr></thead><tbody>${table.rows.map((row) => `<tr>${row.map((cell, index) => `<${index ? 'td' : 'th'}>${escapeHtml(progressionCell(cell))}</${index ? 'td' : 'th'}>`).join('')}</tr>`).join('')}</tbody></table></div></section>`).join('');
 }
 
 export function renderFeatureTimeline(grants, emptyMessage = 'Nessuna abilità di classe collegata.') {

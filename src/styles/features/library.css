@@ -91,7 +91,7 @@
   color: var(--gold-200); font-size: 21px;
 }
 .library-view .library-hero__eyebrow { color: var(--gold-200); font-size: .58rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.library-view .library-hero .title-car-select { margin: 1px 0 2px; color: var(--paper-50); font: 750 clamp(1.3rem, 2.2vw, 1.75rem)/1.05 Georgia, serif; }
+.library-view .library-hero .title-car-select { margin: 1px 0 2px; color: var(--paper-50); font: 750 clamp(1.3rem, 2.2vw, 1.75rem)/1.05 var(--font-family-serif); }
 .library-view .library-hero p { margin: 0; color: rgb(var(--paper-100-rgb) / .76); font-size: .72rem; }
 .library-hero__actions { display: flex; gap: 8px; }
 .library-view .library-add-button {
@@ -111,7 +111,7 @@
   border: 1px solid transparent; border-radius: 13px; background: transparent; color: var(--umber-650); cursor: pointer;
 }
 .library-mode-tabs button > span { grid-row: 1 / 3; font-size: 22px; color: var(--umber-500); }
-.library-mode-tabs button strong { align-self: end; text-align: left; font: 750 .88rem/1.1 Georgia, serif; }
+.library-mode-tabs button strong { align-self: end; text-align: left; font: 750 .88rem/1.1 var(--font-family-serif); }
 .library-mode-tabs button small { align-self: start; color: var(--umber-600); font-size: .62rem; text-align: left; }
 .library-mode-tabs button.is-active { border-color: var(--gold-400); background: var(--color-surface); color: var(--accent); box-shadow: 0 4px 12px rgb(var(--clay-800-rgb) / .1); }
 .library-mode-tabs button.is-active > span { color: var(--accent); }
@@ -128,11 +128,9 @@
 .library-search-line--items { grid-template-columns: minmax(180px, 360px) minmax(0, 1fr) auto; }
 .library-search-field, .library-compact-select { display: grid; gap: 5px; min-width: 0; }
 .library-search-field > span, .library-compact-select > span, .library-filter-strip__label { color: var(--umber-650); font-size: .59rem; font-weight: 850; letter-spacing: .11em; text-transform: uppercase; }
-.library-search-field input, .library-compact-select select {
-  width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 11px;
-  background: var(--color-surface); color: var(--color-ink); font: 650 .78rem/1.2 'Segoe UI', sans-serif; outline: none;
+.library-search-field .ui-control, .library-compact-select .ui-control {
+  width: 100%; min-height: 42px; font-weight: 650; line-height: 1.2; outline: none;
 }
-.library-search-field input:focus, .library-compact-select select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .12); }
 .library-view .library-reset-button {
   min-height: 32px; align-self: end; padding: 0 9px; border: 1px solid var(--color-border); border-radius: 9px;
   background: var(--color-surface-alt); color: var(--umber-650); font-size: .62rem; font-weight: 800; cursor: pointer;
@@ -175,7 +173,7 @@
   border: 0; background: transparent;
 }
 .library-results-heading > div { display: grid; gap: 1px; }
-.library-results-heading strong { color: var(--color-ink); font: 750 1rem/1.1 Georgia, serif; }
+.library-results-heading strong { color: var(--color-ink); font: 750 1rem/1.1 var(--font-family-serif); }
 .library-results-heading > span { color: var(--umber-600); font-size: .67rem; }
 .library-view .library-results-heading__eyebrow { color: var(--umber-500); font-size: .56rem; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
 
@@ -197,7 +195,7 @@
 .library-entry-card__header { display: flex; min-width: 0; align-items: start; justify-content: space-between; gap: 10px; }
 .library-entry-card__header > div { min-width: 0; }
 .library-entry-card__eyebrow { display: block; overflow: hidden; color: var(--umber-500); font-size: .55rem; font-weight: 850; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
-.library-entry-card__header h3 { margin: 4px 0 0; overflow: hidden; color: var(--wine-800); font: 750 1.06rem/1.15 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.library-entry-card__header h3 { margin: 4px 0 0; overflow: hidden; color: var(--wine-800); font: 750 1.06rem/1.15 var(--font-family-serif); text-overflow: ellipsis; white-space: nowrap; }
 .library-entry-card__edition { flex: 0 0 auto; padding: 4px 7px; border-radius: 999px; background: var(--color-surface-alt); color: var(--color-ink-muted); font-size: .55rem; font-weight: 850; }
 .library-entry-card__edition.is-magic { background: var(--color-surface-accent); color: var(--accent); }
 .library-entry-card__meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; color: var(--umber-600); font-size: .61rem; }

@@ -189,7 +189,7 @@ function renderFeatureRollTables(item) {
   return tables.map((table) => section(
     table.title || 'Tabella degli effetti',
     `<div class="catalog-feature-table__meta"><span>Dado</span><strong>${escapeHtml(table.diceFormula || '—')}</strong><small>${table.entries.length} risultati possibili</small></div>
-     <div class="catalog-feature-table"><table><thead><tr><th>Risultato</th><th>Effetto</th></tr></thead><tbody>${table.entries.map((entry) => `<tr><th>${escapeHtml(rollLabel(entry))}</th><td>${escapeHtml(entry.description)}</td></tr>`).join('')}</tbody></table></div>`,
+     <div class="catalog-feature-table"><table class="ui-table ui-table--sticky ui-table--relaxed"><thead><tr><th>Risultato</th><th>Effetto</th></tr></thead><tbody>${table.entries.map((entry) => `<tr><th>${escapeHtml(rollLabel(entry))}</th><td>${escapeHtml(entry.description)}</td></tr>`).join('')}</tbody></table></div>`,
     'Meccanica casuale'
   )).join('');
 }
@@ -237,7 +237,7 @@ function renderAdditionalSpellBenefits(item) {
     const body = rows.length
       ? rows.map((row) => `<tr><th scope="row">${escapeHtml(row.level)}</th>${hasCondition ? `<td>${escapeHtml(row.condition || '—')}</td>` : ''}<td>${row.spells.map((spell) => `<span class="catalog-spell-chip">${escapeHtml(spell)}</span>`).join('')}</td></tr>`).join('')
       : `<tr><td colspan="${hasCondition ? 3 : 2}">Dati non interpretabili automaticamente</td></tr>`;
-    return `<section class="dnd-class-progression-table catalog-spell-table"><header><h4>${escapeHtml(SPELL_BENEFIT_LABELS[benefit.kind] || labelIt(benefit.kind))}</h4><small>${rawRows.length} ${rawRows.length === 1 ? 'voce' : 'voci'}</small></header><div><table><thead><tr><th>Livello</th>${hasCondition ? '<th>Condizione</th>' : ''}<th>Incantesimi</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+    return `<section class="dnd-class-progression-table catalog-spell-table"><header><h4>${escapeHtml(SPELL_BENEFIT_LABELS[benefit.kind] || labelIt(benefit.kind))}</h4><small>${rawRows.length} ${rawRows.length === 1 ? 'voce' : 'voci'}</small></header><div><table class="ui-table ui-table--sticky ui-table--centered ui-table--striped"><thead><tr><th>Livello</th>${hasCondition ? '<th>Condizione</th>' : ''}<th>Incantesimi</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
   }).join('');
   return section('Incantesimi e benefici aggiuntivi', `<div class="catalog-spell-tables">${content}</div>`);
 }

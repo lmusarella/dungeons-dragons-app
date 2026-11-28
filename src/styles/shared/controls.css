@@ -67,6 +67,63 @@ button {
   font-size: 1.4rem;
 }
 
+/* Compact game-action buttons shared by resources, spells, inventory and attacks. */
+:is(.resource-cta-button, .ui-button--icon) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--white);
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 0.9rem;
+}
+
+:is(.resource-cta-button--label, .ui-button--icon--label) {
+  width: auto;
+  min-width: 35px;
+  height: 26px;
+  font-size: 0.75rem;
+}
+
+:is(.resource-cta-button:disabled, .ui-button--icon:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Text-only accent action button. */
+:is(.resource-action-button, .ui-button--text) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  border-radius: var(--radius-sm);
+  min-height: 26px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+:is(.resource-icon-button, .ui-button--icon--sm) {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+}
+
+:is(.transaction-action-button, .ui-button--icon--xs) {
+  width: 24px;
+  height: 24px;
+  font-size: 1rem;
+}
+
+/* Danger accent for destructive icon/text buttons. */
+:is(.transaction-action-button--danger, .icon-button--danger, .ui-button--danger) {
+  border-color: rgb(var(--red-600-rgb) / 0.4);
+  color: var(--color-danger);
+}
+
 .icon-button--add {
   background: var(--accent);
   border-color: var(--accent);
@@ -75,10 +132,6 @@ button {
 
 .icon-button--swap {
   color: var(--accent);
-}
-
-.icon-button--danger {
-  border-color: rgb(var(--red-600-rgb) / 0.4);
 }
 
 .chip {

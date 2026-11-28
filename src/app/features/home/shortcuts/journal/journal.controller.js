@@ -505,8 +505,8 @@ function buildJournalModalSection(title, description, children = []) {
   section.className = 'journal-modal-section ui-form-section';
   section.innerHTML = `
     <div class="journal-modal-section__header ui-form-section__header">
-      <h4>${title}</h4>
-      ${description ? `<p class="muted">${description}</p>` : ''}
+      <h4 class="ui-form-section__title">${title}</h4>
+      ${description ? `<p class="ui-form-section__description">${description}</p>` : ''}
     </div>
   `;
   children.filter(Boolean).forEach((child) => section.appendChild(child));

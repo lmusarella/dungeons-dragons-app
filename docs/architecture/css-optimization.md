@@ -39,6 +39,7 @@ src/styles/
     tabs.css
     layout.css
     surfaces.css
+    tables.css
     diceRoller.css
   features/
     ...solo eccezioni e composizioni del dominio
@@ -81,6 +82,20 @@ La sedicesima migrazione trasforma `fantasyTheme.css` in un entrypoint di sola c
 La diciassettesima migrazione applica lo stesso contratto al polish finale. `characterSheetPolish.css` diventa un entrypoint di composizione e le sue regole vengono distribuite in dieci blocchi contigui: scheda, rail delle shortcut, pannelli di tiro, azioni footer, chrome dei dialog, roster e dashboard familiari, responsive, azioni di dettaglio e azioni personaggio. Nessuna regola viene riordinata: gli import ricostruiscono esattamente la sequenza precedente, mantenendo il polish come ultimo livello della cascata Home.
 
 La diciottesima migrazione consolida tutti gli undici gruppi di selettori che l'audit dimostra unificabili senza interferenze di specificità. La shell non contiene più colori esadecimali o RGB letterali: le quattro tonalità residue del menu contestuale diventano primitive `teal` e `clay` della palette. L'audit resta conservativo sui duplicati che partecipano intenzionalmente a livelli o breakpoint differenti.
+
+La diciannovesima migrazione introduce il contratto condiviso delle tabelle in `shared/tables.css` e lo aggancia all'entrypoint globale prima del foglio legacy. Il contratto `ui-table` esprime l'anatomia comune (larghezza piena, bordi collassati, header accent, row-header attenuati, separatori `paper`), con varianti per header attenuato, sticky, celle centrate, zebra e padding. Le tabelle di `characterBuilder` (`cb-table`), degli alias oggetti/incantesimi (`.ia`), delle shortcut inventario/portafoglio (`shortcut-table`) e del D&D Catalog (`dnd-class-progression-table`, `catalog-feature-table`, `catalog-spell-table`) compongono ora queste classi e conservano nei rispettivi fogli solo dimensioni, font e regole di dominio. La classe `.table-number` è sostituita da `ui-table__number`.
+
+La ventesima migrazione estende il contratto `ui-control` di `shared/forms.css` con le varianti esplicite di dimensione (`--compact`, `--small`, `--search`) e migra i controlli compatti che ridefinivano localmente bordo, raggio e background. I filtri e i picker degli alias oggetti/incantesimi (`.ia`) e i campi di ricerca della Library usano ora `ui-control` con la variante appropriata; i rispettivi fogli conservano solo font-size, weight e layout di dominio. I controlli a tema scuro del D&D Catalog e i campi del builder restano override di feature finché non si consolida il rispettivo dominio.
+
+La ventunesima migrazione completa la scala dimensionale delle modali: il token `--modal-width-xl` e la variante `ui-modal--xl` sostituiscono la larghezza `min(1180px, ...)` duplicata in più fogli. Il pannello di dettaglio del D&D Catalog passa da `ui-modal--lg` a `ui-modal--xl` e il relativo foglio conserva solo raggio, sfondo e ombra di dominio; i dettagli a tutta larghezza della scheda Home mantengono le proprie altezze vincolate a `dvh`, che non fanno parte del contratto condiviso.
+
+La ventiduesima migrazione consolida i pulsanti d'azione compatti in `shared/controls.css`. Le famiglie `resource-cta-button`, `resource-action-button`, `resource-icon-button` e `transaction-action-button`, distribuite tra risorse, spell, inventario e attacchi, diventano varianti esplicite del contratto `ui-button` (`--icon`, `--icon--label`, `--icon--sm`, `--icon--xs`, `--text`, `--danger`) con alias legacy preservati. I fogli `resources.css` e `wallet.css` eliminano le definizioni base duplicate e conservano solo gli override di dimensione e posizionamento di dominio.
+
+La ventitreesima migrazione estende il contratto di griglia in `shared/layout.css` con le varianti esplicite di colonna minima (`ui-grid--auto--xs/sm/lg`) e riconduce le griglie automatiche del wallet/inventario al pattern condiviso. Le classi `money-grid`, `wallet-edit-grid`, `compact-field-grid`, `compact-grid` e `compact-grid-fields`, ormai senza consumer, vengono eliminate; il markup usa `ui-grid ui-grid--auto` con la variante appropriata e `ui-stack` per gli stack verticali.
+
+La ventiquattresima migrazione completa il contratto `ui-form-section` in `shared/forms.css` con i sotto-elementi `__title` e `__description`, e allinea le intestazioni di sezione di spell editor, inventario, risorse e diario. Le sezioni condividono ora lo stesso blocco titolo + descrizione; i fogli di dominio conservano solo colori, font e layout specifici del proprio contesto.
+
+La venticinquesima migrazione consolida i font familiari: il token `--font-family-serif` (`Georgia`, `'Times New Roman'`, serif) affianca `--font-family-display` (`Fraunces`) e `--font-family-ui` (`Inter`). I 122 letterali `Georgia, serif`, `'Times New Roman'` e `'Fraunces', Georgia, serif` sparsi nei fogli diventano riferimenti ai token semantici, così il cambio di font avviene in un solo punto. Restano soltanto i casi volutamente specifici (`monospace`, `'Segoe UI'` del dice roller).
 
 Non conviene fondere tutto in un unico foglio. Conviene invece avere un solo contratto per ogni componente e mantenere entrypoint lazy per non caricare gli stili delle feature non aperte.
 

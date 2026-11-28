@@ -86,7 +86,7 @@ describe('catalogo D&D condiviso', () => {
     const styles = readFileSync('src/styles/features/dndCatalog.css', 'utf8');
     expect(source).toContain("import '../../../styles/features/library.css'");
     expect(source).toContain('dnd-catalog-modal ui-modal-host');
-    expect(source).toContain('dnd-catalog-modal__panel ui-modal ui-modal--lg');
+    expect(source).toContain('dnd-catalog-modal__panel ui-modal ui-modal--xl');
     expect(source).toContain('class="ui-control"');
     expect(source).toContain('ui-button ui-button--primary');
     expect(source).toContain('library-shell--refined');
