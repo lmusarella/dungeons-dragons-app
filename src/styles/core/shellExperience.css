@@ -379,17 +379,6 @@ body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-fo
   color: var(--umber-750);
 }
 
-/* Compact action dialogs: stable footer geometry and touch targets. */
-.modal-card.modal-card--quick-action,
-.modal[data-confirm-modal] .modal-card {
-  width: min(500px, calc(100vw - 28px));
-  max-height: min(680px, calc(100dvh - 28px));
-  border: 1px solid var(--gold-250);
-  border-top: 5px solid var(--shell-wine);
-  border-radius: 20px;
-  background: var(--shell-cream);
-  box-shadow: 0 26px 70px rgb(var(--wine-900-rgb) / .3);
-}
 .modal-card.modal-card--quick-action.modal-card--hp-action {
   width: min(820px, calc(100vw - 40px));
 }
