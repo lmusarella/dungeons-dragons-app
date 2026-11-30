@@ -1,0 +1,116 @@
+/*
+ * Number stepper
+ *
+ * Features own only the custom properties they need to change. Structure,
+ * states and child elements remain centralized here.
+ */
+.number-stepper {
+  --ui-stepper-button-width: 38px;
+  --ui-stepper-button-height: 38px;
+  --ui-stepper-value-min-width: 46px;
+  --ui-stepper-min-height: 48px;
+  --ui-stepper-padding: 4px;
+  --ui-stepper-gap: 4px;
+  --ui-stepper-align: center;
+  --ui-stepper-border: 1px solid var(--color-border);
+  --ui-stepper-radius: 11px;
+  --ui-stepper-background: rgb(var(--paper-50-rgb) / .9);
+  --ui-stepper-shadow: none;
+  --ui-stepper-focus-border: var(--accent);
+  --ui-stepper-focus-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .14);
+  --ui-stepper-input-height: 38px;
+  --ui-stepper-input-padding: 4px 2px;
+  --ui-stepper-input-radius: 7px;
+  --ui-stepper-input-background: transparent;
+  --ui-stepper-input-color: var(--wine-800);
+  --ui-stepper-input-font-size: 1.2rem;
+  --ui-stepper-button-border: 0;
+  --ui-stepper-button-radius: 8px;
+  --ui-stepper-button-background: var(--color-surface-alt);
+  --ui-stepper-button-color: var(--accent);
+  --ui-stepper-button-font-size: 1.15rem;
+  --ui-stepper-button-hover-border: var(--accent);
+  --ui-stepper-button-hover-background: var(--color-surface-alt);
+  --ui-stepper-button-hover-color: var(--accent);
+  --ui-stepper-button-hover-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .12);
+
+  display: grid;
+  width: 100%;
+  min-height: var(--ui-stepper-min-height);
+  padding: var(--ui-stepper-padding);
+  grid-template-columns: var(--ui-stepper-button-width) minmax(var(--ui-stepper-value-min-width), 1fr) var(--ui-stepper-button-width);
+  align-items: var(--ui-stepper-align);
+  gap: var(--ui-stepper-gap);
+  border: var(--ui-stepper-border);
+  border-radius: var(--ui-stepper-radius);
+  background: var(--ui-stepper-background);
+  box-shadow: var(--ui-stepper-shadow);
+}
+
+.number-stepper:focus-within {
+  border-color: var(--ui-stepper-focus-border);
+  box-shadow: var(--ui-stepper-focus-shadow);
+}
+
+.number-stepper input[type='number'],
+.field .number-stepper input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: var(--ui-stepper-input-height);
+  min-height: var(--ui-stepper-input-height);
+  padding: var(--ui-stepper-input-padding);
+  border: 0;
+  border-radius: var(--ui-stepper-input-radius);
+  background: var(--ui-stepper-input-background);
+  color: var(--ui-stepper-input-color);
+  text-align: center;
+  font: 800 var(--ui-stepper-input-font-size)/1 'Inter', 'Segoe UI', sans-serif;
+  box-shadow: none;
+  appearance: textfield;
+}
+
+.number-stepper input[type='number']::-webkit-inner-spin-button,
+.number-stepper input[type='number']::-webkit-outer-spin-button { appearance: none; margin: 0; }
+
+.number-stepper__button {
+  display: grid;
+  width: var(--ui-stepper-button-width);
+  min-width: var(--ui-stepper-button-width);
+  height: var(--ui-stepper-button-height);
+  min-height: var(--ui-stepper-button-height);
+  padding: 0;
+  place-items: center;
+  border: var(--ui-stepper-button-border);
+  border-radius: var(--ui-stepper-button-radius);
+  background: var(--ui-stepper-button-background);
+  color: var(--ui-stepper-button-color);
+  font-size: var(--ui-stepper-button-font-size);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: none;
+}
+
+.number-stepper__button:hover,
+.number-stepper__button:focus-visible {
+  border-color: var(--ui-stepper-button-hover-border);
+  background: var(--ui-stepper-button-hover-background);
+  color: var(--ui-stepper-button-hover-color);
+  box-shadow: var(--ui-stepper-button-hover-shadow);
+}
+
+.number-stepper__button:disabled {
+  cursor: not-allowed;
+  opacity: .5;
+}
+
+.number-stepper__value {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  color: var(--ui-stepper-input-color);
+  line-height: 1.05;
+}
+
+.number-stepper__value b { font-size: var(--ui-stepper-input-font-size); }
+.number-stepper__value small { color: var(--umber-450); font-size: .66rem; }

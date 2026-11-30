@@ -30,13 +30,13 @@ export function buildLoginView(baseUrl) {
             </div>
             <p class="login-subtitle">Inserisci le credenziali oppure crea un nuovo profilo.</p>
             <form class="login-form" data-login-form>
-              <label class="field">
-                <span>Email</span>
-                <input type="email" name="email" required autocomplete="email" placeholder="nome@email.it" />
+              <label class="ui-field">
+                <span class="ui-field__label">Email</span>
+                <input class="ui-control" type="email" name="email" required autocomplete="email" placeholder="nome@email.it" />
               </label>
-              <label class="field">
-                <span>Password</span>
-                <input type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="Almeno 6 caratteri" />
+              <label class="ui-field">
+                <span class="ui-field__label">Password</span>
+                <input class="ui-control" type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="Almeno 6 caratteri" />
               </label>
               <div class="login-form__toggle-row">
                 <span><strong>Nuovo account</strong><small>Attiva per registrarti</small></span>

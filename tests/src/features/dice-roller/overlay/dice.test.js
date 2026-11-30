@@ -152,10 +152,11 @@ describe('src/app/shared/dice-roller/overlay/dice.js', () => {
   it('uses a unified rounded modifier control with readable spacing', () => {
     const source = readDiceModuleSource();
     const styles = readFileSync('src/styles/shared/diceRoller.css', 'utf8');
+    const stepperStyles = readFileSync('src/styles/shared/ui/numberStepper.css', 'utf8');
     expect(source).toContain('for="dice-modifier">Modificatore</label>');
     expect(styles).toMatch(/\.diceov-quick-notation\s*\{[\s\S]*?gap:\s*8px/);
-    expect(styles).toMatch(/\.diceov-quick-config \.diceov-field--modifier \.number-stepper\s*\{[\s\S]*?border-radius:\s*12px/);
-    expect(styles).toContain('.number-stepper:focus-within');
+    expect(styles).toMatch(/\.diceov-quick-config \.diceov-field--modifier \.number-stepper\s*\{[\s\S]*?--ui-stepper-radius:\s*12px/);
+    expect(stepperStyles).toContain('.number-stepper:focus-within');
   });
 
   it('supports subtractive dice, restores opening defaults and places contextual warnings below inspiration', () => {

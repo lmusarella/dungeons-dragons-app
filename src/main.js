@@ -74,6 +74,10 @@ registerRoute('game-rooms', async (container) => {
   const { renderGameRooms } = await import('./app/features/gameRooms/index.js');
   await renderGameRooms(container);
 });
+registerRoute('ui-kit', async (container) => {
+  const { renderUiKit } = await import('./app/features/uiKit/index.js');
+  await renderUiKit(container);
+});
 
 subscribe(() => {
   updateOfflineBanner();

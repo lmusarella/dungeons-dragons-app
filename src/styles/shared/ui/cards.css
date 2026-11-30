@@ -1,0 +1,77 @@
+/* Selected wallet card. */
+.wallet-card { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px; border: 3px solid var(--paper-100); border-radius: 12px; background: linear-gradient(135deg,var(--color-surface),var(--color-surface-alt)); text-align: left; }
+.wallet-card__info { display: flex; align-items: center; gap: 12px; }
+.wallet-card .coin-avatar { margin: 0; }
+.coin-avatar { display: flex; width: 30px; height: 30px; align-items: center; justify-content: center; overflow: hidden; margin: 0 auto 6px; border: 1px solid var(--paper-100); border-radius: 50%; background: var(--color-surface-alt); background-position: center; background-size: cover; box-shadow: inset 0 0 0 2px rgb(var(--white-rgb) / .6); }
+.coin-avatar img { width: 100%; height: 100%; object-fit: cover; }
+:is(.coin-avatar--gp,.coin-avatar--sp,.coin-avatar--cp) img { transform: scale(1.72); transform-origin: center; }
+.coin-avatar--pp { background-color: var(--blue-100); background-image: var(--coin-pp-image,none); }
+.coin-avatar--gp { background-color: var(--paper-150); background-image: var(--coin-gp-image,none); }
+.coin-avatar--sp { background-color: var(--white); background-image: var(--coin-sp-image,none); }
+.coin-avatar--cp { background-color: #f3d2b6; background-image: var(--coin-cp-image,none); }
+
+/* Selected library spell and item cards. */
+.library-entry-card { position: relative; display: flex; min-width: 0; min-height: 210px; overflow: hidden; flex-direction: column; border: 1px solid var(--color-border); border-radius: 16px; background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt)); color: var(--color-ink); box-shadow: 0 5px 14px rgb(var(--clay-800-rgb) / .08); cursor: pointer; transition: border-color .16s ease,box-shadow .16s ease,transform .16s ease; }
+.library-entry-card::before { display: none; }
+.library-entry-card:hover,.library-entry-card:focus-visible { border-color: var(--clay-500); box-shadow: 0 11px 25px rgb(var(--clay-800-rgb) / .15); outline: none; transform: translateY(-2px); }
+.library-spell-card:focus-visible { outline: 2px solid var(--gold-400); outline-offset: 3px; }
+.library-spell-card,.library-item-card { min-height: 0; }
+.library-spell-card .library-entry-card__body { align-content: center; gap: 9px; padding: 12px 14px; }
+.library-spell-card .library-entry-card__header h3 { font-size: 1.02rem; }
+.library-spell-card .library-entry-card__meta { min-height: 20px; }
+.library-entry-card__body { display: grid; gap: 12px; padding: 15px; flex: 1; }
+.library-entry-card__header { display: flex; min-width: 0; align-items: start; justify-content: space-between; gap: 10px; }
+.library-entry-card__header > div { min-width: 0; }
+.library-entry-card__eyebrow { display: block; overflow: hidden; color: var(--umber-500); font-size: .55rem; font-weight: 850; letter-spacing: .08em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.library-entry-card__header h3 { margin: 4px 0 0; overflow: hidden; color: var(--wine-800); font: 750 1.06rem/1.15 var(--font-family-serif); text-overflow: ellipsis; white-space: nowrap; }
+.library-entry-card__edition { flex: 0 0 auto; padding: 4px 7px; border-radius: 999px; background: var(--color-surface-alt); color: var(--color-ink-muted); font-size: .55rem; font-weight: 850; }
+.library-entry-card__edition.is-magic { background: var(--color-surface-accent); color: var(--accent); }
+.library-entry-card__meta { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; color: var(--umber-600); font-size: .61rem; }
+.library-entry-card__classes { overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; white-space: nowrap; }
+.library-entry-card__traits { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.library-entry-card__traits i { padding: 3px 6px; border-radius: 999px; background: var(--color-surface-alt); color: var(--umber-650); font-style: normal; font-weight: 750; }
+.library-item-card__media { display: grid; width: 56px; height: 56px; place-items: center; overflow: hidden; border: 1px solid var(--sand-300); border-radius: 10px; background: var(--color-surface-alt); color: var(--umber-500); font-size: 22px; }
+.library-item-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.library-item-card__content { display: grid; min-width: 0; align-content: center; gap: 4px; }
+.library-item-card .library-entry-card__body { padding: 10px; }
+.library-item-card__body { grid-template-columns: 56px minmax(0,1fr); gap: 9px; }
+.library-item-card .library-entry-card__header h3 { margin-top: 2px; font-size: .9rem; }
+
+/* Selected builder content card. */
+.cb-card { display: flex; gap: 10px; padding: 10px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s,box-shadow .15s; }
+.cb-card[hidden],.cb-card-wrap[hidden] { display: none; }
+.cb-card:hover { border-color: var(--gold-250); }
+.cb-card.is-selected { border-color: var(--accent); background: var(--color-surface-alt); box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .25); }
+.cb-card__media { display: grid; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; overflow: hidden; border-radius: 10px; background: var(--color-surface-alt); color: var(--accent); }
+.cb-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.cb-card__body { display: grid; min-width: 0; gap: 2px; }
+.cb-card__body strong { color: var(--accent); font-size: .92rem; }
+.cb-card__body small { color: var(--umber-450); font-size: .7rem; font-weight: 700; }
+.cb-card__body em { display: -webkit-box; overflow: hidden; color: var(--color-ink-muted); font-size: .74rem; font-style: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.cb-card-wrap { position: relative; display: flex; min-width: 0; }
+.cb-card-wrap > .cb-card { width: 100%; min-width: 0; flex: 1 1 auto; padding-right: 40px; }
+.cb-card--compact { min-height: 52px; align-items: center; }
+.cb-card--compact .cb-card__body { gap: 1px; }
+.cb-card__info { position: absolute; top: 8px; right: 8px; display: grid; width: 24px; height: 24px; place-items: center; padding: 0; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--accent); font: italic 800 .8rem var(--font-family-serif); cursor: pointer; }
+.cb-card__info:hover { border-color: var(--accent); background: var(--accent); color: var(--paper-50); }
+
+/* Selected shared-item picker card. */
+.shared-item-picker__card { position: relative; display: grid; min-height: 112px; overflow: hidden; border: 1px solid var(--color-border); border-radius: 13px; background: var(--color-surface); }
+.shared-item-picker__detail { display: grid; grid-template-columns: 48px minmax(0,1fr) 18px; gap: 9px; width: 100%; align-items: center; padding: 10px; border: 0; border-radius: 0; background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.shared-item-picker__detail:hover { background: rgb(var(--accent-rgb) / .045); }
+.shared-item-picker__detail:focus-visible { outline: 2px solid var(--gold-400); outline-offset: -3px; }
+.shared-item-picker__visual { display: grid; width: 48px; height: 54px; place-items: center; overflow: hidden; border-radius: 9px; background: var(--color-surface-alt); color: var(--umber-500); }
+.shared-item-picker__visual img { width: 100%; height: 100%; object-fit: cover; }
+.shared-item-picker__card :is(strong,small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shared-item-picker__card strong { color: var(--color-ink); font-size: .96rem; line-height: 1.25; }
+.shared-item-picker__card small { margin-top: 4px; color: var(--color-ink-muted); font-size: .64rem; }
+.shared-item-picker__open-hint { color: var(--umber-600); font-size: 1.35rem; line-height: 1; }
+.shared-item-picker__card.is-selected { border-color: var(--accent); background: var(--color-surface-accent); box-shadow: inset 0 0 0 1px var(--wine-700); }
+.shared-item-picker__footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 8px 9px; border-top: 1px solid var(--color-border); background: rgb(var(--paper-100-rgb) / .62); }
+.shared-item-picker__select { display: inline-flex; width: 70%; min-height: 31px; align-items: center; justify-content: center; gap: 5px; padding: 5px 8px; border: 1px solid var(--sand-350); border-radius: 9px; background: var(--color-surface); color: var(--accent); cursor: pointer; }
+.shared-item-picker__select span { display: none; }
+.shared-item-picker__select strong { font-size: .66rem; }
+.shared-item-picker__select[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--paper-50); }
+.shared-item-picker__select[aria-pressed='true'] span { display: inline; }
+.shared-item-picker__select[aria-pressed='true'] strong { color: inherit; }
+.shared-item-picker__card:not(.is-selected) .shared-item-picker__quantity { opacity: .58; }

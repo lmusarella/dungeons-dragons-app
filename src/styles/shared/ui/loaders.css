@@ -1,0 +1,26 @@
+/* Context loader selected alongside the global overlay spinner. */
+.library-context-loader {
+  grid-column: 1 / -1;
+  display: grid;
+  min-height: 230px;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  border: 1px dashed var(--gold-250);
+  border-radius: 18px;
+  background: rgb(var(--paper-50-rgb) / .56);
+  color: var(--color-ink-muted);
+  text-align: center;
+}
+
+.library-context-loader > span {
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: library-context-spin .8s linear infinite;
+}
+
+@keyframes library-context-spin { to { transform: rotate(360deg); } }

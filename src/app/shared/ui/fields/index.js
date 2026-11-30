@@ -5,5 +5,6 @@ export {
   createInputField,
   createSelectControl,
   createSelectField,
-  createTextareaField
+  createTextareaField,
+  normalizeTextFields
 } from './fieldFactory.js';

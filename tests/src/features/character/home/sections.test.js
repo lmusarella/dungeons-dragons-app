@@ -207,7 +207,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(styles).toContain('.equipment-mannequin__wardrobe-item.is-selected');
     expect(styles).toContain('.equipment-mannequin__load');
     expect(styles).toContain('.equipment-mannequin__item-image');
-    expect(styles).toContain('.modal-card .field input:focus');
+    expect(styles).toContain('.modal-card .field input:not(.number-stepper input):focus');
     expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--section-teal: var(--teal-650)');
     expect(styles).toContain('.home-feature-panel {');
     expect(styles).toContain('inset 0 4px 0 var(--feature-color)');

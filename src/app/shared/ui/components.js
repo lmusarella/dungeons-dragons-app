@@ -1,3 +1,5 @@
+import { normalizeTextFields } from './fields/index.js';
+
 let globalLoadingDepth = 0;
 
 // Compatibilita': le feature esistenti possono continuare a importare i field
@@ -9,7 +11,8 @@ export {
   createInputField,
   createSelectControl,
   createSelectField,
-  createTextareaField
+  createTextareaField,
+  normalizeTextFields
 } from './fields/index.js';
 
 function getTopOpenDialog() {
@@ -138,10 +141,16 @@ export function closeDrawer() {
 
 export function attachNumberStepper(input, {
   decrementLabel = 'Diminuisci valore',
-  incrementLabel = 'Aumenta valore'
+  incrementLabel = 'Aumenta valore',
+  min = null,
+  max = null
 } = {}) {
   if (!(input instanceof HTMLInputElement) || input.type !== 'number') return null;
-  if (input.closest('.number-stepper')) return input.closest('.number-stepper');
+  const existing = input.closest('.number-stepper');
+  if (existing) return existing;
+
+  if (min !== null && Number.isFinite(Number(min))) input.min = String(min);
+  if (max !== null && Number.isFinite(Number(max))) input.max = String(max);
 
   const wrapper = document.createElement('div');
   wrapper.className = 'number-stepper';
@@ -230,7 +239,7 @@ export function attachNumberStepper(input, {
 export function attachNumberSteppers(root, labels = {}) {
   if (!root) return;
   root.querySelectorAll('input[type="number"]').forEach((input) => {
-    const fieldLabel = input.closest('.field')?.querySelector('span')?.textContent?.trim();
+    const fieldLabel = input.closest('.ui-field, .field')?.querySelector('.ui-field__label, span')?.textContent?.trim();
     attachNumberStepper(input, {
       decrementLabel: fieldLabel ? `Riduci ${fieldLabel}` : (labels.decrementLabel || 'Diminuisci valore'),
       incrementLabel: fieldLabel ? `Aumenta ${fieldLabel}` : (labels.incrementLabel || 'Aumenta valore')
@@ -297,9 +306,13 @@ export function openFormModal({
   onOpen,
   closeOnOverlay
 } = {}) {
+  const normalizedOnOpen = (context) => {
+    normalizeTextFields(context?.fieldsEl);
+    return typeof onOpen === 'function' ? onOpen(context) : null;
+  };
   const sheetHost = document.querySelector('dialog.sheet-detail[open]');
   if (sheetHost?.presentForm) {
-    return sheetHost.presentForm({ title, content, submitLabel, cancelLabel, cardClass, showFooter, onOpen, closeOnOverlay });
+    return sheetHost.presentForm({ title, content, submitLabel, cancelLabel, cardClass, showFooter, onOpen: normalizedOnOpen, closeOnOverlay });
   }
   return new Promise((resolve) => {
     const modal = document.querySelector('[data-form-modal]');
@@ -361,8 +374,8 @@ export function openFormModal({
     const shouldCloseOnOverlay = typeof closeOnOverlay === 'boolean' ? closeOnOverlay : cancelLabel === null;
 
     let onOpenCleanup = null;
-    if (typeof onOpen === 'function') {
-      const cleanupCandidate = onOpen({ modal, formEl, fieldsEl });
+    {
+      const cleanupCandidate = normalizedOnOpen({ modal, formEl, fieldsEl });
       if (typeof cleanupCandidate === 'function') {
         onOpenCleanup = cleanupCandidate;
       }

@@ -8,7 +8,6 @@ import {
   openFormModal
 } from '../../../../shared/ui/components.js';
 import { createResource, updateResource } from '../../services/character.repository.js';
-import { attachModalValueStepper } from '../../modals/hp/hpModal.controller.js';
 import { damageTypeList, savingThrowList } from '../../../../shared/constants/character.js';
 import { attachUnifiedDetailActions } from '../../../../shared/modal/detailManagement.js';
 import {
@@ -77,7 +76,7 @@ export async function openResourcePoolConsumeModal(resource) {
     amountInput.min = '1';
     amountInput.max = String(remaining);
     amountInput.required = true;
-    attachModalValueStepper(amountInput, { min: 1, max: remaining });
+    attachNumberStepper(amountInput, { min: 1, max: remaining });
   }
 
   const row = document.createElement('div');
@@ -119,7 +118,7 @@ export async function openVariableResourceCostModal(resource, parentResource) {
     amountInput.min = '1';
     amountInput.max = String(remaining);
     amountInput.required = true;
-    attachModalValueStepper(amountInput, { min: 1, max: remaining });
+    attachNumberStepper(amountInput, { min: 1, max: remaining });
   }
   const row = document.createElement('div');
   row.className = 'modal-form-row ui-form-row modal-form-row--balanced ui-form-row--balanced hp-shortcut-fields__row';

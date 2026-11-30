@@ -64,7 +64,7 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
     expect(styles).toMatch(/\.character-edit-stepper\s*\{[^}]*grid-template-rows:\s*auto minmax\(0,1fr\)/s);
     expect(styles).toMatch(/\.character-edit-stepper-nav\s*\{[^}]*grid-auto-flow:\s*column/s);
     expect(styles).toContain('overflow-x: auto');
-    expect(styles).toMatch(/\.field input,[\s\S]*?\.field textarea\s*\{[^}]*min-height:\s*40px/s);
+    expect(styles).toMatch(/\.field input:not\(\.number-stepper input\),[\s\S]*?\.field textarea\s*\{[^}]*min-height:\s*40px/s);
     expect(styles).toContain('.modal-actions.modal-actions--with-center');
     expect(styles).toContain('grid-template-columns: minmax(0,1fr) auto minmax(0,1fr)');
   });

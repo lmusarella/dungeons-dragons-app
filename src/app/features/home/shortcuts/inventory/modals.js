@@ -12,7 +12,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const present = options.present || openFormModal;
   const enhanceNumericFields = (root) => {
     root?.querySelectorAll('input[type="number"]').forEach((input) => {
-      const fieldLabel = input.closest('.field')?.querySelector('span')?.textContent?.trim();
+      const fieldLabel = input.closest('.ui-field, .field')?.querySelector('.ui-field__label, span')?.textContent?.trim();
       attachNumberStepper(input, {
         decrementLabel: fieldLabel ? `Riduci ${fieldLabel}` : 'Diminuisci valore',
         incrementLabel: fieldLabel ? `Aumenta ${fieldLabel}` : 'Aumenta valore'

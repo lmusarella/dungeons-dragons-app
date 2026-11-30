@@ -257,14 +257,11 @@
 }
 
 .character-edit-form--guided .spell-slot-edit-row .number-stepper {
-  grid-template-columns: 30px minmax(42px, 1fr) 30px;
-  gap: 4px;
-}
-
-.character-edit-form--guided .spell-slot-edit-row .number-stepper__button {
-  min-width: 30px;
-  min-height: 34px;
-  border-radius: 9px;
+  --ui-stepper-button-width: 30px;
+  --ui-stepper-button-height: 34px;
+  --ui-stepper-value-min-width: 42px;
+  --ui-stepper-gap: 4px;
+  --ui-stepper-button-radius: 9px;
 }
 
 @media (max-width: 680px) {

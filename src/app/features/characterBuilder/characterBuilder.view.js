@@ -38,7 +38,7 @@ export function createBuilderStepViews(state, derived) {
     </div>`;
   };
   const descriptionOf = (row) => cleanText(catalogDescription(row)).slice(0, 140);
-  const filterBox = () => '<label class="cb-filter"><span>Cerca</span><input type="search" data-cb-filter placeholder="Filtra per nome…"></label>';
+  const filterBox = () => '<label class="cb-filter ui-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-cb-filter placeholder="Filtra per nome…"></label>';
 
   const asiEditor = (scope, resolution, choice, evaluation, title) => {
     if (!resolution || resolution.status === 'empty') return '';
@@ -59,9 +59,9 @@ export function createBuilderStepViews(state, derived) {
 
   return {
     version: () => `<div class="cb-intro"><h2>Regole e identità</h2><p>Scegli la versione delle regole, il nome, l’allineamento e il livello. Cambiare versione in seguito azzera le scelte successive.</p></div>
-      <div class="cb-row"><label class="cb-field"><span>Nome del personaggio</span><input data-cb-name value="${escapeHtml(state.name)}" placeholder="Es. Aria Lunargento" autocomplete="off"></label>
+      <div class="cb-row"><label class="ui-field"><span class="ui-field__label">Nome del personaggio</span><input class="ui-control" data-cb-name value="${escapeHtml(state.name)}" placeholder="Es. Aria Lunargento" autocomplete="off"></label>
       <label class="cb-field cb-field--medium"><span>Allineamento</span><select data-cb-alignment><option value="">Non definito</option>${ALIGNMENTS.map((entry) => `<option value="${escapeHtml(entry)}" ${state.alignment === entry ? 'selected' : ''}>${escapeHtml(entry)}</option>`).join('')}</select></label>
-      <div class="cb-field cb-field--small"><span>Livello di classe</span><span class="cb-stepper cb-stepper--level"><button type="button" data-cb-level-step="-1" ${state.level <= 1 ? 'disabled' : ''} aria-label="Diminuisci livello">−</button><input type="number" data-cb-level min="1" max="20" value="${state.level}"><button type="button" data-cb-level-step="1" ${state.level >= 20 ? 'disabled' : ''} aria-label="Aumenta livello">+</button></span></div></div>
+      <div class="cb-field cb-field--small"><span>Livello di classe</span><span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-level-step="-1" ${state.level <= 1 ? 'disabled' : ''} aria-label="Diminuisci livello">−</button><input type="number" data-cb-level min="1" max="20" value="${state.level}"><button type="button" class="number-stepper__button" data-cb-level-step="1" ${state.level >= 20 ? 'disabled' : ''} aria-label="Aumenta livello">+</button></span></div></div>
       <section class="cb-manuals">
         <div class="cb-choices">
           ${['2014', '2024'].map((version) => `<button type="button" class="cb-rule ${state.version === version ? 'is-selected' : ''}" data-cb-version="${version}" aria-pressed="${state.version === version ? 'true' : 'false'}"><span class="cb-rule__check" aria-hidden="true">✓</span><span class="cb-rule__edition">D&amp;D</span><strong>${version}</strong><small>${state.version === version ? 'Selezionata' : 'Seleziona'}</small></button>`).join('')}
@@ -128,7 +128,7 @@ export function createBuilderStepViews(state, derived) {
       const control = (key) => {
         if (abilityState.mode === 'pointbuy') {
           const value = abilityState.pointBuy[key];
-          return `<span class="cb-stepper"><button type="button" data-cb-pb="${key}" data-dir="-1" ${value <= POINT_BUY_MIN ? 'disabled' : ''}>−</button><b>${value}</b><button type="button" data-cb-pb="${key}" data-dir="1" ${canIncreasePointBuy(abilityState.pointBuy, key) ? '' : 'disabled'}>+</button><small>costo ${POINT_BUY_COST[value]}</small></span>`;
+          return `<span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-pb="${key}" data-dir="-1" ${value <= POINT_BUY_MIN ? 'disabled' : ''}>−</button><span class="number-stepper__value"><b>${value}</b><small>costo ${POINT_BUY_COST[value]}</small></span><button type="button" class="number-stepper__button" data-cb-pb="${key}" data-dir="1" ${canIncreasePointBuy(abilityState.pointBuy, key) ? '' : 'disabled'}>+</button></span>`;
         }
         if (abilityState.mode === 'standard') {
           return `<select data-cb-std="${key}"><option value="">—</option>${STANDARD_ARRAY.map((value) => `<option value="${value}" ${Number(abilityState.standard[key]) === value ? 'selected' : ''} ${used.has(value) && Number(abilityState.standard[key]) !== value ? 'disabled' : ''}>${value}</option>`).join('')}</select>`;
@@ -139,7 +139,7 @@ export function createBuilderStepViews(state, derived) {
         const final = data.totals.final[key];
         const asi = state.asi[key] || 0;
         return `<tr><th>${ABILITY_LABELS_IT[key]}</th><td>${control(key)}</td><td>${data.speciesEval?.applied[key] ? signed(data.speciesEval.applied[key]) : '—'}</td><td>${data.backgroundEval.applied[key] ? signed(data.backgroundEval.applied[key]) : '—'}</td>
-          <td>${data.asiPoints ? `<span class="cb-stepper cb-stepper--small"><button type="button" data-cb-asi="${key}" data-dir="-1" ${asi <= 0 ? 'disabled' : ''}>−</button><b>${asi}</b><button type="button" data-cb-asi="${key}" data-dir="1" ${canAddAsi(data.asiPoints, state.asi, data.totals.preAsi, key) ? '' : 'disabled'}>+</button></span>` : '—'}</td>
+          <td>${data.asiPoints ? `<span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="-1" ${asi <= 0 ? 'disabled' : ''}>−</button><span class="number-stepper__value"><b>${asi}</b></span><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="1" ${canAddAsi(data.asiPoints, state.asi, data.totals.preAsi, key) ? '' : 'disabled'}>+</button></span>` : '—'}</td>
           <td><strong class="cb-total">${final || '—'}</strong> <small>${final ? signed(abilityModifier(final)) : ''}</small></td></tr>`;
       }).join('');
       return `<div class="cb-intro"><h2>Punteggi di caratteristica</h2></div>

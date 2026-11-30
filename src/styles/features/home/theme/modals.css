@@ -149,12 +149,8 @@ body .sheet-detail .sheet-modal-actions { min-height: 42px; }
   body .modal-card.sheet-detail > .sheet-view-footer { padding: 12px 16px; flex-wrap: wrap; }
 }
 body .modal-card.sheet-detail--catalog { width: min(1180px,calc(100vw - 40px)); height: min(780px,calc(100dvh - 40px)); max-width: none; }
-body .sheet-detail .catalog-tabs { display: flex; gap: 8px; padding: 5px; margin: 16px 0; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface-alt); }
-body .sheet-detail .catalog-tabs button { flex: 1; min-height: 46px; padding: 10px 16px; border: 1px solid transparent; border-radius: 13px; background: transparent; color: var(--wine-800); font-weight: 650; cursor: pointer; }
-body .sheet-detail .catalog-tabs button[aria-selected='true'] { background: var(--accent); color: var(--paper-100); box-shadow: 0 3px 8px rgb(var(--wine-750-rgb) / 0.13); }
 body .sheet-detail .catalog-page { min-width: 0; }
 @media (max-width: 600px) {
-  body .sheet-detail .catalog-tabs button { padding: 8px; font-size: 12px; }
   body .modal-card.sheet-detail--catalog { width: calc(100vw - 20px); height: calc(100dvh - 20px); }
 }
 body .modal-card.sheet-detail {

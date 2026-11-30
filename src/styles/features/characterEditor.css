@@ -613,7 +613,7 @@
   min-width: 0;
 }
 
-.character-edit-form--guided .field input,
+.character-edit-form--guided .field input:not(.number-stepper input),
 .character-edit-form--guided .field select,
 .character-edit-form--guided .field textarea {
   min-height: 42px;

@@ -69,7 +69,7 @@ describe('home character modals', () => {
     );
     expect(compactModal).toContain('modal-form-grid ui-form-grid hp-shortcut-fields resource-pool-consume');
     expect(compactModal).toContain('Quantità da consumare');
-    expect(compactModal).toContain('attachModalValueStepper');
+    expect(compactModal).toContain('attachNumberStepper');
     expect(compactModal).not.toContain('detail-rich-text');
     expect(detailModal).not.toContain('name="pool_amount"');
   });

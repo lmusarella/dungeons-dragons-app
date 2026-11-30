@@ -37,7 +37,7 @@
 .game-room-members-empty { margin: 0; padding: 16px 8px; color: var(--clay-550); font-size: 9px; text-align: center; }
 .game-room-members article.is-master-selectable { cursor: pointer; }.game-room-members article.is-master-selectable:hover { border-color: var(--wine-550); }.game-room-members article.is-lobby-selected { border-color: var(--green-550); background: var(--green-50); box-shadow: inset 3px 0 var(--green-550); }
 .game-room-presence { width: 9px; height: 9px; border-radius: 50%; background: #b9aaa2; }.game-room-presence.is-online { background: #4f956a; box-shadow: 0 0 0 3px var(--green-50); }
-.game-room-form { display: grid; gap: 14px; }.game-room-code-input { text-transform: uppercase; letter-spacing: .12em; font-family: monospace; }
+.game-room-form { display: grid; gap: 14px; }
 .game-room-rules-picker { margin: 0; padding: 0; border: 0; }.game-room-rules-picker legend { margin-bottom: 6px; color: var(--wine-650); font-size: 10px; font-weight: 850; }.game-room-rules-picker > div { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }.game-room-rules-picker input { position: absolute; opacity: 0; pointer-events: none; }.game-room-rules-picker label > span { display: grid; padding: 9px 11px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); cursor: pointer; }.game-room-rules-picker strong { color: var(--wine-800); font-size: 11px; }.game-room-rules-picker small { color: var(--clay-550); font-size: 8px; }.game-room-rules-picker input:checked + span { border-color: var(--accent); background: var(--color-surface-accent); box-shadow: inset 3px 0 var(--wine-700); }
 .modal-card--game-room-map { width: min(620px,calc(100vw - 30px)); }
 .game-map-upload-form { display: grid; gap: 12px; }

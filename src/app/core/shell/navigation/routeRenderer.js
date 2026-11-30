@@ -1,6 +1,6 @@
-import { SHELL_HIDDEN_ROUTES } from './constants.js';
+import { DEV_PUBLIC_ROUTES, SHELL_HIDDEN_ROUTES } from './constants.js';
 import { getState } from '../../state/state.js';
-import { setGlobalLoading } from '../../../shared/ui/components.js';
+import { normalizeTextFields, setGlobalLoading } from '../../../shared/ui/components.js';
 import { updateActiveTab } from '../shell.controller.js';
 
 
@@ -36,7 +36,8 @@ export async function renderRoute({ route, view }) {
 
   setGlobalLoading(true);
   try {
-    if (!user && route !== 'login') {
+    const isDevPublicRoute = import.meta.env.DEV && DEV_PUBLIC_ROUTES.has(route);
+    if (!user && route !== 'login' && !isDevPublicRoute) {
       setShellVisibility(route, true);
       window.location.hash = '#/login';
       return;
@@ -49,6 +50,7 @@ export async function renderRoute({ route, view }) {
 
     const routeBuffer = outlet.cloneNode(false);
     await view?.(routeBuffer);
+    normalizeTextFields(routeBuffer);
     if (navigationId !== navigationSequence) return;
     applyRouteShellState(route);
     updateActiveTab(route);

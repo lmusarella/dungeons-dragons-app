@@ -1,4 +1,29 @@
 const hasValue = (value) => value !== undefined && value !== null;
+const FORM_CONTROL_SELECTOR = [
+  'input:not([type])',
+  'input[type="text"]',
+  'input[type="email"]',
+  'input[type="password"]',
+  'input[type="url"]',
+  'input[type="tel"]',
+  'select',
+  'textarea'
+].join(',');
+
+export function normalizeTextFields(root) {
+  if (!root?.querySelectorAll) return;
+  root.querySelectorAll(FORM_CONTROL_SELECTOR).forEach((control) => {
+    control.classList.add('ui-control');
+    if (control.tagName === 'SELECT') control.classList.add('ui-select');
+    if (control.tagName === 'TEXTAREA') control.classList.add('ui-textarea');
+    const wrapper = control.closest('label');
+    if (!wrapper) return;
+    wrapper.classList.remove('field');
+    wrapper.classList.add('ui-field');
+    const label = [...wrapper.children].find((child) => child.matches?.('span') && !child.contains(control));
+    label?.classList.add('ui-field__label');
+  });
+}
 
 function applyControlOptions(control, options = {}) {
   const {
@@ -26,7 +51,7 @@ function applyControlOptions(control, options = {}) {
 
 function createFieldShell({ label = '', helpText = '', fieldClass = '' } = {}) {
   const wrapper = document.createElement('label');
-  wrapper.className = ['field', 'ui-field', fieldClass].filter(Boolean).join(' ');
+  wrapper.className = ['ui-field', fieldClass].filter(Boolean).join(' ');
   const labelElement = document.createElement('span');
   labelElement.className = 'ui-field__label';
   labelElement.textContent = label;
@@ -34,7 +59,7 @@ function createFieldShell({ label = '', helpText = '', fieldClass = '' } = {}) {
   let helpElement = null;
   if (helpText) {
     helpElement = document.createElement('small');
-    helpElement.className = 'field__help ui-field__help';
+    helpElement.className = 'ui-field__help';
     helpElement.textContent = helpText;
   }
   return { wrapper, helpElement };
@@ -52,6 +77,7 @@ export function createInputField(options = {}) {
 export function createTextareaField(options = {}) {
   const { wrapper, helpElement } = createFieldShell(options);
   const control = applyControlOptions(document.createElement('textarea'), options);
+  control.classList.add('ui-textarea');
   wrapper.appendChild(control);
   if (helpElement) wrapper.appendChild(helpElement);
   return wrapper;
@@ -59,6 +85,7 @@ export function createTextareaField(options = {}) {
 
 export function createSelectControl(options = [], value = '', attributes = {}) {
   const select = applyControlOptions(document.createElement('select'), { ...attributes, value });
+  select.classList.add('ui-select');
   options.forEach((entry) => {
     const normalized = Array.isArray(entry) ? { value: entry[0], label: entry[1] } : entry;
     const option = document.createElement('option');

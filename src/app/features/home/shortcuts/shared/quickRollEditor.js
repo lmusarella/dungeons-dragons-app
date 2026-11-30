@@ -27,7 +27,7 @@ export async function openQuickRollEditor(character, kind, onRender, { index = n
         <div><strong>Nuova abilità speciale</strong><small>Crea una prova rapida da usare direttamente dalla scheda.</small></div>
       </section>
       <section class="quick-skill-editor__section">
-        <label class="field quick-skill-editor__name"><span>Nome abilità</span><input name="name" required placeholder="Es. Scassinare serrature" autocomplete="off" /></label>
+        <label class="ui-field"><span class="ui-field__label">Nome abilità</span><input class="ui-control" name="name" required placeholder="Es. Scassinare serrature" autocomplete="off" /></label>
         <div class="quick-skill-editor__field-group">
           <span class="quick-skill-editor__label">Caratteristica</span>
           <div class="quick-skill-editor__ability-grid">

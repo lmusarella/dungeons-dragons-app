@@ -430,7 +430,7 @@
   margin-bottom: 0;
 }
 
-.item-editor-form .field input,
+.item-editor-form .field input:not(.number-stepper input),
 .item-editor-form .field select,
 .item-editor-form .field textarea {
   min-height: 38px;
@@ -446,8 +446,8 @@
   min-height: 260px;
 }
 
-.item-editor-form .number-stepper input {
-  min-height: 42px;
+.item-editor-form .number-stepper {
+  --ui-stepper-input-height: 42px;
 }
 
 .item-editor-form .item-value-bundle {
@@ -507,21 +507,13 @@
 }
 
 .item-editor-form .item-value-bundle__coin .number-stepper {
-  grid-template-columns: 32px minmax(40px, 1fr) 32px;
-  min-height: 42px;
-  padding: 3px;
-}
-
-.item-editor-form .item-value-bundle__coin .number-stepper__button {
-  width: 32px;
-  min-width: 32px;
-  height: 34px;
-  min-height: 34px;
-}
-
-.item-editor-form .item-value-bundle__coin input[type="number"] {
-  min-height: 34px;
-  font-size: 1rem;
+  --ui-stepper-button-width: 32px;
+  --ui-stepper-button-height: 34px;
+  --ui-stepper-value-min-width: 40px;
+  --ui-stepper-min-height: 42px;
+  --ui-stepper-padding: 3px;
+  --ui-stepper-input-height: 34px;
+  --ui-stepper-input-font-size: 1rem;
 }
 
 @media (max-width: 620px) {
@@ -698,7 +690,7 @@
   min-width: 0;
 }
 
-.weapon-damage-mode-row .field input,
+.weapon-damage-mode-row .field input:not(.number-stepper input),
 .weapon-damage-mode-row .field select {
   min-height: 40px;
 }

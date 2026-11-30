@@ -288,15 +288,15 @@ export function moneyFields({ amount = 0, coin = 'gp', reason = '', occurredOn, 
             <option value="pay" ${direction === 'pay' ? 'selected' : ''}>Pagamento</option>
           </select>
         </label>
-        <label class="field">
-          <span>Motivo</span>
-          <input name="reason" placeholder="Motivo" value="${safeReason}" />
+        <label class="ui-field">
+          <span class="ui-field__label">Motivo</span>
+          <input class="ui-control" name="reason" placeholder="Motivo" value="${safeReason}" />
         </label>
       </div>
     ` : `
-      <label class="field">
-        <span>Motivo</span>
-        <input name="reason" placeholder="Motivo" value="${safeReason}" />
+      <label class="ui-field">
+        <span class="ui-field__label">Motivo</span>
+        <input class="ui-control" name="reason" placeholder="Motivo" value="${safeReason}" />
       </label>
     `}
    
@@ -352,7 +352,7 @@ export function moneyBundleFields({ direction = 'receive', amounts = {}, wallet 
           <div class="money-reason-picker__options" role="radiogroup" aria-label="Motivi frequenti">
             ${reasonOptions.map(([label, template]) => `<label class="money-reason-option"><input type="radio" name="reason_preset" value="${escapeHtml(label)}" data-reason-template="${escapeHtml(template)}" ${selectedReason === label ? 'checked' : ''} /><span>${escapeHtml(label)}</span></label>`).join('')}
           </div>
-          <label class="money-reason-picker__custom"><span>Descrizione del movimento</span><input type="text" data-money-reason-custom placeholder="Aggiungi dettagli al motivo" value="${escapeHtml(reasonDescription)}" /></label>
+          <label class="ui-field"><span class="ui-field__label">Descrizione del movimento</span><input class="ui-control" type="text" data-money-reason-custom placeholder="Aggiungi dettagli al motivo" value="${escapeHtml(reasonDescription)}" /></label>
         </fieldset>
         ${showDate
     ? `<label class="field"><span>Data</span><input name="occurred_on" type="date" value="${escapeHtml(resolvedDate)}" /></label>`
@@ -463,17 +463,17 @@ export function buildLootFields() {
   return `
    <div class="quick-loot-form">
     <div class="ui-grid quick-loot-form__basics">
-      <label class="field">
-        <span>Nome</span>
-        <input name="name" placeholder="Es. Pozione di guarigione" required />
+      <label class="ui-field">
+        <span class="ui-field__label">Nome</span>
+        <input class="ui-control" name="name" placeholder="Es. Pozione di guarigione" required />
       </label>
       <label class="field">
         <span>Quantità</span>
         <input name="qty" type="number" value="1" min="0" step="1" />
       </label>
-      <label class="field">
-        <span>Luogo</span>
-        <input name="inventory_location" placeholder="Es. Casa o deposito" />
+      <label class="ui-field">
+        <span class="ui-field__label">Luogo</span>
+        <input class="ui-control" name="inventory_location" placeholder="Es. Casa o deposito" />
       </label>
     </div>
     <fieldset class="quick-loot-categories">

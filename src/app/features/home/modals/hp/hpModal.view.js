@@ -1,7 +1,6 @@
 import { attachNumberStepper, buildInput } from '../../../../shared/ui/components.js';
 import { escapeHtml } from '../../../../shared/utils/html.js';
 import { getHitDiceSides } from '../../../../shared/utils/character.js';
-import { attachModalValueStepper } from './hpModal.controller.js';
 
 export function buildHpShortcutFields(
   character,
@@ -22,7 +21,7 @@ export function buildHpShortcutFields(
   amountField.classList.add('hp-shortcut-fields__amount');
   const amountInput = amountField.querySelector('input');
   if (amountInput) {
-    attachModalValueStepper(amountInput, { min: 1 });
+    attachNumberStepper(amountInput, { min: 1 });
     amountInput.min = '1';
     amountInput.required = true;
   }
@@ -57,7 +56,7 @@ export function buildHpShortcutFields(
       maxHpField.classList.add('hp-shortcut-fields__max');
       const maxInput = maxHpField.querySelector('input');
       if (maxInput) {
-        attachModalValueStepper(maxInput, { min: 1 });
+        attachNumberStepper(maxInput, { min: 1 });
         maxInput.min = '1';
       }
       primaryRow.appendChild(maxHpField);
@@ -147,11 +146,7 @@ export function buildHpActionFields(character, action = 'damage', { wildShape = 
     <section class="hp-action-editor__amount-section">
       <span class="hp-action-editor__section-label">Quantità</span>
       <div class="hp-action-editor__amount-control">
-        <button type="button" data-hp-amount-step="-5" aria-label="Riduci di 5">−5</button>
-        <button type="button" data-hp-amount-step="-1" aria-label="Riduci di 1">−</button>
         <input type="number" name="amount" min="1" step="1" value="1" inputmode="numeric" aria-label="Quantità ${healing ? 'di cura' : 'di danno'}" required />
-        <button type="button" data-hp-amount-step="1" aria-label="Aumenta di 1">+</button>
-        <button type="button" data-hp-amount-step="5" aria-label="Aumenta di 5">+5</button>
       </div>
       <div class="hp-action-editor__presets" aria-label="Valori rapidi">
         ${[1, 5, 10, 25, 50].map((value) => `<button type="button" data-hp-amount-preset="${value}">${value}</button>`).join('')}
@@ -190,16 +185,18 @@ export function buildHpActionFields(character, action = 'damage', { wildShape = 
       </section>`}
   `;
   const amountInput = wrapper.querySelector('input[name="amount"]');
-  wrapper.querySelectorAll('[data-hp-amount-step]').forEach((button) => button.addEventListener('click', () => {
-    amountInput.value = String(Math.max(1, (Number(amountInput.value) || 1) + Number(button.dataset.hpAmountStep)));
-    amountInput.dispatchEvent(new Event('input', { bubbles: true }));
-  }));
+  attachNumberStepper(amountInput, {
+    min: 1,
+    decrementLabel: 'Riduci punti ferita',
+    incrementLabel: 'Aumenta punti ferita'
+  });
   wrapper.querySelectorAll('[data-hp-amount-preset]').forEach((button) => button.addEventListener('click', () => {
     amountInput.value = button.dataset.hpAmountPreset;
     amountInput.dispatchEvent(new Event('input', { bubbles: true }));
   }));
   const maxChoice = wrapper.querySelector('input[name="change_hp_max"]');
   const maxInput = wrapper.querySelector('input[name="hp_max_override"]');
+  if (maxInput) attachNumberStepper(maxInput, { min: 1 });
   maxChoice?.addEventListener('change', () => {
     maxInput.disabled = !maxChoice.checked;
     if (maxChoice.checked) {

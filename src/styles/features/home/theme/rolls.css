@@ -8,7 +8,6 @@ body .modal-card--quick-skill-editor { width: min(900px,calc(100vw - 28px)); }
 .quick-skill-editor__hero strong { color: var(--wine-800); font: 800 17px/1.2 var(--font-family-display); }
 .quick-skill-editor__hero small { color: var(--clay-550); }
 .quick-skill-editor__section { display: grid; gap: 13px; padding: 13px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); }
-.quick-skill-editor__name input { min-height: 48px; font-size: 16px; }
 .quick-skill-editor__field-group { display: grid; gap: 7px; }
 .quick-skill-editor__label { color: var(--clay-550); font-size: 10px; font-weight: 900; letter-spacing: .075em; text-transform: uppercase; }
 .quick-skill-editor__ability,.quick-skill-editor__proficiency label { position: relative; cursor: pointer; }

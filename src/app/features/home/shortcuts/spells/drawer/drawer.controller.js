@@ -354,7 +354,7 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
   syncSpellKind();
 
   form.querySelectorAll('input[type="number"]').forEach((input) => {
-    const field = input.closest('.field');
+    const field = input.closest('.ui-field, .field');
     enhanceSpellNumericField(field);
   });
 

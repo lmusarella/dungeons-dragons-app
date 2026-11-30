@@ -7,7 +7,6 @@
 .ia__filters label { display: grid; gap: 4px; flex: 1 1 140px; min-width: 0; }
 .ia__filters label:first-child { flex: 2 1 220px; }
 .ia__filters span, .ia-field span { color: var(--color-ink-muted); font-size: .62rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
-.ia .ui-control { font-size: .8rem; }
 .ia__count { margin: 0; color: var(--umber-450); font-size: .76rem; font-weight: 700; }
 .ia table { font-size: .8rem; }
 .ia thead th { font-size: .62rem; }

@@ -500,7 +500,8 @@
 }
 
 .familiar-edit-attack-grid .number-stepper {
-  grid-template-columns: 32px minmax(58px, 1fr) 32px;
+  --ui-stepper-button-width: 32px;
+  --ui-stepper-value-min-width: 58px;
 }
 
 .familiar-dashboard {

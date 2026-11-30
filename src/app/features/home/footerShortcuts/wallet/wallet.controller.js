@@ -1,9 +1,8 @@
 import { getState, updateCache } from '../../../../core/state/state.js';
-import { createToast, openFormModal } from '../../../../shared/ui/components.js';
+import { attachNumberStepper, createToast, openFormModal } from '../../../../shared/ui/components.js';
 import { bindMoneyReasonPicker, moneyBundleFields } from '../../shortcuts/inventory/inventoryFields.view.js';
 import { buildCoinBundleMovement } from '../../shortcuts/inventory/wallet/coinMovements.js';
 import { createTransaction, fetchWallet } from '../../shortcuts/inventory/wallet/services/wallet.repository.js';
-import { attachModalValueStepper } from '../../modals/hp/hpModal.controller.js';
 
 export async function handleWalletShortcut(direction, { activeCharacter, canEditCharacter, onRefresh }) {
   if (!activeCharacter) return;
@@ -30,7 +29,7 @@ export async function handleWalletShortcut(direction, { activeCharacter, canEdit
     onOpen: ({ fieldsEl }) => {
       bindMoneyReasonPicker(fieldsEl);
       fieldsEl?.querySelectorAll('.money-bundle__coin input[type="number"]').forEach((input) => {
-        attachModalValueStepper(input, { min: 0, max: input.max === '' ? null : Number(input.max) });
+        attachNumberStepper(input, { min: 0, max: input.max === '' ? null : Number(input.max) });
       });
     }
   });

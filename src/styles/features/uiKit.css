@@ -1,0 +1,280 @@
+/* Test book UI: catalogo navigabile di tutte le varianti dei componenti.
+ * Usa solo token globali; le anteprime ereditano gli stili reali delle feature. */
+
+.uikit {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: 18px 18px 40px;
+  color: var(--color-ink);
+}
+
+.uikit-nav {
+  position: sticky;
+  top: calc(var(--app-header-height) + 12px);
+  display: grid;
+  gap: 14px;
+  max-height: calc(100dvh - var(--app-header-height) - 28px);
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.uikit-nav__header small {
+  color: var(--color-ink-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.uikit-nav__header h1 {
+  margin: 2px 0 6px;
+  color: var(--accent-strong);
+  font: 700 1.35rem/1.15 var(--font-family-display);
+}
+
+.uikit-nav__header p {
+  margin: 0;
+  color: var(--color-ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.uikit-nav__list { display: grid; gap: 6px; }
+
+.uikit-nav__item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.uikit-nav__item:hover { background: var(--color-surface-alt); }
+
+.uikit-nav__item.is-active {
+  border-color: var(--accent);
+  background: var(--color-surface-accent);
+}
+
+.uikit-nav__icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--white);
+  font-size: 0.95rem;
+}
+
+.uikit-nav__copy { display: grid; min-width: 0; gap: 1px; }
+.uikit-nav__copy strong { font-size: 0.86rem; }
+.uikit-nav__copy small { color: var(--color-ink-muted); font-size: 0.68rem; }
+
+.uikit-nav__badge {
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--green-150);
+  color: var(--umber-700);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.uikit-nav__badge[hidden] { display: none; }
+
+.uikit-nav__item--summary { margin-top: 6px; border-top: 1px solid var(--color-border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+.uikit-main { display: grid; min-width: 0; gap: 22px; }
+
+.uikit-section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-alt));
+}
+
+.uikit-section-header__icon {
+  display: grid;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--accent);
+  color: var(--white);
+  font-size: 1.4rem;
+}
+
+.uikit-section-header h2 { margin: 0 0 3px; color: var(--accent-strong); font: 700 1.35rem/1.15 var(--font-family-display); }
+.uikit-section-header p { margin: 0; color: var(--color-ink-muted); font-size: 0.85rem; line-height: 1.45; }
+
+.uikit-group-index { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.uikit-group-index a {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.uikit-group-index a:hover { border-color: var(--accent); }
+
+.uikit-group { display: grid; gap: 12px; scroll-margin-top: calc(var(--app-header-height) + 12px); }
+
+.uikit-group__header { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding-bottom: 8px; border-bottom: 2px solid var(--color-border); }
+.uikit-group__header h2 { margin: 0; color: var(--accent-strong); font: 700 1.1rem/1.2 var(--font-family-display); }
+.uikit-group__header p { max-width: 80ch; margin: 4px 0 0; color: var(--color-ink-muted); font-size: 0.8rem; line-height: 1.45; }
+.uikit-group__meta { display: grid; flex: none; justify-items: end; gap: 2px; }
+.uikit-group__mode { color: var(--accent); font-size: 0.66rem; font-weight: 800; }
+.uikit-group__count { flex: none; color: var(--color-ink-muted); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.uikit-variants { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items: start; gap: 14px; }
+.uikit-variants--wide { grid-template-columns: minmax(0, 1fr); }
+
+.uikit-variant {
+  display: grid;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.uikit-variant.is-chosen { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.18); }
+
+.uikit-variant__header { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--color-border); background: var(--color-surface-alt); }
+
+.uikit-variant__tag {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+.uikit-variant__header h3 { flex: 1; min-width: 0; margin: 0; font-size: 0.88rem; line-height: 1.25; }
+
+.uikit-choose {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.uikit-choose[aria-pressed='true'] { background: var(--accent); color: var(--white); }
+
+.uikit-variant__preview { min-width: 0; padding: 16px; overflow-x: auto; }
+.uikit-variant__preview--page { background: var(--paper-75); }
+.uikit-variant__preview--modal { background: var(--color-surface); }
+
+.uikit-variant__meta { display: grid; gap: 4px; margin: 0; padding: 10px 12px; border-top: 1px solid var(--color-border); background: var(--color-surface-alt); font-size: 0.72rem; }
+.uikit-variant__meta > div { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+.uikit-variant__meta dt { color: var(--color-ink-muted); font-weight: 800; }
+.uikit-variant__meta dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.uikit-variant__meta code { padding: 1px 5px; border-radius: 5px; background: var(--color-surface); font-size: 0.68rem; }
+
+.uikit-note { display: grid; gap: 4px; }
+.uikit-note span { color: var(--color-ink-muted); font-size: 0.72rem; font-weight: 800; }
+.uikit-note textarea { padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface); resize: vertical; }
+
+.uikit-error { margin: 0; color: var(--color-danger); font-size: 0.8rem; }
+
+/* Contenitori di anteprima */
+.uikit-demo { min-width: 0; }
+.uikit-demo--narrow { max-width: 360px; }
+.uikit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.uikit-row--stretch { align-items: stretch; }
+.uikit-row--end { align-items: flex-end; margin-bottom: 12px; }
+.uikit-stack { display: grid; gap: 10px; }
+
+.uikit-frame { max-height: 460px; overflow: auto; border: 1px dashed var(--color-border); border-radius: var(--radius-lg); }
+.uikit-frame .auth-screen { min-height: 0; height: auto; }
+.uikit-frame .character-select-experience { min-height: 0; height: auto; }
+
+/* Neutralizza la geometria delle modali quando si riusa solo il loro contesto CSS. */
+.uikit-variant__preview .uikit-ctx-editor.modal-card--character-editor {
+  position: static;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.uikit-variant__preview .uikit-ctx-sheet.sheet-detail {
+  position: static;
+  width: auto;
+  height: auto;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.uikit-inline-menu { max-width: 420px; }
+
+.uikit-loader-frame { position: relative; overflow: hidden; border-radius: var(--radius-lg); }
+
+/* Riferimento token */
+.uikit-token-title { margin: 14px 0 6px; font-size: 0.8rem; text-transform: capitalize; }
+.uikit-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.uikit-swatches--dense { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.uikit-swatch { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); }
+.uikit-swatch i { display: block; height: 34px; border-radius: 6px; background: var(--swatch); box-shadow: inset 0 0 0 1px rgb(var(--black-rgb) / 0.08); }
+.uikit-swatch code { overflow: hidden; font-size: 0.64rem; text-overflow: ellipsis; white-space: nowrap; }
+.uikit-space, .uikit-radius { display: grid; justify-items: center; gap: 4px; font-size: 0.66rem; }
+.uikit-space i { display: block; background: var(--accent); }
+.uikit-radius i { display: block; width: 54px; height: 54px; border: 2px solid var(--accent); background: var(--color-surface-accent); }
+
+/* Riepilogo */
+.uikit-summary__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.uikit-summary { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-2xl); background: var(--color-surface); }
+.uikit-summary h3 { margin: 8px 0 0; color: var(--accent-strong); font: 700 1rem/1.2 var(--font-family-display); }
+.uikit-summary__list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.uikit-summary__list li { display: grid; grid-template-columns: minmax(180px, 0.45fr) minmax(0, 1fr); gap: 4px 12px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-alt); font-size: 0.82rem; }
+.uikit-summary__list em { grid-column: 2; color: var(--color-ink-muted); }
+.uikit-summary__list--pending li { background: var(--color-surface); opacity: 0.75; }
+.uikit-summary__where { color: var(--color-ink-muted); font-size: 0.74rem; }
+.uikit-summary__empty { margin: 0; color: var(--color-ink-muted); font-size: 0.85rem; }
+
+@media (max-width: 960px) {
+  .uikit { grid-template-columns: minmax(0, 1fr); padding: 10px 10px 40px; }
+  .uikit-nav { position: static; max-height: none; }
+  .uikit-nav__list { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+  .uikit-summary__list li { grid-template-columns: minmax(0, 1fr); }
+  .uikit-summary__list em { grid-column: 1; }
+}

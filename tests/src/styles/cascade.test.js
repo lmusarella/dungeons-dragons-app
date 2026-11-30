@@ -31,6 +31,8 @@ describe('stylesheet cascade', () => {
       'src/styles/shared/typography.css',
       'src/styles/shared/controls.css',
       'src/styles/shared/forms.css',
+      'src/styles/shared/ui/textField.css',
+      'src/styles/shared/ui/numberStepper.css',
       'src/styles/shared/modals.css',
       'src/styles/shared/drawers.css',
       'src/styles/shared/feedback.css',

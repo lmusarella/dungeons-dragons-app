@@ -59,10 +59,21 @@ describe('src/app/shared/ui/components.js', () => {
     const openFormModalStart = source.indexOf('export function openFormModal');
     const openFormModalSource = source.slice(openFormModalStart);
     const resetIndex = openFormModalSource.indexOf('submitButton.disabled = false');
-    const onOpenIndex = openFormModalSource.indexOf("if (typeof onOpen === 'function')");
+    const onOpenIndex = openFormModalSource.indexOf('const cleanupCandidate = normalizedOnOpen');
 
     expect(resetIndex).toBeGreaterThan(-1);
     expect(onOpenIndex).toBeGreaterThan(resetIndex);
+  });
+
+  it('normalizes legacy text inputs before running modal hooks', () => {
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
+    const openFormModalStart = source.indexOf('export function openFormModal');
+    const openFormModalSource = source.slice(openFormModalStart);
+    const normalizeIndex = openFormModalSource.indexOf('normalizeTextFields(context?.fieldsEl)');
+    const hookIndex = openFormModalSource.indexOf("typeof onOpen === 'function'");
+
+    expect(normalizeIndex).toBeGreaterThan(-1);
+    expect(hookIndex).toBeGreaterThan(normalizeIndex);
   });
 
   it('raises confirmation dialogs above an already open form modal', () => {

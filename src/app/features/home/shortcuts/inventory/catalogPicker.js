@@ -236,10 +236,10 @@ export async function openSharedItemPicker({
         <footer class="shared-item-picker__footer">
           <button class="shared-item-picker__select" type="button" data-shared-item-select aria-pressed="false"><span aria-hidden="true">✓</span><strong>Seleziona</strong></button>
           ${allowQuantities ? `<div class="shared-item-picker__quantity" data-shared-item-quantity>
-            <span class="shared-item-picker__stepper">
-              <button type="button" data-quantity-step="-1" aria-label="Riduci quantità di ${escapeHtml(item.name)}">−</button>
+            <span class="number-stepper">
+              <button type="button" class="number-stepper__button" data-quantity-step="-1" aria-label="Riduci quantità di ${escapeHtml(item.name)}">−</button>
               <input type="number" name="shared_item_qty_${escapeHtml(item.id)}" value="${selectedItems.get(String(item.id))?.selected_quantity || 1}" min="1" max="999" step="1" aria-label="Quantità di ${escapeHtml(item.name)}" disabled />
-              <button type="button" data-quantity-step="1" aria-label="Aumenta quantità di ${escapeHtml(item.name)}">+</button>
+              <button type="button" class="number-stepper__button" data-quantity-step="1" aria-label="Aumenta quantità di ${escapeHtml(item.name)}">+</button>
             </span>
           </div>` : ''}
         </footer>

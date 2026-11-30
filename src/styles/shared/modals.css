@@ -380,7 +380,7 @@
   font-weight: 750;
 }
 
-.modal-card .field input,
+.modal-card .field input:not(.number-stepper input),
 .modal-card .field select,
 .modal-card .field textarea {
   border-color: var(--paper-200);
@@ -389,13 +389,13 @@
   box-shadow: inset 0 1px 2px rgb(var(--umber-800-rgb) / 0.04);
 }
 
-.modal-card .field input:hover,
+.modal-card .field input:not(.number-stepper input):hover,
 .modal-card .field select:hover,
 .modal-card .field textarea:hover {
   border-color: var(--sand-300);
 }
 
-.modal-card .field input:focus,
+.modal-card .field input:not(.number-stepper input):focus,
 .modal-card .field select:focus,
 .modal-card .field textarea:focus {
   border-color: var(--teal-650);

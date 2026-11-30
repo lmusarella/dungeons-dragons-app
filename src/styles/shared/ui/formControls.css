@@ -1,0 +1,12 @@
+/* Canonical select and textarea contracts selected in the UI testbook. */
+.ui-field > .ui-control.ui-select {
+  appearance: auto;
+}
+
+.ui-field > .ui-control.ui-textarea {
+  min-height: 94px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-size: 12px;
+  line-height: 1.45;
+}

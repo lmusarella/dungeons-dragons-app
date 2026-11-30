@@ -219,7 +219,7 @@ header {
   flex: 0 0 auto;
 }
 
-.diceov-field--modifier input[type="number"] {
+.diceov-field--modifier input[type="number"]:not(.number-stepper input) {
   width: 84px;
 }
 
@@ -317,11 +317,11 @@ header {
   min-width: 120px;
 }
 
-.diceov-generic-row .diceov-field--modifier input[type="number"] {
+.diceov-generic-row .diceov-field--modifier input[type="number"]:not(.number-stepper input) {
   width: 100%;
 }
 
-.diceov-control input[type="number"],
+.diceov-control input[type="number"]:not(.number-stepper input),
 .diceov-control input[type="text"],
 .diceov-control select {
   background: var(--black);
@@ -333,7 +333,7 @@ header {
   text-align: center;
 }
 
-.diceov-control input[type="number"] {
+.diceov-control input[type="number"]:not(.number-stepper input) {
   width: 84px;
 }
 
@@ -653,27 +653,6 @@ header {
 }
 
 /* (opzionale) se hai messo z-index altissimi altrove */
-
-#dice-overlay .diceov-field--modifier .number-stepper {
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
-}
-
-#dice-overlay .diceov-generic-row .diceov-field--modifier .number-stepper input[type="number"] {
-  min-width: 0;
-}
-
-#dice-overlay .diceov-field--modifier .number-stepper__button {
-  border-radius: 8px;
-  border-color: #3a3a3a;
-  background: var(--gray-900);
-  color: var(--white);
-  font-size: 0.9rem;
-}
-
-#dice-overlay .diceov-field--modifier .number-stepper__button:hover {
-  border-color: var(--gold-100);
-  box-shadow: 0 0 0 2px rgb(var(--gold-100-rgb) / 0.2);
-}
 
 .diceov-critical-banner {
   margin: 8px 0 0;
@@ -1203,27 +1182,29 @@ header {
 #dice-overlay .diceov-control--row > .diceov-field,
 #dice-overlay .diceov-generic-row > .diceov-control,
 #dice-overlay .diceov-generic-row > .diceov-field { width: 100%; min-width: 0; }
-#dice-overlay .diceov-field--modifier input[type='number'],
+#dice-overlay .diceov-field--modifier input[type='number']:not(.number-stepper input),
 #dice-overlay .diceov-generic-row .diceov-field--modifier { width: 100%; min-width: 0; }
 #dice-overlay .diceov-field--modifier .number-stepper {
-  display: grid;
-  width: 100%;
-  grid-template-columns: 38px minmax(44px, 1fr) 38px;
-  align-items: stretch;
-  gap: 5px;
-}
-#dice-overlay .diceov-field--modifier .number-stepper input[type='number'] {
-  width: 100% !important;
-  min-width: 0;
-  height: 42px;
-  padding-inline: 4px;
-  text-align: center;
+  --ui-stepper-button-width: 38px;
+  --ui-stepper-button-height: 38px;
+  --ui-stepper-value-min-width: 44px;
+  --ui-stepper-align: stretch;
+  --ui-stepper-gap: 5px;
+  --ui-stepper-input-height: 42px;
+  --ui-stepper-input-padding: 0 4px;
+  --ui-stepper-button-border: 1px solid var(--sand-300);
+  --ui-stepper-button-background: var(--color-surface);
+  --ui-stepper-button-color: var(--wine-800);
+  --ui-stepper-button-hover-border: var(--diceov-plum);
+  --ui-stepper-button-hover-background: var(--color-surface-accent);
+  --ui-stepper-button-hover-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .13);
 }
 #dice-overlay .diceov-generic-row .diceov-field--modifier .number-stepper {
-  width: 100%; grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 4px;
+  --ui-stepper-value-min-width: 0px;
+  --ui-stepper-gap: 4px;
 }
 #dice-overlay .diceov-label { margin-bottom: 5px; color: var(--wine-650); font-size: 10px; font-weight: 850; letter-spacing: .04em; }
-#dice-overlay .diceov-control :is(input[type='number'], input[type='text'], select) {
+#dice-overlay .diceov-control :is(input[type='number'], input[type='text'], select):not(.number-stepper input) {
   width: 100%;
   min-height: 42px;
   padding: 7px 9px;
@@ -1233,7 +1214,7 @@ header {
   color: var(--color-ink);
   box-shadow: inset 0 1px 2px rgb(var(--clay-800-rgb) / .06);
 }
-#dice-overlay .diceov-control :is(input,select):focus-visible { outline: 3px solid rgb(var(--gold-400-rgb) / .24); border-color: var(--diceov-gold); }
+#dice-overlay .diceov-control :is(input,select):not(.number-stepper input):focus-visible { outline: 3px solid rgb(var(--gold-400-rgb) / .24); border-color: var(--diceov-gold); }
 #dice-overlay .diceov-toggle { border-color: var(--sand-300); background: var(--color-surface-alt); }
 #dice-overlay .diceov-toggle-track { background: var(--umber-600); }
 #dice-overlay .diceov-toggle input:checked + .diceov-toggle-track { background: var(--diceov-plum); }
@@ -1296,41 +1277,26 @@ header {
   line-height: 12px;
 }
 #dice-overlay .diceov-quick-config .diceov-field--modifier .number-stepper {
-  grid-template-columns: 34px minmax(48px, 1fr) 34px;
-  gap: 0;
-  min-height: 42px;
-  padding: 3px;
-  border: 1px solid var(--sand-300);
-  border-radius: 12px;
-  background: var(--color-surface);
-  box-shadow: inset 0 1px 2px rgb(var(--clay-800-rgb) / .06);
-}
-#dice-overlay .diceov-quick-config .diceov-field--modifier .number-stepper__button {
-  display: grid;
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  min-height: 34px;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  font-size: 18px;
-  line-height: 1;
-}
-#dice-overlay .diceov-quick-config .diceov-field--modifier .number-stepper input[type='number'] {
-  height: 34px;
-  min-height: 34px;
-  padding: 0 4px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  box-shadow: none;
-}
-#dice-overlay .diceov-quick-config .diceov-field--modifier .number-stepper:focus-within {
-  border-color: var(--diceov-gold);
-  box-shadow: 0 0 0 3px rgb(var(--gold-400-rgb) / .18);
+  --ui-stepper-button-width: 34px;
+  --ui-stepper-button-height: 34px;
+  --ui-stepper-value-min-width: 48px;
+  --ui-stepper-min-height: 42px;
+  --ui-stepper-padding: 3px;
+  --ui-stepper-gap: 0px;
+  --ui-stepper-border: 1px solid var(--sand-300);
+  --ui-stepper-radius: 12px;
+  --ui-stepper-background: var(--color-surface);
+  --ui-stepper-shadow: inset 0 1px 2px rgb(var(--clay-800-rgb) / .06);
+  --ui-stepper-focus-border: var(--diceov-gold);
+  --ui-stepper-focus-shadow: 0 0 0 3px rgb(var(--gold-400-rgb) / .18);
+  --ui-stepper-button-border: 0;
+  --ui-stepper-button-radius: 9px;
+  --ui-stepper-button-background: transparent;
+  --ui-stepper-button-font-size: 18px;
+  --ui-stepper-input-height: 34px;
+  --ui-stepper-input-padding: 0 4px;
+  --ui-stepper-input-radius: 8px;
+  --ui-stepper-input-background: transparent;
 }
 #dice-overlay .diceov-quick-config input[type='number'] {
   appearance: textfield;
@@ -1407,8 +1373,7 @@ header {
 #dice-overlay .diceov-quick-die-label,
 #dice-overlay .diceov-reroll-die-type { color: var(--diceov-plum); }
 #dice-overlay .diceov-quick-die-btn,
-#dice-overlay .diceov-reroll-die,
-#dice-overlay .diceov-field--modifier .number-stepper__button {
+#dice-overlay .diceov-reroll-die {
   border-color: var(--sand-300);
   background: var(--color-surface);
   color: var(--wine-800);
@@ -1436,8 +1401,7 @@ header {
 }
 #dice-overlay .diceov-quick-die { width: 100%; min-width: 0; }
 #dice-overlay .diceov-section-title--button { min-height: 40px; padding: 7px 10px; }
-#dice-overlay .diceov-field--modifier .number-stepper__button { min-width: 38px; min-height: 38px; }
-#dice-overlay :is(.diceov-quick-die-btn,.diceov-reroll-die,.diceov-field--modifier .number-stepper__button):hover {
+#dice-overlay :is(.diceov-quick-die-btn,.diceov-reroll-die):hover {
   border-color: var(--diceov-plum);
   background: var(--color-surface-accent);
   box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / .13);

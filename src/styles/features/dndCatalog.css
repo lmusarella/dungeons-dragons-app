@@ -17,9 +17,9 @@
 .dnd-catalog-section-header h2 { margin: 5px 0; font-size: 1.8rem; }
 .dnd-catalog-section-header p { margin: 0; color: #aa9f90; }
 .dnd-catalog-filters { grid-template-columns: minmax(220px,1fr) 170px; margin: 24px 0 10px; border-radius: 13px; background: rgb(var(--white-rgb) / .035); }
-.dnd-catalog-filters label,.dnd-catalog-form label { display: grid; gap: 5px; }
-.dnd-catalog-filters label span,.dnd-catalog-form label span { color: #b9ad9e; font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-.dnd-catalog-filters input,.dnd-catalog-filters select,.dnd-catalog-form input,.dnd-catalog-form select,.dnd-catalog-form textarea { width: 100%; border: 1px solid rgb(var(--gold-250-rgb) / .25); border-radius: 9px; background: var(--gray-900); color: var(--paper-100); padding: 10px 11px; box-sizing: border-box; }
+.dnd-catalog-filters label:not(.ui-field),.dnd-catalog-form label:not(.ui-field) { display: grid; gap: 5px; }
+.dnd-catalog-filters label:not(.ui-field) span,.dnd-catalog-form label:not(.ui-field) span { color: #b9ad9e; font-size: .73rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.dnd-catalog-filters input:not(.ui-control),.dnd-catalog-filters select,.dnd-catalog-form select,.dnd-catalog-form textarea { width: 100%; border: 1px solid rgb(var(--gold-250-rgb) / .25); border-radius: 9px; background: var(--gray-900); color: var(--paper-100); padding: 10px 11px; box-sizing: border-box; }
 .dnd-catalog-status { min-height: 28px; color: #8f8273; font-size: .8rem; }
 .dnd-catalog-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(250px,1fr)); gap: 13px; }
 .dnd-catalog-card { overflow: hidden; display: grid; grid-template-columns: 72px 1fr; min-height: 132px; border: 1px solid rgb(var(--gold-250-rgb) / .16); border-radius: 13px; background: linear-gradient(145deg,rgb(var(--white-rgb) / .04),rgb(var(--white-rgb) / .015)); cursor: pointer; transition: transform .16s ease,border-color .16s ease; }
@@ -85,11 +85,11 @@
   border: 1px solid var(--gold-200); border-radius: 13px; background: var(--accent); color: var(--paper-50); box-shadow: 0 5px 14px rgb(var(--wine-800-rgb) / .18);
 }
 .library-view .dnd-catalog-filters { border: 1px solid var(--color-border); background: rgb(var(--paper-50-rgb) / .96); box-shadow: 0 8px 22px rgb(var(--clay-800-rgb) / .08); }
-.library-view .dnd-catalog-filters label span { color: var(--color-ink-muted); }
-.library-view .dnd-catalog-filters input,.library-view .dnd-catalog-filters select {
+.library-view .dnd-catalog-filters label:not(.ui-field) span { color: var(--color-ink-muted); }
+.library-view .dnd-catalog-filters input:not(.ui-control),.library-view .dnd-catalog-filters select {
   border-color: var(--color-border); background: var(--color-surface); color: var(--color-ink);
 }
-.library-view .dnd-catalog-filters input:focus,.library-view .dnd-catalog-filters select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .12); outline: 0; }
+.library-view .dnd-catalog-filters input:not(.ui-control):focus,.library-view .dnd-catalog-filters select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / .12); outline: 0; }
 .library-view .dnd-catalog-card {
   min-height: 145px; border-color: var(--color-border); background: linear-gradient(145deg,var(--color-surface),var(--color-surface-alt)); color: var(--color-ink); box-shadow: 0 5px 14px rgb(var(--clay-800-rgb) / .08);
 }
@@ -115,7 +115,7 @@
 .dnd-catalog-detail__header img,.dnd-catalog-detail__icon { border: 1px solid var(--gold-250); background: rgb(var(--paper-100-rgb) / .1); color: var(--gold-200); }
 .dnd-catalog-detail__content h3 { color: var(--umber-500); }.dnd-catalog-detail dl div { padding: 10px; border-radius: 9px; border: 1px solid var(--color-border); background: rgb(var(--paper-50-rgb) / .76); }.dnd-catalog-detail dt { font-size: .7rem; text-transform: uppercase; color: var(--umber-450); }.dnd-catalog-detail dd { color: #583b3d; }
 .dnd-catalog-detail__relations { border-color: var(--gold-250); background: rgb(var(--paper-50-rgb) / .7); }
-.dnd-catalog-form header small { color: var(--umber-500); }.dnd-catalog-form input,.dnd-catalog-form select,.dnd-catalog-form textarea { border-color: var(--color-border); background: var(--color-surface); color: var(--color-ink); }.dnd-catalog-form label span { color: var(--color-ink-muted); }
+.dnd-catalog-form header small { color: var(--umber-500); }.dnd-catalog-form select,.dnd-catalog-form textarea { border-color: var(--color-border); background: var(--color-surface); color: var(--color-ink); }.dnd-catalog-form label:not(.ui-field) span { color: var(--color-ink-muted); }
 .dnd-catalog-form label small { color: var(--umber-600); font-size: .68rem; }
 .dnd-catalog-form footer .primary,.dnd-catalog-modal__actions .primary { background: var(--accent); color: var(--paper-50); }
 .dnd-catalog-level-list { display: grid; gap: 7px; }
@@ -231,7 +231,7 @@
 .dnd-catalog-filters label:first-child { flex: 2 1 200px; }
 .dnd-catalog-filters label[hidden] { display: none; }
 .dnd-catalog-filters label span { font-size: .62rem; }
-.dnd-catalog-filters input, .dnd-catalog-filters select { padding: 7px 9px; font-size: .8rem; }
+.dnd-catalog-filters input:not(.ui-control), .dnd-catalog-filters select { padding: 7px 9px; font-size: .8rem; }
 .seq { gap: 8px; }
 .seq-group { display: grid; gap: 6px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
 .seq-group > small { color: var(--umber-450); font-size: .6rem; font-weight: 850; text-transform: uppercase; letter-spacing: .05em; }

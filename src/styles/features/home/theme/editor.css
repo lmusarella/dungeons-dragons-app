@@ -168,13 +168,14 @@ body .character-edit-form--guided .character-edit-section--spellcasting .spell-s
   min-height: 11px; font-size: 8px;
 }
 body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper {
-  grid-template-columns: 22px minmax(30px,1fr) 22px; min-height: 32px; gap: 2px;
-}
-body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper__button {
-  min-width: 22px; min-height: 30px; padding: 0; border-radius: 7px;
-}
-body .character-edit-form--guided .character-edit-section--spellcasting .spell-slot-edit-row .number-stepper input {
-  min-height: 30px; padding: 4px 2px;
+  --ui-stepper-button-width: 22px;
+  --ui-stepper-button-height: 30px;
+  --ui-stepper-value-min-width: 30px;
+  --ui-stepper-min-height: 32px;
+  --ui-stepper-gap: 2px;
+  --ui-stepper-button-radius: 7px;
+  --ui-stepper-input-height: 30px;
+  --ui-stepper-input-padding: 4px 2px;
 }
 body .character-edit-form--guided .spellcasting-options-grid {
   display: grid; grid-template-columns: minmax(160px,.75fr) minmax(220px,1.25fr); gap: 7px; align-items: end;
@@ -219,13 +220,15 @@ body .character-edit-form--guided .character-edit-notes-grid { display: grid; ga
 body .character-edit-form--guided .character-edit-grid, body .character-edit-form--guided .compact-character-meta-grid, body .character-edit-form--guided .compact-setting-grid { gap: 9px; }
 body .character-edit-form--guided .field { display: grid; align-content: start; gap: 5px; margin: 0; }
 body .character-edit-form--guided .field > span { min-height: 14px; color: var(--umber-650); font-size: 9px; font-weight: 850; letter-spacing: .045em; text-transform: uppercase; }
-body .character-edit-form--guided .field input,
+body .character-edit-form--guided .field input:not(.number-stepper input),
 body .character-edit-form--guided .field select,
 body .character-edit-form--guided .field textarea { width: 100%; min-height: 40px; padding: 8px 10px; border-color: var(--color-border); border-radius: 9px; background: var(--color-surface); font-size: 12px; }
 body .character-edit-form--guided .field textarea { min-height: 94px; }
 body .character-edit-form--guided .character-edit-notes-grid textarea { resize: vertical; min-height: 58px; }
-body .modal-card--character-editor .number-stepper { min-height: 40px; }
-body .modal-card--character-editor .number-stepper input { min-height: 38px; }
+body .modal-card--character-editor .number-stepper {
+  --ui-stepper-min-height: 40px;
+  --ui-stepper-input-height: 38px;
+}
 body .modal-card--character-editor .modal-footer { padding: 10px 18px 14px; border-top: 1px solid var(--color-border); background: var(--color-surface-alt); }
 body .modal-card--character-editor .modal-actions { margin: 0; }
 body .modal-card--character-editor .modal-actions.modal-actions--with-center {

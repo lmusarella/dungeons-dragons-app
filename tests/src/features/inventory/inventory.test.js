@@ -72,7 +72,7 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
     expect(picker).toContain('shared_item_qty_${escapeHtml(item.id)}');
     expect(picker).toContain('qty: getSelectedQuantity(item)');
     expect(picker).toContain('for (let copy = 0; copy < bundleQuantity; copy += 1)');
-    expect(styles).toContain('.shared-item-picker__stepper');
+    expect(picker).toContain('class="number-stepper"');
     expect(styles).toContain('grid-auto-rows: max-content');
     expect(styles).toContain('align-content: start');
     expect(picker).toContain('const syncCategoryButtons = () =>');

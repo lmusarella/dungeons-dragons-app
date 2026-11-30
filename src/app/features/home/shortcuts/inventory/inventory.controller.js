@@ -8,7 +8,7 @@ import { openEquipmentPicker } from './equipment/equipmentPicker.controller.js';
 import { openEquipmentMannequin } from './equipment/equipmentMannequin.controller.js';
 import { fetchItems, updateItem, deleteItem } from './services/inventory.repository.js';
 import { getState, normalizeCharacterId, updateCache } from '../../../../core/state/state.js';
-import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../../shared/ui/components.js';
+import { attachNumberStepper, createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../../../shared/ui/components.js';
 import {
   fetchWallet,
   createTransaction,
@@ -23,7 +23,6 @@ import { getWeightUnit, normalizeTransactionAmount } from './utils.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
 import { getContainerDescendants, ensureWallet } from './inventory.model.js';
 import { chooseContainerDeleteMode, openLooseItemsPicker } from './dialogs.js';
-import { attachInventoryAmountStepper } from './bindings.js';
 import { equipInventoryItem } from './equipment/commands.js';
 
 export { getContainerDescendants } from './inventory.model.js';
@@ -457,7 +456,7 @@ export async function renderInventory(container) {
           onOpen: ({ fieldsEl }) => {
             bindMoneyReasonPicker(fieldsEl);
             fieldsEl?.querySelectorAll('.money-bundle__coin input[type="number"]').forEach((input) => {
-              attachInventoryAmountStepper(input, { min: 0, max: input.max === '' ? null : Number(input.max) });
+              attachNumberStepper(input, { min: 0, max: input.max === '' ? null : Number(input.max) });
             });
           }
         });
@@ -517,7 +516,7 @@ export async function renderInventory(container) {
         onOpen: ({ fieldsEl }) => {
           if (!fieldsEl) return null;
           const amountInput = fieldsEl.querySelector('input[name="amount"]');
-          if (amountInput) attachInventoryAmountStepper(amountInput, { min: 0 });
+          if (amountInput) attachNumberStepper(amountInput, { min: 0 });
           const sourceSelect = fieldsEl.querySelector('select[name="source"]');
           const targetSelect = fieldsEl.querySelector('select[name="target"]');
           const targetInput = fieldsEl.querySelector('input[name="target_amount"]');
@@ -699,7 +698,7 @@ export async function renderInventory(container) {
         }),
         onOpen: ({ fieldsEl }) => {
           const amountInput = fieldsEl?.querySelector('input[name="amount"]');
-          if (amountInput) attachInventoryAmountStepper(amountInput, { min: 0 });
+          if (amountInput) attachNumberStepper(amountInput, { min: 0 });
         }
       });
       if (!formData) return;
