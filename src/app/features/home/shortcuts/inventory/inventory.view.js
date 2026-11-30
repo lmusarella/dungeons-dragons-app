@@ -14,7 +14,7 @@ export function buildInventoryView({ items, wallet, transactions, offline, short
             <span class="inventory-panel__subtitle">${items.length} ${items.length === 1 ? 'oggetto registrato' : 'oggetti registrati'}</span>
           </div>
           <div class="button-row">
-            <button class="ghost-button inventory-add-items-action" type="button" data-add-item aria-label="Aggiungi oggetti">+ Aggiungi oggetti</button>
+            <button class="cb__ghost inventory-add-items-action" type="button" data-add-item aria-label="Aggiungi oggetti">+ Aggiungi oggetti</button>
           </div>
         </header>
         <div class="filters inventory-toolbar ${shortcut ? 'inventory-toolbar--shortcut' : ''}">
@@ -35,7 +35,7 @@ export function buildInventoryView({ items, wallet, transactions, offline, short
             <input type="checkbox" data-attunement-filter />
             <span><strong>In sintonia</strong></span>
           </label>
-          <button type="button" class="ghost-button inventory-filter-reset" data-reset-filters disabled>Reimposta</button>
+          <button type="button" class="cb__ghost inventory-filter-reset" data-reset-filters disabled>Reimposta</button>
         </div>
         <div class="inventory-list-scroll" data-inventory-list></div>
       </section>

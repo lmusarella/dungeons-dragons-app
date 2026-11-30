@@ -242,7 +242,7 @@ export async function renderGameRooms(container) {
       });
       container.querySelectorAll('[data-open-room]').forEach((button) => button.addEventListener('click', () => { void showLobby(button.dataset.openRoom); }));
     } catch (error) {
-      container.innerHTML = `<section class="game-rooms-page"><div class="game-room-error"><h1>Stanze di gioco</h1><p>${escapeHtml(formatError(error))}</p><button class="ghost-button" type="button" data-room-retry>Riprova</button></div></section>`;
+      container.innerHTML = `<section class="game-rooms-page"><div class="game-room-error"><h1>Stanze di gioco</h1><p>${escapeHtml(formatError(error))}</p><button class="cb__ghost" type="button" data-room-retry>Riprova</button></div></section>`;
       container.querySelector('[data-room-retry]')?.addEventListener('click', () => { void showList(); });
     }
   };

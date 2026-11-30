@@ -27,8 +27,8 @@ function buildDeathSaveManagerContent(deathSaves = {}) {
         ${track('failures', 'Fallimenti', '✕', failures)}
       </div>
       <div class="death-save-manager__actions">
-        <button class="ghost-button death-save-manager__reset" type="button" data-reset-death-saves><span aria-hidden="true">↺</span> Azzera</button>
-        <button class="primary death-save-manager__roll" type="button" data-modal-roll-death-save><span aria-hidden="true">🎲</span> Tira TS morte</button>
+        <button class="cb__ghost death-save-manager__reset" type="button" data-reset-death-saves><span aria-hidden="true">↺</span> Azzera</button>
+        <button class="cb__primary death-save-manager__roll" type="button" data-modal-roll-death-save><span aria-hidden="true">🎲</span> Tira TS morte</button>
       </div>
     </div>`;
 }

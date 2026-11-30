@@ -30,7 +30,7 @@ function polishInventoryShortcut(host, { offline = false, wallet: balance = null
   });
   const exchange = transactions.querySelector('[data-exchange-coins]');
   if (exchange) {
-    exchange.className = 'ghost-button coin-exchange-button';
+    exchange.className = 'cb__ghost coin-exchange-button';
     exchange.textContent = '⇄ Scambia monete';
     exchange.disabled = offline;
   }
@@ -62,7 +62,7 @@ export function mountInventoryShortcut(addPanel, configuration = {}) {
   dialog.classList.add('sheet-detail--inventory', 'sheet-detail--catalog');
   const add = document.createElement('button');
   add.type = 'button';
-  add.className = 'ghost-button inventory-shortcut-add-action';
+  add.className = 'cb__ghost inventory-shortcut-add-action';
   add.disabled = true;
   add.textContent = '+ Aggiungi oggetti';
   add.setAttribute('aria-label', 'Aggiungi oggetti');

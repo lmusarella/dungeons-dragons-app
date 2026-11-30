@@ -97,6 +97,12 @@ La ventiquattresima migrazione completa il contratto `ui-form-section` in `share
 
 La venticinquesima migrazione consolida i font familiari: il token `--font-family-serif` (`Georgia`, `'Times New Roman'`, serif) affianca `--font-family-display` (`Fraunces`) e `--font-family-ui` (`Inter`). I 122 letterali `Georgia, serif`, `'Times New Roman'` e `'Fraunces', Georgia, serif` sparsi nei fogli diventano riferimenti ai token semantici, così il cambio di font avviene in un solo punto. Restano soltanto i casi volutamente specifici (`monospace`, `'Segoe UI'` del dice roller).
 
+La ventiseiesima migrazione trasforma le decisioni del test book in contratti condivisi sotto `styles/shared/ui/`: campi, select, textarea, stepper, scelte, pulsanti, card e loader hanno una sola sorgente visuale. Le regole di feature mantengono soltanto layout, responsive e modificatori semantici. L'entrypoint globale carica questi contratti dopo il tema storico per rendere esplicita la precedenza durante la rimozione controllata degli override.
+
+La ventisettesima migrazione centralizza tutte le ricerche nel contratto Library `ui-search-field` + `ui-control--search`. Route, modali e contenuti dinamici vengono normalizzati dalla factory condivisa; Library, catalogo D&D, character builder, alias, diario, picker incantesimi/oggetti, equipaggiamento e game room non definiscono più un input di ricerca autonomo.
+
+La ventottesima migrazione completa i pulsanti approvati. Le view usano `cb__primary`, `cb__ghost` e `icon-button`; gli alias `primary`, `ghost-button` e le quattro famiglie `resource-*`/`transaction-*` vengono rimossi dal markup e dal CSS. Gli handler rimangono legati agli attributi `data-*`, mentre i fogli di dominio conservano solo colori, dimensioni contestuali e stati. Le vecchie card spell duplicate in `core/theme.css` e `shared/compendium.css` vengono eliminate in favore di `shared/ui/cards.css`.
+
 Non conviene fondere tutto in un unico foglio. Conviene invece avere un solo contratto per ogni componente e mantenere entrypoint lazy per non caricare gli stili delle feature non aperte.
 
 ## Contratti da uniformare

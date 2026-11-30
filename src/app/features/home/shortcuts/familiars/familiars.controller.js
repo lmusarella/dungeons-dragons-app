@@ -201,7 +201,7 @@ export async function renderFamiliars(container) {
     attackList.className = 'familiar-edit-attack-list';
     const addAttackButton = document.createElement('button');
     addAttackButton.type = 'button';
-    addAttackButton.className = 'ghost-button ghost-button--compact familiar-edit-add-attack';
+    addAttackButton.className = 'cb__ghost cb__ghost--compact familiar-edit-add-attack';
     addAttackButton.textContent = '+ Aggiungi attacco';
 
     const readAttackRows = () => {
@@ -242,7 +242,7 @@ export async function renderFamiliars(container) {
         actions.className = 'character-toggle-group familiar-edit-attack-actions';
         const removeButton = document.createElement('button');
         removeButton.type = 'button';
-        removeButton.className = 'ghost-button ghost-button--compact';
+        removeButton.className = 'cb__ghost cb__ghost--compact';
         removeButton.textContent = 'Rimuovi';
         removeButton.addEventListener('click', () => {
           readAttackRows();
@@ -309,7 +309,7 @@ export async function renderFamiliars(container) {
     backButton.textContent = 'Indietro';
     const nextButton = document.createElement('button');
     nextButton.type = 'button';
-    nextButton.className = 'primary';
+    nextButton.className = 'cb__primary';
     nextButton.textContent = 'Avanti';
     stepperActions.append(backButton, nextButton);
 

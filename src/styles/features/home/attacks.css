@@ -118,24 +118,6 @@
   border-width: 2px;
 }
 
-.attack-action-button {
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  min-height: 32px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: 1px solid var(--paper-200);
-  border-radius: 9px;
-  background: var(--color-surface);
-  color: var(--umber-350);
-  box-shadow: 0 2px 6px rgb(var(--umber-800-rgb) / 0.08);
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-}
-
 .attack-action-button__svg circle {
   fill: currentColor;
   stroke: none;
@@ -145,15 +127,6 @@
   border-color: #d4a99b;
   background: var(--paper-250);
   color: #914b3b;
-}
-
-.attack-action-button:hover,
-.attack-action-button:focus-visible {
-  outline: none;
-  transform: translateY(-1px);
-  border-color: #9f8c75;
-  background: var(--color-surface);
-  box-shadow: 0 4px 9px rgb(var(--umber-800-rgb) / 0.13);
 }
 
 .attack-action-button--damage:hover,
@@ -230,13 +203,6 @@
   display: inline-flex;
   justify-content: flex-end;
   gap: 4px;
-}
-
-.attack-card.modifier-card:not(.resource-card) .attack-action-button {
-  width: 30px;
-  min-width: 30px;
-  height: 30px;
-  min-height: 30px;
 }
 
 .attack-card.modifier-card:not(.resource-card) .attack-card__body {

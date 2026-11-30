@@ -46,7 +46,7 @@ export function buildLoginView(baseUrl) {
                 </label>
               </div>
               <div class="login-form__actions">
-                <button class="primary" type="submit" data-login-submit>Accedi</button>
+                <button class="cb__primary" type="submit" data-login-submit>Accedi</button>
               </div>
             </form>
             <div class="login-security-note"><span aria-hidden="true">✓</span><span>I dati del personaggio restano associati al tuo profilo.</span></div>

@@ -27,7 +27,7 @@ export function buildCharacterEditorWizard(form, steps) {
   backButton.textContent = 'Indietro';
   const nextButton = document.createElement('button');
   nextButton.type = 'button';
-  nextButton.className = 'primary';
+  nextButton.className = 'cb__primary';
   nextButton.textContent = 'Avanti';
   stepperActions.append(backButton, nextButton);
 

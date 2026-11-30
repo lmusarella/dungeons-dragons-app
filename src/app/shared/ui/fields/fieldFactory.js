@@ -6,6 +6,7 @@ const FORM_CONTROL_SELECTOR = [
   'input[type="password"]',
   'input[type="url"]',
   'input[type="tel"]',
+  'input[type="search"]',
   'select',
   'textarea'
 ].join(',');
@@ -14,12 +15,14 @@ export function normalizeTextFields(root) {
   if (!root?.querySelectorAll) return;
   root.querySelectorAll(FORM_CONTROL_SELECTOR).forEach((control) => {
     control.classList.add('ui-control');
+    if (control.matches('input[type="search"]')) control.classList.add('ui-control--search');
     if (control.tagName === 'SELECT') control.classList.add('ui-select');
     if (control.tagName === 'TEXTAREA') control.classList.add('ui-textarea');
     const wrapper = control.closest('label');
     if (!wrapper) return;
     wrapper.classList.remove('field');
     wrapper.classList.add('ui-field');
+    if (control.matches('input[type="search"]')) wrapper.classList.add('ui-search-field');
     const label = [...wrapper.children].find((child) => child.matches?.('span') && !child.contains(control));
     label?.classList.add('ui-field__label');
   });
@@ -69,6 +72,7 @@ export function createInputField(options = {}) {
   const { wrapper, helpElement } = createFieldShell(options);
   const control = applyControlOptions(document.createElement('input'), options);
   control.type = options.type || 'text';
+  if (control.type === 'search') control.classList.add('ui-control--search');
   wrapper.appendChild(control);
   if (helpElement) wrapper.appendChild(helpElement);
   return wrapper;

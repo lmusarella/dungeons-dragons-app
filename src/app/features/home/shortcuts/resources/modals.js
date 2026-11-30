@@ -272,7 +272,7 @@ export function openResourceDetail(resource, {
             <strong>Opzioni collegate</strong>
             <small>Ogni opzione usa le cariche di ${escapeHtml(resource.name || 'questa abilità')}, ma mantiene i propri dadi e dettagli.</small>
           </div>
-          ${onCreateChild ? '<button type="button" data-resource-child-create class="ghost-button resource-detail-options__add"><span aria-hidden="true">＋</span> Aggiungi</button>' : ''}
+          ${onCreateChild ? '<button type="button" data-resource-child-create class="cb__ghost resource-detail-options__add"><span aria-hidden="true">＋</span> Aggiungi</button>' : ''}
         </div>
         ${childResources.length ? `<div class="resource-detail-options__list">
           ${childResources.map((child, index) => {
@@ -333,7 +333,7 @@ export function openResourceDetail(resource, {
           recoverButton.type = 'submit';
           recoverButton.name = 'resource_action';
           recoverButton.value = 'recover';
-          recoverButton.className = 'ghost-button';
+          recoverButton.className = 'cb__ghost';
           recoverButton.textContent = 'Recupera Carica';
           actionsRight.insertBefore(recoverButton, submitButton);
         }
@@ -632,9 +632,9 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
   const wizardActions = document.createElement('div');
   wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer';
   wizardActions.innerHTML = `
-    <button type="button" class="ghost-button" data-ability-editor-back>Indietro</button>
+    <button type="button" class="cb__ghost" data-ability-editor-back>Indietro</button>
     <span data-ability-editor-progress aria-live="polite"></span>
-    <button type="button" class="primary" data-ability-editor-next>Continua</button>
+    <button type="button" class="cb__primary" data-ability-editor-next>Continua</button>
   `;
   wizard.append(wizardNav, wizardBody, wizardActions);
   form.appendChild(wizard);

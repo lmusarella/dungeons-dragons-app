@@ -26,7 +26,7 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('modal-header ui-modal__header');
     expect(source).toContain('modal-body ui-modal__body');
     expect(source).toContain('modal-footer ui-modal__footer');
-    expect(source).toContain('ui-button ui-button--primary');
+    expect(source).toContain('cb__primary ui-button');
   });
 
   it('defines module-level API surface', () => {

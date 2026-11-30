@@ -26,7 +26,7 @@ function polishFamiliarsShortcut(host) {
   if (footer && !back) {
     back = document.createElement('button');
     back.type = 'button';
-    back.className = 'ghost-button sheet-detail-back';
+    back.className = 'cb__ghost sheet-detail-back';
     back.dataset.familiarListBack = '';
     back.textContent = '‹ Indietro';
     back.addEventListener('click', () => {

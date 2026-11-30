@@ -25,7 +25,7 @@ export const feedbackSection = {
           usedIn: ['Tutta l\'app'], classes: ['toast', 'toast-success', 'toast-error', 'toast-warning', 'toast-info'], source: 'shared/ui/components.js › createToast',
           render: () => demoWith((host) => {
             host.className = 'uikit-demo uikit-row';
-            TOASTS.forEach(([type, , title, message]) => host.append(actionButton(`Toast ${title.toLowerCase()}`, () => createToast(message, type), 'ghost-button')));
+            TOASTS.forEach(([type, , title, message]) => host.append(actionButton(`Toast ${title.toLowerCase()}`, () => createToast(message, type), 'cb__ghost')));
           })
         },
         {

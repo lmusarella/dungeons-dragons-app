@@ -42,7 +42,7 @@ export function buildEmptyState(canCreateCharacter, offline) {
     <div>
       <p>Non hai ancora un personaggio.</p>
       <div class="button-row">
-        <button class="primary" data-create-character>Nuovo personaggio</button>
+        <button class="cb__primary" data-create-character>Nuovo personaggio</button>
       </div>
     </div>
   `;

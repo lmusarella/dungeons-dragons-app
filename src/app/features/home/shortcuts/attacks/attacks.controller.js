@@ -403,9 +403,9 @@ export async function openQuickAttackDetail(character, index, onRender) {
       actionInput.type = 'hidden'; actionInput.name = 'quick_attack_action'; formEl.append(actionInput);
       const actions = modal.querySelector('[data-form-header-actions]');
       const edit = document.createElement('button');
-      edit.type = 'button'; edit.className = 'resource-action-button resource-icon-button'; edit.title = 'Modifica'; edit.setAttribute('aria-label', 'Modifica attacco'); edit.textContent = '✏️';
+      edit.type = 'button'; edit.className = 'icon-button'; edit.title = 'Modifica'; edit.setAttribute('aria-label', 'Modifica attacco'); edit.textContent = '✏️';
       const remove = document.createElement('button');
-      remove.type = 'button'; remove.className = 'resource-action-button resource-icon-button icon-button--danger'; remove.title = 'Elimina'; remove.setAttribute('aria-label', 'Elimina attacco'); remove.textContent = '🗑️';
+      remove.type = 'button'; remove.className = 'icon-button icon-button--danger'; remove.title = 'Elimina'; remove.setAttribute('aria-label', 'Elimina attacco'); remove.textContent = '🗑️';
       edit.addEventListener('click', () => { actionInput.value = 'edit'; formEl.requestSubmit(); });
       remove.addEventListener('click', () => { actionInput.value = 'delete'; formEl.requestSubmit(); });
       actions?.append(edit, remove);

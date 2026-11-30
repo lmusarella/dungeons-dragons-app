@@ -31,8 +31,6 @@ describe('stylesheet cascade', () => {
       'src/styles/shared/typography.css',
       'src/styles/shared/controls.css',
       'src/styles/shared/forms.css',
-      'src/styles/shared/ui/textField.css',
-      'src/styles/shared/ui/numberStepper.css',
       'src/styles/shared/modals.css',
       'src/styles/shared/drawers.css',
       'src/styles/shared/feedback.css',
@@ -47,6 +45,14 @@ describe('stylesheet cascade', () => {
       'src/styles/core/theme.css',
       'src/styles/shared/diceRoller.css',
       'src/styles/core/shellExperience.css',
+      'src/styles/shared/ui/textField.css',
+      'src/styles/shared/ui/formControls.css',
+      'src/styles/shared/ui/searchField.css',
+      'src/styles/shared/ui/numberStepper.css',
+      'src/styles/shared/ui/buttons.css',
+      'src/styles/shared/ui/choices.css',
+      'src/styles/shared/ui/loaders.css',
+      'src/styles/shared/ui/cards.css',
     ]);
     expect(jsCssImports.filter(({ file }) => file === 'src/main.js')).toEqual([{ file: 'src/main.js', specifier: './styles/index.css' }]);
   });
@@ -201,9 +207,9 @@ describe('stylesheet cascade', () => {
     const compendium = readFileSync('src/styles/shared/compendium.css', 'utf8');
     const base = readFileSync('src/styles/core/base.css', 'utf8');
     expect(compendium).toContain('.library-view {');
-    expect(compendium).toContain('.character-card.library-spell-card {');
+    expect(readFileSync('src/styles/shared/ui/cards.css', 'utf8')).toContain('.library-entry-card {');
     expect(base).not.toContain('\n.library-view {');
-    expect(base).not.toContain('\n.character-card.library-spell-card {');
+    expect(base).not.toContain('\n.library-entry-card {');
   });
 
   it('keeps inventory presentation in the lazy Home domain sheet', () => {

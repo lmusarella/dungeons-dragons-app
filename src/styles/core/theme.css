@@ -116,18 +116,6 @@ body {
   gap: 2px;
 }
 
-.library-spell-card {
-  border-width: 1px;
-  background: linear-gradient(135deg, rgb(var(--paper-50-rgb) / 0.98), rgb(var(--paper-50-rgb) / 0.96));
-  box-shadow: 0 8px 22px rgb(var(--umber-700-rgb) / 0.08);
-}
-
-.library-spell-card:hover {
-  border-color: rgb(var(--teal-650-rgb) / 0.32);
-  box-shadow: 0 12px 28px rgb(var(--teal-650-rgb) / 0.12);
-  transform: translateY(-1px);
-}
-
 .library-empty-state {
   display: grid;
   place-items: center;
@@ -166,10 +154,6 @@ body {
     justify-content: center;
   }
 
-  .library-spell-card {
-    align-items: stretch;
-    flex-direction: column;
-  }
 }
 
 /* Follow-up refinements for inventory accordions, spell editor modal, and compact archive rows. */
@@ -365,13 +349,6 @@ body {
   gap: 7px;
 }
 
-.library-spell-card {
-  gap: 10px;
-  min-height: 0;
-  padding: 9px 10px;
-  border-radius: 14px;
-}
-
 @media (max-width: 720px) {
   .modal-card--spell-editor {
     width: min(96vw, 720px);
@@ -479,15 +456,6 @@ body {
   grid-column: 1 / -1;
   justify-content: center;
   justify-self: center;
-}
-
-.library-spell-card {
-  cursor: pointer;
-}
-
-.library-spell-card:focus-visible {
-  outline: 3px solid rgb(var(--teal-650-rgb) / 0.28);
-  outline-offset: 2px;
 }
 
 .background-modal {

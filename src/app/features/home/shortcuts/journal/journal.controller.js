@@ -408,7 +408,7 @@ async function openEntryDetailModal({ character, entry, tags, selectedTags, tagM
       ${renderSimpleMarkup(entry.content || '') || '<p class="muted">Nessun contenuto per questa sessione.</p>'}
     </section>
     <div class="journal-entry-detail__actions">
-      <button type="submit" class="ghost-button journal-entry-detail__append" name="detail_action" value="append">Aggiungi nota</button>
+      <button type="submit" class="cb__ghost journal-entry-detail__append" name="detail_action" value="append">Aggiungi nota</button>
     </div>`;
 
   const formData = await openFormModal({

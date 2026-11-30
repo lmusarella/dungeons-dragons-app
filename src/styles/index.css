@@ -37,6 +37,7 @@
 @import './core/shellExperience.css';
 @import './shared/ui/textField.css';
 @import './shared/ui/formControls.css';
+@import './shared/ui/searchField.css';
 @import './shared/ui/numberStepper.css';
 @import './shared/ui/buttons.css';
 @import './shared/ui/choices.css';

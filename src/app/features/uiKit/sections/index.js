@@ -21,9 +21,7 @@ const SECTION_STYLES = {
 };
 
 const MULTIPLE_GROUPS = new Set([
-  'field-search',
   'choice-toggle', 'choice-cards',
-  'button-icons',
   'card-content', 'card-people',
   'modal-system',
   'feedback-loading', 'feedback-empty', 'feedback-badges',

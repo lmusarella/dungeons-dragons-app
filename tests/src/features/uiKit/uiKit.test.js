@@ -115,13 +115,14 @@ describe('UI test book contract', () => {
     const ids = (groupId) => groups.get(groupId).variants.map((variant) => variant.id);
 
     expect(ids('field-select')).toEqual(['select-standard']);
+    expect(ids('field-search')).toEqual(['search-library']);
     expect(ids('field-textarea')).toEqual(['textarea-editor']);
     expect(ids('choice-toggle')).toEqual(['toggle-cb', 'check-card']);
     expect(ids('choice-pills')).toEqual(['pill-money']);
     expect(ids('choice-cards')).toEqual(['choice-hp', 'choice-cb-rule', 'choice-cb-tile']);
     expect(ids('choice-tabs')).toEqual(['tabs-catalog']);
     expect(ids('button-actions')).toEqual(['btn-builder']);
-    expect(ids('button-icons')).toEqual(['icon-round', 'icon-cta']);
+    expect(ids('button-icons')).toEqual(['icon-round']);
     expect(ids('card-stats')).toEqual(['stat-wallet']);
     expect(ids('card-content')).toEqual(['content-library-spell', 'content-library-item', 'content-builder', 'content-picker']);
     expect(ids('feedback-loading')).toEqual(['loading-spinner', 'loading-context']);

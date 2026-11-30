@@ -27,7 +27,7 @@ export const fieldsSection = {
   id: 'fields',
   icon: '▭',
   title: 'Campi di input',
-  summary: 'Gli input testuali usano un unico componente UI; select, textarea e ricerca restano separati per le prossime decisioni.',
+  summary: 'Input, select, textarea e ricerca usano i contratti condivisi selezionati.',
   groups: [
     {
       id: 'field-text',
@@ -59,19 +59,9 @@ export const fieldsSection = {
       title: 'Ricerca e filtri testuali',
       variants: [
         {
-          id: 'search-catalog', name: 'Filtri catalogo D&D', surface: 'page',
-          usedIn: ['Catalogo D&D'], classes: ['dnd-catalog-filters'], source: 'dndCatalog/dndCatalog.view.js',
-          render: () => demo('<div class="dnd-catalog-filters"><label><span>Cerca</span><input type="search" placeholder="Cerca per nome…"></label><label><span>Versione</span><select><option>2014 e 2024</option></select></label></div>')
-        },
-        {
           id: 'search-library', name: 'Barra di ricerca libreria', surface: 'page',
-          usedIn: ['Libreria incantesimi', 'Libreria oggetti'], classes: ['library-search-field', 'ui-control--search', 'library-reset-button'], source: 'library/library.view.js',
-          render: () => demo('<div class="library-view"><div class="library-filter-panel library-filter-panel--refined"><div class="library-search-line"><label class="library-search-field"><span>Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…"></label><button type="button" class="library-reset-button">↺ Azzera</button></div></div></div>')
-        },
-        {
-          id: 'search-builder', name: 'Filtro creazione guidata', surface: 'page',
-          usedIn: ['Creazione guidata › specie, classi'], classes: ['cb-filter'], source: 'characterBuilder/characterBuilder.view.js',
-          render: () => demo('<div class="cb"><div class="cb-filters"><label class="cb-filter"><span>Cerca</span><input type="search" placeholder="Filtra per nome…"></label></div></div>')
+          usedIn: ['Tutte le ricerche e i filtri testuali'], classes: ['ui-search-field', 'ui-control--search', 'library-reset-button'], source: 'styles/shared/ui/searchField.css',
+          render: () => demo('<div class="library-view"><div class="library-filter-panel library-filter-panel--refined"><div class="library-search-line"><label class="ui-field ui-search-field"><span class="ui-field__label">Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…"></label><button type="button" class="library-reset-button">↺ Azzera</button></div></div></div>')
         }
       ]
     },

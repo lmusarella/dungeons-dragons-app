@@ -353,24 +353,7 @@
 
 .journal-search-field {
   flex: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
   min-width: 0;
-  padding: 0 12px;
-  border: 1px solid var(--paper-100);
-  background: var(--color-surface);
-}
-
-.journal-search-field input[type="search"] {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-.journal-search-field input[type="search"]:focus {
-  outline: none;
 }
 
 .journal-upload-feedback {
@@ -566,11 +549,6 @@
   padding: 7px;
   border: 1px solid var(--paper-100);
   border-radius: 12px;
-}
-
-.journal-search-field {
-  min-height: 38px;
-  border-radius: 9px;
 }
 
 .journal-tag-button {

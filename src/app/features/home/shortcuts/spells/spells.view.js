@@ -83,12 +83,12 @@ function renderSpellQuickItem(spell, spellAttackBonus = '—') {
     '</div>' : ''}
       <div class="resource-card-actions spell-card-actions">
         ${damageOverlay ? `
-          <button class="attack-action-button attack-action-button--damage attack-action-button--spell spell-card-actions__damage" type="button" data-roll-damage="spell:${spell.id}" data-damage-notation="${escapeHtml(damageNotation)}" aria-label="Lancia danni ${spell.name}" title="Lancia danni">
+          <button class="icon-button attack-action-button attack-action-button--damage attack-action-button--spell spell-card-actions__damage" type="button" data-roll-damage="spell:${spell.id}" data-damage-notation="${escapeHtml(damageNotation)}" aria-label="Lancia danni ${spell.name}" title="Lancia danni">
             ${DAMAGE_ACTION_ICON}
           </button>
         ` : ''}
-        ${spell.attack_roll ? `<button class="resource-cta-button resource-cta-button--label" type="button" data-roll-attack="spell:${spell.id}" data-attack-range="${getCantripAttackRange(spell)}" data-attack-modifier="${escapeHtml(spellAttackBonus)}">Colpire</button>` : ''}
-        ${level > 0 ? `<button class="resource-cta-button resource-cta-button--label" type="button" data-use-spell="${spell.id}">Usa</button>` : ''}
+        ${spell.attack_roll ? `<button class="cb__primary spell-card-action" type="button" data-roll-attack="spell:${spell.id}" data-attack-range="${getCantripAttackRange(spell)}" data-attack-modifier="${escapeHtml(spellAttackBonus)}">Colpire</button>` : ''}
+        ${level > 0 ? `<button class="cb__primary spell-card-action" type="button" data-use-spell="${spell.id}">Usa</button>` : ''}
       </div>
     </div>
   `;

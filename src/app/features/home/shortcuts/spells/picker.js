@@ -13,9 +13,9 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
   content.innerHTML = `
     <section class="shared-spell-picker__filters" aria-label="Filtri incantesimi">
       <div class="shared-spell-picker__search-wrap">
-        <label class="field shared-spell-picker__search">
-          <span>Cerca per nome</span>
-          <input type="search" name="spell_query" placeholder="Scrivi il nome di un incantesimo..." autocomplete="off" />
+        <label class="shared-spell-picker__search ui-field ui-search-field">
+          <span class="ui-field__label">Cerca per nome</span>
+          <input class="ui-control ui-control--search" type="search" name="spell_query" placeholder="Scrivi il nome di un incantesimo..." autocomplete="off" />
         </label>
       </div>
       <div class="shared-spell-picker__filter-toolbar">
@@ -63,7 +63,7 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
           `).join('')}
         </div>
       </div>
-      <button type="button" class="ghost-button shared-spell-picker__reset" data-reset-spell-filters>Azzera filtri</button>
+      <button type="button" class="cb__ghost shared-spell-picker__reset" data-reset-spell-filters>Azzera filtri</button>
     </section>
     <div class="shared-spell-picker__workspace">
       <section class="shared-spell-picker__results" aria-label="Risultati ricerca">
@@ -74,7 +74,7 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
           </div>
           <div class="shared-spell-picker__selection-summary">
             <strong data-spell-selected-count>0 selezionati</strong>
-            <button type="button" class="ghost-button" data-clear-spell-selection hidden>Deseleziona</button>
+            <button type="button" class="cb__ghost" data-clear-spell-selection hidden>Deseleziona</button>
           </div>
         </div>
         <div class="shared-spell-picker__list" data-spell-results aria-live="polite"></div>
@@ -285,7 +285,7 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
           <span aria-hidden="true">!</span>
           <strong>Impossibile caricare gli incantesimi</strong>
           <p>Controlla la connessione e riprova.</p>
-          <button type="button" class="ghost-button" data-retry-spells>Riprova</button>
+          <button type="button" class="cb__ghost" data-retry-spells>Riprova</button>
         </div>
       `;
       resultsEl.querySelector('[data-retry-spells]')?.addEventListener('click', () => void loadResults());
@@ -388,7 +388,7 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
         if (headerActions) {
           createButton = document.createElement('button');
           createButton.type = 'button';
-          createButton.className = 'resource-action-button shared-spell-picker__create-action';
+          createButton.className = 'cb__ghost shared-spell-picker__create-action';
           createButton.innerHTML = '<span aria-hidden="true">＋</span><strong>Crea incantesimo</strong>';
           createButton.addEventListener('click', () => {
             onCreateSpell();
@@ -401,7 +401,7 @@ export async function openSharedSpellPicker(present = openFormModal, { defaultRu
       const preparedButton = canPrepare ? document.createElement('button') : null;
       if (preparedButton) {
         preparedButton.type = 'submit';
-        preparedButton.classList.add('ghost-button', 'shared-spell-picker__assignment-submit', 'shared-spell-picker__assignment-submit--prepared');
+        preparedButton.classList.add('cb__ghost', 'shared-spell-picker__assignment-submit', 'shared-spell-picker__assignment-submit--prepared');
         preparedButton.name = 'assignment_prep_state';
         preparedButton.value = 'prepared';
         if (formEl?.id) preparedButton.setAttribute('form', formEl.id);

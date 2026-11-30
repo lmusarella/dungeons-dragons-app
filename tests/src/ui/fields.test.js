@@ -16,6 +16,11 @@ class FakeElement {
     this.children = [];
     this.attributes = {};
     this.className = '';
+    this.classList = {
+      add: (...tokens) => {
+        this.className = [...new Set(`${this.className} ${tokens.join(' ')}`.trim().split(/\s+/).filter(Boolean))].join(' ');
+      }
+    };
   }
 
   appendChild(child) {
@@ -53,8 +58,8 @@ describe('ui/fields', () => {
   it('crea textarea e select senza dipendenze dalla feature chiamante', () => {
     const textarea = createTextareaField({ label: 'Note', name: 'notes', rows: 4 }).children[1];
     const select = createSelectControl([{ value: 'a', label: 'A' }, ['b', 'B']], 'b', { name: 'kind' });
-    expect(textarea).toMatchObject({ tagName: 'TEXTAREA', name: 'notes', rows: 4 });
-    expect(select).toMatchObject({ tagName: 'SELECT', name: 'kind' });
+    expect(textarea).toMatchObject({ tagName: 'TEXTAREA', className: 'ui-control ui-textarea', name: 'notes', rows: 4 });
+    expect(select).toMatchObject({ tagName: 'SELECT', className: 'ui-control ui-select', name: 'kind' });
     expect(select.children.map((option) => option.selected)).toEqual([false, true]);
   });
 

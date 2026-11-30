@@ -69,7 +69,7 @@ async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
       ${['classes', 'backgrounds'].includes(catalog.key) ? '<div data-record-equipment></div>' : ''}
       ${['subclasses', 'species', 'backgrounds'].includes(catalog.key) ? `${renderCatalogDescription(item)}${relationsSection}` : `${relationsSection}${renderCatalogDescription(item)}`}
     </div>
-    <footer class="dnd-catalog-modal__actions ui-modal__footer ui-cluster"><button type="button" class="ui-button ui-button--secondary" data-record-back>← Indietro</button>${canManage ? '<button type="button" data-record-edit class="primary ui-button ui-button--primary">Modifica</button>' : ''}</footer>
+    <footer class="dnd-catalog-modal__actions ui-modal__footer ui-cluster"><button type="button" class="cb__ghost ui-button" data-record-back>← Indietro</button>${canManage ? '<button type="button" data-record-edit class="cb__primary ui-button">Modifica</button>' : ''}</footer>
   `, 'dnd-catalog-detail');
   let currentTab = nav.tab || 'progression';
   const reopenSelf = () => openRecordDetail(catalog, item, canManage, callbacks, { ...nav, tab: currentTab });
@@ -238,7 +238,7 @@ function openRecordForm(catalog, item, onSave, onClose = null) {
         ${fields.map((key) => fieldInput(key, item?.[key])).join('')}
       </div>
       <p class="dnd-catalog-form__error" data-form-error hidden></p>
-      <footer class="ui-modal__footer ui-cluster"><button type="button" class="ui-button ui-button--secondary" data-modal-close>Annulla</button><button class="primary ui-button ui-button--primary" type="submit">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></footer>
+      <footer class="ui-modal__footer ui-cluster"><button type="button" class="cb__ghost ui-button" data-modal-close>Annulla</button><button class="cb__primary ui-button" type="submit">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></footer>
     </form>`, '', onClose);
   const form = backdrop.querySelector('form');
   form.addEventListener('submit', async (event) => {

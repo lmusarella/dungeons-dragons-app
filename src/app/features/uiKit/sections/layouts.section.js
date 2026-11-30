@@ -26,7 +26,7 @@ export const layoutsSection = {
         {
           id: 'hero-rooms', name: 'Stanze di gioco (game-rooms-hero)', surface: 'page',
           usedIn: ['Stanze di gioco'], classes: ['game-rooms-hero', 'game-rooms-primary-actions'], source: 'gameRooms/gameRooms.view.js',
-          render: () => frame('<section class="game-rooms-page"><header class="game-rooms-hero"><div><span class="eyebrow">Multiplayer</span><h1>Stanze di gioco</h1><p>Crea una sessione come Dungeon Master oppure raggiungi il tuo gruppo con un codice d’invito.</p></div><div class="game-rooms-primary-actions"><button class="ghost-button" type="button">Entra in una stanza</button><button class="primary" type="button">+ Crea stanza</button></div></header></section>')
+          render: () => frame('<section class="game-rooms-page"><header class="game-rooms-hero"><div><span class="eyebrow">Multiplayer</span><h1>Stanze di gioco</h1><p>Crea una sessione come Dungeon Master oppure raggiungi il tuo gruppo con un codice d’invito.</p></div><div class="game-rooms-primary-actions"><button class="cb__ghost" type="button">Entra in una stanza</button><button class="cb__primary" type="button">+ Crea stanza</button></div></header></section>')
         },
         {
           id: 'hero-builder', name: 'Creazione guidata (cb__header)', surface: 'page',
@@ -53,17 +53,17 @@ export const layoutsSection = {
         {
           id: 'filters-library', name: 'Filtri libreria (library-filter-panel)', surface: 'page',
           usedIn: ['Libreria incantesimi / oggetti'], classes: ['library-filter-panel', 'library-search-line', 'library-filter-strip'], source: 'library/library.view.js',
-          render: () => frame('<section class="library-view"><div class="library-filter-panel library-filter-panel--refined library-filter-panel--shortcut"><div class="library-search-line"><label class="library-search-field"><span>Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…"></label><label class="library-compact-select"><span>Scuola</span><select class="ui-control ui-control--search"><option>Tutte</option></select></label><button type="button" class="library-reset-button">↺ Azzera</button></div><div class="library-filter-strip"><span class="library-filter-strip__label">Livello</span><div class="library-level-pills"><button type="button" aria-pressed="false">Trucchetti</button><button type="button" aria-pressed="false">1°</button><button type="button" aria-pressed="false">2°</button></div></div></div></section>')
+          render: () => frame('<section class="library-view"><div class="library-filter-panel library-filter-panel--refined library-filter-panel--shortcut"><div class="library-search-line"><label class="ui-field ui-search-field"><span class="ui-field__label">Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…"></label><label class="library-compact-select"><span>Scuola</span><select class="ui-control ui-control--search"><option>Tutte</option></select></label><button type="button" class="library-reset-button">↺ Azzera</button></div><div class="library-filter-strip"><span class="library-filter-strip__label">Livello</span><div class="library-level-pills"><button type="button" aria-pressed="false">Trucchetti</button><button type="button" aria-pressed="false">1°</button><button type="button" aria-pressed="false">2°</button></div></div></div></section>')
         },
         {
           id: 'filters-catalog', name: 'Filtri catalogo (dnd-catalog-filters)', surface: 'page',
           usedIn: ['Catalogo D&D'], classes: ['dnd-catalog-filters', 'dnd-catalog-section-header'], source: 'dndCatalog/dndCatalog.view.js',
-          render: () => frame('<div class="dnd-catalog-layout"><main class="dnd-catalog-main"><header class="dnd-catalog-section-header"><div><small>Personaggio</small><h2>Classi</h2><p>Le classi giocabili 2014 e 2024.</p></div><button type="button" class="primary">＋ Nuovo</button></header><div class="dnd-catalog-filters"><label><span>Cerca</span><input type="search" placeholder="Cerca per nome…"></label><label><span>Versione</span><select><option>2014 e 2024</option></select></label></div></main></div>')
+          render: () => frame('<div class="dnd-catalog-layout"><main class="dnd-catalog-main"><header class="dnd-catalog-section-header"><div><small>Personaggio</small><h2>Classi</h2><p>Le classi giocabili 2014 e 2024.</p></div><button type="button" class="cb__primary">＋ Nuovo</button></header><div class="dnd-catalog-filters"><label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca per nome…"></label><label><span>Versione</span><select><option>2014 e 2024</option></select></label></div></main></div>')
         },
         {
           id: 'filters-builder', name: 'Filtri creazione guidata (cb-filters)', surface: 'page',
           usedIn: ['Creazione guidata'], classes: ['cb-filters', 'cb-filter'], source: 'characterBuilder/characterBuilder.view.js',
-          render: () => frame('<div class="cb"><div class="cb-intro"><h2>Scegli la specie</h2></div><div class="cb-filters"><label class="cb-filter"><span>Cerca</span><input type="search" placeholder="Filtra per nome…"></label><label class="cb-filter"><span>Taglia</span><select><option>Tutte</option></select></label></div></div>')
+          render: () => frame('<div class="cb"><div class="cb-intro"><h2>Scegli la specie</h2></div><div class="cb-filters"><label class="cb-filter ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Filtra per nome…"></label><label class="cb-filter"><span>Taglia</span><select><option>Tutte</option></select></label></div></div>')
         }
       ]
     },

@@ -115,7 +115,7 @@
   border: 1px solid var(--paper-200);
 }
 
-.login-card--refined .login-form__actions .primary {
+.login-card--refined .login-form__actions .cb__primary {
   border-radius: 11px;
   font-weight: 800;
 }
@@ -297,7 +297,7 @@
 .login-card--refined .login-form__toggle-row > span { display: grid; gap: 2px; }
 .login-card--refined .login-form__toggle-row strong { color: var(--shell-ink); font-size: .74rem; }
 .login-card--refined .login-form__toggle-row small { color: var(--shell-muted); font-size: .61rem; }
-.login-card--refined .login-form__actions .primary { min-height: 48px; border-color: var(--shell-wine); background: linear-gradient(135deg, var(--accent), var(--wine-800)); box-shadow: 0 9px 20px rgb(var(--accent-rgb) / .22); }
+.login-card--refined .login-form__actions .cb__primary { min-height: 48px; border-color: var(--shell-wine); background: linear-gradient(135deg, var(--accent), var(--wine-800)); box-shadow: 0 9px 20px rgb(var(--accent-rgb) / .22); }
 .login-security-note { margin: 16px 0 0; padding: 0; border: 0; background: transparent; color: var(--clay-550); }
 .login-security-note > span:first-child { background: var(--color-surface-alt); color: var(--umber-850); }
 
@@ -460,8 +460,8 @@ body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-fo
 .modal[data-confirm-modal] .modal-actions__right { justify-content: flex-end; }
 .modal-card--quick-action .modal-actions button,
 .modal[data-confirm-modal] .modal-actions button { min-width: 112px; min-height: 42px; margin: 0; }
-.modal-card--quick-action .modal-actions .primary,
-.modal[data-confirm-modal] .modal-actions .primary { border-color: var(--shell-wine); background: var(--shell-wine); color: var(--paper-50); }
+.modal-card--quick-action .modal-actions .cb__primary,
+.modal[data-confirm-modal] .modal-actions .cb__primary { border-color: var(--shell-wine); background: var(--shell-wine); color: var(--paper-50); }
 
 /* Confirmation dialogs used by rests share the same centered header geometry. */
 .modal[data-confirm-modal] .modal-header { display: block; width: 100%; }

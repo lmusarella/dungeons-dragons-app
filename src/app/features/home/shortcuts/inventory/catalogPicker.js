@@ -78,13 +78,13 @@ function presentPickerDetail(modal, options = {}) {
     else if (options.content) fields.append(options.content);
     const footer = document.createElement('footer');
     footer.className = 'modal-footer sheet-view-footer ui-modal__footer';
-    footer.innerHTML = '<div class="modal-actions ui-cluster"><div class="modal-actions__left"><button class="ghost-button ui-button ui-button--secondary" type="button" data-picker-detail-back>‹ Indietro</button></div><div class="modal-actions__right"></div></div>';
+    footer.innerHTML = '<div class="modal-actions ui-cluster"><div class="modal-actions__left"><button class="cb__ghost ui-button" type="button" data-picker-detail-back>‹ Indietro</button></div><div class="modal-actions__right"></div></div>';
     const primaryActions = footer.querySelector('.modal-actions__right');
     const hasPrimaryAction = options.showFooter !== false && options.submitLabel !== 'Chiudi';
     if (hasPrimaryAction) {
       const submit = document.createElement('button');
       submit.type = 'submit';
-      submit.className = 'primary ui-button ui-button--primary';
+      submit.className = 'cb__primary ui-button';
       submit.dataset.formSubmit = '';
       submit.textContent = options.submitLabel || 'Conferma';
       primaryActions.append(submit);
@@ -152,7 +152,7 @@ export async function openSharedItemPicker({
       ${itemCategories.map((category) => `<button class="shared-item-picker__category" type="button" data-shared-item-category="${category.value}" aria-pressed="false"><span>${escapeHtml(category.label)}</span></button>`).join('')}
     </div>
     <div class="shared-item-picker__toolbar">
-      <label><span aria-hidden="true">⌕</span><input type="search" placeholder="Cerca nell’archivio" data-shared-item-search /></label>
+      <label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca nell’archivio" data-shared-item-search /></label>
       <button class="shared-item-picker__clear-selection" type="button" data-clear-shared-item-selection hidden>Deseleziona tutti</button>
       <output data-shared-item-count aria-live="polite">Caricamento…</output>
     </div>
@@ -413,7 +413,7 @@ export async function openSharedItemPicker({
         if (headerActions) {
           headerActionButton = document.createElement('button');
           headerActionButton.type = 'button';
-          headerActionButton.className = 'resource-action-button shared-item-picker__header-action';
+          headerActionButton.className = 'cb__ghost shared-item-picker__header-action';
           headerActionButton.innerHTML = `<span aria-hidden="true">＋</span><strong>${escapeHtml(headerActionLabel)}</strong>`;
           headerActionButton.addEventListener('click', async () => {
             headerActionButton.disabled = true;

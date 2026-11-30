@@ -604,8 +604,8 @@
   padding: 14px 16px;
 }
 
-.modal-card--equipment-mannequin .modal-actions .primary,
-.modal-card--equipment-mannequin .modal-actions .ghost-button {
+.modal-card--equipment-mannequin .modal-actions .cb__primary,
+.modal-card--equipment-mannequin .modal-actions .cb__ghost {
   height: 46px;
   min-height: 46px;
 }

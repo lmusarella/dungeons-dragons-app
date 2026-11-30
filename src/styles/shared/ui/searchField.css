@@ -1,0 +1,28 @@
+/* Canonical search field selected from the Library filter bar. */
+.ui-search-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  margin-bottom: 0;
+}
+
+.ui-search-field > .ui-field__label {
+  color: var(--umber-650);
+  font-size: .59rem;
+  font-weight: 850;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.ui-search-field > .ui-control--search {
+  width: 100%;
+  min-height: 42px;
+  font-weight: 650;
+  line-height: 1.2;
+  outline: none;
+}
+
+.ui-search-field--compact > .ui-control--search {
+  min-height: 34px;
+  font-size: .72rem;
+}

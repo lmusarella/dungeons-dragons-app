@@ -188,7 +188,7 @@ async function openPreparedSpellsModalAsync(character, onSave) {
                     <span class="prepared-spells-modal__check" aria-hidden="true">✓</span>
                     <span>${isPrepared ? 'Preparato' : 'Da preparare'}</span>
                   </button>
-                  ${entry.catalog_only ? '' : `<button class="play-card__button resource-icon-button prepared-spells-modal__delete" type="button" data-prepared-delete="${entry.id}" aria-label="Elimina ${escapeHtml(entry.name)} dalla scheda" title="Elimina dalla scheda">
+                  ${entry.catalog_only ? '' : `<button class="play-card__button icon-button icon-button--danger prepared-spells-modal__delete" type="button" data-prepared-delete="${entry.id}" aria-label="Elimina ${escapeHtml(entry.name)} dalla scheda" title="Elimina dalla scheda">
                     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"></path></svg>
                   </button>`}
                 </footer>

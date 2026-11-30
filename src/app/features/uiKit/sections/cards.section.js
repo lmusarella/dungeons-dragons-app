@@ -87,7 +87,7 @@ export const cardsSection = {
         {
           id: 'people-room', name: 'Card stanza di gioco', surface: 'page',
           usedIn: ['Stanze di gioco'], classes: ['game-room-card', 'game-room-status', 'game-room-role'], source: 'gameRooms/gameRooms.view.js',
-          render: () => demo('<div class="game-rooms-page"><div class="game-room-grid"><article class="game-room-card"><header><span class="game-room-role">Dungeon Master</span><span class="game-room-status game-room-status--active">Attiva</span></header><h3>La miniera perduta</h3><p>Campagna del giovedì sera.</p><dl><div><dt>Partecipanti</dt><dd>3/5</dd></div><div><dt>Master</dt><dd>Tu</dd></div></dl><button class="primary game-room-card__open" type="button">Accedi alla stanza <span aria-hidden="true">→</span></button></article></div></div>')
+          render: () => demo('<div class="game-rooms-page"><div class="game-room-grid"><article class="game-room-card"><header><span class="game-room-role">Dungeon Master</span><span class="game-room-status game-room-status--active">Attiva</span></header><h3>La miniera perduta</h3><p>Campagna del giovedì sera.</p><dl><div><dt>Partecipanti</dt><dd>3/5</dd></div><div><dt>Master</dt><dd>Tu</dd></div></dl><button class="cb__primary game-room-card__open" type="button">Accedi alla stanza <span aria-hidden="true">→</span></button></article></div></div>')
         }
       ]
     }

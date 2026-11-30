@@ -116,7 +116,7 @@ export function mountTabletLayout(container, configuration = {}) {
     }
     const close = document.createElement('button');
     close.type = 'button';
-    close.className = 'ghost-button sheet-detail-close ui-button ui-button--secondary';
+    close.className = 'cb__ghost sheet-detail-close ui-button';
     close.textContent = 'Chiudi ×';
     close.addEventListener('click', () => { delete dialog.dataset.resumePanel; delete dialog.dataset.resourceId; dialog.close(); }, { signal: events.signal });
     dialog.addEventListener('cancel', () => { delete dialog.dataset.resumePanel; }, { signal: events.signal });
@@ -142,12 +142,12 @@ export function mountTabletLayout(container, configuration = {}) {
       if (title === 'Attacchi' && configuration.onConfigureAttack) {
         const configure = document.createElement('button');
         configure.type = 'button';
-        configure.className = 'ghost-button attack-configure-button';
+        configure.className = 'cb__ghost attack-configure-button';
         configure.textContent = 'Configura attacco';
         configure.addEventListener('click', () => configuration.onConfigureAttack());
         headerActions.append(configure);
       } else if (title === 'Tiri Abilità' && configuration.onAddRoll) {
-        const add = document.createElement('button'); add.type = 'button'; add.className = 'ghost-button skill-special-add-button'; add.textContent = 'Aggiungi abilità speciale';
+        const add = document.createElement('button'); add.type = 'button'; add.className = 'cb__ghost skill-special-add-button'; add.textContent = 'Aggiungi abilità speciale';
         add.setAttribute('aria-label', 'Aggiungi abilità speciale');
         add.addEventListener('click', () => configuration.onAddRoll('skill'));
         headerActions.append(add);

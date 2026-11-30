@@ -111,8 +111,8 @@ export function buildSummaryView(sections, choices) {
     <div><h2>Riepilogo scelte</h2><p>Le scelte sono salvate nel browser. Copia il testo e incollalo per dire quali varianti uniformare in tutto il progetto.</p></div>
   </header>
   <div class="uikit-summary__actions">
-    <button type="button" class="primary" data-uikit-copy ${decided.length ? '' : 'disabled'}>Copia riepilogo</button>
-    <button type="button" class="ghost-button" data-uikit-clear ${decided.length ? '' : 'disabled'}>Azzera tutte le scelte</button>
+    <button type="button" class="cb__primary" data-uikit-copy ${decided.length ? '' : 'disabled'}>Copia riepilogo</button>
+    <button type="button" class="cb__ghost" data-uikit-clear ${decided.length ? '' : 'disabled'}>Azzera tutte le scelte</button>
   </div>
   <section class="uikit-summary">
     <h3>Decisi (${decided.length})</h3>

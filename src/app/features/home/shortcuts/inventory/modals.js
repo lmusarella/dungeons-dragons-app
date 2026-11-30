@@ -418,7 +418,7 @@ export async function openItemModal(character, item, items = [], onSave, options
         <strong>Impugnature aggiuntive</strong>
         <p class="muted">Aggiungi più modalità oltre al danno base dell'arma.</p>
       </div>
-      <button type="button" class="resource-action-button" data-add-weapon-damage-mode>Aggiungi</button>
+      <button type="button" class="cb__ghost" data-add-weapon-damage-mode>Aggiungi</button>
     </div>
     <div class="weapon-damage-modes-field__list" data-weapon-damage-modes></div>
   `;
@@ -623,9 +623,9 @@ export async function openItemModal(character, item, items = [], onSave, options
   const wizardActions = document.createElement('div');
   wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer';
   wizardActions.innerHTML = `
-    <button type="button" class="ghost-button" data-item-editor-back>Indietro</button>
+    <button type="button" class="cb__ghost" data-item-editor-back>Indietro</button>
     <span data-item-editor-progress aria-live="polite"></span>
-    <button type="button" class="primary" data-item-editor-next>Continua</button>
+    <button type="button" class="cb__primary" data-item-editor-next>Continua</button>
   `;
   wizard.append(wizardNav, wizardBody, wizardActions);
   fields.appendChild(wizard);

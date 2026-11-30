@@ -1107,7 +1107,7 @@ export function openEquipmentMannequin(configuration = {}) {
       let dispose = () => {};
       const resetButton = document.createElement('button');
       resetButton.type = 'button';
-      resetButton.className = 'ghost-button';
+      resetButton.className = 'cb__ghost';
       resetButton.dataset.mannequinReset = '';
       resetButton.textContent = 'Reimposta vista';
       resetButton.hidden = Boolean(options.singleItem);

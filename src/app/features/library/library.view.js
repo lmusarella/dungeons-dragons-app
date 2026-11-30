@@ -17,8 +17,8 @@ export function buildLibraryView(canManageCatalog, SPELL_SCHOOLS, SPELL_CASTER_C
           </div>
           <div class="library-hero__actions">
             ${canManageCatalog ? `
-              <button class="primary library-add-button" type="button" data-library-add-spell><span>＋</span> Nuovo incantesimo</button>
-              <button class="primary library-add-button" type="button" data-library-add-item hidden><span>＋</span> Nuovo oggetto</button>
+              <button class="cb__primary library-add-button" type="button" data-library-add-spell><span>＋</span> Nuovo incantesimo</button>
+              <button class="cb__primary library-add-button" type="button" data-library-add-item hidden><span>＋</span> Nuovo oggetto</button>
             ` : '<span class="library-readonly-badge"><span aria-hidden="true">◈</span> Catalogo in consultazione</span>'}
           </div>
         </header>
@@ -31,7 +31,7 @@ export function buildLibraryView(canManageCatalog, SPELL_SCHOOLS, SPELL_CASTER_C
         <section class="library-pane is-active" data-library-pane="spells">
           <div class="library-filter-panel library-filter-panel--refined library-filter-panel--shortcut">
             <div class="library-search-line library-search-line--spells">
-              <label class="library-search-field"><span>Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…" data-spell-query /></label>
+              <label class="ui-field ui-search-field"><span class="ui-field__label">Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un incantesimo…" data-spell-query /></label>
               <label class="library-compact-select"><span>Scuola</span><select class="ui-control ui-control--search" data-spell-school><option value="">Tutte</option>${SPELL_SCHOOLS.map((school) => `<option>${school}</option>`).join('')}</select></label>
               <details class="spell-manual-filter library-manual-filter" data-library-source-filter>
                 <summary><span>Manuali</span><strong data-spell-source-summary>Tutti</strong></summary>
@@ -66,7 +66,7 @@ export function buildLibraryView(canManageCatalog, SPELL_SCHOOLS, SPELL_CASTER_C
         <section class="library-pane" data-library-pane="items" hidden>
           <div class="library-filter-panel library-filter-panel--refined library-filter-panel--shortcut">
             <div class="library-search-line library-search-line--items">
-              <label class="library-search-field"><span>Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un oggetto…" data-item-query /></label>
+              <label class="ui-field ui-search-field"><span class="ui-field__label">Nome</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca un oggetto…" data-item-query /></label>
               <div class="library-trait-pills">
                 <button type="button" data-item-trait="magic" aria-pressed="false">Magici</button>
                 <button type="button" data-item-trait="equipable" aria-pressed="false">Equipaggiabili</button>

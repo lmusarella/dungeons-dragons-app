@@ -11,7 +11,7 @@ export function demoWith(builder, className = '') {
   return host;
 }
 
-export function actionButton(label, onClick, className = 'primary') {
+export function actionButton(label, onClick, className = 'cb__primary') {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = className;

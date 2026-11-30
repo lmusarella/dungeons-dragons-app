@@ -1,7 +1,7 @@
 body .modal-card :is(.detail-card,.modifier-card,.resource-card,.resource-accordion,.proficiency-panel,.spell-list-accordion) {
   border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); color: var(--wine-850); box-shadow: none;
 }
-body .modal-card :is(.modifier-value,.spell-card__sigil,.resource-action-button,.attack-action-button,.resource-chip,.pill,.chip) {
+body .modal-card :is(.modifier-value,.spell-card__sigil,.attack-action-button,.resource-chip,.pill,.chip) {
   background: var(--paper-200); color: var(--wine-800); border-color: var(--sand-300); box-shadow: none;
 }
 body .sheet-detail--catalog .spell-prepared-list__items {

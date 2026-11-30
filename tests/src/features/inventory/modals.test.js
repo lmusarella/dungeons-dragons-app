@@ -18,7 +18,7 @@ describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
     expect(source).toContain('picker-nested-detail ui-stack');
     expect(source).toContain('modal-body ui-modal__body');
     expect(source).toContain('sheet-view-footer ui-modal__footer');
-    expect(source).toContain('ui-button ui-button--primary');
+    expect(source).toContain('cb__primary ui-button');
   });
 
   it('defines module-level API surface', () => {

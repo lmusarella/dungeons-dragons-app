@@ -38,7 +38,7 @@ export function createBuilderStepViews(state, derived) {
     </div>`;
   };
   const descriptionOf = (row) => cleanText(catalogDescription(row)).slice(0, 140);
-  const filterBox = () => '<label class="cb-filter ui-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-cb-filter placeholder="Filtra per nome…"></label>';
+  const filterBox = () => '<label class="cb-filter ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-cb-filter placeholder="Filtra per nome…"></label>';
 
   const asiEditor = (scope, resolution, choice, evaluation, title) => {
     if (!resolution || resolution.status === 'empty') return '';

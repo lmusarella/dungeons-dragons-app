@@ -66,6 +66,7 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
       + readInventoryStyles()
       + readFileSync('src/styles/shared/modals.css', 'utf8')
       + readFileSync('src/styles/shared/details.css', 'utf8')
+      + readFileSync('src/styles/shared/ui/cards.css', 'utf8')
       + readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(home).toContain('allowQuantities: true');
     expect(picker).toContain('selected_quantity: Math.max(1');

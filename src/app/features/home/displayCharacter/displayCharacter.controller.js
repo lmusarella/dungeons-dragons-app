@@ -307,12 +307,12 @@ export async function renderHome(container) {
           const leftActions = modal?.querySelector('.modal-footer .modal-actions__left');
           const rightActions = modal?.querySelector('.modal-footer .modal-actions__right');
           if (!submitButton || !leftActions || !rightActions) return undefined;
-          submitButton.classList.remove('primary');
-          submitButton.classList.add('ghost-button', 'proficiency-modal__close');
+          submitButton.classList.remove('cb__primary');
+          submitButton.classList.add('cb__ghost', 'proficiency-modal__close');
           leftActions.appendChild(submitButton);
           return () => {
-            submitButton.classList.remove('ghost-button', 'proficiency-modal__close');
-            submitButton.classList.add('primary');
+            submitButton.classList.remove('cb__ghost', 'proficiency-modal__close');
+            submitButton.classList.add('cb__primary');
             rightActions.appendChild(submitButton);
           };
         }

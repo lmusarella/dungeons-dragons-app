@@ -115,53 +115,9 @@
   text-transform: uppercase;
 }
 
-.character-card.library-spell-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 76px minmax(220px, 1fr) minmax(84px, 0.42fr) 86px 126px 82px 92px;
-  min-height: 76px;
-  align-items: center;
-  justify-items: start;
-  gap: 14px;
-  overflow: hidden;
-  padding: 12px 14px 12px 20px;
-  border-width: 1px;
-  border-color: rgb(var(--sand-200-rgb) / 0.92);
-  background:
-    radial-gradient(circle at left center, rgb(var(--accent-rgb) / 0.09), transparent 22%),
-    linear-gradient(135deg, var(--color-surface) 0%, var(--color-surface) 100%);
-  box-shadow: 0 8px 18px rgb(var(--umber-750-rgb) / 0.07);
-  cursor: pointer;
-}
-
-.library-spell-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 5px;
-  background: linear-gradient(180deg, var(--accent), rgb(var(--accent-rgb) / 0.25));
-  opacity: 0.78;
-}
-
-.character-card.library-spell-card:hover,
-.character-card.library-spell-card:focus-visible {
-  border-color: rgb(var(--accent-rgb) / 0.42);
-  box-shadow: 0 12px 28px rgb(var(--umber-750-rgb) / 0.12);
-  transform: translateY(-1px);
-}
-
-@media (max-width: 1120px) {
-  .character-card.library-spell-card {
-    grid-template-columns: 68px minmax(0, 1fr) 48px;
-  }
-}
-
 @media (max-width: 640px) {
   .library-reset-button {
     width: 100%;
   }
 
-  .character-card.library-spell-card {
-    grid-template-columns: 58px minmax(0, 1fr);
-  }
 }

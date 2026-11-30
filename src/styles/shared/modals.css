@@ -353,21 +353,21 @@
   gap: 12px;
 }
 
-.modal-actions .primary,
-.modal-actions .ghost-button {
+.modal-actions .cb__primary,
+.modal-actions .cb__ghost {
   min-height: 38px;
   border-radius: 11px;
   padding-inline: 16px;
   font-weight: 750;
 }
 
-.modal-actions .primary {
+.modal-actions .cb__primary {
   border-color: var(--teal-650);
   background: var(--teal-650);
   box-shadow: 0 5px 12px rgb(var(--teal-650-rgb) / 0.2);
 }
 
-.modal-actions .ghost-button {
+.modal-actions .cb__ghost {
   border-color: var(--paper-200);
   background: rgb(var(--paper-50-rgb) / 0.78);
   color: var(--umber-350);

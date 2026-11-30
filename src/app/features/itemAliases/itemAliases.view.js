@@ -11,7 +11,7 @@ export function buildAliasesView() {
   return `<section class="ia">
     <header class="ia__header"><div><small>Amministrazione</small><h1>Associazioni oggetti</h1><p>Collega i riferimenti originali inglesi agli oggetti italiani di <code>shared_items</code>. Le modifiche valgono subito per compendio, creazione guidata ed equipaggiamento iniziale.</p></div><button type="button" class="ia-button" data-ia-back>← Catalogo</button></header>
     <div class="ia__filters">
-      <label><span>Cerca</span><input class="ui-control" type="search" data-ia-filter="text" placeholder="Riferimento, oggetto o provenienza"></label>
+      <label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-ia-filter="text" placeholder="Riferimento, oggetto o provenienza"></label>
       <label><span>Fonte</span><select class="ui-control" data-ia-filter="source"><option value="">Tutte</option>${Object.entries(SOURCE_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
       <label><span>Stato</span><select class="ui-control" data-ia-filter="status"><option value="">Tutti</option>${Object.entries(STATUS_LABELS).map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>
       <label><span>Categoria</span><select class="ui-control" data-ia-filter="category"><option value="">Tutte</option></select></label>
@@ -23,7 +23,7 @@ export function buildAliasesView() {
 
 export function buildAliasPickerView(reference, system, current) {
   return `<p class="ia-picker__ref"><code>${escapeHtml(reference)}</code> <small>${escapeHtml(SYSTEM_LABELS[system] || system)}</small></p>
-    <label class="ia-field"><span>Cerca oggetto italiano</span><input class="ui-control" type="search" data-ia-query placeholder="Es. Torcia" autocomplete="off"></label>
+    <label class="ia-field ui-field ui-search-field"><span class="ui-field__label">Cerca oggetto italiano</span><input class="ui-control ui-control--search" type="search" data-ia-query placeholder="Es. Torcia" autocomplete="off"></label>
     <div class="ia-results" data-ia-results role="listbox"><p class="ia-empty">Digita almeno due lettere.</p></div>
     <label class="ui-field"><span class="ui-field__label">Oggetto selezionato</span><input class="ui-control" type="text" name="shared_item_id_label" readonly required value="${escapeHtml(current?.name || '')}" placeholder="Nessuno"></label>
     <input type="hidden" name="shared_item_id" value="${escapeHtml(current?.id || '')}">

@@ -27,11 +27,11 @@ export function buildJournalView({ entries, pinnedCount, tags, sessionFiles, off
           </button>
         </header>
         <div class="filters journal-filters-row">
-          <label class="journal-search-field">
-            <span aria-hidden="true">🔎</span>
-            <input type="search" placeholder="Cerca per titolo o contenuto" data-search />
+          <label class="journal-search-field ui-field ui-search-field">
+            <span class="ui-field__label">Cerca</span>
+            <input class="ui-control ui-control--search" type="search" placeholder="Cerca per titolo o contenuto" data-search />
           </label>
-          <button data-add-tag class="ghost-button journal-tag-button" aria-label="Gestisci tag" title="Gestisci tag">
+          <button data-add-tag class="cb__ghost journal-tag-button" aria-label="Gestisci tag" title="Gestisci tag">
             <span aria-hidden="true">🏷️</span> Tag
           </button>
         </div>

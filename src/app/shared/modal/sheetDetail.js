@@ -44,7 +44,7 @@ export function presentSheetDetail(dialog, options) {
     dialog.classList.add('sheet-detail--inline');
     const back = document.createElement('button');
     back.type = 'button';
-    back.className = 'ghost-button sheet-detail-back ui-button ui-button--secondary';
+    back.className = 'cb__ghost sheet-detail-back ui-button';
     back.textContent = catalog.classList.contains('sheet-inline-detail') ? '‹ Indietro' : '‹ ' + heading.textContent;
     back.dataset.sheetInlineDetail = '';
     const management = document.createElement('div');
@@ -67,7 +67,7 @@ export function presentSheetDetail(dialog, options) {
     actions.className = 'modal-actions ui-cluster';
     const submit = document.createElement('button');
     submit.type = 'submit';
-    submit.className = 'primary ui-button ui-button--primary';
+    submit.className = 'cb__primary ui-button';
     submit.dataset.formSubmit = '';
     submit.setAttribute('form', view.id);
     submit.hidden = !hasPrimaryAction;

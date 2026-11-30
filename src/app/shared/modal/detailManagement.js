@@ -34,7 +34,7 @@ export function attachUnifiedDetailActions(modal, formEl, {
     root.className = 'detail-overflow-menu';
     const trigger = document.createElement('button');
     trigger.type = 'button';
-    trigger.className = 'resource-action-button detail-overflow-menu__trigger';
+    trigger.className = 'icon-button detail-overflow-menu__trigger';
     trigger.setAttribute('aria-label', 'Azioni dettaglio');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.textContent = '⋯';

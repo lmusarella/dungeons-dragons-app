@@ -18,16 +18,16 @@ export function buildFeatureRollTables(features = []) {
       ${feature.description ? `<p>${escapeHtml(feature.description)}</p>` : ''}
       ${feature.tables.map((table) => `<div class="feature-roll-table" data-feature-table="${escapeHtml(table.id)}">
         <div class="feature-roll-table__actions">
-          <button class="primary feature-roll-table__roll" type="button" data-roll-feature-table="${escapeHtml(table.id)}">🎲 Tira ${escapeHtml(table.diceFormula)}</button>
-          ${feature.capabilities.reactionRoll ? `<button class="ghost-button" type="button" data-roll-feature-reaction="${escapeHtml(table.id)}">Reazione</button>` : ''}
-          <button class="ghost-button" type="button" data-toggle-feature-table="${escapeHtml(table.id)}">Consulta tabella</button>
+          <button class="cb__primary feature-roll-table__roll" type="button" data-roll-feature-table="${escapeHtml(table.id)}">🎲 Tira ${escapeHtml(table.diceFormula)}</button>
+          ${feature.capabilities.reactionRoll ? `<button class="cb__ghost" type="button" data-roll-feature-reaction="${escapeHtml(table.id)}">Reazione</button>` : ''}
+          <button class="cb__ghost" type="button" data-toggle-feature-table="${escapeHtml(table.id)}">Consulta tabella</button>
         </div>
         <div class="feature-roll-table__result" data-feature-result="${escapeHtml(table.id)}" aria-live="polite" hidden></div>
         <div class="feature-roll-table__complete" data-feature-table-content="${escapeHtml(table.id)}" hidden>
           ${table.entries.map((entry) => `<div data-feature-table-entry="${rangeLabel(entry)}"><strong>${rangeLabel(entry)}</strong><span>${escapeHtml(entry.description)}</span></div>`).join('')}
         </div>
       </div>`).join('')}
-      ${feature.tables.length ? '' : feature.diceFormulas.map((formula) => `<button class="ghost-button feature-mechanics__formula" type="button" data-roll-feature-formula="${escapeHtml(formula)}" data-feature-name="${escapeHtml(feature.name)}">🎲 Tira ${escapeHtml(formula)}</button>`).join('')}
+      ${feature.tables.length ? '' : feature.diceFormulas.map((formula) => `<button class="cb__ghost feature-mechanics__formula" type="button" data-roll-feature-formula="${escapeHtml(formula)}" data-feature-name="${escapeHtml(feature.name)}">🎲 Tira ${escapeHtml(formula)}</button>`).join('')}
     </article>`).join('')}
   </section>`;
 }
@@ -90,7 +90,7 @@ function buildResourceList(
           <div class="resource-card-actions">
             ${getResourceDiceLabel(res) ? `
               <button
-                class="resource-cta-button resource-cta-button--dice"
+                class="cb__primary resource-card-action resource-card-action--dice"
                 type="button"
                 data-roll-resource="${res.id}"
                 data-dice-notation="${escapeHtml(getResourceDiceLabel(res))}"
@@ -99,7 +99,7 @@ function buildResourceList(
             ` : ''}
             ${showUseButton ? `
               <button
-                class="resource-cta-button resource-cta-button--label"
+                class="cb__primary resource-card-action resource-card-action--use"
                 data-use-resource="${res.id}"
                 ${!Number(res.max_uses) || res.used >= Number(res.max_uses) ? 'disabled' : ''}
               >

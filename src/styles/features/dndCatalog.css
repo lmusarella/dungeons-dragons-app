@@ -81,7 +81,7 @@
 .library-view .dnd-catalog-section-header small { color: var(--umber-500); }
 .library-view .dnd-catalog-section-header h2 { color: var(--wine-800); font-family: var(--font-family-serif); }
 .library-view .dnd-catalog-section-header p,.library-view .dnd-catalog-status { color: var(--umber-600); }
-.library-view .dnd-catalog-section-header .primary {
+.library-view .dnd-catalog-section-header .cb__primary {
   border: 1px solid var(--gold-200); border-radius: 13px; background: var(--accent); color: var(--paper-50); box-shadow: 0 5px 14px rgb(var(--wine-800-rgb) / .18);
 }
 .library-view .dnd-catalog-filters { border: 1px solid var(--color-border); background: rgb(var(--paper-50-rgb) / .96); box-shadow: 0 8px 22px rgb(var(--clay-800-rgb) / .08); }
@@ -117,7 +117,7 @@
 .dnd-catalog-detail__relations { border-color: var(--gold-250); background: rgb(var(--paper-50-rgb) / .7); }
 .dnd-catalog-form header small { color: var(--umber-500); }.dnd-catalog-form select,.dnd-catalog-form textarea { border-color: var(--color-border); background: var(--color-surface); color: var(--color-ink); }.dnd-catalog-form label:not(.ui-field) span { color: var(--color-ink-muted); }
 .dnd-catalog-form label small { color: var(--umber-600); font-size: .68rem; }
-.dnd-catalog-form footer .primary,.dnd-catalog-modal__actions .primary { background: var(--accent); color: var(--paper-50); }
+.dnd-catalog-form footer .cb__primary,.dnd-catalog-modal__actions .cb__primary { background: var(--accent); color: var(--paper-50); }
 .dnd-catalog-level-list { display: grid; gap: 7px; }
 .dnd-catalog-level-list button { display: grid; grid-template-columns: 94px minmax(0,1fr) auto; align-items: center; gap: 10px; width: 100%; padding: 9px; border: 1px solid var(--color-border); border-radius: 11px; background: var(--color-surface); color: var(--color-ink); text-align: left; cursor: pointer; }
 .dnd-catalog-level-list button:hover { border-color: #9e6c55; background: var(--paper-200); }

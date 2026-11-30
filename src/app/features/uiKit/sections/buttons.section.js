@@ -29,11 +29,6 @@ export const buttonsSection = {
           id: 'icon-round', name: 'icon-button (tondo)', surface: 'page',
           usedIn: ['Intestazioni pannelli scheda', 'Header modali'], classes: ['icon-button', 'icon-button--add', 'icon-button--section-add', 'icon-button--swap'], source: 'styles/shared/controls.css',
           render: () => row('<button class="icon-button" type="button" aria-label="Sincronizza">⟳</button><button class="icon-button icon-button--add" type="button" aria-label="Aggiungi">+</button><button class="icon-button icon-button--add icon-button--section-add" type="button" aria-label="Aggiungi sezione">+</button><button class="icon-button icon-button--swap" type="button" aria-label="Scambia">⇄</button><button class="icon-button icon-button--danger" type="button" aria-label="Elimina">🗑</button>')
-        },
-        {
-          id: 'icon-cta', name: 'resource-cta-button (azione di gioco)', surface: 'page',
-          usedIn: ['Risorse', 'Incantesimi', 'Inventario', 'Attacchi'], classes: ['resource-cta-button', 'resource-cta-button--label', 'ui-button--icon'], source: 'styles/shared/controls.css',
-          render: () => row('<button class="resource-cta-button" type="button">−</button><button class="resource-cta-button" type="button">+</button><button class="resource-cta-button resource-cta-button--label" type="button">Usa</button><button class="resource-cta-button" type="button" disabled>+</button>')
         }
       ]
     },
@@ -45,7 +40,7 @@ export const buttonsSection = {
           id: 'menu-drawer', name: 'Menu principale (drawer)', surface: 'page',
           usedIn: ['Header › menu hamburger'], classes: ['menu-navigation', 'menu-item', 'menu-navigation__item'], source: 'core/shell/header.view.js › buildAppMenuView',
           notes: 'Apre il drawer reale con le voci di menu dell\'app.',
-          render: () => demoWith((host) => host.append(actionButton('Apri il menu reale', () => openDrawer(buildAppMenu())), actionButton('Chiudi', closeDrawer, 'ghost-button')))
+          render: () => demoWith((host) => host.append(actionButton('Apri il menu reale', () => openDrawer(buildAppMenu())), actionButton('Chiudi', closeDrawer, 'cb__ghost')))
         },
         {
           id: 'menu-items', name: 'Voci di menu inline', surface: 'page',

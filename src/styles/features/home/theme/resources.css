@@ -1,18 +1,18 @@
 body .modal-card :is(.skill-card__name,.saving-throw-card__name,.attack-card__name,.attack-card__name-button,.resource-card__title strong) { color: var(--color-ink); }
 .sheet-detail--catalog :is(.attack-card,.resource-card,.equipped-item-card) { min-width: 0; height: 100%; margin: 0; }
 .sheet-detail--catalog .resource-accordion-stack { display: grid; gap: 16px; }
-body .modal-card .resource-cta-button { background: var(--accent); color: var(--paper-100); border: 1px solid var(--accent); border-radius: 12px; box-shadow: none; }
-body .modal-card .resource-cta-button:disabled { opacity: .5; }
+body .modal-card :is(.resource-card-action,.spell-card-action) { background: var(--accent); color: var(--paper-100); border: 1px solid var(--accent); border-radius: 12px; box-shadow: none; }
+body .modal-card :is(.resource-card-action,.spell-card-action):disabled { opacity: .5; }
 .sheet-detail .sheet-inline-detail .resource-detail-options__list { display: grid; grid-template-columns: minmax(0,1fr); gap: 12px; }
 @media (max-width: 700px) {
   .sheet-detail .sheet-inline-detail .resource-detail-options__list { grid-template-columns: 1fr; } }
 .sheet-detail .sheet-modal-actions .icon-button,
-.sheet-detail .sheet-modal-actions .resource-icon-button {
+.sheet-detail .sheet-modal-actions .icon-button {
   flex: 0 0 42px; width: 42px; height: 42px; min-height: 42px;
   display: inline-flex; align-items: center; justify-content: center;
   padding: 8px; margin: 0; border-radius: 12px;
 }
-body .modal-card .detail-modal-actions .resource-icon-button {
+body .modal-card .detail-modal-actions .icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   width: 42px; height: 42px; padding: 8px; margin: 0;
 }
@@ -22,7 +22,7 @@ body .modal-card .sheet-inline-detail .resource-parent-overview {
 body .modal-card .sheet-inline-detail .resource-parent-overview__content { padding: 0; }
 body .modal-card .modal-header .detail-modal-actions,
 body .modal-card .sheet-modal-actions [data-form-header-actions],
-body .modal-card .modal-header .detail-modal-actions .resource-icon-button {
+body .modal-card .modal-header .detail-modal-actions .icon-button {
   position: static; inset: auto; transform: none;
 }
 body .modal-card.sheet-detail .sheet-inline-detail,
@@ -32,7 +32,7 @@ body .modal-card.sheet-detail .sheet-inline-detail .resource-parent-overview,
 body .modal-card.sheet-detail .sheet-inline-detail .resource-parent-overview__content {
   width: 100%; max-width: none; min-width: 0; margin-inline: 0;
 }
-body .sheet-detail .sheet-management-menu .resource-icon-button { background: var(--paper-200); color: var(--wine-800); }
+body .sheet-detail .sheet-management-menu .icon-button { background: var(--paper-200); color: var(--wine-800); }
 body .sheet-detail .catalog-pages .attack-card:not(.resource-card) { flex-direction: column; }
 body .sheet-detail .catalog-pages .attack-card:not(.resource-card) .attack-card__body {
   display: grid; grid-template-columns: 54px minmax(0,1fr); flex: 1;
@@ -48,7 +48,7 @@ body .sheet-detail .catalog-pages .resource-card__marker { display: none; }
 body .sheet-detail .catalog-pages .resource-card__body { display: flex; flex-direction: column; align-items: stretch; flex: 1; }
 body .sheet-detail .catalog-pages .resource-card__charges { margin: 0; }
 body .sheet-detail .catalog-pages .resource-charge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-body .sheet-detail .catalog-pages .resource-cta-button { min-height: 40px; padding: 9px 18px; border-radius: 13px; }
+body .sheet-detail .catalog-pages :is(.resource-card-action,.spell-card-action) { min-height: 40px; padding: 9px 18px; border-radius: 13px; }
 body .sheet-detail .catalog-card-badges .resource-chip--floating {
   position: static; inset: auto; transform: none; border-radius: 8px; padding: 3px 8px; font-size: 10px;
 }
@@ -64,7 +64,7 @@ body .sheet-detail .catalog-pages .resource-card {
 body .sheet-detail .catalog-pages .resource-card__body { gap: 6px; min-width: 0; }
 body .sheet-detail .catalog-pages .resource-card__title { min-height: 0; }
 body .sheet-detail .catalog-pages .resource-charge-count { color: var(--wine-800); font-size: 14px; }
-body .sheet-detail .catalog-pages .catalog-game-card .resource-cta-button { min-height: 38px; padding: 7px 12px; }
+body .sheet-detail .catalog-pages .catalog-game-card :is(.resource-card-action,.spell-card-action) { min-height: 38px; padding: 7px 12px; }
 body .sheet-detail .catalog-pages .catalog-card-badges .resource-chip--floating { font-size: 9px; padding: 2px 6px; }
 body .sheet-detail .catalog-pages .catalog-game-card .resource-card__badges:empty { display: none; }
 body .sheet-detail .play-card--resource .play-card__header {

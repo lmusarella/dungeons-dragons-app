@@ -60,7 +60,7 @@ export function buildAttackSection(character, items = [], companions = [], canEd
               </div>
             </div>
             <div class="attack-card__actions">
-              <button class="attack-action-button attack-action-button--damage" data-roll-damage="wildshape:${index}" aria-label="Calcola danni ${escapeHtml(attackName)}" title="Tira i danni">
+              <button class="icon-button attack-action-button attack-action-button--damage" data-roll-damage="wildshape:${index}" aria-label="Calcola danni ${escapeHtml(attackName)}" title="Tira i danni">
                 ${DAMAGE_ACTION_ICON}
               </button>
             </div>
@@ -89,7 +89,7 @@ export function buildAttackSection(character, items = [], companions = [], canEd
               </div>
             </div>
             <div class="attack-card__actions">
-              <button class="attack-action-button attack-action-button--damage" data-roll-damage="unarmed:${index}" aria-label="Calcola danni ${escapeHtml(attackName)}" title="Tira i danni">
+              <button class="icon-button attack-action-button attack-action-button--damage" data-roll-damage="unarmed:${index}" aria-label="Calcola danni ${escapeHtml(attackName)}" title="Tira i danni">
                 ${DAMAGE_ACTION_ICON}
               </button>
             </div>
@@ -176,7 +176,7 @@ export function buildAttackSection(character, items = [], companions = [], canEd
               </div>
             </div>
             <div class="attack-card__actions">
-              <button class="attack-action-button attack-action-button--damage" data-roll-damage="${rollDamageKey}" aria-label="Calcola danni ${weapon.name}${modeLabel ? ` ${modeLabel}` : ''}" title="Tira i danni">
+              <button class="icon-button attack-action-button attack-action-button--damage" data-roll-damage="${rollDamageKey}" aria-label="Calcola danni ${weapon.name}${modeLabel ? ` ${modeLabel}` : ''}" title="Tira i danni">
                 ${DAMAGE_ACTION_ICON}
               </button>
             </div>

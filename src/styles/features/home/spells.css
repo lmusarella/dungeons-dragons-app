@@ -391,7 +391,7 @@
   font-weight: 800;
 }
 
-.spell-card-actions .resource-cta-button--label {
+.spell-card-actions .spell-card-action {
   min-width: 42px;
   height: 30px;
   border-color: var(--teal-650);

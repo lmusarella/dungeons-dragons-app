@@ -78,11 +78,11 @@ function buildTransactionItem(transaction) {
       <div class="transaction-meta">
         <span class="resource-chip transaction-direction-chip ${transaction.direction === 'pay' ? 'transaction-direction-chip--outgoing' : 'transaction-direction-chip--incoming'}">${directionLabel}</span>
         <div class="transaction-actions">
-          ${exchange ? '' : `<button class="icon-button transaction-action-button" type="button" data-edit-transaction="${escapeHtml(transaction.id)}" aria-label="Modifica transazione" title="Modifica">
+          ${exchange ? '' : `<button class="icon-button" type="button" data-edit-transaction="${escapeHtml(transaction.id)}" aria-label="Modifica transazione" title="Modifica">
             <span aria-hidden="true">✏️</span>
           </button>`}
 
-          <button class="icon-button icon-button--danger transaction-action-button transaction-action-button--danger" type="button" data-delete-transaction="${escapeHtml(transaction.id)}" aria-label="Elimina transazione" title="Elimina">
+          <button class="icon-button icon-button--danger" type="button" data-delete-transaction="${escapeHtml(transaction.id)}" aria-label="Elimina transazione" title="Elimina">
             <span aria-hidden="true">🗑️</span>
           </button>
         </div>
@@ -166,11 +166,11 @@ export function buildInventoryTree(items, weightUnit = 'kg', { compact = false }
           <div class="inventory-table__cell" data-label="Volume">${escapeHtml(container.max_volume ?? '-')}</div>
           <div class="inventory-table__cell" data-label="Valore">${buildInventoryItemValue(container)}</div>
           <div class="inventory-table__cell inventory-table__cell--actions">
-            <button class="resource-action-button inventory-container-insert-button" type="button" data-insert-container="${escapeHtml(container.id)}" aria-label="Inserisci oggetti sfusi in ${escapeHtml(container.name)}">
+            <button class="cb__ghost inventory-container-insert-button" type="button" data-insert-container="${escapeHtml(container.id)}" aria-label="Inserisci oggetti sfusi in ${escapeHtml(container.name)}">
               <span aria-hidden="true">＋</span>
               <span>Inserisci</span>
             </button>
-            <button class="resource-action-button icon-button" type="button" data-delete="${escapeHtml(container.id)}" aria-label="Elimina" title="Elimina">
+            <button class="icon-button icon-button--danger" type="button" data-delete="${escapeHtml(container.id)}" aria-label="Elimina" title="Elimina">
               <span aria-hidden="true">🗑️</span>
             </button>
           </div>
@@ -242,9 +242,9 @@ export function buildItemList(items, weightUnit = 'kg', { nested = false, emptyL
             <div class="inventory-table__cell inventory-table__metric" data-label="Volume"><small>Vol.</small><strong>${escapeHtml(volumeValue)}</strong></div>
             <div class="inventory-table__cell" data-label="Valore">${buildInventoryItemValue(item)}</div>
             <div class="inventory-table__cell inventory-table__cell--actions">
-              ${item.category === 'consumable' ? `<button class="resource-action-button" data-use="${safeId}">Consuma</button>` : ''}
-              ${allowEquip && item.equipable && !getEquipSlots(item).length ? `<button class="resource-action-button" data-equip-item="${safeId}">Equipaggia</button>` : ''}
-              <button class="resource-action-button icon-button" data-delete="${safeId}" aria-label="Elimina" title="Elimina">
+              ${item.category === 'consumable' ? `<button class="cb__ghost" data-use="${safeId}">Consuma</button>` : ''}
+              ${allowEquip && item.equipable && !getEquipSlots(item).length ? `<button class="cb__ghost" data-equip-item="${safeId}">Equipaggia</button>` : ''}
+              <button class="icon-button icon-button--danger" data-delete="${safeId}" aria-label="Elimina" title="Elimina">
                 <span aria-hidden="true">🗑️</span>
               </button>
             </div>
@@ -418,7 +418,7 @@ export function exchangeFields({
             <span><strong>${sourceEntry.label}</strong><small data-exchange-available>${sourceEntry.value} disponibili</small></span>
           </div>
           <label class="field"><span>Moneta di partenza</span><select name="source" ${hasAvailable ? '' : 'disabled'}>${hasAvailable ? sourceOptions : '<option value=\"\" selected>Nessuna moneta disponibile</option>'}</select></label>
-          <label class="field coin-exchange-side__amount"><span>Quantità</span><div class="field__input-row"><input name="amount" type="number" value="${amount}" min="0" step="1" ${hasAvailable ? '' : 'disabled'} /><button class="ghost-button" type="button" data-exchange-max ${hasAvailable ? '' : 'disabled'}>Tutto</button></div></label>
+          <label class="field coin-exchange-side__amount"><span>Quantità</span><div class="field__input-row"><input name="amount" type="number" value="${amount}" min="0" step="1" ${hasAvailable ? '' : 'disabled'} /><button class="cb__ghost" type="button" data-exchange-max ${hasAvailable ? '' : 'disabled'}>Tutto</button></div></label>
         </section>
         <span class="coin-exchange-editor__arrow" aria-hidden="true">→</span>
         <section class="coin-exchange-side coin-exchange-side--target">

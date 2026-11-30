@@ -88,7 +88,7 @@ describe('catalogo D&D condiviso', () => {
     expect(source).toContain('dnd-catalog-modal ui-modal-host');
     expect(source).toContain('dnd-catalog-modal__panel ui-modal ui-modal--xl');
     expect(source).toContain('class="ui-control"');
-    expect(source).toContain('ui-button ui-button--primary');
+    expect(source).toContain('cb__primary ui-button');
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');
     expect(source).toContain('renderCatalogAdvancedDetails(catalog, item)');
