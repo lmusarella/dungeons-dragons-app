@@ -14,12 +14,12 @@ export const choicesSection = {
   groups: [
     {
       id: 'choice-toggle',
-      title: 'Interruttori e checkbox',
+      title: 'Scelte binarie e checkbox',
       variants: [
         {
-          id: 'toggle-cb', name: 'Interruttore con testo (cb-toggle)', surface: 'page',
-          usedIn: ['Creazione guidata › Filtra manuali'], classes: ['cb-toggle', 'cb-toggle__switch'], source: 'styles/shared/ui/choices.css',
-          render: () => interactive('<div class="cb"><div data-uikit-pick="multi" data-uikit-class="is-on"><button type="button" class="cb-toggle is-on" role="switch" aria-checked="true"><span class="cb-toggle__switch" aria-hidden="true"></span><span class="cb-toggle__text"><strong>Filtra manuali concessi</strong><small>3 su 8 manuali attivi</small></span></button></div></div>')
+          id: 'binary-choice-card', name: 'Card binaria selezionabile', surface: 'modal',
+          usedIn: ['Modifica personaggio › opzioni', 'Modifica oggetto › equipaggiamento', 'HP, risorse, diario, login e dadi'], classes: ['ui-choice-card', 'ui-choice-card__check', 'ui-choice-card__text'], source: 'styles/shared/ui/choices.css',
+          render: () => interactive('<div data-uikit-pick="multi" data-uikit-class="is-selected"><button type="button" class="ui-choice-card ui-choice-card--wide is-selected" role="switch" aria-checked="true"><span class="ui-choice-card__check" aria-hidden="true">✓</span><span class="ui-choice-card__text"><strong>Equipaggiabile</strong><small>Seleziona o deseleziona questa opzione</small></span></button></div>')
         },
         {
           id: 'check-card', name: 'Checkbox a card (modifica PF massimi)', surface: 'modal',
@@ -82,8 +82,8 @@ export const choicesSection = {
         },
         {
           id: 'steps-editor', name: 'Passi Modifica personaggio', surface: 'modal',
-          usedIn: ['Modifica personaggio', 'Modifica famiglio'], classes: ['character-edit-stepper-nav', 'character-edit-stepper-button'], source: 'characterEditor/characterEditor.wizard.view.js',
-          render: () => demo('<div class="modal-card--character-editor uikit-ctx-editor"><div class="character-edit-form character-edit-form--guided"><div class="character-edit-stepper"><ol class="character-edit-stepper-nav"><li><button type="button" class="character-edit-stepper-button is-complete"><span class="step-index">1</span><span class="character-edit-stepper-label"><span class="character-edit-stepper-title">Identità</span></span></button></li><li><button type="button" class="character-edit-stepper-button is-active"><span class="step-index">2</span><span class="character-edit-stepper-label"><span class="character-edit-stepper-title">Statistiche</span></span></button></li><li><button type="button" class="character-edit-stepper-button"><span class="step-index">3</span><span class="character-edit-stepper-label"><span class="character-edit-stepper-title">Competenze</span></span></button></li></ol></div></div></div>')
+          usedIn: ['Modifica personaggio', 'Modifica famiglio', 'Modifica oggetto', 'Modifica abilità', 'Modifica incantesimo'], classes: ['ui-wizard-nav', 'ui-wizard-step'], source: 'styles/shared/ui/wizardStepper.css',
+          render: () => demo('<div class="modal-card--character-editor uikit-ctx-editor"><div class="character-edit-form character-edit-form--guided"><div class="character-edit-stepper"><ol class="character-edit-stepper-nav ui-wizard-nav"><li><button type="button" class="character-edit-stepper-button ui-wizard-step is-complete"><span class="step-index ui-wizard-step__index">1</span><span class="character-edit-stepper-label ui-wizard-step__copy"><span class="character-edit-stepper-title ui-wizard-step__title">Identità</span></span></button></li><li><button type="button" class="character-edit-stepper-button ui-wizard-step is-active"><span class="step-index ui-wizard-step__index">2</span><span class="character-edit-stepper-label ui-wizard-step__copy"><span class="character-edit-stepper-title ui-wizard-step__title">Statistiche</span></span></button></li><li><button type="button" class="character-edit-stepper-button ui-wizard-step"><span class="step-index ui-wizard-step__index">3</span><span class="character-edit-stepper-label ui-wizard-step__copy"><span class="character-edit-stepper-title ui-wizard-step__title">Competenze</span></span></button></li></ol></div></div></div>')
         },
         {
           id: 'nav-catalog', name: 'Menu laterale catalogo', surface: 'page',

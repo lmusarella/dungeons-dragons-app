@@ -117,8 +117,9 @@ describe('src/app/features/home/shortcuts/inventory/modals.js', () => {
     expect(source).toContain("modalActions.classList.add('modal-actions--with-center')");
     expect(source).toContain('character-edit-stepper-actions--footer');
     expect(source).not.toContain('Tipologia rapida');
-    expect(source).not.toContain('item-choice-card__body--kind');
-    expect(source).toContain('item-choice-card__input');
+    expect(source).not.toContain('item-choice-card');
+    expect(source).toContain('ui-choice-card__input');
+    expect(source).toContain("field.className = 'ui-choice-card item-modal-toggle-field'");
     expect(source.indexOf('basicToggleList.appendChild(magicField)'))
       .toBeLessThan(source.indexOf('basicToggleList.appendChild(attunement)'));
     expect(source).toContain('attunement.hidden = catalogMode || !isMagic');

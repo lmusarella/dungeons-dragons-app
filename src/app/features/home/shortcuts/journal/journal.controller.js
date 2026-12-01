@@ -582,13 +582,11 @@ async function openEntryModal(character, entry, tags, selectedTags, onSave) {
   tags.forEach((tag) => {
     const label = document.createElement('label');
     const isChecked = selectedTags.includes(tag.id);
-    label.className = `condition-modal__item journal-entry-modal__tag-item ${isChecked ? 'is-selected' : ''}`;
+    label.className = `ui-choice-card journal-entry-modal__tag-item ${isChecked ? 'is-selected' : ''}`;
     label.innerHTML = `
-      <span class="condition-modal__item-label"><strong>${tag.name}</strong></span>
-      <span class="diceov-toggle condition-modal__toggle">
-        <input type="checkbox" name="entry_tag" value="${tag.id}" ${isChecked ? 'checked' : ''} />
-        <span class="diceov-toggle-track" aria-hidden="true"></span>
-      </span>
+      <input class="ui-choice-card__input" type="checkbox" name="entry_tag" value="${tag.id}" ${isChecked ? 'checked' : ''} />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>${tag.name}</strong></span>
     `;
     const checkbox = label.querySelector('input[type="checkbox"]');
     checkbox?.addEventListener('change', () => {
@@ -650,13 +648,11 @@ async function openEntryModal(character, entry, tags, selectedTags, onSave) {
 
 function buildToggleField({ label, name, checked = false }) {
   const field = document.createElement('label');
-  field.className = 'modal-toggle-field ui-toggle-field journal-entry-modal__pin-toggle';
+  field.className = 'ui-choice-card journal-entry-modal__pin-toggle';
   field.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">${label}</span>
-    <span class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="${name}" ${checked ? 'checked' : ''} />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
-    </span>
+    <input class="ui-choice-card__input" type="checkbox" name="${name}" ${checked ? 'checked' : ''} />
+    <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+    <span class="ui-choice-card__text"><strong>${label}</strong></span>
   `;
   return field;
 }

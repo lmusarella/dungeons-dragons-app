@@ -557,15 +557,12 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
   enhanceNumericField(resourceCostField, { decrementLabel: 'Riduci costo risorsa', incrementLabel: 'Aumenta costo risorsa' });
 
   const variableResourceCostField = document.createElement('div');
-  variableResourceCostField.className = 'field ability-parent-toggle condition-modal__item';
+  variableResourceCostField.className = 'field ability-parent-toggle';
   variableResourceCostField.innerHTML = `
-    <span class="condition-modal__item-label">
-      <strong>Costo variabile</strong>
-      <small>Scegli la quantità da consumare ogni volta che usi la sotto-abilità.</small>
-    </span>
-    <label class="diceov-toggle condition-modal__toggle ability-parent-toggle__control">
-      <input type="checkbox" name="resource_cost_variable" value="1" ${resource?.resource_cost_variable ? 'checked' : ''} aria-label="Costo variabile" />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide ability-parent-toggle__control">
+      <input class="ui-choice-card__input" type="checkbox" name="resource_cost_variable" value="1" ${resource?.resource_cost_variable ? 'checked' : ''} />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Costo variabile</strong><small>Scegli la quantità da consumare ogni volta che usi la sotto-abilità.</small></span>
     </label>
   `;
   const variableResourceCostInput = variableResourceCostField.querySelector('input[name="resource_cost_variable"]');
@@ -606,7 +603,7 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
   const wizard = document.createElement('div');
   wizard.className = 'item-editor-wizard ability-editor-wizard';
   const wizardNav = document.createElement('nav');
-  wizardNav.className = 'item-editor-wizard__nav ability-editor-wizard__nav';
+  wizardNav.className = 'item-editor-wizard__nav ability-editor-wizard__nav ui-wizard-nav';
   wizardNav.setAttribute('aria-label', 'Passaggi modifica abilità');
   const wizardBody = document.createElement('div');
   wizardBody.className = 'item-editor-wizard__body';
@@ -616,9 +613,9 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
   ].map((step, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'item-editor-wizard__step-button';
+    button.className = 'item-editor-wizard__step-button ui-wizard-step';
     button.dataset.abilityEditorStep = String(index);
-    button.innerHTML = `<span>${index + 1}</span><strong>${step.label}</strong><small>${step.hint}</small>`;
+    button.innerHTML = `<span class="ui-wizard-step__index">${index + 1}</span><strong class="ui-wizard-step__title">${step.label}</strong><small class="ui-wizard-step__description">${step.hint}</small>`;
     const panel = document.createElement('div');
     panel.className = 'item-editor-wizard__panel ability-editor-wizard__panel';
     panel.dataset.abilityEditorPanel = String(index);

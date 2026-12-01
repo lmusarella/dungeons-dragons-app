@@ -24,7 +24,6 @@ body .modal-overlay { background: rgb(var(--wine-950-rgb) / 0.65); backdrop-filt
 /* Dense play metadata: timing, origin and damage taxonomy stay readable at tablet size. */
 /* Spell detail: a compact manual page rather than a generic content card. */
 /* Spell editor: live summary plus progressive disclosure for uncommon upcast fields. */
-body .modal-toggle-field__label small { display: block; margin-top: 2px; color: var(--umber-600); font-size: 9px; font-weight: 500; }
 /* Preparation cards share the same compact visual grammar as launch cards. */
 /* Final compact pass: action timing, preparation and transaction currency stay instantly scannable. */
 /* Manual-style power detail: the same hierarchy used by spell references. */

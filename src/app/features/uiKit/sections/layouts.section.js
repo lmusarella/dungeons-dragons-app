@@ -58,7 +58,7 @@ export const layoutsSection = {
         {
           id: 'filters-catalog', name: 'Filtri catalogo (dnd-catalog-filters)', surface: 'page',
           usedIn: ['Catalogo D&D'], classes: ['dnd-catalog-filters', 'dnd-catalog-section-header'], source: 'dndCatalog/dndCatalog.view.js',
-          render: () => frame('<div class="dnd-catalog-layout"><main class="dnd-catalog-main"><header class="dnd-catalog-section-header"><div><small>Personaggio</small><h2>Classi</h2><p>Le classi giocabili 2014 e 2024.</p></div><button type="button" class="cb__primary">＋ Nuovo</button></header><div class="dnd-catalog-filters"><label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca per nome…"></label><label><span>Versione</span><select><option>2014 e 2024</option></select></label></div></main></div>')
+          render: () => frame('<div class="dnd-catalog-layout"><main class="dnd-catalog-main"><header class="dnd-catalog-section-header"><div><small>Personaggio</small><h2>Classi</h2><p>Le classi giocabili 2014 e 2024.</p></div><button type="button" class="cb__primary">＋ Nuovo</button></header><div class="dnd-catalog-filters"><label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca per nome…"></label><label class="ui-field"><span class="ui-field__label">Versione</span><select class="ui-control ui-select"><option>2014 e 2024</option></select></label></div></main></div>')
         },
         {
           id: 'filters-builder', name: 'Filtri creazione guidata (cb-filters)', surface: 'page',

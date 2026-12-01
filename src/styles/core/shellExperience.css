@@ -112,7 +112,7 @@
 }
 
 .login-card--refined .login-form__toggle-row {
-  border: 1px solid var(--paper-200);
+  border: 0;
 }
 
 .login-card--refined .login-form__actions .cb__primary {
@@ -293,8 +293,7 @@
 .login-card--refined .login-header { padding-bottom: 0; border: 0; }
 .login-card--refined .login-title { color: var(--shell-ink); font: 650 1.48rem/1.1 var(--font-family-display); }
 .login-card--refined .login-subtitle { margin: 0 0 22px; color: var(--shell-muted); }
-.login-card--refined .login-form__toggle-row { min-height: 58px; padding: 9px 12px; border-color: var(--color-border); border-radius: 13px; background: var(--color-surface-alt); }
-.login-card--refined .login-form__toggle-row > span { display: grid; gap: 2px; }
+.login-card--refined .login-form__toggle-row { min-height: 58px; padding: 0; border-radius: 13px; background: transparent; }
 .login-card--refined .login-form__toggle-row strong { color: var(--shell-ink); font-size: .74rem; }
 .login-card--refined .login-form__toggle-row small { color: var(--shell-muted); font-size: .61rem; }
 .login-card--refined .login-form__actions .cb__primary { min-height: 48px; border-color: var(--shell-wine); background: linear-gradient(135deg, var(--accent), var(--wine-800)); box-shadow: 0 9px 20px rgb(var(--accent-rgb) / .22); }

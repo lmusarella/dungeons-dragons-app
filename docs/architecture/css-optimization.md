@@ -103,6 +103,12 @@ La ventisettesima migrazione centralizza tutte le ricerche nel contratto Library
 
 La ventottesima migrazione completa i pulsanti approvati. Le view usano `cb__primary`, `cb__ghost` e `icon-button`; gli alias `primary`, `ghost-button` e le quattro famiglie `resource-*`/`transaction-*` vengono rimossi dal markup e dal CSS. Gli handler rimangono legati agli attributi `data-*`, mentre i fogli di dominio conservano solo colori, dimensioni contestuali e stati. Le vecchie card spell duplicate in `core/theme.css` e `shared/compendium.css` vengono eliminate in favore di `shared/ui/cards.css`.
 
+La migrazione del Catalogo D&D estrae dal Test Book il layout verticale riutilizzabile `ui-browser-*` in `shared/ui/browserLayout.css`. Catalogo e Test Book condividono ora navigazione, comportamento responsive e gestione separata dello scroll. Le entry del catalogo adottano direttamente `library-entry-card library-item-card`; il dettaglio usa il chrome `sheet-detail`, i pulsanti condivisi e `catalog-tabs`. I precedenti selettori `dnd-catalog-card*`, `dnd-catalog-modal*` e `dnd-class-detail-tabs` sono stati rimossi.
+
+La normalizzazione successiva elimina il tema verde/teal storico dalle modali condivise: bordo, titolo, focus, toggle e pulsante primario derivano da `accent`. Gli editor di personaggio, famiglio, oggetto, abilità e incantesimo compongono lo stepper numerato `ui-wizard-*`; i passaggi completati mantengono il numero e non sostituiscono più il contenuto con icone. Il Catalogo D&D usa `openContentModal` e non definisce più header, footer o host modali propri.
+
+La card `ui-choice-card` sostituisce gli slider `diceov-toggle` e `cb-toggle` in tutte le schermate reali e nel Test Book. Il contratto vive in `styles/shared/ui/choices.css`; le feature mantengono solo regole di layout. Anche i pulsanti dei footer modali sono ora dimensionati dal contratto condiviso in `styles/shared/modals.css`, con azioni esterne simmetriche.
+
 Non conviene fondere tutto in un unico foglio. Conviene invece avere un solo contratto per ogni componente e mantenere entrypoint lazy per non caricare gli stili delle feature non aperte.
 
 ## Contratti da uniformare

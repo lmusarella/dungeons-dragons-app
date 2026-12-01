@@ -11,15 +11,15 @@ export function buildCatalogView(canManage, CATALOG_GROUPS) {
       <div class="library-hero__copy"><span class="library-hero__icon" aria-hidden="true">♜</span><div><span class="library-hero__eyebrow">Compendio condiviso</span><h1 class="title-car-select">Catalogo D&amp;D</h1><p>Contenuti 2014 e 2024 centralizzati, collegabili e senza duplicazioni.</p></div></div>
       <div class="library-hero__actions">${canManage ? '<a class="character-select-add" href="#/item-aliases">Associazioni oggetti</a><a class="character-select-add" href="#/spell-aliases">Associa incantesimi</a>' : ''}<span class="${canManage ? 'dnd-catalog-admin' : 'library-readonly-badge'}">${canManage ? 'Modalità amministrazione' : '<span aria-hidden="true">◈</span> Catalogo in consultazione'}</span></div>
     </header>
-    <div class="dnd-catalog-layout">
-      <aside class="dnd-catalog-nav" aria-label="Cataloghi D&D">
-        ${CATALOG_GROUPS.map((group) => `<section><h2>${group.label}</h2>${group.entries.filter((entry) => !entry.hidden).map((entry, index) => `<button type="button" data-catalog-key="${entry.key}" ${group === CATALOG_GROUPS[0] && index === 0 ? 'class="is-active"' : ''}><span>${entry.icon}</span><strong>${entry.label}</strong></button>`).join('')}</section>`).join('')}
+    <div class="dnd-catalog-layout ui-browser-layout">
+      <aside class="dnd-catalog-nav ui-browser-nav" aria-label="Cataloghi D&D">
+        <nav class="ui-browser-nav__list">${CATALOG_GROUPS.map((group) => `<section class="ui-browser-nav__group"><h2>${group.label}</h2>${group.entries.filter((entry) => !entry.hidden).map((entry, index) => `<button type="button" class="ui-browser-nav__item ${group === CATALOG_GROUPS[0] && index === 0 ? 'is-active' : ''}" data-catalog-key="${entry.key}"><span class="ui-browser-nav__icon" aria-hidden="true">${entry.icon}</span><span class="ui-browser-nav__copy"><strong>${entry.label}</strong><small>${entry.singular || 'Catalogo condiviso'}</small></span></button>`).join('')}</section>`).join('')}</nav>
       </aside>
-      <main class="dnd-catalog-main">
+      <main class="dnd-catalog-main ui-browser-main">
         <header class="dnd-catalog-section-header"><div><small data-catalog-kicker></small><h2 data-catalog-title></h2><p data-catalog-description></p></div><button type="button" class="cb__primary" data-catalog-create ${canManage ? '' : 'hidden'}>＋ Nuovo</button></header>
-        <div class="dnd-catalog-filters"><label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-catalog-search placeholder="Cerca per nome…"></label><label><span>Versione</span><select data-catalog-version><option value="">2014 e 2024</option><option>2014</option><option>2024</option></select></label><label class="ui-field" data-creature-filter hidden><span class="ui-field__label">Tipo</span><input class="ui-control" data-catalog-creature-type placeholder="Es. Bestia"></label><label class="ui-field" data-creature-filter hidden><span class="ui-field__label">Grado di sfida</span><input class="ui-control" data-catalog-challenge-rating placeholder="Es. 1/2"></label><label data-feature-filter hidden><span>Categoria</span><select data-feature-category><option value="">Tutte</option></select></label><label data-feature-filter hidden><span>Attivazione</span><select data-feature-activation><option value="">Tutte</option></select></label><label data-feature-filter hidden><span>Classe</span><select data-feature-class><option value="">Tutte le classi</option></select></label><label data-feature-filter hidden><span>Sottoclasse</span><select data-feature-subclass disabled><option value="">Scegli prima una classe</option></select></label></div>
+        <div class="dnd-catalog-filters"><label class="ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-catalog-search placeholder="Cerca per nome…"></label><label class="ui-field"><span class="ui-field__label">Versione</span><select class="ui-control ui-select" data-catalog-version><option value="">2014 e 2024</option><option>2014</option><option>2024</option></select></label><label class="ui-field" data-creature-filter hidden><span class="ui-field__label">Tipo</span><input class="ui-control" data-catalog-creature-type placeholder="Es. Bestia"></label><label class="ui-field" data-creature-filter hidden><span class="ui-field__label">Grado di sfida</span><input class="ui-control" data-catalog-challenge-rating placeholder="Es. 1/2"></label><label class="ui-field" data-feature-filter hidden><span class="ui-field__label">Categoria</span><select class="ui-control ui-select" data-feature-category><option value="">Tutte</option></select></label><label class="ui-field" data-feature-filter hidden><span class="ui-field__label">Attivazione</span><select class="ui-control ui-select" data-feature-activation><option value="">Tutte</option></select></label><label class="ui-field" data-feature-filter hidden><span class="ui-field__label">Classe</span><select class="ui-control ui-select" data-feature-class><option value="">Tutte le classi</option></select></label><label class="ui-field" data-feature-filter hidden><span class="ui-field__label">Sottoclasse</span><select class="ui-control ui-select" data-feature-subclass disabled><option value="">Scegli prima una classe</option></select></label></div>
         <div class="dnd-catalog-status" data-catalog-status></div>
-        <div class="dnd-catalog-grid" data-catalog-grid></div>
+        <div class="dnd-catalog-grid library-card-grid" data-catalog-grid></div>
         <nav class="dnd-catalog-pagination" data-catalog-pagination aria-label="Paginazione"></nav>
       </main>
     </div></div>
@@ -237,11 +237,11 @@ export function fieldInput(key, value = '') {
   const meta = FIELD_META[key] || {};
   const safeValue = escapeHtml(value ?? '');
   if (meta.type === 'textarea') {
-    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control" name="${key}" rows="5" placeholder="${escapeHtml(meta.placeholder || '')}">${safeValue}</textarea></label>`;
+    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control ui-textarea" name="${key}" rows="5" placeholder="${escapeHtml(meta.placeholder || '')}">${safeValue}</textarea></label>`;
   }
   if (meta.type === 'json') {
     const jsonValue = value && typeof value === 'object' ? JSON.stringify(value, null, 2) : value || '';
-    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control" name="${key}" rows="7" spellcheck="false" placeholder="${escapeHtml(meta.placeholder || '')}">${escapeHtml(jsonValue)}</textarea><small class="ui-field__help">JSON avanzato opzionale; lascia vuoto per nessuna meccanica aggiuntiva.</small></label>`;
+    return `<label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">${escapeHtml(meta.label)}</span><textarea class="ui-control ui-textarea" name="${key}" rows="7" spellcheck="false" placeholder="${escapeHtml(meta.placeholder || '')}">${escapeHtml(jsonValue)}</textarea><small class="ui-field__help">JSON avanzato opzionale; lascia vuoto per nessuna meccanica aggiuntiva.</small></label>`;
   }
   if (meta.type === 'checkbox') {
     return `<label class="dnd-catalog-check ui-field"><input type="checkbox" name="${key}" ${value ? 'checked' : ''}><span class="ui-field__label">${escapeHtml(meta.label)}</span></label>`;
@@ -252,12 +252,13 @@ export function fieldInput(key, value = '') {
 export function card(catalog, item) {
   const image = sanitizeImageUrl(item.image_url);
   const subtitle = item.category || item.creature_type || catalogSourceLabel(item.source) || catalog.singular;
-  return `<article class="dnd-catalog-card" data-catalog-record="${escapeHtml(item.id)}" tabindex="0" role="button">
-    <div class="dnd-catalog-card__media">${image ? `<img src="${image}" alt="">` : `<span aria-hidden="true">${catalog.icon}</span>`}</div>
-    <div class="dnd-catalog-card__body">
-      <div class="dnd-catalog-card__meta"><span>${escapeHtml(subtitle)}</span><b>${escapeHtml(item.rules_version || '—')}</b></div>
-      <h3>${escapeHtml(catalogName(item, 'Senza nome'))}</h3>
-      <p>${escapeHtml(catalogDescription(item, catalog.description))}</p>
+  return `<article class="library-entry-card library-item-card" data-catalog-record="${escapeHtml(item.id)}" tabindex="0" role="button">
+    <div class="library-entry-card__body library-item-card__body">
+      <div class="library-item-card__media">${image ? `<img src="${image}" alt="">` : `<span aria-hidden="true">${catalog.icon}</span>`}</div>
+      <div class="library-item-card__content">
+        <header class="library-entry-card__header"><div><span class="library-entry-card__eyebrow">${escapeHtml(subtitle)}</span><h3>${escapeHtml(catalogName(item, 'Senza nome'))}</h3></div><span class="library-entry-card__edition">${escapeHtml(item.rules_version || '—')}</span></header>
+        <div class="library-entry-card__meta"><span class="library-entry-card__classes">${escapeHtml(catalogDescription(item, catalog.description))}</span></div>
+      </div>
     </div>
   </article>`;
 }

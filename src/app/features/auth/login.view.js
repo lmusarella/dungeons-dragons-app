@@ -39,10 +39,10 @@ export function buildLoginView(baseUrl) {
                 <input class="ui-control" type="password" name="password" required minlength="6" autocomplete="current-password" placeholder="Almeno 6 caratteri" />
               </label>
               <div class="login-form__toggle-row">
-                <span><strong>Nuovo account</strong><small>Attiva per registrarti</small></span>
-                <label class="diceov-toggle condition-modal__toggle" aria-label="Nuovo account">
-                  <input type="checkbox" name="signup" />
-                  <span class="diceov-toggle-track" aria-hidden="true"></span>
+                <label class="ui-choice-card ui-choice-card--wide">
+                  <input class="ui-choice-card__input" type="checkbox" name="signup" />
+                  <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+                  <span class="ui-choice-card__text"><strong>Nuovo account</strong><small>Seleziona per registrarti</small></span>
                 </label>
               </div>
               <div class="login-form__actions">

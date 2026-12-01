@@ -62,14 +62,12 @@ export async function openItemModal(character, item, items = [], onSave, options
   };
   const buildToggleField = ({ name, label, checked = false, type = 'checkbox', value = '' }) => {
     const field = document.createElement('label');
-    field.className = 'condition-modal__item item-choice-card item-modal-toggle-field';
+    field.className = 'ui-choice-card item-modal-toggle-field';
     const valueAttribute = value ? ` value="${value}"` : '';
     field.innerHTML = `
-      <input class="item-choice-card__input" type="${type}" name="${name}"${valueAttribute} ${checked ? 'checked' : ''} />
-      <span class="item-choice-card__body">
-        <span class="item-choice-card__check" aria-hidden="true">✓</span>
-        <strong>${label}</strong>
-      </span>
+      <input class="ui-choice-card__input" type="${type}" name="${name}"${valueAttribute} ${checked ? 'checked' : ''} />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>${label}</strong></span>
     `;
     const input = field.querySelector('input');
     field.classList.toggle('is-selected', Boolean(input?.checked));
@@ -153,14 +151,12 @@ export async function openItemModal(character, item, items = [], onSave, options
   };
   const categoryInputs = itemCategories.map((category) => {
     const card = document.createElement('label');
-    card.className = 'item-choice-card item-category-card';
+    card.className = 'ui-choice-card ui-choice-card--category item-category-card';
     card.innerHTML = `
-      <input class="item-choice-card__input" type="radio" name="item_category_card" value="${category.value}" ${categorySelect.value === category.value ? 'checked' : ''} required />
-      <span class="item-choice-card__body item-choice-card__body--category">
-        <span class="item-choice-card__icon" aria-hidden="true">${categoryIcons[category.value] || '◇'}</span>
-        <strong>${category.label}</strong>
-        <span class="item-choice-card__check" aria-hidden="true">✓</span>
-      </span>
+      <input class="ui-choice-card__input" type="radio" name="item_category_card" value="${category.value}" ${categorySelect.value === category.value ? 'checked' : ''} required />
+      <span class="ui-choice-card__icon" aria-hidden="true">${categoryIcons[category.value] || '◇'}</span>
+      <span class="ui-choice-card__text"><strong>${category.label}</strong></span>
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
     `;
     categoryField.appendChild(card);
     const input = card.querySelector('input');
@@ -594,7 +590,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const wizard = document.createElement('div');
   wizard.className = 'item-editor-wizard';
   const wizardNav = document.createElement('nav');
-  wizardNav.className = 'item-editor-wizard__nav';
+  wizardNav.className = 'item-editor-wizard__nav ui-wizard-nav';
   wizardNav.setAttribute('aria-label', 'Passaggi modifica oggetto');
   const wizardBody = document.createElement('div');
   wizardBody.className = 'item-editor-wizard__body';
@@ -607,9 +603,9 @@ export async function openItemModal(character, item, items = [], onSave, options
   ].map((step, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'item-editor-wizard__step-button';
+    button.className = 'item-editor-wizard__step-button ui-wizard-step';
     button.dataset.itemEditorStep = String(index);
-    button.innerHTML = `<span>${index + 1}</span><strong>${step.label}</strong><small>${step.hint}</small>`;
+    button.innerHTML = `<span class="ui-wizard-step__index">${index + 1}</span><strong class="ui-wizard-step__title">${step.label}</strong><small class="ui-wizard-step__description">${step.hint}</small>`;
     const panel = document.createElement('div');
     panel.className = 'item-editor-wizard__panel';
     panel.dataset.itemEditorPanel = String(index);

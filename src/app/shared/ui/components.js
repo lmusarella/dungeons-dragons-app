@@ -422,3 +422,42 @@ export function openFormModal({
     if (shouldCloseOnOverlay) overlay?.addEventListener('click', onCancel);
   });
 }
+
+export function openContentModal({
+  title = 'Dettaglio',
+  subtitle = '',
+  content = '',
+  headerActions = '',
+  footer = '',
+  cardClass = '',
+  onClose = null
+} = {}) {
+  const host = document.createElement('div');
+  const classes = (Array.isArray(cardClass) ? cardClass : [cardClass])
+    .flatMap((value) => String(value || '').split(/\s+/))
+    .filter(Boolean)
+    .join(' ');
+  host.className = 'ui-modal-host';
+  host.innerHTML = `<div class="ui-modal__backdrop" data-modal-close></div>
+    <section class="modal-card ui-modal ${classes}" role="dialog" aria-modal="true">
+      <header class="modal-header ui-modal__header">
+        <div class="modal-header__top"><h2 class="modal-title ui-modal__title">${title}</h2><div class="modal-header__actions">${headerActions}</div></div>
+        ${subtitle ? `<p class="modal-subtitle">${subtitle}</p>` : ''}
+        <div class="modal-divider" aria-hidden="true"></div>
+      </header>
+      <div class="modal-body ui-modal__body">${content}</div>
+      ${footer ? `<footer class="modal-footer ui-modal__footer"><div class="modal-divider" aria-hidden="true"></div>${footer}</footer>` : ''}
+    </section>`;
+  document.body.appendChild(host);
+  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  const close = () => {
+    if (!host.isConnected) return;
+    document.removeEventListener('keydown', onKey);
+    host.remove();
+    onClose?.();
+  };
+  host.querySelectorAll('[data-modal-close]').forEach((entry) => entry.addEventListener('click', close));
+  document.addEventListener('keydown', onKey);
+  host.querySelector('button, [href], input, select, textarea')?.focus();
+  return { host, modal: host.querySelector('.modal-card'), body: host.querySelector('.modal-body'), backdrop: host, close };
+}

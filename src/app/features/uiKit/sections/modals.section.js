@@ -131,7 +131,7 @@ export const modalsSection = {
         },
         {
           id: 'modal-hp-shortcut', name: 'HP: valore + dadi vita', surface: 'page',
-          usedIn: ['Scheda › HP (altri punti d\'ingresso)'], classes: ['hp-shortcut-fields', 'diceov-toggle'], source: 'home/modals/hp/hpModal.view.js',
+          usedIn: ['Scheda › HP (altri punti d\'ingresso)'], classes: ['hp-shortcut-fields', 'ui-choice-card'], source: 'home/modals/hp/hpModal.view.js',
           render: opener('Apri dialog HP', () => openFormModal({ title: 'Punti ferita', submitLabel: 'Applica', cardClass: 'modal-card--quick-action', content: buildHpShortcutFields(SAMPLE_CHARACTER, { allowHitDice: true, allowTempHp: true }) }))
         }
       ]

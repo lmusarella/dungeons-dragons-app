@@ -32,12 +32,12 @@ export function buildHpShortcutFields(
 
   if (allowTempHp) {
     const tempHpField = document.createElement('div');
-    tempHpField.className = 'modal-toggle-field ui-toggle-field';
+    tempHpField.className = 'hp-shortcut-fields__choice';
     tempHpField.innerHTML = `
-      <span class="modal-toggle-field__label ui-toggle-field__label">HP temporanei</span>
-      <label class="diceov-toggle condition-modal__toggle">
-        <input type="checkbox" name="temp_hp" />
-        <span class="diceov-toggle-track" aria-hidden="true"></span>
+      <label class="ui-choice-card ui-choice-card--wide">
+        <input class="ui-choice-card__input" type="checkbox" name="temp_hp" />
+        <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+        <span class="ui-choice-card__text"><strong>HP temporanei</strong></span>
       </label>
     `;
     primaryRow.appendChild(tempHpField);
@@ -72,13 +72,13 @@ export function buildHpShortcutFields(
   const canUse = remaining > 0 && hitDiceSides;
 
   const hitDiceField = document.createElement('div');
-  hitDiceField.className = 'modal-toggle-field ui-toggle-field';
+  hitDiceField.className = 'hp-shortcut-fields__choice';
   const hitDiceLabel = hitDice.die ? `${hitDice.die}` : 'dado vita';
   hitDiceField.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">Usa dado vita (${hitDiceLabel}) · rimasti ${remaining}/${hitDiceMax || '-'}</span>
-    <label class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="use_hit_dice" ${canUse ? '' : 'disabled'} />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide">
+      <input class="ui-choice-card__input" type="checkbox" name="use_hit_dice" ${canUse ? '' : 'disabled'} />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Usa dado vita (${hitDiceLabel})</strong><small>Rimasti ${remaining}/${hitDiceMax || '-'}</small></span>
     </label>
   `;
 

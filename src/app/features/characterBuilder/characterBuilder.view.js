@@ -65,9 +65,9 @@ export function createBuilderStepViews(state, derived) {
       <section class="cb-manuals">
         <div class="cb-choices">
           ${['2014', '2024'].map((version) => `<button type="button" class="cb-rule ${state.version === version ? 'is-selected' : ''}" data-cb-version="${version}" aria-pressed="${state.version === version ? 'true' : 'false'}"><span class="cb-rule__check" aria-hidden="true">✓</span><span class="cb-rule__edition">D&amp;D</span><strong>${version}</strong><small>${state.version === version ? 'Selezionata' : 'Seleziona'}</small></button>`).join('')}
-        ${state.version ? `<button type="button" class="cb-toggle ${state.filterSources ? 'is-on' : ''}" data-cb-filter-sources role="switch" aria-checked="${state.filterSources ? 'true' : 'false'}">
-          <span class="cb-toggle__switch" aria-hidden="true"></span>
-          <span class="cb-toggle__text"><strong>Filtra manuali concessi</strong><small>${state.filterSources ? `${state.sources ? state.sources.size : 0} su ${state.availableSources.length} manuali attivi` : 'Tutti i manuali sono inclusi'}</small></span>
+        ${state.version ? `<button type="button" class="ui-choice-card ${state.filterSources ? 'is-selected' : ''}" data-cb-filter-sources role="switch" aria-checked="${state.filterSources ? 'true' : 'false'}">
+          <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+          <span class="ui-choice-card__text"><strong>Filtra manuali concessi</strong><small>${state.filterSources ? `${state.sources ? state.sources.size : 0} su ${state.availableSources.length} manuali attivi` : 'Tutti i manuali sono inclusi'}</small></span>
         </button>` : ''}
         </div>
         ${state.filterSources && state.availableSources.length ? `<div class="cb-manuals__panel">

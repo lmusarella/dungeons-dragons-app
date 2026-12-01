@@ -38,8 +38,6 @@ body .modal-card.sheet-detail {
 body .sheet-dashboard .sheet-detail > .modal-header {
   grid-template-columns: minmax(44px,120px) minmax(0,1fr) minmax(44px,120px);
 }
-.sheet-detail .sheet-modal-navigation { display: flex; align-items: center; justify-content: flex-start; min-width: 0; }
-.sheet-detail .sheet-modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 body .sheet-dashboard .sheet-detail .modal-title { text-align: center; margin: 0; min-width: 0; line-height: 1.25; }
 body .sheet-detail > .modal-body {
   width: 100%; padding: 24px;
@@ -70,10 +68,6 @@ body .modal-card .modal-actions {
 }
 body .modal-card .modal-actions__left { margin-right: auto; }
 body .modal-card .modal-actions__right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
-body .modal-card .modal-actions :is(.cb__primary,.cb__ghost) {
-  min-height: 44px; margin: 0; padding: 10px 18px;
-  display: inline-flex; align-items: center; justify-content: center;
-}
 body .modal-card .modal-divider { display: none; }
 body .modal-card .sheet-inline-detail { gap: 20px; }
 body .modal-card .sheet-inline-detail .modal-footer {
@@ -133,9 +127,6 @@ body .modal-card.sheet-detail > .sheet-view-footer {
   background: var(--color-surface-alt); box-shadow: 0 -4px 14px rgb(var(--wine-850-rgb) / 0.04);
 }
 body .modal-card.sheet-detail > .sheet-view-footer > .modal-actions { flex: 1; }
-body .modal-card.sheet-detail > .sheet-view-footer button {
-  min-height: 44px; padding: 10px 18px; border-radius: 14px;
-}
 body .sheet-detail .sheet-modal-navigation .sheet-management-menu > .modal-header__actions {
   left: 0; right: auto;
 }

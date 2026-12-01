@@ -6,26 +6,26 @@ export const variantLetter = (index) => String.fromCharCode(65 + index);
 export function buildUiKitShell(sections, choices) {
   const decided = sections.flatMap((section) => section.groups)
     .filter((group) => groupMode(group) !== 'reference' && isGroupDecided(group, choices[group.id])).length;
-  return `<section class="uikit">
-    <aside class="uikit-nav" aria-label="Sezioni del test book">
+  return `<section class="uikit ui-browser-layout">
+    <aside class="uikit-nav ui-browser-nav" aria-label="Sezioni del test book">
       <header class="uikit-nav__header">
         <small>Test book</small>
         <h1>Componenti UI</h1>
         <p>Ogni gruppo mostra tutte le varianti oggi presenti nell'app. Scegli quella da uniformare.</p>
       </header>
-      <nav class="uikit-nav__list">
-        ${sections.map((section) => `<button type="button" class="uikit-nav__item" data-uikit-section="${section.id}">
-          <span class="uikit-nav__icon" aria-hidden="true">${section.icon}</span>
-          <span class="uikit-nav__copy"><strong>${escapeHtml(section.title)}</strong><small>${section.groups.length} gruppi · ${section.groups.reduce((total, group) => total + group.variants.length, 0)} varianti</small></span>
+      <nav class="uikit-nav__list ui-browser-nav__list">
+        ${sections.map((section) => `<button type="button" class="uikit-nav__item ui-browser-nav__item" data-uikit-section="${section.id}">
+          <span class="uikit-nav__icon ui-browser-nav__icon" aria-hidden="true">${section.icon}</span>
+          <span class="uikit-nav__copy ui-browser-nav__copy"><strong>${escapeHtml(section.title)}</strong><small>${section.groups.length} gruppi · ${section.groups.reduce((total, group) => total + group.variants.length, 0)} varianti</small></span>
           <span class="uikit-nav__badge" data-uikit-badge="${section.id}"></span>
         </button>`).join('')}
-        <button type="button" class="uikit-nav__item uikit-nav__item--summary" data-uikit-section="summary">
-          <span class="uikit-nav__icon" aria-hidden="true">✓</span>
-          <span class="uikit-nav__copy"><strong>Riepilogo scelte</strong><small data-uikit-summary-count>${decided} gruppi decisi</small></span>
+        <button type="button" class="uikit-nav__item ui-browser-nav__item uikit-nav__item--summary" data-uikit-section="summary">
+          <span class="uikit-nav__icon ui-browser-nav__icon" aria-hidden="true">✓</span>
+          <span class="uikit-nav__copy ui-browser-nav__copy"><strong>Riepilogo scelte</strong><small data-uikit-summary-count>${decided} gruppi decisi</small></span>
         </button>
       </nav>
     </aside>
-    <main class="uikit-main" data-uikit-main></main>
+    <main class="uikit-main ui-browser-main" data-uikit-main></main>
   </section>`;
 }
 

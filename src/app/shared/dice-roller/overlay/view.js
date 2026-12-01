@@ -84,9 +84,10 @@ export function buildOverlayMarkup() {
           <div class="diceov-control diceov-inspiration-row" data-dice-control="d20">
             <div class="diceov-inspiration" data-dice-inspiration>
               <span class="diceov-label">Ispirazione</span>
-              <label class="diceov-toggle">
-                <input id="dice-inspiration" type="checkbox" name="dice-inspiration" />
-                <span class="diceov-toggle-track" aria-hidden="true"></span>
+              <label class="ui-choice-card ui-choice-card--compact">
+                <input class="ui-choice-card__input" id="dice-inspiration" type="checkbox" name="dice-inspiration" />
+                <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+                <span class="ui-choice-card__text"><strong>Usa</strong></span>
               </label>
             </div>
             <p class="diceov-warning" data-inspiration-warning hidden>
@@ -103,16 +104,18 @@ export function buildOverlayMarkup() {
           <div class="diceov-generic-row">
             <div class="diceov-control" data-critical-damage-field hidden>
               <span class="diceov-label">Critico</span>
-              <label class="diceov-toggle">
-                <input type="checkbox" name="dice-critical-damage" />
-                <span class="diceov-toggle-track" aria-hidden="true"></span>
+              <label class="ui-choice-card ui-choice-card--compact">
+                <input class="ui-choice-card__input" type="checkbox" name="dice-critical-damage" />
+                <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+                <span class="ui-choice-card__text"><strong>Attiva</strong></span>
               </label>
             </div>
             <div class="diceov-control" data-sneak-attack-field hidden>
               <span class="diceov-label">Attacco furtivo</span>
-              <label class="diceov-toggle">
-                <input type="checkbox" name="dice-sneak-attack" />
-                <span class="diceov-toggle-track" aria-hidden="true"></span>
+              <label class="ui-choice-card ui-choice-card--compact">
+                <input class="ui-choice-card__input" type="checkbox" name="dice-sneak-attack" />
+                <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+                <span class="ui-choice-card__text"><strong>Attiva</strong></span>
               </label>
             </div>
           </div>

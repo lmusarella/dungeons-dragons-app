@@ -197,8 +197,7 @@ body {
   text-align: right;
 }
 
-.spell-editor-form .field > span,
-.spell-editor-form .modal-toggle-field__label {
+.spell-editor-form .field > span {
   font-size: 0.72rem;
   font-weight: 800;
 }

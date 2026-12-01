@@ -117,7 +117,7 @@ describe('UI test book contract', () => {
     expect(ids('field-select')).toEqual(['select-standard']);
     expect(ids('field-search')).toEqual(['search-library']);
     expect(ids('field-textarea')).toEqual(['textarea-editor']);
-    expect(ids('choice-toggle')).toEqual(['toggle-cb', 'check-card']);
+    expect(ids('choice-toggle')).toEqual(['binary-choice-card', 'check-card']);
     expect(ids('choice-pills')).toEqual(['pill-money']);
     expect(ids('choice-cards')).toEqual(['choice-hp', 'choice-cb-rule', 'choice-cb-tile']);
     expect(ids('choice-tabs')).toEqual(['tabs-catalog']);

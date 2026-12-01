@@ -319,12 +319,12 @@ export async function renderFamiliars(container) {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'character-edit-stepper-button';
+      button.className = 'character-edit-stepper-button ui-wizard-step';
       button.innerHTML = `
-        <span class="step-index">${index + 1}</span>
-        <span class="character-edit-stepper-label">
-          <span class="character-edit-stepper-title">${step.icon} ${step.title}</span>
-          <span class="character-edit-stepper-description">${step.description}</span>
+        <span class="step-index ui-wizard-step__index">${index + 1}</span>
+        <span class="character-edit-stepper-label ui-wizard-step__copy">
+          <span class="character-edit-stepper-title ui-wizard-step__title">${step.title}</span>
+          <span class="character-edit-stepper-description ui-wizard-step__description">${step.description}</span>
         </span>
       `;
       item.appendChild(button);

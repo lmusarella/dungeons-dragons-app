@@ -1,8 +1,8 @@
 import { CATALOG_GROUPS, FIELD_META, PAGE_SIZE, RULES_VERSIONS } from './dndCatalog.constants.js';
 import { buildCatalogView, fieldInput, card, renderClassSummary, renderClassEquipment, renderClassTables, renderChoiceGroups, renderFeatureTimeline } from './dndCatalog.view.js';
 import { canManageSharedCatalog } from '../library/services/catalogPermissions.service.js';
-import { createToast, openConfirmModal } from '../../shared/ui/components.js';
-import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
+import { createToast, openConfirmModal, openContentModal } from '../../shared/ui/components.js';
+import { escapeHtml } from '../../shared/utils/html.js';
 import { getCatalog } from './dndCatalog.model.js';
 import { catalogDescription, catalogName, catalogSourceLabel } from '../../shared/domain/catalog.js';
 import { fetchStartingEquipment } from '../startingEquipment/startingEquipment.controller.js';
@@ -37,40 +37,22 @@ function slugify(value = '') {
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
-function modalShell(content, className = '', onClose = null) {
-  const backdrop = document.createElement('div');
-  backdrop.className = `dnd-catalog-modal ui-modal-host ${className}`;
-  backdrop.innerHTML = `<div class="dnd-catalog-modal__backdrop ui-modal__backdrop" data-modal-close></div><section class="dnd-catalog-modal__panel ui-modal ui-modal--xl" role="dialog" aria-modal="true">${content}</section>`;
-  document.body.appendChild(backdrop);
-  const close = () => { if (!backdrop.isConnected) return; backdrop.remove(); onClose?.(); };
-  backdrop.querySelectorAll('[data-modal-close]').forEach((button) => button.addEventListener('click', close));
-  const onKey = (event) => {
-    if (event.key !== 'Escape') return;
-    document.removeEventListener('keydown', onKey);
-    close();
-  };
-  document.addEventListener('keydown', onKey);
-  return { backdrop, close };
-}
-
 async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
-  const image = sanitizeImageUrl(item.image_url);
   const relationsSection = `<section class="dnd-catalog-detail__relations"><h3>${catalog.key === 'features' ? 'Concesso da' : catalog.key === 'classes' ? 'Progressione della classe' : catalog.key === 'subclasses' ? 'Abilità della sottoclasse' : catalog.key === 'species' ? 'Abilità della specie' : catalog.key === 'backgrounds' ? 'Abilità del background' : 'Privilegi e abilità collegate'}</h3><div data-record-relations><div class="dnd-catalog-inline-loader"><span></span>Caricamento collegamenti…</div></div></section>`;
-  const { backdrop, close } = modalShell(`
-    <header class="dnd-catalog-detail__header ui-modal__header">
-      <div>${image ? `<img src="${image}" alt="">` : `<span class="dnd-catalog-detail__icon">${catalog.icon}</span>`}</div>
-      <section><small>${escapeHtml(catalog.singular)} · Regole ${escapeHtml(item.rules_version || '—')}</small><h2>${escapeHtml(catalogName(item, 'Senza nome'))}</h2><p>${escapeHtml(catalogSourceLabel(item.source) || 'Fonte non indicata')}</p></section>
-      <div class="dnd-catalog-detail__tools">${canManage ? '<button type="button" class="dnd-catalog-detail__delete ui-button" data-record-delete title="Elimina" aria-label="Elimina">🗑</button>' : ''}<button type="button" class="dnd-catalog-modal__close ui-button" data-modal-close aria-label="Chiudi">×</button></div>
-    </header>
-    <div class="dnd-catalog-detail__content ui-modal__body">
+  const { backdrop, close } = openContentModal({
+    title: escapeHtml(catalogName(item, 'Senza nome')),
+    subtitle: `${escapeHtml(catalog.singular)} · Regole ${escapeHtml(item.rules_version || '—')} · ${escapeHtml(catalogSourceLabel(item.source) || 'Fonte non indicata')}`,
+    cardClass: ['modal-card--wide', 'modal-card--shortcut-size'],
+    headerActions: `${canManage ? '<button type="button" class="icon-button dnd-catalog-detail__delete" data-record-delete title="Elimina" aria-label="Elimina">🗑</button>' : ''}<button type="button" class="icon-button" data-modal-close aria-label="Chiudi">×</button>`,
+    content: `<div class="dnd-catalog-detail__content">
       ${renderCatalogAdvancedDetails(catalog, item)}
       ${['species', 'species-variants'].includes(catalog.key) ? '<div data-record-asi></div>' : ''}
       ${catalog.key === 'classes' ? renderClassSummary(item) : ''}
       ${['classes', 'backgrounds'].includes(catalog.key) ? '<div data-record-equipment></div>' : ''}
       ${['subclasses', 'species', 'backgrounds'].includes(catalog.key) ? `${renderCatalogDescription(item)}${relationsSection}` : `${relationsSection}${renderCatalogDescription(item)}`}
-    </div>
-    <footer class="dnd-catalog-modal__actions ui-modal__footer ui-cluster"><button type="button" class="cb__ghost ui-button" data-record-back>← Indietro</button>${canManage ? '<button type="button" data-record-edit class="cb__primary ui-button">Modifica</button>' : ''}</footer>
-  `, 'dnd-catalog-detail');
+    </div>`,
+    footer: `<div class="modal-actions"><div class="modal-actions__left"><button type="button" class="cb__ghost" data-record-back>← Indietro</button></div><div class="modal-actions__right">${canManage ? '<button type="button" data-record-edit class="cb__primary">Modifica</button>' : '<button type="button" class="cb__primary" data-modal-close>Chiudi</button>'}</div></div>`
+  });
   let currentTab = nav.tab || 'progression';
   const reopenSelf = () => openRecordDetail(catalog, item, canManage, callbacks, { ...nav, tab: currentTab });
   const openChild = (childCatalog, entity) => {
@@ -138,7 +120,7 @@ async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
       const subclassGrants = subclassProgressions.flatMap((entry) => entry.grants);
       const allFeatureGrants = [...grants, ...subclassGrants];
       relations.innerHTML = `
-        <nav class="dnd-class-detail-tabs" role="tablist" aria-label="Dettaglio classe">
+        <nav class="catalog-tabs" role="tablist" aria-label="Dettaglio classe">
           <button type="button" class="is-active" role="tab" aria-selected="true" data-class-detail-tab="progression">Progressione <span>${grants.length}</span></button>
           <button type="button" role="tab" aria-selected="false" data-class-detail-tab="overview">Statistiche e tabelle</button>
           <button type="button" role="tab" aria-selected="false" data-class-detail-tab="subclasses">Sottoclassi <span>${details?.subclasses?.length || 0}</span></button>
@@ -193,7 +175,7 @@ async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
             ? `<section class="dnd-catalog-relation-block dnd-class-subclasses"><header><div><small>Varianti e sottospecie</small><h4>Varianti della specie</h4></div><span>${variants.length}</span></header><div class="dnd-species-variant-list">${variants.map((variant) => `<button type="button" data-linked-variant="${escapeHtml(variant.id)}"><strong>${escapeHtml(catalogName(variant))}</strong><small>${escapeHtml(catalogDescription(variant, 'Apri il dettaglio della variante'))}</small></button>`).join('')}</div></section>`
             : '<p class="dnd-catalog-no-relations">Nessuna variante collegata.</p>';
           relations.innerHTML = `${parentBlock}
-            <nav class="dnd-class-detail-tabs" role="tablist" aria-label="Dettaglio specie">
+            <nav class="catalog-tabs" role="tablist" aria-label="Dettaglio specie">
               <button type="button" role="tab" data-class-detail-tab="progression">Abilità <span>${grants.length}</span></button>
               <button type="button" role="tab" data-class-detail-tab="variants">Varianti <span>${variants.length}</span></button>
             </nav>
@@ -227,23 +209,25 @@ async function openRecordDetail(catalog, item, canManage, callbacks, nav = {}) {
 function openRecordForm(catalog, item, onSave, onClose = null) {
   const editing = Boolean(item?.id);
   const fields = catalog.fields || [];
-  const { backdrop, close } = modalShell(`
-    <form class="dnd-catalog-form ui-stack">
-      <header class="ui-modal__header"><div><small>${editing ? 'Modifica' : 'Nuovo contenuto'}</small><h2>${escapeHtml(catalog.singular)}</h2></div><button type="button" class="dnd-catalog-modal__close ui-button" data-modal-close aria-label="Chiudi">×</button></header>
-      <div class="dnd-catalog-form__grid">
+  const formId = `dnd-catalog-form-${Date.now()}`;
+  const { backdrop, close } = openContentModal({
+    title: `${editing ? 'Modifica' : 'Nuovo contenuto'} · ${escapeHtml(catalog.singular)}`,
+    cardClass: 'modal-card--wide',
+    headerActions: '<button type="button" class="icon-button" data-modal-close aria-label="Chiudi">×</button>',
+    content: `<form id="${formId}" class="dnd-catalog-form ui-stack"><div class="dnd-catalog-form__grid">
         <label class="ui-field"><span class="ui-field__label">Nome *</span><input class="ui-control" name="name" value="${escapeHtml(item?.name || '')}" required autocomplete="off"></label>
         <label class="ui-field"><span class="ui-field__label">Nome italiano</span><input class="ui-control" name="name_it" value="${escapeHtml(item?.name_it || '')}" autocomplete="off"></label>
-        <label class="ui-field"><span class="ui-field__label">Versione *</span><select class="ui-control" name="rules_version" required>${RULES_VERSIONS.map((version) => `<option value="${version}" ${String(item?.rules_version || '2024') === version ? 'selected' : ''}>${version}</option>`).join('')}</select></label>
-        <label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">Descrizione italiana</span><textarea class="ui-control" name="description_it" rows="5">${escapeHtml(item?.description_it || '')}</textarea></label>
+        <label class="ui-field"><span class="ui-field__label">Versione *</span><select class="ui-control ui-select" name="rules_version" required>${RULES_VERSIONS.map((version) => `<option value="${version}" ${String(item?.rules_version || '2024') === version ? 'selected' : ''}>${version}</option>`).join('')}</select></label>
+        <label class="dnd-catalog-form__wide ui-field"><span class="ui-field__label">Descrizione italiana</span><textarea class="ui-control ui-textarea" name="description_it" rows="5">${escapeHtml(item?.description_it || '')}</textarea></label>
         ${fields.map((key) => fieldInput(key, item?.[key])).join('')}
-      </div>
-      <p class="dnd-catalog-form__error" data-form-error hidden></p>
-      <footer class="ui-modal__footer ui-cluster"><button type="button" class="cb__ghost ui-button" data-modal-close>Annulla</button><button class="cb__primary ui-button" type="submit">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></footer>
-    </form>`, '', onClose);
+      </div><p class="dnd-catalog-form__error" data-form-error hidden></p></form>`,
+    footer: `<div class="modal-actions"><div class="modal-actions__left"><button type="button" class="cb__ghost" data-modal-close>Annulla</button></div><div class="modal-actions__right"><button class="cb__primary" type="submit" form="${formId}">${editing ? 'Salva modifiche' : 'Crea elemento'}</button></div></div>`,
+    onClose
+  });
   const form = backdrop.querySelector('form');
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const submit = form.querySelector('[type="submit"]');
+    const submit = backdrop.querySelector(`[type="submit"][form="${formId}"]`);
     const errorBox = form.querySelector('[data-form-error]');
     submit.disabled = true;
     errorBox.hidden = true;

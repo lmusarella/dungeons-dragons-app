@@ -39,12 +39,12 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
   combatSection.appendChild(combatValuesGrid);
 
   const weaponMasteryFeatureField = document.createElement('div');
-  weaponMasteryFeatureField.className = 'modal-toggle-field ui-toggle-field';
+  weaponMasteryFeatureField.className = 'character-option-card';
   weaponMasteryFeatureField.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">Maestria armi</span>
-    <label class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="weapon_mastery_enabled" />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide">
+      <input class="ui-choice-card__input" type="checkbox" name="weapon_mastery_enabled" />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Maestria armi</strong></span>
     </label>
   `;
   const weaponMasteryFeatureInput = weaponMasteryFeatureField.querySelector('input');
@@ -52,12 +52,12 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     weaponMasteryFeatureInput.checked = hasWeaponMasteryFeature;
   }
   const spellcasterField = document.createElement('div');
-  spellcasterField.className = 'modal-toggle-field ui-toggle-field';
+  spellcasterField.className = 'character-option-card';
   spellcasterField.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">Incantatore</span>
-    <label class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="is_spellcaster" />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide">
+      <input class="ui-choice-card__input" type="checkbox" name="is_spellcaster" />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Incantatore</strong></span>
     </label>
   `;
   const spellcasterInput = spellcasterField.querySelector('input');
@@ -65,12 +65,12 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     spellcasterInput.checked = Boolean(characterData.is_spellcaster);
   }
   const wildShapeField = document.createElement('div');
-  wildShapeField.className = 'modal-toggle-field ui-toggle-field';
+  wildShapeField.className = 'character-option-card';
   wildShapeField.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">Può trasformarsi</span>
-    <label class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="wild_shape_enabled" />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide">
+      <input class="ui-choice-card__input" type="checkbox" name="wild_shape_enabled" />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Può trasformarsi</strong></span>
     </label>
   `;
   const wildShapeInput = wildShapeField.querySelector('input');
@@ -178,12 +178,12 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
   slotRechargeSelect.name = 'spell_slot_recharge';
   slotRechargeField.appendChild(slotRechargeSelect);
   const canPrepareField = document.createElement('div');
-  canPrepareField.className = 'modal-toggle-field ui-toggle-field';
+  canPrepareField.className = 'character-option-card';
   canPrepareField.innerHTML = `
-    <span class="modal-toggle-field__label ui-toggle-field__label">Incantatore con preparazione</span>
-    <label class="diceov-toggle condition-modal__toggle">
-      <input type="checkbox" name="spell_can_prepare" />
-      <span class="diceov-toggle-track" aria-hidden="true"></span>
+    <label class="ui-choice-card ui-choice-card--wide">
+      <input class="ui-choice-card__input" type="checkbox" name="spell_can_prepare" />
+      <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+      <span class="ui-choice-card__text"><strong>Incantatore con preparazione</strong></span>
     </label>
   `;
   const canPrepareInput = canPrepareField.querySelector('input');

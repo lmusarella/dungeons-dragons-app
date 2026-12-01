@@ -148,12 +148,7 @@ body .character-edit-form--guided .character-edit-group--combat-magic .character
 body .character-edit-form--guided .character-combat-feature-grid {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
 }
-body .character-edit-form--guided .character-combat-feature-grid .modal-toggle-field {
-  min-height: 44px; margin: 0; padding: 7px 8px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface);
-}
-body .character-edit-form--guided .character-combat-feature-grid .modal-toggle-field__label {
-  font-size: 9px; line-height: 1.15;
-}
+body .character-edit-form--guided .character-combat-feature-grid .character-option-card { min-width: 0; }
 body .character-edit-form--guided .character-edit-section--spellcasting .character-edit-grid {
   grid-template-columns: minmax(160px,1.3fr) repeat(2,minmax(116px,.7fr)); gap: 7px;
 }

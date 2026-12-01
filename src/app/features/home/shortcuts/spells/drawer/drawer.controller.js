@@ -361,7 +361,7 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
   const wizard = document.createElement('div');
   wizard.className = 'item-editor-wizard spell-editor-wizard';
   const wizardNav = document.createElement('nav');
-  wizardNav.className = 'item-editor-wizard__nav spell-editor-wizard__nav';
+  wizardNav.className = 'item-editor-wizard__nav spell-editor-wizard__nav ui-wizard-nav';
   wizardNav.setAttribute('aria-label', 'Passaggi modifica incantesimo');
   const wizardBody = document.createElement('div');
   wizardBody.className = 'item-editor-wizard__body';
@@ -373,9 +373,9 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
   ].map((step, index) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = 'item-editor-wizard__step-button';
+    button.className = 'item-editor-wizard__step-button ui-wizard-step';
     button.dataset.spellEditorStep = String(index);
-    button.innerHTML = `<span>${index + 1}</span><strong>${step.label}</strong><small>${step.hint}</small>`;
+    button.innerHTML = `<span class="ui-wizard-step__index">${index + 1}</span><strong class="ui-wizard-step__title">${step.label}</strong><small class="ui-wizard-step__description">${step.hint}</small>`;
     const panel = document.createElement('div');
     panel.className = 'item-editor-wizard__panel spell-editor-wizard__panel';
     panel.dataset.spellEditorPanel = String(index);

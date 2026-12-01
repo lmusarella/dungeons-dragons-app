@@ -59,7 +59,7 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
   it('presents the character editor as a horizontal guided workflow', () => {
     const source = editorSource;
     const styles = readHomeThemeStyles();
-    expect(source).toContain("stepperNav.className = 'character-edit-stepper-nav'");
+    expect(source).toContain("stepperNav.className = 'character-edit-stepper-nav ui-wizard-nav'");
     expect(source).toContain("stepperActions.classList.add('character-edit-stepper-actions--footer')");
     expect(styles).toMatch(/\.character-edit-stepper\s*\{[^}]*grid-template-rows:\s*auto minmax\(0,1fr\)/s);
     expect(styles).toMatch(/\.character-edit-stepper-nav\s*\{[^}]*grid-auto-flow:\s*column/s);

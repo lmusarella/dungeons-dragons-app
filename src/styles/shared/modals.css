@@ -117,7 +117,7 @@
 
 .condition-modal__item-label {
   min-width: 0;
-  color: var(--teal-650);
+  color: var(--accent);
 }
 
 .condition-modal__item-label strong {
@@ -125,24 +125,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.condition-modal__toggle {
-  flex-shrink: 0;
-  background: rgb(var(--teal-650-rgb) / 0.2) !important;
-  border-color: var(--teal-650) !important;
-}
-
-.condition-modal__toggle .diceov-toggle-track {
-  background: #8aa0a2 !important;
-}
-
-.condition-modal__toggle input:checked+.diceov-toggle-track {
-  background: var(--teal-650) !important;
-}
-
-.condition-modal__toggle input:focus-visible+.diceov-toggle-track {
-  outline: 2px solid rgb(var(--teal-650-rgb) / 0.5);
 }
 
 .condition-modal__item .muted {
@@ -196,6 +178,9 @@
   flex: 0 0 auto;
 }
 
+.sheet-detail .sheet-modal-navigation { display: flex; min-width: 0; align-items: center; justify-content: flex-start; }
+.sheet-detail .sheet-modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
 .modal-body {
   flex: 1 1 auto;
   min-height: 0;
@@ -247,31 +232,10 @@
   justify-content: center;
 }
 
-.modal-card--form .modal-toggle-field .diceov-toggle {
-  background: rgb(var(--teal-650-rgb) / 0.2);
-  border-color: var(--teal-650);
-}
-
-.modal-card--form .modal-toggle-field .diceov-toggle-track {
-  background: #8aa0a2;
-}
-
-.modal-card--form .modal-toggle-field .diceov-toggle input:checked+.diceov-toggle-track {
-  background: var(--teal-650);
-}
-
-.modal-card--form .modal-toggle-field .diceov-toggle input:focus-visible+.diceov-toggle-track {
-  outline: 2px solid rgb(var(--teal-650-rgb) / 0.5);
-}
-
 .modal-card--form {
   width: min(720px, 94%);
   max-height: 90vh;
   overflow-y: auto;
-}
-
-.compact-darkvision-toggle .modal-toggle-field__label {
-  font-size: 0.78rem;
 }
 
 .modal-header__top {
@@ -306,8 +270,8 @@
 }
 
 .modal-card {
-  border: 1px solid rgb(var(--teal-650-rgb) / 0.34);
-  border-top: 4px solid var(--teal-650);
+  border: 1px solid rgb(var(--accent-rgb) / 0.34);
+  border-top: 4px solid var(--accent);
   border-radius: 18px;
   padding: 0;
   background: var(--color-surface);
@@ -321,22 +285,24 @@
 
 .modal-title {
   margin: 0;
-  color: var(--teal-650);
+  color: var(--accent);
   font-size: 1.02rem;
   font-weight: 850;
   letter-spacing: 0.01em;
 }
 
+.modal-subtitle { margin: 5px 0 0; color: var(--color-ink-muted); font-size: .72rem; text-align: center; }
+
 .modal-divider {
   height: 1px;
   margin: 12px 0 0;
-  background: linear-gradient(90deg, rgb(var(--teal-650-rgb) / 0.08), rgb(var(--teal-650-rgb) / 0.45), rgb(var(--teal-650-rgb) / 0.08));
+  background: linear-gradient(90deg, rgb(var(--accent-rgb) / 0.08), rgb(var(--accent-rgb) / 0.45), rgb(var(--accent-rgb) / 0.08));
   box-shadow: none;
 }
 
 .modal-body {
   padding: 16px 18px;
-  scrollbar-color: rgb(var(--teal-650-rgb) / 0.38) transparent;
+  scrollbar-color: rgb(var(--accent-rgb) / 0.38) transparent;
   scrollbar-width: thin;
 }
 
@@ -355,16 +321,21 @@
 
 .modal-actions .cb__primary,
 .modal-actions .cb__ghost {
-  min-height: 38px;
-  border-radius: 11px;
-  padding-inline: 16px;
+  min-height: 44px;
+  border-radius: 14px;
+  padding: 10px 18px;
   font-weight: 750;
 }
 
+.modal-actions__left > :is(button, .ui-button),
+.modal-actions__right > :is(button, .ui-button) {
+  min-width: 112px;
+}
+
 .modal-actions .cb__primary {
-  border-color: var(--teal-650);
-  background: var(--teal-650);
-  box-shadow: 0 5px 12px rgb(var(--teal-650-rgb) / 0.2);
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 5px 12px rgb(var(--accent-rgb) / 0.2);
 }
 
 .modal-actions .cb__ghost {
@@ -373,9 +344,8 @@
   color: var(--umber-350);
 }
 
-.modal-card .field > span,
-.modal-card .modal-toggle-field__label {
-  color: var(--teal-650);
+.modal-card .field > span {
+  color: var(--accent);
   font-size: 0.78rem;
   font-weight: 750;
 }
@@ -398,8 +368,8 @@
 .modal-card .field input:not(.number-stepper input):focus,
 .modal-card .field select:focus,
 .modal-card .field textarea:focus {
-  border-color: var(--teal-650);
-  box-shadow: 0 0 0 3px rgb(var(--teal-650-rgb) / 0.13);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.13);
 }
 
 .modal-card--wide,
@@ -407,7 +377,7 @@
 .modal-card--scrollable,
 .modal-card--character-editor,
 .modal-card--item-editor {
-  border-top-color: var(--teal-650);
+  border-top-color: var(--accent);
 }
 
 .condition-modal__item {
@@ -418,9 +388,9 @@
 }
 
 .condition-modal__item.is-selected {
-  border-color: rgb(var(--teal-650-rgb) / 0.48);
+  border-color: rgb(var(--accent-rgb) / 0.48);
   background: var(--gray-50);
-  box-shadow: inset 3px 0 0 var(--teal-650);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .ability-modal-section,
@@ -450,7 +420,7 @@
   max-width: min(90vw, 520px);
   max-height: 80vh;
   border-radius: 18px;
-  border: 6px solid var(--teal-650);
+  border: 6px solid var(--accent);
   box-shadow: 0 16px 28px rgb(var(--black-rgb) / 0.35);
   object-fit: cover;
 }

@@ -53,6 +53,8 @@ describe('stylesheet cascade', () => {
       'src/styles/shared/ui/choices.css',
       'src/styles/shared/ui/loaders.css',
       'src/styles/shared/ui/cards.css',
+      'src/styles/shared/ui/browserLayout.css',
+      'src/styles/shared/ui/wizardStepper.css',
     ]);
     expect(jsCssImports.filter(({ file }) => file === 'src/main.js')).toEqual([{ file: 'src/main.js', specifier: './styles/index.css' }]);
   });

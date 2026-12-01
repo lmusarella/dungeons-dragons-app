@@ -43,3 +43,5 @@
 @import './shared/ui/choices.css';
 @import './shared/ui/loaders.css';
 @import './shared/ui/cards.css';
+@import './shared/ui/browserLayout.css';
+@import './shared/ui/wizardStepper.css';

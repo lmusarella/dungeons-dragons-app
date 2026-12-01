@@ -85,14 +85,17 @@ describe('catalogo D&D condiviso', () => {
     const source = readFileSync('src/app/features/dndCatalog/dndCatalog.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.view.js', 'utf8');
     const styles = readFileSync('src/styles/features/dndCatalog.css', 'utf8');
     expect(source).toContain("import '../../../styles/features/library.css'");
-    expect(source).toContain('dnd-catalog-modal ui-modal-host');
-    expect(source).toContain('dnd-catalog-modal__panel ui-modal ui-modal--xl');
+    expect(source).toContain('ui-browser-layout');
+    expect(source).toContain('library-entry-card library-item-card');
+    expect(source).toContain('openContentModal');
+    expect(source).not.toContain('modalShell');
+    expect(source).toContain('class="catalog-tabs"');
     expect(source).toContain('class="ui-control"');
-    expect(source).toContain('cb__primary ui-button');
+    expect(source).toContain('class="cb__primary"');
     expect(source).toContain('library-shell--refined');
     expect(source).toContain('library-hero--refined');
     expect(source).toContain('renderCatalogAdvancedDetails(catalog, item)');
-    expect(styles).toContain("Allineamento visivo con l'Archivio centralizzato");
+    expect(styles).toContain('Domain-specific catalog presentation layered on shared UI components');
     expect(styles).toContain('.dnd-catalog-level-list');
   });
 

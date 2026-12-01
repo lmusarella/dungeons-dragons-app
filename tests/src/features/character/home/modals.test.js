@@ -245,15 +245,15 @@ describe('home character modals', () => {
     expect(detailModal).not.toContain("formData.get('resource_child_action')");
   });
 
-  it('keeps the variable child cost as a compact toggle', () => {
+  it('renders the variable child cost with the shared binary choice card', () => {
     const source = readModalSources();
     const styles = readFileSync('src/styles/core/base.css', 'utf8') + readResourceStyles();
     const editor = source.slice(source.indexOf('export function openResourceDrawer'));
-    expect(editor).toContain("variableResourceCostField.className = 'field ability-parent-toggle condition-modal__item'");
-    expect(editor).toContain('diceov-toggle condition-modal__toggle ability-parent-toggle__control');
-    expect(styles).toMatch(/\.ability-parent-toggle\s*\{[^}]*flex-direction:\s*row;/s);
-    expect(styles).not.toContain('.ability-parent-toggle__control .diceov-toggle-track');
-    expect(styles).not.toMatch(/\.ability-parent-toggle__control\s*\{[^}]*width:/s);
+    expect(editor).toContain("variableResourceCostField.className = 'field ability-parent-toggle'");
+    expect(editor).toContain('ui-choice-card ui-choice-card--wide ability-parent-toggle__control');
+    expect(editor).toContain('ui-choice-card__input');
+    expect(styles).not.toContain('diceov-toggle');
+    expect(styles).toMatch(/\.ability-parent-toggle__control\s*\{[^}]*width:\s*100%;/s);
   });
 
 

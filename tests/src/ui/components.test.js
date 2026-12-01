@@ -54,6 +54,16 @@ describe('src/app/shared/ui/components.js', () => {
     expect(openFormModalSource).toContain('.filter(Boolean)');
   });
 
+  it('exposes the shared content modal used by read-only details', () => {
+    const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
+    const start = source.indexOf('export function openContentModal');
+    const contentModal = source.slice(start);
+    expect(start).toBeGreaterThan(-1);
+    expect(contentModal).toContain('modal-header ui-modal__header');
+    expect(contentModal).toContain('modal-body ui-modal__body');
+    expect(contentModal).toContain('modal-footer ui-modal__footer');
+  });
+
   it('resets the shared form submit button before opening a new modal', () => {
     const source = readFileSync('src/app/shared/ui/components.js', 'utf8');
     const openFormModalStart = source.indexOf('export function openFormModal');
