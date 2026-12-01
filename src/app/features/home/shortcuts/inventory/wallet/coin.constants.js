@@ -2,6 +2,13 @@ export const COIN_VALUES = { cp: 1, sp: 10, gp: 100, pp: 1000 };
 
 export const COIN_LABELS = { cp: 'Rame', sp: 'Argento', gp: 'Oro', pp: 'Platino' };
 
+export const COIN_LONG_LABELS = {
+  cp: 'monete di rame',
+  sp: "monete d'argento",
+  gp: "monete d'oro",
+  pp: 'monete di platino'
+};
+
 export const COIN_DENOMINATIONS = [
   { key: 'gp', factor: 100, name: 'oro', icon: 'moneta_oro.png' },
   { key: 'sp', factor: 10, name: 'argento', icon: 'moneta_argento.png' },

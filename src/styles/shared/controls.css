@@ -86,9 +86,9 @@ button {
   flex-wrap: wrap;
 }
 
-.compact-competency-row .toggle-pill,
-.compact-special-skill-row .toggle-pill,
-.compact-pill-grid .toggle-pill {
+.compact-competency-row .ui-choice-chip,
+.compact-special-skill-row .ui-choice-chip,
+.compact-pill-grid .ui-choice-chip {
   padding: 4px 7px;
   gap: 4px;
   font-size: 0.72rem;
@@ -98,21 +98,6 @@ button {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-}
-
-.toggle-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface-alt);
-  font-size: 0.75rem;
-}
-
-.toggle-pill input {
-  accent-color: var(--accent);
 }
 
 /* Compact attacks, spell preparation and aligned section actions */

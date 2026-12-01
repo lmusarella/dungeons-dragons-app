@@ -152,7 +152,7 @@ export async function renderFamiliars(container) {
       <h4>Tiri salvezza</h4>
       <div class="compact-pill-grid familiar-edit-saves-grid">
         ${ABILITY_KEYS.map((key) => `
-          <label class="toggle-pill">
+          <label class="ui-choice-chip">
             <input type="checkbox" name="save_${key}" ${current.saving_throws?.[key] ? 'checked' : ''} />
             <span>${abilityShortLabel[key]}</span>
           </label>
@@ -302,14 +302,14 @@ export async function renderFamiliars(container) {
     const stepperContent = document.createElement('div');
     stepperContent.className = 'character-edit-stepper-content';
     const stepperActions = document.createElement('div');
-    stepperActions.className = 'character-edit-stepper-actions character-edit-stepper-actions--footer';
+    stepperActions.className = 'character-edit-stepper-actions character-edit-stepper-actions--footer ui-wizard-actions';
     const backButton = document.createElement('button');
     backButton.type = 'button';
-    backButton.className = 'secondary';
+    backButton.className = 'cb__ghost ui-wizard-action ui-wizard-action--back';
     backButton.textContent = 'Indietro';
     const nextButton = document.createElement('button');
     nextButton.type = 'button';
-    nextButton.className = 'cb__primary';
+    nextButton.className = 'cb__primary ui-wizard-action ui-wizard-action--next';
     nextButton.textContent = 'Avanti';
     stepperActions.append(backButton, nextButton);
 

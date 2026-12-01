@@ -627,11 +627,11 @@ export function openResourceDrawer(character, onSave, resource = null, { parentR
     return { ...step, button, panel };
   });
   const wizardActions = document.createElement('div');
-  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer';
+  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer ui-wizard-actions';
   wizardActions.innerHTML = `
-    <button type="button" class="cb__ghost" data-ability-editor-back>Indietro</button>
-    <span data-ability-editor-progress aria-live="polite"></span>
-    <button type="button" class="cb__primary" data-ability-editor-next>Continua</button>
+    <button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-ability-editor-back>Indietro</button>
+    <span class="ui-wizard-actions__progress" data-ability-editor-progress aria-live="polite"></span>
+    <button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-ability-editor-next>Continua</button>
   `;
   wizard.append(wizardNav, wizardBody, wizardActions);
   form.appendChild(wizard);

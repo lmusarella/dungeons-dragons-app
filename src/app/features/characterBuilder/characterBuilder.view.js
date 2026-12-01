@@ -167,7 +167,7 @@ export function createBuilderStepViews(state, derived) {
         return `<section class="cb-panel"><header><h3>${escapeHtml(title)}</h3><small>${picks.length}/${choice.count} scelte</small></header><div class="cb-chips cb-chips--select">${choice.from.map((key) => {
           const checked = picks.includes(key);
           const locked = !checked && (taken.has(key) || picks.length >= choice.count);
-          return `<label class="cb-pill ${locked ? 'is-locked' : ''}"><input type="checkbox" data-cb-skill="${source}" data-index="${index}" value="${key}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${escapeHtml(skillLabel(key))}</span></label>`;
+          return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}"><input type="checkbox" data-cb-skill="${source}" data-index="${index}" value="${key}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${escapeHtml(skillLabel(key))}</span></label>`;
         }).join('')}</div></section>`;
       }).join('');
       return `<div class="cb-intro"><h2>Competenze</h2><p>Le competenze imposte da classe e background sono già assegnate; scegli le restanti dai gruppi indicati.</p></div>
@@ -182,7 +182,7 @@ export function createBuilderStepViews(state, derived) {
       const resolution = resolveEquipment(eq.sources, eq.selection);
       const itemName = (item) => item.name_it || item.name || 'Oggetto';
       const itemById = (id) => eq.items.find((item) => String(item.id) === String(id));
-      const ackBox = (entry) => `<label class="cb-pill"><input type="checkbox" data-cb-eq-ack="${escapeHtml(entry.entryId)}" ${eq.selection.acknowledged[entry.entryId] ? 'checked' : ''}><span>Aggiungerò manualmente</span></label>`;
+      const ackBox = (entry) => `<label class="ui-choice-chip cb-pill"><input type="checkbox" data-cb-eq-ack="${escapeHtml(entry.entryId)}" ${eq.selection.acknowledged[entry.entryId] ? 'checked' : ''}><span>Aggiungerò manualmente</span></label>`;
       const entryControl = (entry) => {
         if (entry.kind === 'item') {
           const button = `<button type="button" class="cb-chip cb-chip--skill cb-eq-item" data-cb-eq-item="${escapeHtml(entry.itemId)}">${escapeHtml(entryLabel(entry))}</button>`;
@@ -211,7 +211,7 @@ export function createBuilderStepViews(state, derived) {
         const gold = eq.selection.goldAlt[source.sourceId];
         const goldOn = gold !== undefined && gold !== null;
         const average = averageGoldFromFormula(source.goldAlternative);
-        const goldBlock = source.goldAlternative ? `<div class="cb-eq-gold"><label class="cb-pill"><input type="checkbox" data-cb-eq-gold="${escapeHtml(source.sourceId)}" ${goldOn ? 'checked' : ''}><span>Usa l’alternativa in denaro (${escapeHtml(source.goldAlternative)} mo)</span></label>${goldOn ? `<label class="cb-eq-pick"><span>Monete d’oro</span><input type="number" min="0" data-cb-eq-gold-amount="${escapeHtml(source.sourceId)}" value="${gold}"></label>${average ? `<button type="button" class="cb__ghost" data-cb-eq-gold-avg="${escapeHtml(source.sourceId)}" data-avg="${average}">Usa la media (${average})</button>` : ''}` : ''}</div>` : '';
+        const goldBlock = source.goldAlternative ? `<div class="cb-eq-gold"><label class="ui-choice-chip cb-pill"><input type="checkbox" data-cb-eq-gold="${escapeHtml(source.sourceId)}" ${goldOn ? 'checked' : ''}><span>Usa l’alternativa in denaro (${escapeHtml(source.goldAlternative)} mo)</span></label>${goldOn ? `<label class="cb-eq-pick"><span>Monete d’oro</span><input type="number" min="0" data-cb-eq-gold-amount="${escapeHtml(source.sourceId)}" value="${gold}"></label>${average ? `<button type="button" class="cb__ghost" data-cb-eq-gold-avg="${escapeHtml(source.sourceId)}" data-avg="${average}">Usa la media (${average})</button>` : ''}` : ''}</div>` : '';
         return `<section class="cb-panel"><header><h3>${source.type === 'class' ? 'Classe' : 'Background'}: ${escapeHtml(source.ownerName)}</h3></header>${goldBlock}${goldOn ? '<p class="cb-note">Scegliendo il denaro rinunci all’equipaggiamento di questa sorgente.</p>' : source.groups.map(groupHtml).join('') || '<p class="cb-empty">Nessun oggetto previsto.</p>'}</section>`;
       };
       const finalItems = resolution.items.map((entry) => `<span class="cb-chip cb-chip--skill">${escapeHtml(itemById(entry.sharedItemId) ? itemName(itemById(entry.sharedItemId)) : 'Oggetto')}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}</span>`).join('');

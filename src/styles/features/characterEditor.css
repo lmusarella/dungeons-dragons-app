@@ -115,16 +115,6 @@
   display: block;
 }
 
-.character-edit-stepper-actions {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.character-edit-stepper-actions--footer {
-  justify-content: center;
-}
-
 .character-edit-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -159,7 +149,7 @@
   gap: 5px;
 }
 
-.compact-ac-options__grid .toggle-pill {
+.compact-ac-options__grid .ui-choice-chip {
   padding: 3px 6px;
   font-size: 0.7rem;
 }
@@ -231,8 +221,8 @@
 
 .compact-competency-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 4px;
 }
 
 .compact-competency-row,
@@ -240,18 +230,23 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 5px 7px;
-  border-radius: 9px;
+  gap: 5px;
+  padding: 4px 5px;
+  border-radius: 8px;
   border: 1px solid var(--paper-100);
   background: var(--color-surface);
 }
 
 .compact-competency-row .character-toggle-group,
 .compact-special-skill-row .character-toggle-group {
-  gap: 5px;
+  gap: 3px;
   justify-content: flex-end;
 }
+
+.compact-competency-row .character-skill-row__meta strong { font-size: .75rem; line-height: 1.1; }
+.compact-competency-row .character-skill-row__meta span { font-size: .62rem; }
+.compact-competency-row .ui-choice-chip { min-height: 25px; gap: 4px; padding: 3px 5px; font-size: .62rem; }
+.compact-competency-row .ui-choice-chip > span::before { width: 14px; height: 14px; font-size: .58rem; }
 
 .compact-special-skill-row {
   flex-direction: column;
@@ -350,7 +345,7 @@
   justify-content: flex-end;
 }
 
-.compact-setting-row .toggle-pill {
+.compact-setting-row .ui-choice-chip {
   padding: 4px 7px;
   gap: 4px;
   font-size: 0.72rem;
@@ -455,48 +450,10 @@
   background:
     linear-gradient(135deg, rgb(var(--white-rgb) / 0.92), rgb(var(--paper-50-rgb) / 0.72)),
     rgb(var(--white-rgb) / 0.7);
-  border: 1px solid rgb(var(--teal-650-rgb) / 0.16);
+  border: 1px solid rgb(var(--accent-rgb) / 0.16);
   border-radius: 22px;
-  box-shadow: 0 16px 34px rgb(var(--teal-650-rgb) / 0.1);
+  box-shadow: 0 16px 34px rgb(var(--accent-rgb) / 0.08);
   padding: 18px;
-}
-
-.character-edit-group__header {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid rgb(var(--teal-650-rgb) / 0.12);
-}
-
-.character-edit-group__icon {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 40px;
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  background: rgb(var(--teal-650-rgb) / 0.12);
-  box-shadow: inset 0 0 0 1px rgb(var(--teal-650-rgb) / 0.14);
-}
-
-.character-edit-group__heading {
-  min-width: 0;
-}
-
-.character-edit-group__heading h3 {
-  margin: 0;
-  color: var(--teal-650);
-  font-size: 1.08rem;
-  line-height: 1.2;
-}
-
-.character-edit-group__heading p {
-  margin: 4px 0 0;
-  color: rgb(var(--umber-900-rgb) / 0.74);
-  font-size: 0.84rem;
-  line-height: 1.4;
 }
 
 .character-edit-form--guided .character-edit-group__content {
@@ -513,7 +470,7 @@
 
 .character-edit-form--guided .character-edit-subsection h4,
 .character-edit-form--guided .character-edit-subsection h5 {
-  color: var(--teal-650);
+  color: var(--accent);
   letter-spacing: 0.01em;
 }
 
@@ -537,7 +494,7 @@
 }
 
 .modal-card--character-editor .modal-footer {
-  border-top: 1px solid rgb(var(--teal-650-rgb) / 0.14);
+  border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
   padding-top: 12px;
   background: linear-gradient(180deg, rgb(var(--paper-50-rgb) / 0), rgb(var(--paper-50-rgb) / 0.96) 24%);
 }
@@ -571,22 +528,8 @@
     border-radius: 18px;
   }
 
-  .character-edit-group__header {
-    gap: 10px;
-  }
-
-  .character-edit-group__icon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-  }
-
   .character-edit-form--guided .character-edit-subsection {
     padding: 12px;
-  }
-
-  .character-edit-stepper-description {
-    display: none;
   }
 
   .character-edit-form--guided .character-edit-stepper-nav li {
@@ -594,7 +537,7 @@
   }
 
   .character-edit-form--guided .character-edit-stepper-button {
-    min-height: 46px;
-    white-space: nowrap;
+    min-height: 60px;
+    white-space: normal;
   }
 }

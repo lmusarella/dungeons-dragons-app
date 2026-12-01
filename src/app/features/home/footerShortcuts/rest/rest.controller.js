@@ -20,7 +20,7 @@ async function configureLongRestWeaponMasteries(character, items, onRefresh) {
     <p class="muted">A fine riposo lungo puoi riconfigurare le maestrie tra quelle disponibili sulle armi nel tuo inventario.</p>
     <div class="weapon-mastery-list">
       ${available.map((key) => `
-        <label class="toggle-pill weapon-mastery-card">
+        <label class="ui-choice-chip weapon-mastery-card">
           <input type="checkbox" name="rest_weapon_mastery_${key}" ${current.includes(key) ? 'checked' : ''} />
           <span class="weapon-mastery-card__body">
             <strong>${getWeaponMasteryLabel(key)}</strong>

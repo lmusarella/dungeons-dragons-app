@@ -36,8 +36,7 @@
 .cb-chip--muted { color: var(--umber-450); font-weight: 600; }
 .cb-chip--save { border-color: #b9d4e2; background: var(--blue-100); color: var(--blue-600); }
 .cb-chip--skill { border-color: var(--green-150); background: var(--green-100); color: var(--green-700); }
-.cb-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-alt); color: var(--wine-800); font-size: .78rem; font-weight: 700; cursor: pointer; }
-.cb-pill input { accent-color: var(--accent); }
+.cb-pill { font-size: .78rem; }
 .cb-pill.is-locked { opacity: .45; cursor: not-allowed; }
 .cb-options, .cb-picks { display: flex; flex-wrap: wrap; gap: 8px; }
 .cb-picks label { display: flex; align-items: center; gap: 4px; font-weight: 800; }

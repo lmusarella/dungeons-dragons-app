@@ -32,21 +32,17 @@ body .character-edit-form--guided .character-edit-stepper-nav {
 }
 body .character-edit-form--guided .character-edit-stepper-nav li { min-width: 0; }
 body .character-edit-form--guided .character-edit-stepper-button {
-  width: 100%; min-height: 46px; align-items: center; gap: 7px; padding: 6px 8px;
+  width: 100%; min-height: 62px; align-items: center; gap: 7px; padding: 7px 8px;
   border: 1px solid var(--color-border); border-radius: 10px; background: rgb(var(--paper-50-rgb) / .78); box-shadow: none;
 }
 body .character-edit-form--guided .character-edit-stepper-button .step-index { width: 25px; height: 25px; flex-basis: 25px; margin: 0; font-size: 10px; }
 body .character-edit-form--guided .character-edit-stepper-button.is-active { border-color: var(--wine-550); background: var(--color-surface); box-shadow: inset 0 -3px 0 var(--wine-700); transform: none; }
 body .character-edit-form--guided .character-edit-stepper-button.is-active .step-index { background: var(--accent); }
-body .character-edit-stepper-title { overflow: hidden; color: var(--wine-800); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-body .character-edit-stepper-description { display: none; }
+body .character-edit-stepper-title { overflow: hidden; color: var(--wine-800); font-size: 10px; text-overflow: ellipsis; white-space: normal; }
+body .character-edit-stepper-description { display: -webkit-box; overflow: hidden; color: var(--color-ink-muted); font-size: 8px; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 body .modal-card--character-editor .character-edit-stepper-content { min-height: 0; overflow-y: auto; padding: 1px 3px 3px; }
 body .modal-card--character-editor .character-edit-step { padding: 0; }
 body .modal-card--character-editor .character-edit-group { padding: 12px; border: 1px solid var(--color-border); border-radius: 15px; background: rgb(var(--paper-50-rgb) / .88); box-shadow: none; }
-body .modal-card--character-editor .character-edit-group__header { align-items: center; gap: 9px; margin-bottom: 10px; padding-bottom: 9px; }
-body .modal-card--character-editor .character-edit-group__icon { width: 34px; height: 34px; flex-basis: 34px; border-radius: 10px; background: var(--color-surface-alt); }
-body .modal-card--character-editor .character-edit-group__heading h3 { color: var(--wine-800); font: 700 16px/1.15 var(--font-family-display); }
-body .modal-card--character-editor .character-edit-group__heading p { margin-top: 2px; font-size: 10px; }
 body .character-edit-form--guided .character-edit-group__content { gap: 9px; }
 body .character-edit-form--guided .character-edit-subsection { padding: 10px; border: 1px solid var(--paper-100); border-radius: 12px; background: rgb(var(--paper-50-rgb) / .9); box-shadow: none; }
 body .character-edit-form--guided :is(
@@ -120,10 +116,10 @@ body .character-edit-form--guided .character-edit-section--skills { grid-column:
 body .character-edit-form--guided .character-edit-section--equipment-proficiencies { grid-column: 2; grid-row: 1; }
 body .character-edit-form--guided .character-edit-section--proficiency-notes { grid-column: 2; grid-row: 2; }
 body .character-edit-form--guided .character-edit-section--skills .compact-competency-grid {
-  grid-template-columns: repeat(3,minmax(175px,1fr)); gap: 5px;
+  grid-template-columns: repeat(4,minmax(145px,1fr)); gap: 4px;
 }
 body .character-edit-form--guided .character-edit-group--skills-proficiencies__content .compact-competency-grid {
-  grid-template-columns: repeat(3,minmax(175px,1fr)); gap: 5px;
+  grid-template-columns: repeat(4,minmax(145px,1fr)); gap: 4px;
 }
 body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content,
 body .character-edit-form--guided .character-edit-group--combat-magic__content {
@@ -232,17 +228,15 @@ body .modal-card--character-editor .modal-actions.modal-actions--with-center {
 body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__left { justify-self: start; margin: 0; }
 body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__center { justify-self: center; }
 body .modal-card--character-editor .modal-actions.modal-actions--with-center .modal-actions__right { justify-self: end; }
-body .modal-card--character-editor .character-edit-stepper-actions { gap: 7px; }
-body .modal-card--character-editor .character-edit-stepper-actions button { min-height: 38px; }
 @media (max-width: 980px) {
   body .character-edit-form--guided .character-edit-stepper-nav { position: sticky; display: grid; padding: 6px; }
   body .character-edit-form--guided .character-edit-stepper-nav li { flex: initial; }
-  body .character-edit-form--guided .character-edit-stepper-button { min-height: 46px; }
+  body .character-edit-form--guided .character-edit-stepper-button { min-height: 62px; }
   body .character-edit-form--guided .character-edit-group--skills-proficiencies .character-edit-section--skills .compact-competency-grid {
-    grid-template-columns: repeat(2,minmax(170px,1fr));
+    grid-template-columns: repeat(3,minmax(145px,1fr));
   }
   body .character-edit-form--guided .character-edit-group--skills-proficiencies__content .compact-competency-grid {
-    grid-template-columns: repeat(2,minmax(170px,1fr));
+    grid-template-columns: repeat(3,minmax(145px,1fr));
   }
   body .character-edit-form--guided .character-edit-group--combat-magic .character-edit-group__content,
   body .character-edit-form--guided .character-edit-group--combat-magic__content {
@@ -304,7 +298,7 @@ body .character-edit-form--guided .spell-list-config__edition { width: 118px; ma
 body .character-edit-form--guided .spell-list-config__classes {
   display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px;
 }
-body .character-edit-form--guided .spell-list-config__classes .toggle-pill { min-width: 0; }
+body .character-edit-form--guided .spell-list-config__classes .ui-choice-chip { min-width: 0; }
 @media (max-width: 760px) {
   body .character-edit-form--guided .spell-list-config__heading { align-items: stretch; flex-direction: column; }
   body .character-edit-form--guided .spell-list-config__edition { width: 100%; }

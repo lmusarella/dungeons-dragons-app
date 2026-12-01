@@ -23,24 +23,12 @@ export function buildCharacterEditorView({ character, characterData, characterRu
   const spellcasting = characterData.spellcasting || {};
   const form = document.createElement('div');
   form.className = 'character-edit-form character-edit-form--guided';
-  const buildEditGroup = (title, sections, { icon = '', description = '', layoutClass = '' } = {}) => {
+  const buildEditGroup = (title, sections, { description = '', layoutClass = '' } = {}) => {
     const group = document.createElement('section');
     group.className = 'character-edit-group';
     if (layoutClass) group.classList.add(layoutClass);
-
-    const header = document.createElement('header');
-    header.className = 'character-edit-group__header';
-    if (icon) {
-      const iconEl = document.createElement('span');
-      iconEl.className = 'character-edit-group__icon';
-      iconEl.setAttribute('aria-hidden', 'true');
-      iconEl.textContent = icon;
-      header.appendChild(iconEl);
-    }
-    const heading = document.createElement('div');
-    heading.className = 'character-edit-group__heading';
-    heading.innerHTML = `<h3>${title}</h3>${description ? `<p>${description}</p>` : ''}`;
-    header.appendChild(heading);
+    group.setAttribute('aria-label', title);
+    if (description) group.dataset.stepDescription = description;
 
     const content = document.createElement('div');
     content.className = 'character-edit-group__content';
@@ -49,7 +37,7 @@ export function buildCharacterEditorView({ character, characterData, characterRu
       section.classList.add('character-edit-subsection');
       content.appendChild(section);
     });
-    group.append(header, content);
+    group.appendChild(content);
     return group;
   };
 
@@ -132,7 +120,7 @@ export function buildCharacterEditorView({ character, characterData, characterRu
     { key: 'wis', label: 'Saggezza' },
     { key: 'cha', label: 'Carisma' }
   ].map((ability) => `
-        <label class="toggle-pill">
+        <label class="ui-choice-chip">
           <input type="checkbox" name="ac_mod_${ability.key}" ${acAbilityModifiers[ability.key] ? 'checked' : ''} />
           <span>${ability.label}</span>
         </label>
@@ -190,12 +178,12 @@ export function buildCharacterEditorView({ character, characterData, characterRu
             <span class="muted">${abilityShortLabel[skill.ability]}</span>
           </div>
           <div class="character-toggle-group">
-            <label class="toggle-pill">
-              <input type="checkbox" name="skill_${skill.key}" ${proficient ? 'checked' : ''} />
-              <span>Competenza</span>
+            <label class="ui-choice-chip" title="Competenza">
+              <input type="checkbox" name="skill_${skill.key}" aria-label="Competenza in ${skill.label}" ${proficient ? 'checked' : ''} />
+              <span>Comp.</span>
             </label>
-            <label class="toggle-pill">
-              <input type="checkbox" name="mastery_${skill.key}" ${mastery ? 'checked' : ''} />
+            <label class="ui-choice-chip" title="Maestria">
+              <input type="checkbox" name="mastery_${skill.key}" aria-label="Maestria in ${skill.label}" ${mastery ? 'checked' : ''} />
               <span>Maestria</span>
             </label>
           </div>
@@ -221,7 +209,7 @@ export function buildCharacterEditorView({ character, characterData, characterRu
       ${savingThrowList.map((save) => {
     const proficient = Boolean(savingStates[save.key]);
     return `
-        <label class="toggle-pill">
+        <label class="ui-choice-chip">
           <input type="checkbox" name="save_${save.key}" ${proficient ? 'checked' : ''} />
           <span>${save.label}</span>
         </label>
@@ -246,7 +234,7 @@ export function buildCharacterEditorView({ character, characterData, characterRu
       ${equipmentProficiencyList.map((prof) => {
     const proficient = Boolean(proficiencies[prof.key]);
     return `
-        <label class="toggle-pill">
+        <label class="ui-choice-chip">
           <input type="checkbox" name="prof_${prof.key}" ${proficient ? 'checked' : ''} />
           <span>${prof.label}</span>
         </label>
@@ -274,11 +262,11 @@ export function buildCharacterEditorView({ character, characterData, characterRu
             <small>${type.group || 'Altro'}</small>
             <strong>${type.label}</strong>
           </span>
-          <label class="defense-choice defense-choice--resistance">
+          <label class="ui-choice-chip defense-choice defense-choice--resistance">
             <input type="checkbox" name="damage_resistance_${type.key}" ${(Array.isArray(damageDefenses.resistances) && damageDefenses.resistances.includes(type.key)) ? 'checked' : ''} />
             <span>Resistenza</span>
           </label>
-          <label class="defense-choice defense-choice--immunity">
+          <label class="ui-choice-chip defense-choice defense-choice--immunity">
             <input type="checkbox" name="damage_immunity_${type.key}" ${(Array.isArray(damageDefenses.immunities) && damageDefenses.immunities.includes(type.key)) ? 'checked' : ''} />
             <span>Immunità</span>
           </label>
@@ -387,12 +375,10 @@ export function buildCharacterEditorView({ character, characterData, characterRu
     <p class="muted compact-settings-help">Attiva il flag "Maestria armi" in questo step per selezionare le maestrie conosciute dal personaggio. Ogni arma dell'inventario può indicare quale maestria usa.</p>
     <div class="weapon-mastery-list">
       ${weaponMasteries2024.map((mastery) => `
-        <label class="toggle-pill weapon-mastery-card">
-          <input type="checkbox" name="weapon_mastery_${mastery.key}" ${selectedWeaponMasteries.includes(mastery.key) ? 'checked' : ''} />
-          <span class="weapon-mastery-card__body">
-            <strong>${mastery.label}</strong>
-            <small>${mastery.summary}</small>
-          </span>
+        <label class="ui-choice-card weapon-mastery-card">
+          <input class="ui-choice-card__input" type="checkbox" name="weapon_mastery_${mastery.key}" ${selectedWeaponMasteries.includes(mastery.key) ? 'checked' : ''} />
+          <span class="ui-choice-card__check" aria-hidden="true">✓</span>
+          <span class="ui-choice-card__text weapon-mastery-card__body"><strong>${mastery.label}</strong><small>${mastery.summary}</small></span>
         </label>
       `).join('')}
     </div>
@@ -411,63 +397,51 @@ export function buildCharacterEditorView({ character, characterData, characterRu
   const steps = [
     {
       title: 'Identità & Background',
-      icon: '🪪',
       description: 'Identità, origini e storia del personaggio.',
       content: buildEditGroup('Identità & Background', [mainSection, backgroundSection], {
-        icon: '🪪',
         description: 'Tutte le informazioni narrative e identificative, organizzate in un’unica schermata.',
         layoutClass: 'character-edit-group--identity-background'
       })
     },
     {
       title: 'Caratteristiche & Vita',
-      icon: '❤️',
       description: 'Punteggi, PF, difesa, movimento e tiri salvezza.',
       content: buildEditGroup('Caratteristiche & Vita', [abilitySection, statsSection, savingSection, acSection], {
-        icon: '❤️',
         description: 'I numeri principali della scheda sono allineati e leggibili in un solo passaggio.',
         layoutClass: 'character-edit-group--core-stats'
       })
     },
     {
       title: 'Abilità & Competenze',
-      icon: '🧠',
       description: 'Abilità, maestrie, equipaggiamento, lingue e talenti.',
       content: buildEditGroup('Abilità & Competenze', [
         skillSection,
         proficiencySection,
         proficiencyNotesSection
       ], {
-        icon: '🧠',
         description: 'Competenze operative e note libere sono raccolte senza duplicazioni.',
         layoutClass: 'character-edit-group--skills-proficiencies'
       })
     },
     {
       title: 'Combattimento e magia',
-      icon: '⚔️',
       description: 'Attacchi, danni, incantesimi e slot.',
       content: buildEditGroup('Combattimento e magia', [combatSection, spellcastingSection, weaponMasterySection], {
-        icon: '⚔️',
         description: 'Raccoglie i parametri globali di attacchi e incantesimi; le azioni si gestiscono dalle shortcut.',
         layoutClass: 'character-edit-group--combat-magic'
       })
     },
     {
       title: 'Resistenze & Immunità',
-      icon: '🛡️',
       description: 'Riduzioni e immunità per tipo di danno.',
       content: buildEditGroup('Resistenze & Immunità', [damageDefenseSection], {
-        icon: '🛡️',
         description: 'Seleziona difese e immunità in modo compatto, raggruppate per famiglia di danno.'
       })
     },
     {
       title: 'Vantaggi & Svantaggi',
-      icon: '⚖️',
       description: 'Effetti manuali persistenti sui tiri. ',
       content: buildEditGroup('Vantaggi & Svantaggi', [rollAdjustmentSection], {
-        icon: '⚖️',
         description: 'Imposta vantaggi e svantaggi situazionali dopo aver configurato resistenze e immunità.'
       })
     }

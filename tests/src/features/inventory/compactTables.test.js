@@ -43,6 +43,8 @@ describe('compact shortcut tables', () => {
     const html = buildCompactTransactionList([{ id: 'exchange', direction: 'receive', amount: { gp: -2, sp: 20 }, reason: '<Cambio>', occurred_on: '2026-10-26' }]);
     expect(html).toContain('Scambio'); expect(html).toContain('+20'); expect(html).toContain('-2');
     expect(html).toContain('moneta_oro.png'); expect(html).toContain('moneta_argento.png');
+    expect(html).toContain("monete d'oro"); expect(html).toContain("monete d'argento");
+    expect(html).not.toContain('<small>GP</small>'); expect(html).not.toContain('<small>SP</small>');
     expect(html).toContain('table-coin-icon');
     expect(html).toContain('&lt;Cambio&gt;'); expect(html).toContain('data-delete-transaction="exchange"');
     expect(html).not.toContain('data-edit-transaction');

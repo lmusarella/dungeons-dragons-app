@@ -7,7 +7,7 @@ Il test book documenta i componenti realmente presenti nell'app e, per i gruppi 
 - ricerca e filtri testuali: barra di ricerca Library (`ui-search-field`, `ui-control--search`);
 - input, select e textarea: contratti `ui-field`, `ui-control`, `ui-select` e `ui-textarea`;
 - stepper numerico: `number-stepper` condiviso;
-- scelte binarie e selezioni: `ui-choice-card`, card PF massimi, motivi movimento, `hp-action-editor__choice`, `cb-rule` e `cb-tile`;
+- scelte binarie e selezioni: `ui-choice-card`, `ui-choice-chip`, card PF massimi, motivi movimento, `hp-action-editor__choice`, `cb-rule` e `cb-tile`;
 - tab: `catalog-tabs`;
 - azioni principali e secondarie: `cb__primary` e `cb__ghost`;
 - azioni solo icona: `icon-button` con modificatori di stato o dominio;
@@ -57,6 +57,8 @@ Restano attività trasversali non legate alla scelta delle varianti: sostituzion
 
 Il layout a navigazione verticale del Test Book è un componente condiviso: `ui-browser-layout`, `ui-browser-nav`, `ui-browser-nav__item` e `ui-browser-main` sono definiti in `styles/shared/ui/browserLayout.css`. Le feature possono aggiungere classi di dominio per contenuto e dimensioni, ma non devono duplicare la geometria della navigazione. Il Catalogo D&D è la prima schermata reale migrata su questo contratto.
 
-Gli editor guidati condividono `ui-wizard-nav` e `ui-wizard-step` da `styles/shared/ui/wizardStepper.css`: la numerazione resta visibile anche per i passaggi completati e sostituisce le precedenti icone decorative. Le modali usano sempre `accent` per bordo, focus e azione primaria. I dettagli non legati a un form sono aperti tramite `openContentModal`, che riutilizza lo stesso header, body e footer di `openFormModal`.
+Gli editor guidati condividono `ui-wizard-nav`, `ui-wizard-step`, `ui-wizard-actions` e `ui-wizard-action` da `styles/shared/ui/wizardStepper.css`: numerazione e pulsanti Indietro/Continua sono uniformi in ogni dominio. Le modali usano sempre `accent` per bordo, focus e azione primaria. I dettagli non legati a un form sono aperti tramite `openContentModal`, che riutilizza lo stesso header, body e footer di `openFormModal`.
 
 Le opzioni booleane non usano più slider: `ui-choice-card` è la card binaria condivisa per editor, modali, login e overlay dadi. Lo stato selezionato usa esclusivamente il colore `accent` e mantiene una checkbox nativa accessibile. I pulsanti esterni dei footer modali condividono altezza, raggio, padding e larghezza minima; Annulla e Salva/Conferma hanno quindi lo stesso ingombro.
+
+Le selezioni multiple compatte usano `ui-choice-chip`: la checkbox nativa resta disponibile a tastiera e screen reader, ma non è mai visibile. Gli editor non aggiungono icone decorative alle intestazioni delle sezioni e allineano titolo e descrizione sullo stesso asse.

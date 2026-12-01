@@ -21,18 +21,11 @@ export async function openItemModal(character, item, items = [], onSave, options
   };
   const fields = document.createElement('div');
   fields.className = 'drawer-form modal-form-grid ui-form-grid item-editor-form';
-  const buildSection = (title, elements = [], { icon = '', description = '', className = '' } = {}) => {
+  const buildSection = (title, elements = [], { description = '', className = '' } = {}) => {
     const section = document.createElement('section');
     section.className = ['item-modal-section', 'ui-form-section', className].filter(Boolean).join(' ');
     const header = document.createElement('div');
     header.className = 'item-modal-section__header ui-form-section__header';
-    if (icon) {
-      const iconEl = document.createElement('span');
-      iconEl.className = 'item-modal-section__icon';
-      iconEl.setAttribute('aria-hidden', 'true');
-      iconEl.textContent = icon;
-      header.appendChild(iconEl);
-    }
     const headingGroup = document.createElement('div');
     headingGroup.className = 'item-modal-section__heading';
     const heading = document.createElement('h4');
@@ -91,7 +84,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const identitySection = buildSection(
     'Identità oggetto',
     [buildRow([nameField, imageField], 'balanced')],
-    { icon: '✦', description: 'Parti dalle informazioni che riconosci subito nella lista inventario.', className: 'item-modal-section--identity' }
+    { description: 'Parti dalle informazioni che riconosci subito nella lista inventario.', className: 'item-modal-section--identity' }
   );
   const qtyField = buildInput({ label: 'Quantità', name: 'qty', type: 'number', value: item?.qty ?? 1 });
   const qtyInput = qtyField.querySelector('input');
@@ -137,7 +130,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const logisticsSection = buildSection(
     'Quantità, peso e valore',
     [buildRow([qtyField, weightField], 'balanced'), valueField, ignoreContentsWeightField],
-    { icon: '⚖️', description: 'Numeri essenziali per carico, scorte e tesoro.' }
+    { description: 'Numeri essenziali per carico, scorte e tesoro.' }
   );
   const categorySelect = buildSelect(itemCategories, item?.category ?? 'loot');
   categorySelect.name = 'category';
@@ -214,12 +207,12 @@ export async function openItemModal(character, item, items = [], onSave, options
   const classificationSection = buildSection(
     'Categoria',
     [categoryField, categoryContextRow],
-    { icon: '🧭', description: 'Scegli la categoria più adatta all’oggetto.' }
+    { description: 'Scegli la categoria più adatta all’oggetto.' }
   );
   const placementSection = buildSection(
     'Collocazione',
     [buildRow([containerField, locationField], 'balanced')],
-    { icon: '⌂', description: 'Scegli un contenitore oppure indica il luogo in cui si trova.' }
+    { description: 'Scegli un contenitore oppure indica il luogo in cui si trova.' }
   );
 
   const basicToggleList = document.createElement('div');
@@ -250,7 +243,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const statusSection = buildSection(
     'Stato speciale',
     [basicToggleList],
-    { icon: '✨', description: catalogMode ? 'Indica se l’oggetto è magico.' : 'Flag rapidi per magia e sintonia.' }
+    { description: catalogMode ? 'Indica se l’oggetto è magico.' : 'Flag rapidi per magia e sintonia.' }
   );
 
   const equipToggleList = document.createElement('div');
@@ -283,13 +276,13 @@ export async function openItemModal(character, item, items = [], onSave, options
   const equipmentSection = buildSection(
     'Equipaggiamento',
     [equipmentWorkspace],
-    { icon: '🛡️', description: 'Attiva l’equipaggiamento e seleziona sul manichino le zone consentite.' }
+    { description: 'Attiva l’equipaggiamento e seleziona sul manichino le zone consentite.' }
   );
 
   const notesSection = buildSection(
     'Descrizione',
     [buildTextarea({ label: 'Descrizione', name: 'notes', value: item?.notes ?? item?.description ?? '' })],
-    { icon: '📝', description: 'Descrivi l’oggetto, i suoi effetti particolari o altre informazioni utili.' }
+    { description: 'Descrivi l’oggetto, i suoi effetti particolari o altre informazioni utili.' }
   );
 
   const proficiencySection = document.createElement('div');
@@ -585,7 +578,7 @@ export async function openItemModal(character, item, items = [], onSave, options
   const combatSection = buildSection(
     'Statistiche da combattimento',
     [proficiencySection],
-    { icon: '⚔️', description: 'Questa sezione appare solo per armi e armature.' }
+    { description: 'Questa sezione appare solo per armi e armature.' }
   );
   const wizard = document.createElement('div');
   wizard.className = 'item-editor-wizard';
@@ -617,11 +610,11 @@ export async function openItemModal(character, item, items = [], onSave, options
     return { ...step, button, panel };
   });
   const wizardActions = document.createElement('div');
-  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer';
+  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer ui-wizard-actions';
   wizardActions.innerHTML = `
-    <button type="button" class="cb__ghost" data-item-editor-back>Indietro</button>
-    <span data-item-editor-progress aria-live="polite"></span>
-    <button type="button" class="cb__primary" data-item-editor-next>Continua</button>
+    <button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-item-editor-back>Indietro</button>
+    <span class="ui-wizard-actions__progress" data-item-editor-progress aria-live="polite"></span>
+    <button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-item-editor-next>Continua</button>
   `;
   wizard.append(wizardNav, wizardBody, wizardActions);
   fields.appendChild(wizard);

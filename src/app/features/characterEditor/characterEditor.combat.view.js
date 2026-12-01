@@ -137,7 +137,7 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     </div>
     <div class="spell-list-config__classes" role="group" aria-label="Liste incantesimi disponibili">
       ${SPELLCASTER_CLASS_OPTIONS.map((casterClass) => `
-        <label class="toggle-pill">
+        <label class="ui-choice-chip">
           <input type="checkbox" name="spell_caster_classes" value="${casterClass}" ${selectedCasterClasses.has(casterClass) ? 'checked' : ''} />
           <span>${casterClass.charAt(0).toUpperCase()}${casterClass.slice(1)}</span>
         </label>

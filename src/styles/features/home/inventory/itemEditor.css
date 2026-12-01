@@ -10,11 +10,11 @@
   min-width: 0;
   margin: 0;
   padding: 12px;
-  border: 1px solid rgb(var(--teal-650-rgb) / 0.2);
+  border: 1px solid rgb(var(--accent-rgb) / 0.18);
   border-radius: 14px;
   background: rgb(var(--paper-50-rgb) / 0.72);
 }
-.weapon-properties-field > legend { padding: 0 6px; color: var(--teal-650); font-size: .78rem; font-weight: 850; }
+.weapon-properties-field > legend { padding: 0 6px; color: var(--accent); font-size: .78rem; font-weight: 850; }
 .weapon-properties-field > p { margin: 0 0 10px; font-size: .7rem; }
 .weapon-properties-field__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .weapon-property-option { position: relative; min-width: 0; cursor: pointer; }
@@ -45,13 +45,13 @@
 .item-modal-section {
   display: flex;
   flex-direction: column;
-  border: 1px solid rgb(var(--teal-650-rgb) / 0.16);
+  border: 1px solid rgb(var(--accent-rgb) / 0.16);
   margin-bottom: 8px;
 }
 
 .item-modal-section__title {
   margin: 0;
-  color: var(--teal-650);
+  color: var(--accent);
 }
 
 .item-modal-toggle-list {
@@ -181,12 +181,12 @@
 .item-modal-section {
   gap: 14px;
   padding: 16px;
-  border-color: rgb(var(--teal-650-rgb) / 0.18);
+  border-color: rgb(var(--accent-rgb) / 0.16);
   border-radius: 18px;
   background:
     linear-gradient(135deg, rgb(var(--white-rgb) / 0.9), rgb(var(--paper-50-rgb) / 0.72)),
     rgb(var(--white-rgb) / 0.45);
-  box-shadow: 0 10px 24px rgb(var(--teal-650-rgb) / 0.08);
+  box-shadow: 0 10px 24px rgb(var(--accent-rgb) / 0.06);
 }
 
 .item-modal-section--identity {
@@ -197,21 +197,9 @@
 }
 
 .item-modal-section__header {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.item-modal-section__icon {
-  display: inline-grid;
-  place-items: center;
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  background: rgb(var(--teal-650-rgb) / 0.12);
-  color: var(--teal-650);
-  box-shadow: inset 0 0 0 1px rgb(var(--teal-650-rgb) / 0.14);
+  display: grid;
+  justify-items: start;
+  gap: 3px;
 }
 
 .item-modal-section__heading {
@@ -278,7 +266,7 @@
 }
 
 .item-value-bundle__header strong {
-  color: var(--teal-650);
+  color: var(--accent);
   font-size: .82rem;
 }
 
@@ -357,7 +345,7 @@
 }
 
 .modal-card--item-editor .modal-footer {
-  border-top: 1px solid rgb(var(--teal-650-rgb) / 0.14);
+  border-top: 1px solid rgb(var(--accent-rgb) / 0.14);
   padding-top: 12px;
   background: linear-gradient(180deg, rgb(var(--paper-50-rgb) / 0), rgb(var(--paper-50-rgb) / 0.96) 24%);
 }
@@ -390,12 +378,6 @@
 
   .item-modal-section {
     padding: 14px;
-  }
-
-  .item-modal-section__icon {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
   }
 
   .item-editor-wizard__nav {

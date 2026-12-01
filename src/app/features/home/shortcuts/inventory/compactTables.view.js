@@ -4,6 +4,7 @@ import { getCategoryLabel, getInventoryItemValueDisplay, normalizeTransactionAmo
 import { formatWeight } from './utils.js';
 import { calcItemWeight } from './weight.js';
 import { COIN_KEYS, isCoinExchange } from './wallet/coinMovements.js';
+import { COIN_LONG_LABELS } from './wallet/coin.constants.js';
 
 
 export function buildCompactItemList(items, weightUnit = 'kg', { allowExtract = false, allowEquip = false, allowUnequip = false, allowContainerNavigation = false, allItems = items } = {}) {
@@ -35,7 +36,7 @@ export function buildCompactTransactionList(transactions) {
       <span class="table-coin-value ${Number(amount[key]) < 0 ? 'is-negative' : 'is-positive'}">
         <span class="table-coin-icon coin-avatar coin-avatar--${key}" aria-hidden="true"><img src="${coinIcons[key]}" alt="" loading="lazy"></span>
         <strong>${Number(amount[key]) > 0 ? '+' : ''}${Number(amount[key])}</strong>
-        <small>${key.toUpperCase()}</small>
+        <small>${COIN_LONG_LABELS[key]}</small>
       </span>
     `).join('') || '0';
     return `<tr><td class="transaction-date">${dateLabel}</td><td><span class="movement-type movement-type--${direction}">${label}</span></td><td class="transaction-reason">${escapeHtml(transaction.reason || 'Nessuna nota')}</td><td><div class="table-coin-values">${values}</div></td><td><div class="compact-row-actions">${exchange ? '' : `<button type="button" class="icon-button" data-edit-transaction="${id}" aria-label="Modifica transazione">✎</button>`}<button type="button" class="icon-button" data-delete-transaction="${id}" aria-label="Elimina transazione">×</button></div></td></tr>`;

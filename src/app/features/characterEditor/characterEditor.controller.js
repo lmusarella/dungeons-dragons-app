@@ -31,10 +31,10 @@ export async function openCharacterEditor(user, onSave, character = null) {
       if (headerActions) {
         deleteButton = document.createElement('button');
         deleteButton.type = 'button';
-        deleteButton.className = 'icon-button character-delete-button';
+        deleteButton.className = 'cb__ghost character-delete-button';
         deleteButton.title = 'Elimina personaggio';
         deleteButton.setAttribute('aria-label', 'Elimina personaggio');
-        deleteButton.innerHTML = '<span aria-hidden="true">🗑</span>';
+        deleteButton.textContent = 'Elimina';
         deleteButton.addEventListener('click', async () => {
           const confirmed = await openConfirmModal({
             title: 'Elimina personaggio',

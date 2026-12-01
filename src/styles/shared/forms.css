@@ -6,7 +6,7 @@
 }
 
 .field > span {
-  color: var(--teal-650);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -61,7 +61,7 @@
 }
 
 :is(.modal-toggle-field__label, .ui-toggle-field__label) {
-  color: var(--teal-650);
+  color: var(--accent);
   font-weight: 600;
 }
 
@@ -72,10 +72,9 @@
 }
 
 .ui-form-section__header {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: var(--space-4);
+  display: grid;
+  justify-items: start;
+  gap: 3px;
 }
 
 .ui-form-section__title {
@@ -98,7 +97,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
   background: var(--white);
-  color: var(--teal-650);
+  color: var(--accent);
   font-size: 0.72rem;
   line-height: 1;
 }

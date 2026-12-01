@@ -60,7 +60,7 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
     const source = editorSource;
     const styles = readHomeThemeStyles();
     expect(source).toContain("stepperNav.className = 'character-edit-stepper-nav ui-wizard-nav'");
-    expect(source).toContain("stepperActions.classList.add('character-edit-stepper-actions--footer')");
+    expect(source).toContain("stepperActions.className = 'character-edit-stepper-actions character-edit-stepper-actions--footer ui-wizard-actions'");
     expect(styles).toMatch(/\.character-edit-stepper\s*\{[^}]*grid-template-rows:\s*auto minmax\(0,1fr\)/s);
     expect(styles).toMatch(/\.character-edit-stepper-nav\s*\{[^}]*grid-auto-flow:\s*column/s);
     expect(styles).toContain('overflow-x: auto');
@@ -89,8 +89,8 @@ describe('src/app/features/characterEditor/characterEditor.controller.js', () =>
     expect(styles).toContain('.character-vitals-grid');
     expect(styles).toContain('grid-template-columns: repeat(6,minmax(0,1fr))');
     expect(source).toContain('class="defense-type-grid"');
-    expect(source).toContain('class="defense-choice defense-choice--resistance"');
-    expect(source).toContain('class="defense-choice defense-choice--immunity"');
+    expect(source).toContain('class="ui-choice-chip defense-choice defense-choice--resistance"');
+    expect(source).toContain('class="ui-choice-chip defense-choice defense-choice--immunity"');
     expect(source).toContain("name: 'fighting_styles'");
     expect(source).toContain("fighting_styles: formData.get('fighting_styles')");
     expect(source).toContain('spellcastingSection.hidden = !enabled');

@@ -174,10 +174,10 @@ export function buildEquipmentCompatibilityPicker3D(selectedSlots = []) {
         const selected = Boolean(input?.checked);
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'item-equip-3d__selected-chip';
+        card.className = 'ui-choice-card ui-choice-card--compact item-equip-3d__selected-chip';
         card.classList.toggle('is-selected', selected);
         card.setAttribute('aria-pressed', String(selected));
-        card.innerHTML = `<span>${part.label}</span><b aria-hidden="true">${selected ? '✓' : '+'}</b>`;
+        card.innerHTML = `<span class="ui-choice-card__text"><strong>${part.label}</strong></span><span class="ui-choice-card__check" aria-hidden="true">✓</span>`;
         card.setAttribute('aria-label', `${selected ? 'Deseleziona' : 'Seleziona'} ${part.label}`);
         card.addEventListener('click', () => {
           if (!input || input.disabled) return;

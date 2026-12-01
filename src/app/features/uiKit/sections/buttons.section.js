@@ -16,8 +16,8 @@ export const buttonsSection = {
       variants: [
         {
           id: 'btn-builder', name: 'Pulsanti creazione guidata (cb__)', surface: 'page',
-          usedIn: ['Creazione guidata'], classes: ['cb__primary', 'cb__ghost'], source: 'styles/shared/ui/buttons.css',
-          render: () => demo('<div class="cb"><footer class="cb__footer"><button type="button" class="cb__ghost">← Indietro</button><span class="cb__hint">Scegli una classe</span><button type="button" class="cb__primary">Avanti →</button></footer></div>')
+          usedIn: ['Creazione guidata', 'Footer degli editor a passi'], classes: ['cb__primary', 'cb__ghost', 'ui-wizard-action'], source: 'styles/shared/ui/wizardStepper.css',
+          render: () => demo('<div class="ui-wizard-actions"><button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back">Indietro</button><span class="ui-wizard-actions__progress">Passaggio 2 di 5</span><button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next">Continua</button></div>')
         }
       ]
     },

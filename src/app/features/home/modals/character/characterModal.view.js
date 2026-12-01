@@ -71,8 +71,8 @@ export function buildDamageDefenseFields(character) {
           <div class="compact-setting-row compact-setting-row--defense">
             <strong>${type.label}</strong>
             <div class="character-toggle-group">
-              <label class="toggle-pill"><input type="checkbox" name="damage_resistance_${type.key}" ${Array.isArray(defenses.resistances) && defenses.resistances.includes(type.key) ? 'checked' : ''} /><span>Resistenza</span></label>
-              <label class="toggle-pill"><input type="checkbox" name="damage_immunity_${type.key}" ${Array.isArray(defenses.immunities) && defenses.immunities.includes(type.key) ? 'checked' : ''} /><span>Immunità</span></label>
+              <label class="ui-choice-chip"><input type="checkbox" name="damage_resistance_${type.key}" ${Array.isArray(defenses.resistances) && defenses.resistances.includes(type.key) ? 'checked' : ''} /><span>Resistenza</span></label>
+              <label class="ui-choice-chip"><input type="checkbox" name="damage_immunity_${type.key}" ${Array.isArray(defenses.immunities) && defenses.immunities.includes(type.key) ? 'checked' : ''} /><span>Immunità</span></label>
             </div>
           </div>`).join('')}
       </div>

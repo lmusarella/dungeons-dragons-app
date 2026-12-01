@@ -387,11 +387,11 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
     return { ...step, button, panel };
   });
   const wizardActions = document.createElement('div');
-  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer';
+  wizardActions.className = 'item-editor-wizard__actions item-editor-wizard__actions--footer character-edit-stepper-actions character-edit-stepper-actions--footer ui-wizard-actions';
   wizardActions.innerHTML = `
-    <button type="button" class="cb__ghost" data-spell-editor-back>Indietro</button>
-    <span data-spell-editor-progress aria-live="polite"></span>
-    <button type="button" class="cb__primary" data-spell-editor-next>Continua</button>
+    <button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-spell-editor-back>Indietro</button>
+    <span class="ui-wizard-actions__progress" data-spell-editor-progress aria-live="polite"></span>
+    <button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-spell-editor-next>Continua</button>
   `;
   wizard.append(wizardNav, wizardBody, wizardActions);
   form.replaceChildren(wizard);
