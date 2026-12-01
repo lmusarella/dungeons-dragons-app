@@ -184,7 +184,7 @@ async function openPreparedSpellsModalAsync(character, onSave) {
                   <span class="prepared-spells-modal__open-arrow" aria-hidden="true">›</span>
                 </button>
                 <footer class="play-card__footer prepared-spells-modal__card-actions">
-                  <button class="play-card__button play-card__button--primary prepared-spells-modal__toggle ${isPrepared ? 'is-active' : ''}" type="button" data-prepared-toggle="${entry.id}" ${isLocked ? 'disabled' : ''} aria-pressed="${isPrepared}">
+                  <button class="play-card__button prepared-spells-modal__toggle ${isPrepared ? 'is-active' : ''}" type="button" data-prepared-toggle="${entry.id}" ${isLocked ? 'disabled' : ''} aria-pressed="${isPrepared}">
                     <span class="prepared-spells-modal__check" aria-hidden="true">✓</span>
                     <span>${isPrepared ? 'Preparato' : 'Da preparare'}</span>
                   </button>

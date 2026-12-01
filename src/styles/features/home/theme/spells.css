@@ -330,13 +330,23 @@ body .modal-card--prepared-spells .prepared-spells-modal__toggle-name { margin: 
 body .modal-card--prepared-spells .prepared-spells-modal__card-actions { display: flex; flex-direction: row; gap: 6px; padding-top: 7px; border-top: 1px solid var(--paper-100); }
 body .modal-card--prepared-spells .prepared-spells-modal__card-actions .play-card__button { min-height: 34px; padding: 6px 10px; }
 body .modal-card--prepared-spells .prepared-spells-modal__toggle { flex: 1; }
+body .modal-card--prepared-spells .prepared-spells-modal__toggle:not(.is-active):hover {
+  border-color: var(--accent); background: var(--color-surface-alt); color: var(--accent);
+}
 body .modal-card--prepared-spells .prepared-spells-modal__toggle.is-active { border-color: var(--accent); background: var(--accent); color: var(--paper-50); }
 body .modal-card--prepared-spells .prepared-spells-modal__detail { flex: 0 0 auto; }
 body .modal-card--prepared-spells .prepared-spells-modal__delete { flex: 0 0 34px; width: 34px; padding: 0; }
 body .modal-card--prepared-spells [data-preparation-locked] .prepared-spells-modal__toggle { border-color: var(--sand-300); background: var(--color-surface-alt); color: var(--umber-850); opacity: 1; }
 body .modal-card--prepared-spells .prepared-spells-modal__spell.play-card { min-height: 118px; }
-body .modal-card--prepared-spells .prepared-spells-modal__detail-surface { display: grid; grid-template-columns: minmax(0,1fr) 26px; align-items: center; gap: 8px; padding: 3px; }
-body .modal-card--prepared-spells .prepared-spells-modal__open-arrow { display: grid; width: 26px; height: 34px; place-items: center; border-radius: 9px; background: var(--color-surface-alt); color: var(--accent); font-size: 21px; line-height: 1; }
+body .modal-card--prepared-spells .play-card__surface.prepared-spells-modal__detail-surface {
+  display: grid; grid-template-columns: minmax(0,1fr) 26px; width: 100%; align-items: center; gap: 8px; padding: 3px; background: transparent;
+}
+body .modal-card--prepared-spells .play-card__surface.prepared-spells-modal__detail-surface:hover { background: transparent; }
+body .modal-card--prepared-spells .prepared-spells-modal__detail-surface > .prepared-spells-modal__spell-heading { grid-column: 1; min-width: 0; }
+body .modal-card--prepared-spells .prepared-spells-modal__open-arrow {
+  display: grid; grid-column: 2; justify-self: end; align-self: center; width: 26px; height: 34px; place-items: center;
+  border-radius: 9px; background: var(--color-surface-alt); color: var(--accent); font-size: 21px; line-height: 1;
+}
 body .modal-card--prepared-spells .prepared-spells-modal__card-actions { margin-top: 0; }
 body .modal-card--prepared-spells .prepared-spells-modal__delete { margin-left: auto; }
 body .sheet-detail .play-card--attack .play-card__footer,
