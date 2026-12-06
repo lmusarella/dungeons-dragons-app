@@ -76,7 +76,7 @@ export function getArmorDetailDisplay(item) {
   };
 }
 
-export function openEquipmentItemDetail(item, { items = [], weightUnit = 'kg', onEdit = null, onRemove = null, removeLabel = 'Rimuovi', onModeChange = null, catalogMode = false, present = openFormModal, shortcutSize = false } = {}) {
+export function openEquipmentItemDetail(item, { items = [], weightUnit = 'kg', onEdit = null, onRemove = null, removeLabel = 'Rimuovi', onModeChange = null, catalogMode = false, present = openFormModal, showFooter = false, shortcutSize = false } = {}) {
   if (!item) return;
   const slots = getEquipSlots(item);
   const content = document.createElement('div');
@@ -185,7 +185,7 @@ export function openEquipmentItemDetail(item, { items = [], weightUnit = 'kg', o
     (slots.length && !catalogMode ? '<aside class="equipment-item-detail__body"><header class="equipment-position-header"><div><span class="eyebrow">Equipaggiamento</span><h3>'+escapeHtml(getBodyPartLabels(slots))+'</h3></div></header><div data-item-body-view></div><p class="equipment-position-hint">La parte lampeggiante indica la posizione dell’oggetto.</p></aside>' : '');
   return present({
     title: item.name || 'Oggetto',
-    content, submitLabel: 'Chiudi', cancelLabel: null, showFooter: false,
+    content, submitLabel: 'Chiudi', cancelLabel: null, showFooter,
     cardClass: ['modal-card--equipment-item-detail', shortcutSize ? 'modal-card--shortcut-size' : ''],
     onOpen: ({ modal, formEl }) => {
       const bundleHost = content.querySelector('[data-item-bundle]');

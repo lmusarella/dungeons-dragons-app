@@ -63,7 +63,7 @@ async function chooseCastSlotLevel(character, spell) {
   return Math.max(level, Number(formData.get('cast_slot_level')) || level);
 }
 
-export function openSpellQuickDetailModal(character, spell, onRender, { present = openFormModal, onEdit, onDelete } = {}) {
+export function openSpellQuickDetailModal(character, spell, onRender, { present = openFormModal, onEdit, onDelete, shortcutSize = false } = {}) {
   if (!spell) return;
   const level = Math.max(0, Number(spell.level) || 0);
   const upcastDescription = spell.upcast_description?.trim() || '';
@@ -149,7 +149,7 @@ export function openSpellQuickDetailModal(character, spell, onRender, { present 
     submitLabel: isCastable ? 'Lancia' : 'Chiudi',
     cancelLabel: isCastable ? 'Chiudi' : null,
     content,
-    cardClass: ['spell-quick-detail-modal'],
+    cardClass: ['spell-quick-detail-modal', shortcutSize ? 'modal-card--shortcut-size' : ''],
     showFooter: isCastable,
     onOpen: ({ modal, formEl }) => attachUnifiedDetailActions(modal, formEl, { onEdit, onDelete })
   }).then(async (formData) => {

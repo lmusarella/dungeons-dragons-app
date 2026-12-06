@@ -117,7 +117,11 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
     const itemDetailController = readFileSync('src/app/features/home/shortcuts/inventory/itemDetailActions.controller.js', 'utf8');
     expect(picker).not.toContain("'cost', 'weapon_properties', 'grip_type'");
     expect(detail).toContain('normalizeWeaponProperties(item)');
-    expect(itemDetailController).toContain('openItemDetails(item, { attackDetail: Boolean');
+    expect(itemDetailController).toContain("const shortcutAttackDetail = Boolean(button.closest('.play-card--attack'))");
+    expect(itemDetailController).toContain('const attackDetail = shortcutAttackDetail || conceptAttackDetail');
+    expect(itemDetailController).toContain('button.dataset.conceptAttackDetail !== undefined');
+    expect(itemDetailController).toContain('presentSheetDetail(attackDialog, options)');
+    expect(detail).toContain("content, submitLabel: 'Chiudi', cancelLabel: null, showFooter,");
   });
 
   it('preserves the stealth disadvantage rule when copying armor into inventory', () => {

@@ -215,7 +215,8 @@ export function openResourceDetail(resource, {
   onDelete,
   onCreateChild,
   onOpenChild,
-  parentResource = null
+  parentResource = null,
+  shortcutSize = false
 } = {}) {
   const detail = document.createElement('div');
   detail.className = 'resource-detail';
@@ -311,7 +312,7 @@ export function openResourceDetail(resource, {
     cancelLabel: isActive ? (hasAction ? 'Chiudi' : null) : null,
     content: detail,
     showFooter: isActive,
-    cardClass: 'modal-card--resource-detail',
+    cardClass: ['modal-card--resource-detail', shortcutSize ? 'modal-card--shortcut-size' : ''],
     onOpen: ({ modal, formEl }) => {
       const cleanupManagementActions = attachDetailManagementActions(modal, formEl, { onEdit, onDelete });
       const createButton = detail.querySelector('[data-resource-child-create]');

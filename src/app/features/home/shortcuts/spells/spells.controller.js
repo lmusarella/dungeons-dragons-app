@@ -110,11 +110,13 @@ export function bindSpellShortcut({ container, character, canEditCharacter, open
   container.querySelector('[data-open-prepared-spells]')?.addEventListener('click', () => {
     void openPreparedSpellsModal(character, onRefresh);
   });
-  container.querySelectorAll('[data-spell-quick-open]').forEach((button) => button.addEventListener('click', () => {
+  container.querySelectorAll('[data-spell-quick-open]').forEach((button) => button.addEventListener('click', (event) => {
+    if (button.dataset.conceptCardDetail !== undefined && event.target.closest('button') !== button) return;
     const spell = getSpell(button.dataset.spellQuickOpen);
     if (!spell) return;
     openSpellQuickDetailModal(character, spell, onRefresh, {
       present: (options) => presentSheetDetail(button.closest('dialog'), options),
+      shortcutSize: button.dataset.conceptCardDetail !== undefined,
       onEdit: canEditCharacter ? () => openSpellDrawer(character, onRefresh, spell) : null,
       onDelete: canEditCharacter ? () => deleteSpell(character, spell, onRefresh) : null
     });

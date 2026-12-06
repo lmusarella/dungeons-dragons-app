@@ -4,6 +4,7 @@ import { updateItem } from './services/inventory.repository.js';
 import { openEquipmentItemDetail } from './itemDetail.controller.js';
 import { openItemModal } from './modals.js';
 import { getWeightUnit } from './utils.js';
+import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 
 export function bindHomeItemDetails({
   container,
@@ -14,7 +15,7 @@ export function bindHomeItemDetails({
 }) {
   if (!container || !character) return;
 
-  const openItemDetails = async (item, { attackDetail = false } = {}) => {
+  const openItemDetails = async (item, { attackDetail = false, present, shortcutSize = false } = {}) => {
     let modeChanged = false;
     const formData = await openEquipmentItemDetail(item, {
       items,
@@ -60,7 +61,10 @@ export function bindHomeItemDetails({
             return null;
           }
         }
-        : null
+        : null,
+      showFooter: attackDetail,
+      present,
+      shortcutSize
     });
     if (modeChanged && !formData?.get?.('item_detail_action')) await onRefresh?.();
   };
@@ -80,7 +84,13 @@ export function bindHomeItemDetails({
       event.preventDefault();
       event.stopPropagation();
       const item = items.find((entry) => String(entry.id) === button.dataset.itemPreview);
-      if (item) void openItemDetails(item, { attackDetail: Boolean(button.closest('.play-card--attack')) });
+      const conceptAttackDetail = button.dataset.conceptAttackDetail !== undefined;
+      const shortcutAttackDetail = Boolean(button.closest('.play-card--attack'));
+      const attackDetail = shortcutAttackDetail || conceptAttackDetail;
+      const attackDialog = shortcutAttackDetail ? button.closest('dialog.sheet-detail') : null;
+      const present = attackDialog?.open ? (options) => presentSheetDetail(attackDialog, options) : undefined;
+      const shortcutSize = button.dataset.conceptCardDetail !== undefined || conceptAttackDetail;
+      if (item) void openItemDetails(item, { attackDetail, present, shortcutSize });
     });
   });
 

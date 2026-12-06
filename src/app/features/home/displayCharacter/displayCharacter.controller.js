@@ -290,7 +290,7 @@ export async function renderHome(container, options = {}) {
       const activeFilters = Array.from(section.querySelectorAll('[data-concept-filter-key][aria-pressed="true"]'))
         .filter((control) => control.dataset.conceptFilterValue !== 'all')
         .map((control) => ({ key: control.dataset.conceptFilterKey, value: control.dataset.conceptFilterValue }));
-      section.querySelectorAll('[data-concept-order-card]').forEach((card) => {
+      section.querySelectorAll('[data-concept-filter-card]').forEach((card) => {
         card.hidden = activeFilters.some((filter) => card.dataset[`conceptFilter${filter.key[0].toUpperCase()}${filter.key.slice(1)}`] !== filter.value);
       });
     };
@@ -301,32 +301,6 @@ export async function renderHome(container, options = {}) {
         container.querySelectorAll(`[data-concept-filter-section="${CSS.escape(sectionName)}"][data-concept-filter-key="${CSS.escape(key)}"]`)
           .forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
         applyConceptFilters(sectionName);
-      });
-    });
-    container.querySelectorAll('[data-concept-move-group]').forEach((button) => {
-      button.addEventListener('click', async (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (!activeCharacter || !canEditCharacter) return;
-        const group = button.dataset.conceptMoveGroup;
-        const id = button.dataset.conceptMoveId;
-        const direction = Number(button.dataset.conceptMoveDirection) || 0;
-        const cards = Array.from(container.querySelectorAll(`[data-concept-order-card="${CSS.escape(group)}"]`));
-        const orderedIds = cards.map((card) => String(card.dataset.conceptOrderId));
-        const currentIndex = orderedIds.indexOf(String(id));
-        const nextIndex = currentIndex + direction;
-        if (currentIndex < 0 || nextIndex < 0 || nextIndex >= orderedIds.length) return;
-        [orderedIds[currentIndex], orderedIds[nextIndex]] = [orderedIds[nextIndex], orderedIds[currentIndex]];
-        container.querySelectorAll(`[data-concept-move-group="${CSS.escape(group)}"]`)
-          .forEach((control) => { control.disabled = true; });
-        const labels = { attacks: 'attacchi', resources: 'risorse e abilità', spells: 'incantesimi' };
-        await saveCharacterData(activeCharacter, {
-          ...(activeCharacter.data || {}),
-          concept_home_order: {
-            ...(activeCharacter.data?.concept_home_order || {}),
-            [group]: orderedIds
-          }
-        }, `Ordine ${labels[group] || 'card'} aggiornato`, () => renderHome(container));
       });
     });
   }
@@ -362,6 +336,14 @@ export async function renderHome(container, options = {}) {
     openSpellPicker: openSharedSpellPicker,
     onRefresh: () => renderHome(container)
   });
+  if (presentation === 'concept') {
+    container.querySelectorAll('[data-concept-custom-attack]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.conceptCustomAttack);
+        if (Number.isInteger(index)) attackShortcut?.openCustomAttack(index, { shortcutSize: true });
+      });
+    });
+  }
   bindGlobalFabHandlers();
 
   const createButton = container.querySelector('[data-create-character]');

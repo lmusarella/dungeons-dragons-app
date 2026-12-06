@@ -319,7 +319,7 @@ export function bindAttackShortcut({ container, character, sheetCharacter, items
   }));
   return {
     configure: createAttackConfigurator({ character, items, onRefresh }),
-    openCustomAttack: (index) => openQuickAttackDetail(character, index, onRefresh)
+    openCustomAttack: (index, options) => openQuickAttackDetail(character, index, onRefresh, options)
   };
 }
 
@@ -379,7 +379,7 @@ export async function openAttackConfigurator(character, items = [], onRender, { 
   if (weapon) await onEquipWeapon?.(weapon, availableWeapons);
 }
 
-export async function openQuickAttackDetail(character, index, onRender) {
+export async function openQuickAttackDetail(character, index, onRender, { shortcutSize = false } = {}) {
   const attack = character?.data?.unarmed_attacks?.[index];
   if (!attack) return;
   const totals = calculateUnarmedAttackBonuses(character.data || {}, attack);
@@ -396,8 +396,8 @@ export async function openQuickAttackDetail(character, index, onRender) {
       <div><dt>Danni</dt><dd>${escapeHtml(attack.damage || '1')}${totals.damageModifier ? ` ${totals.damageModifier >= 0 ? '+' : ''}${totals.damageModifier}` : ''}</dd></div>
     </dl>`;
   const result = await openFormModal({
-    title: attack.name || 'Attacco', content, submitLabel: 'Chiudi', cancelLabel: null, showFooter: false,
-    cardClass: 'modal-card--power-detail',
+    title: attack.name || 'Attacco', content, submitLabel: 'Chiudi', cancelLabel: null, showFooter: true,
+    cardClass: ['modal-card--power-detail', shortcutSize ? 'modal-card--shortcut-size' : ''],
     onOpen: ({ modal, formEl }) => {
       const actionInput = document.createElement('input');
       actionInput.type = 'hidden'; actionInput.name = 'quick_attack_action'; formEl.append(actionInput);

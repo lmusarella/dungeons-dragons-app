@@ -229,7 +229,7 @@ export function bindResourcesShortcut({ container, character, resources = [], ca
   }
   };
   
-  const openResourceDetails = (resource) => {
+  const openResourceDetails = (resource, { shortcutSize = false } = {}) => {
   if (!resource) return;
   const childResources = getResourceChildren(resource);
   const canHaveChildren = Boolean(resource.can_have_children);
@@ -239,6 +239,7 @@ export function bindResourcesShortcut({ container, character, resources = [], ca
   if (resourceDialog) resourceDialog.dataset.resourceId = String(resource.id);
   openResourceDetail(resource, {
   present: presentResourceView,
+  shortcutSize,
   childResources,
   canHaveChildren,
   onUse: () => requestResourceUse(resource),
@@ -286,9 +287,9 @@ export function bindResourcesShortcut({ container, character, resources = [], ca
   container.querySelectorAll('[data-resource-card]')
   .forEach((card) => {
   card.addEventListener('click', (event) => {
-  if (event.target.closest('button')) return;
-  const resource = resources.find((entry) => entry.id === card.dataset.resourceCard);
-  openResourceDetails(resource);
+  if (event.target.closest('button') && event.target.closest('button') !== card) return;
+  const resource = resources.find((entry) => String(entry.id) === String(card.dataset.resourceCard));
+  openResourceDetails(resource, { shortcutSize: card.dataset.conceptCardDetail !== undefined });
   });
   });
   
