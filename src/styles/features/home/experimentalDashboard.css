@@ -1,0 +1,369 @@
+/* Experimental Fantasy Modern dashboard. The classic sheet remains available
+   through the persisted controls mounted in sheetLayout.controller.js. */
+.sheet-layout-controls { display: grid; grid-template-columns: minmax(0,1fr) 44px; gap: 6px; padding: 3px 2px 7px; border-bottom: 1px solid var(--dashboard-border); }
+.sheet-layout-controls__label { display: none; }
+.sheet-layout-controls__group { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2px; padding: 2px; border-radius: 9px; background: var(--dashboard-surface-muted); }
+.sheet-layout-controls__group button,.sheet-layout-density { min-height: 44px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink-muted); font: 800 .66rem var(--font-family-ui); cursor: pointer; }
+.sheet-layout-controls__group button.is-active { background: var(--dashboard-surface); color: var(--dashboard-accent); box-shadow: var(--shadow-sm); }
+.sheet-layout-density { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--dashboard-border); }
+.sheet-layout-density span { font-size: 1rem; }
+.sheet-layout-density strong { display: none; }
+.sheet-dashboard--classic .character-sheet-section--resources { display: none; }
+.app-shell[data-route='home'] .home-layout.sheet-dashboard--modern { grid-template-columns: 184px minmax(0,1fr); gap: 12px; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcuts--left .sheet-shortcut:not(.sheet-shortcut--inline) { min-height: 54px; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcuts--left .sheet-shortcut small { display: none; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut {
+  --shortcut-art: url('/icons/shortcut-skills.svg');
+  position: relative; overflow: hidden; isolation: isolate;
+  border-color: var(--dashboard-border);
+  background-image: linear-gradient(180deg,rgb(var(--wine-900-rgb) / .04),rgb(var(--wine-900-rgb) / .76)),var(--shortcut-art);
+  background-position: center; background-size: cover;
+}
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='attacks'] { --shortcut-art: url('/icons/shortcut-attacks.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='spells'] { --shortcut-art: url('/icons/shortcut-spells.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='skills'] { --shortcut-art: url('/icons/shortcut-skills.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='saves'] { --shortcut-art: url('/icons/shortcut-saves.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='resources'] { --shortcut-art: url('/icons/shortcut-resources.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='inventory'] { --shortcut-art: url('/icons/shortcut-inventory.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='companions'] { --shortcut-art: url('/icons/shortcut-companions.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut[data-sheet-shortcut='journal'] { --shortcut-art: url('/icons/shortcut-journal.svg'); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut > :is(span,strong) { position: relative; z-index: 1; color: var(--paper-50); text-shadow: 0 1px 3px var(--wine-900); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .home-column--center > .character-sheet-card { padding: 14px; border-width: 1px; border-radius: 18px; box-shadow: var(--shadow-dashboard); }
+
+@media (min-width: 681px) {
+  .app-shell[data-route='home'] .sheet-dashboard .sheet-shortcuts--left { grid-auto-rows: auto; }
+  .app-shell[data-route='home'] .home-layout.sheet-dashboard:has(.sheet-shortcuts[data-navigation='compact']) { grid-template-columns: 76px minmax(0,1fr); }
+  .sheet-shortcuts[data-navigation='compact'] .sheet-layout-controls__label,
+  .sheet-shortcuts[data-navigation='compact'] .sheet-layout-controls__group,
+  .sheet-shortcuts[data-navigation='compact'] .sheet-shortcut small { display: none; }
+  .sheet-shortcuts[data-navigation='compact'] .sheet-layout-density { width: 44px; justify-self: center; }
+  .app-shell[data-route='home'] .sheet-shortcuts[data-navigation='compact'] .sheet-shortcut:not(.sheet-shortcut--inline) { min-height: 58px; grid-template-columns: 1fr; grid-template-rows: 1fr auto; justify-items: center; align-content: end; padding: 5px; }
+  .app-shell[data-route='home'] .sheet-shortcuts[data-navigation='compact'] .sheet-shortcut > span { display: none; }
+  .app-shell[data-route='home'] .sheet-shortcuts[data-navigation='compact'] .sheet-shortcut > strong { display: block; width: 100%; align-self: end; overflow: hidden; font: 850 8.5px/1.1 var(--font-family-ui); letter-spacing: .02em; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual { display: flex; flex-direction: column; gap: 12px; }
+.sheet-dashboard--modern .character-summary { order: 1; }
+.sheet-dashboard--modern .character-sheet-section--exploration { order: 2; }
+.sheet-dashboard--modern .character-sheet-section--vitals { order: 3; }
+.sheet-dashboard--modern .character-sheet-section--abilities { order: 4; }
+.sheet-dashboard--modern .character-sheet-section--resources { order: 5; }
+.sheet-dashboard--modern .character-sheet-section--equipment { order: 6; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--equipment { padding-bottom: 0; border-bottom: 0; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section { display: block; min-width: 0; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--dashboard-border); border-radius: 0; background: transparent; box-shadow: none; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section:last-child { padding-bottom: 0; border-bottom: 0; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header { display: flex; min-height: 32px; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; padding: 0 2px; border: 0; }
+.sheet-dashboard--modern .character-sheet-section__header > div { display: grid; gap: 2px; }
+.sheet-dashboard--modern .character-sheet-section__header strong { color: var(--color-ink); font: 700 .88rem/1.1 var(--font-family-display); }
+.sheet-dashboard--modern .character-sheet-section__header small { color: var(--color-ink-muted); font-size: .56rem; }
+.sheet-dashboard--modern .character-section-link { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--dashboard-accent); font-size: .64rem; font-weight: 850; cursor: pointer; }
+.sheet-dashboard--modern .character-section-link:is(:hover,:focus-visible) { background: var(--color-surface-accent); }
+
+.sheet-dashboard--modern .character-sheet-section--vitals { border-color: rgb(var(--red-600-rgb) / .24); }
+.sheet-dashboard--modern .character-sheet-section--vitals .hp-panel { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.sheet-dashboard--modern .hp-panel[data-health-state='healthy'] .hp-bar__fill { background: linear-gradient(90deg,var(--green-650),var(--green-550)); }
+.sheet-dashboard--modern .hp-panel[data-health-state='warning'] .hp-bar__fill { background: linear-gradient(90deg,var(--gold-400),var(--umber-500)); }
+.sheet-dashboard--modern .hp-panel[data-health-state='critical'] .hp-bar__fill { background: linear-gradient(90deg,var(--wine-700),var(--red-600)); }
+.sheet-dashboard--modern .hp-panel[data-health-state='critical'] .hp-vitals-card { border-color: var(--color-danger); box-shadow: 0 0 0 2px rgb(var(--red-600-rgb) / .12); }
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats,
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats { display: grid; grid-template-columns: repeat(5,minmax(92px,1fr)) minmax(180px,1.55fr); gap: 8px; width: 100%; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .combat-stat { min-width: 0; min-height: 68px; overflow: hidden; }
+.sheet-dashboard--modern .character-quick-stats .combat-stat--defenses { grid-column: auto; }
+.sheet-dashboard--modern .character-resource-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.sheet-dashboard--modern .character-resource-card { box-shadow: none; }
+
+.sheet-dashboard--modern .character-equipment-summary { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; min-width: 0; }
+.sheet-dashboard--modern .character-equipment-slider { display: flex; min-width: 0; gap: 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-snap-type: x proximity; }
+.sheet-dashboard--modern .character-equipment-card { display: grid; min-width: 154px; height: 58px; grid-template-columns: 44px minmax(0,1fr); align-items: center; gap: 7px; padding: 6px; flex: 0 0 154px; border: 1px solid var(--dashboard-border); border-radius: 11px; background: var(--dashboard-surface); color: var(--color-ink); text-align: left; scroll-snap-align: start; cursor: pointer; }
+.sheet-dashboard--modern .character-equipment-card__media { display: grid; width: 44px; height: 44px; place-items: center; overflow: hidden; border-radius: 8px; background: var(--dashboard-surface-muted); color: var(--dashboard-accent); font-size: 1.25rem; }
+.sheet-dashboard--modern .character-equipment-card__media img { width: 100%; height: 100%; object-fit: cover; }
+.sheet-dashboard--modern .character-equipment-card__copy { display: grid; min-width: 0; gap: 3px; }
+.sheet-dashboard--modern .character-equipment-card__copy :is(strong,small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheet-dashboard--modern .character-equipment-card__copy strong { font-size: .68rem; }
+.sheet-dashboard--modern .character-equipment-card__copy small { color: var(--color-ink-muted); font-size: .55rem; text-transform: capitalize; }
+.sheet-dashboard--modern .character-equipment-empty { align-self: center; margin: 0; color: var(--color-ink-muted); font-size: .68rem; }
+.sheet-dashboard--modern .character-wallet-summary { display: grid; min-width: 226px; align-content: center; gap: 5px; padding: 6px 8px; border: 1px solid var(--dashboard-border); border-radius: 11px; background: var(--dashboard-surface-muted); }
+.sheet-dashboard--modern .character-wallet-summary__label { color: var(--color-ink-muted); font-size: .52rem; font-weight: 850; letter-spacing: .06em; text-transform: uppercase; }
+.sheet-dashboard--modern .character-wallet-coins { display: grid; grid-template-columns: repeat(4,auto); gap: 7px; }
+.sheet-dashboard--modern .character-wallet-coin { display: inline-flex; align-items: center; gap: 3px; }
+.sheet-dashboard--modern .character-wallet-coin img { width: 20px; height: 20px; object-fit: contain; }
+.sheet-dashboard--modern .character-wallet-coin strong { color: var(--color-ink); font-size: .66rem; }
+
+.sheet-dashboard--modern .stat-panel { padding: 5px; border: 0; background: transparent; }
+.sheet-dashboard--modern .stat-grid--abilities { grid-template-columns: repeat(7,minmax(0,1fr)); }
+.sheet-dashboard--modern .stat-card { display: grid; min-height: 66px; align-content: center; gap: 2px; border: 1px solid var(--dashboard-border); border-radius: 12px; background: var(--dashboard-surface); }
+.sheet-dashboard--modern .stat-card > strong { order: 3; color: var(--color-ink-muted); font: 750 .7rem/1 var(--font-family-ui); }
+.sheet-dashboard--modern .stat-card__modifier { position: static; order: 2; width: auto; height: auto; border: 0; background: transparent; color: var(--dashboard-accent); font: 700 1.38rem/1 var(--font-family-display); box-shadow: none; }
+.sheet-dashboard--modern .stat-card--proficiency > strong { color: var(--dashboard-accent); font: 700 1.38rem/1 var(--font-family-display); }
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary { grid-template-columns: 116px minmax(0,1fr) minmax(132px,150px); min-height: 138px; gap: 8px 16px; padding: 10px; border-color: var(--dashboard-border); box-shadow: none; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-avatar-frame { width: 116px; height: 116px; min-height: 116px; max-height: 116px; }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-name { margin-block: 4px; font-size: clamp(2rem,3vw,2.7rem); }
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid,
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid:has(.wild-shape-card) { grid-template-columns: minmax(0,1fr) minmax(150px,.24fr); gap: 8px; }
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; margin-top: 8px; }
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card { min-width: 0; min-height: 64px; overflow: hidden; }
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .status-launch-card__copy { min-width: 0; }
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .status-launch-card__copy > :is(span,strong,small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (min-width: 801px) {
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) { --app-header-height: 60px; --game-footer-height: 50px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .app-header { padding-block: 5px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .app-logo { width: 52px; height: 46px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .header-meta-item[data-user-row] { opacity: .66; }
+}
+
+@media (max-width: 1180px) {
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .sheet-dashboard--modern .character-resource-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sheet-dashboard--modern .stat-grid--abilities { grid-template-columns: repeat(4,minmax(0,1fr)); }
+}
+
+@media (max-width: 680px) {
+  .sheet-layout-controls { grid-column: 1 / -1; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary { grid-template-columns: 88px minmax(0,1fr); }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-avatar-frame { width: 88px; height: 88px; min-height: 88px; max-height: 88px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid:has(.wild-shape-card) { grid-template-columns: 1fr; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row { grid-template-columns: 1fr; }
+  .sheet-dashboard--modern .character-resource-grid { grid-template-columns: 1fr; }
+  .sheet-dashboard--modern .stat-grid--abilities { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+
+/* Landscape home budget: the complete dashboard fits inside an 800px viewport.
+   Modals and their internal lists keep their own scroll containers. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) { --app-header-height: 52px; --game-footer-height: 50px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .app-header { padding-block: 3px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .app-logo { width: 48px; height: 42px; }
+  .app-shell[data-route='home']:has(.sheet-dashboard--modern) .app-brand__caption { display: none; }
+  .app-shell[data-route='home'] > .app-main > .home-layout.sheet-dashboard--modern { padding: 7px 8px; overflow: hidden; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .home-column--center { height: 100%; overflow: hidden; padding-right: 0; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .home-column--center > .character-sheet-card { height: 100%; padding: 8px; overflow: hidden; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual { height: 100%; gap: 6px; overflow: hidden; }
+
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary { min-height: 108px; height: 108px; flex: 0 0 108px; grid-template-columns: 90px minmax(0,1fr) minmax(124px,142px); gap: 5px 12px; padding: 8px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-avatar-frame { width: 90px; height: 90px; min-height: 90px; max-height: 90px; padding: 3px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-name { margin-block: 2px; font-size: clamp(1.75rem,2.7vw,2.25rem); }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-identity__traits { gap: 2px 6px; margin-top: 1px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary-actions { grid-template-rows: 42px; gap: 5px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary-actions .profile-status-card { min-height: 42px; padding: 4px 7px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .profile-status-card__copy small { display: none; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-edit-trigger--identity { min-height: 30px; }
+
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section { flex: 0 0 auto; padding-bottom: 5px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header { min-height: 21px; margin-bottom: 4px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header small { display: none; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header strong { font-size: .78rem; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-section-link { min-height: 30px; padding-inline: 8px; }
+
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats { grid-template-columns: repeat(5,minmax(0,1fr)) minmax(0,1.55fr); gap: 5px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats .combat-stat { min-height: 49px; padding: 4px 6px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .combat-stat__label { min-height: 0; font-size: 8px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .combat-stat > strong { font-size: 1rem; }
+
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .combat-vitals-grid:has(.wild-shape-card) { grid-template-columns: minmax(0,1fr) minmax(132px,.2fr); gap: 5px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-vitals-card { min-height: 50px; padding: 5px 7px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; margin-top: 5px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card--concentration { min-height: 48px; height: 48px; padding: 4px 6px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card__icon { width: 27px; height: 27px; }
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card__copy > small { display: none; }
+
+  .sheet-dashboard--modern .stat-panel { padding: 0; }
+  .sheet-dashboard--modern .stat-grid--abilities { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; }
+  .sheet-dashboard--modern .stat-card { min-height: 49px; padding: 4px; }
+  .sheet-dashboard--modern .stat-card__modifier,
+  .sheet-dashboard--modern .stat-card--proficiency > strong { font-size: 1.08rem; }
+
+  .sheet-dashboard--modern .character-resource-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+  .sheet-dashboard--modern .character-resource-card.ui-resource-summary { min-height: 55px; grid-template-columns: 28px minmax(0,1fr) auto; gap: 3px 6px; padding: 6px; }
+  .sheet-dashboard--modern .character-resource-card .ui-resource-summary__icon { width: 28px; height: 28px; }
+  .sheet-dashboard--modern .character-resource-card .ui-resource-summary__copy small { display: none; }
+
+  .sheet-dashboard--modern .character-equipment-card { min-width: 142px; height: 50px; grid-template-columns: 36px minmax(0,1fr); flex-basis: 142px; padding: 4px; }
+  .sheet-dashboard--modern .character-equipment-card__media { width: 36px; height: 36px; }
+  .sheet-dashboard--modern .character-wallet-summary { min-width: 210px; padding-block: 4px; }
+  .sheet-dashboard--modern .character-wallet-coin img { width: 18px; height: 18px; }
+
+  .app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcuts--left { overflow: hidden; padding: 6px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcuts--left .sheet-shortcut:not(.sheet-shortcut--inline) { min-height: 52px; padding-block: 4px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer { padding-block: 4px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer { grid-template-columns: 1fr 1.12fr 1.12fr .8fr .8fr .95fr; gap: 4px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer button { display: flex; min-height: 42px; align-items: center; justify-content: center; gap: 5px; padding: 3px 6px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer button span { display: inline; margin-bottom: 0; font-size: 14px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer button strong { font-size: 9px; white-space: nowrap; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-dashboard--modern *, .sheet-layout-controls * { scroll-behavior: auto; transition-duration: .01ms; }
+}
+
+/* Tablet-first composition: two proportional pairs instead of full-width bands. */
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual {
+  display: grid;
+  grid-template-columns: minmax(0,3fr) minmax(280px,2fr);
+  grid-template-areas:
+    'summary summary'
+    'vitals exploration'
+    'abilities resources'
+    'equipment equipment';
+  gap: 8px 10px;
+  align-content: start;
+}
+.sheet-dashboard--modern .character-summary { grid-area: summary; }
+.sheet-dashboard--modern .character-sheet-section--vitals { grid-area: vitals; }
+.sheet-dashboard--modern .character-sheet-section--exploration { grid-area: exploration; }
+.sheet-dashboard--modern .character-sheet-section--abilities { grid-area: abilities; }
+.sheet-dashboard--modern .character-sheet-section--resources { grid-area: resources; }
+.sheet-dashboard--modern .character-sheet-section--equipment { grid-area: equipment; }
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section {
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 12px;
+  background: rgb(var(--paper-50-rgb) / .42);
+}
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header {
+  min-height: 28px;
+  margin-bottom: 6px;
+}
+.sheet-dashboard--modern .character-proficiency-badge {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px;
+  border: 1px solid var(--dashboard-border);
+  border-radius: 9px;
+  background: var(--dashboard-surface-muted);
+}
+.sheet-dashboard--modern .character-proficiency-badge small {
+  color: var(--color-ink-muted);
+  font: 800 10px/1 var(--font-family-ui);
+  text-transform: uppercase;
+}
+.sheet-dashboard--modern .character-proficiency-badge strong { color: var(--dashboard-accent); font: 750 1rem/1 var(--font-family-display); }
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats,
+body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 6px;
+}
+.app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .combat-stat {
+  min-height: 56px;
+  padding: 6px;
+}
+.sheet-dashboard--modern .character-quick-stats .combat-stat--defenses { grid-column: span 1; }
+.sheet-dashboard--modern .combat-stat__label { font-size: 9px; }
+
+.sheet-dashboard--modern .stat-grid--abilities { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+.sheet-dashboard--modern .stat-card { min-height: 54px; padding: 5px; }
+.sheet-dashboard--modern .stat-card__modifier { font-size: 1.18rem; }
+.sheet-dashboard--modern .stat-card > strong { font-size: .68rem; }
+
+.sheet-dashboard--modern .character-resource-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.sheet-dashboard--modern .character-resource-card.ui-resource-summary {
+  min-height: 56px;
+  grid-template-columns: 28px minmax(0,1fr) auto;
+  gap: 4px 6px;
+  padding: 6px;
+  border: 1px solid var(--dashboard-border);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.sheet-dashboard--modern .character-resource-card.ui-resource-summary:is(:hover,:focus-visible) {
+  border-color: var(--dashboard-accent);
+  box-shadow: 0 0 0 2px rgb(var(--wine-700-rgb) / .1);
+}
+.sheet-dashboard--modern .ui-resource-summary__copy strong { font-size: .66rem; }
+.sheet-dashboard--modern .ui-resource-summary__copy small { font-size: .56rem; }
+.sheet-dashboard--modern .ui-resource-uses {
+  display: flex;
+  grid-column: 2 / -1;
+  gap: 4px;
+  align-items: center;
+}
+.sheet-dashboard--modern .ui-resource-uses i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid rgb(var(--wine-700-rgb) / .38);
+  border-radius: 50%;
+  background: transparent;
+}
+.sheet-dashboard--modern .ui-resource-uses i.is-available { border-color: var(--dashboard-accent); background: var(--dashboard-accent); }
+.sheet-dashboard--modern .character-resource-empty { grid-column: 1 / -1; margin: 0; color: var(--color-ink-muted); font-size: .68rem; }
+
+.app-shell[data-route='home'] .sheet-dashboard--modern .sheet-shortcut.is-active {
+  border-color: var(--gold-250);
+  box-shadow: inset 3px 0 0 var(--gold-250), 0 0 0 2px rgb(var(--gold-250-rgb) / .18);
+}
+
+/* The footer is an action dock: one surface, semantic accents, smaller controls. */
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer { gap: 5px; padding: 4px 8px; background: var(--dashboard-surface); }
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button,
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(n) {
+  min-height: 38px;
+  padding: 3px 8px;
+  border: 1px solid var(--dashboard-border);
+  border-left: 3px solid var(--footer-accent,var(--dashboard-accent));
+  border-radius: 9px;
+  background: var(--dashboard-surface-muted);
+  color: var(--color-ink);
+  box-shadow: none;
+}
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(1) { --footer-accent: var(--purple-650); }
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(2),
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(3) { --footer-accent: var(--blue-600); }
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(4),
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button:nth-child(5) { --footer-accent: var(--gold-400); }
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button > span { width: 26px; height: 26px; font-size: 13px; }
+.app-shell[data-route='home'] > .app-main > .sheet-action-footer button > strong { font-size: 10px; }
+
+@media (max-width: 1050px) {
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual {
+    grid-template-columns: minmax(0,1fr) minmax(260px,.78fr);
+  }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats,
+  body .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .character-quick-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sheet-dashboard--modern .character-quick-stats .combat-stat--defenses { grid-column: span 2; }
+  .sheet-dashboard--modern .character-resource-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 760px) {
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual {
+    display: flex;
+  }
+}
+
+@media (min-width: 900px) and (max-height: 900px) {
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-sheet-card > .character-manual {
+    grid-template-rows: 98px minmax(132px,1.15fr) minmax(112px,1fr) 68px;
+    align-content: stretch;
+  }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-summary {
+    min-height: 98px;
+    height: 98px;
+    flex-basis: auto;
+  }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section { height: 100%; padding: 6px; overflow: hidden; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header { min-height: 20px; margin-bottom: 4px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section__header small { display: none; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .hp-panel-status-row .status-launch-card__copy > small { display: none; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .hp-panel-status-row { margin-top: 5px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--vitals .status-launch-card { min-height: 46px; height: 46px; }
+  .app-shell[data-route='home'] .sheet-dashboard--modern .character-manual .character-sheet-section--exploration .combat-stat { min-height: 46px; }
+  .sheet-dashboard--modern .stat-card { min-height: 45px; }
+  .sheet-dashboard--modern .character-resource-card.ui-resource-summary { min-height: 45px; }
+  .sheet-dashboard--modern .character-equipment-card { height: 44px; }
+  .sheet-dashboard--modern .character-equipment-card__media { width: 32px; height: 32px; }
+  .app-shell[data-route='home'] > .app-main > .sheet-action-footer button { min-height: 36px; }
+}

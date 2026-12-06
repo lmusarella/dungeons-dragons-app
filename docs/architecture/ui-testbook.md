@@ -62,3 +62,5 @@ Gli editor guidati condividono `ui-wizard-nav`, `ui-wizard-step`, `ui-wizard-act
 Le opzioni booleane non usano più slider: `ui-choice-card` è la card binaria condivisa per editor, modali, login e overlay dadi. Lo stato selezionato usa esclusivamente il colore `accent` e mantiene una checkbox nativa accessibile. I pulsanti esterni dei footer modali condividono altezza, raggio, padding e larghezza minima; Annulla e Salva/Conferma hanno quindi lo stesso ingombro.
 
 Le selezioni multiple compatte usano `ui-choice-chip`: la checkbox nativa resta disponibile a tastiera e screen reader, ma non è mai visibile. Gli editor non aggiungono icone decorative alle intestazioni delle sezioni e allineano titolo e descrizione sullo stesso asse.
+
+Le dashboard tablet possono usare `ui-resource-summary` e `ui-progress` per mostrare disponibilità, massimo e recupero senza duplicare le card di gestione complete. La Home personaggio moderna è il primo consumer; le azioni restano nel pannello di dettaglio della risorsa.

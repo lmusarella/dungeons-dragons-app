@@ -71,6 +71,28 @@
   padding-right: 4px;
 }
 
+/* The new-item editor can be presented inside the inventory catalog dialog.
+   Keep the inline form bounded and make its content, not the hidden catalog, the scroll surface. */
+body .modal-card.sheet-detail > .modal-body > .sheet-inline-detail.modal-card--item-editor {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  flex: 1 1 auto;
+  gap: 0;
+  overflow: hidden;
+}
+
+body .modal-card.sheet-detail > .modal-body > .sheet-inline-detail.modal-card--item-editor > .sheet-inline-detail__content {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
+}
+
 .item-editor-form {
   gap: 12px;
 }

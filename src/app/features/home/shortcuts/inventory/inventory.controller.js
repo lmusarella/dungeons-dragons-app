@@ -2,7 +2,7 @@ import { categories } from './inventory.constants.js';
 import { COIN_VALUES, COIN_LABELS } from './wallet/coin.constants.js';
 import { buildInventoryView } from './inventory.view.js';
 import { getContainerView, buildContainerCatalog } from './containerCatalog.js';
-import { buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from './wallet/coinMovements.js';
+import { buildCoinBundleMovement, buildCoinExchange, buildTransactionEditState, isCoinExchange } from './wallet/coinMovements.js';
 import { openEquipmentItemDetail } from './itemDetail.controller.js';
 import { openEquipmentPicker } from './equipment/equipmentPicker.controller.js';
 import { openEquipmentMannequin } from './equipment/equipmentMannequin.controller.js';
@@ -18,7 +18,7 @@ import {
 } from './wallet/services/wallet.repository.js';
 import { openItemModal } from './modals.js';
 import { addSharedItemsToInventory, openItemSourceModal, openSharedItemPicker } from './catalogPicker.js';
-import { bindMoneyReasonPicker, buildInventoryTree, exchangeFields, moneyBundleFields, moneyFields } from './inventoryFields.view.js';
+import { bindMoneyReasonPicker, buildInventoryTree, exchangeFields, moneyBundleFields } from './inventoryFields.view.js';
 import { getWeightUnit, normalizeTransactionAmount } from './utils.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
 import { getContainerDescendants, ensureWallet } from './inventory.model.js';
@@ -671,42 +671,63 @@ export async function renderInventory(container) {
     return date.toISOString().split('T')[0];
   };
 
-  const findPrimaryCoin = (amounts) => {
-    const entries = ['pp', 'gp', 'sp', 'cp']
-      .map((coin) => ({ coin, value: Number(amounts[coin] ?? 0) }))
-      .find((entry) => entry.value !== 0);
-    return entries ?? { coin: 'gp', value: 0 };
-  };
-
   container.querySelectorAll('[data-edit-transaction]')
     .forEach((button) => button.addEventListener('click', async () => {
       const transaction = transactions.find((entry) => entry.id === button.dataset.editTransaction);
       if (!transaction) return;
       const currentAmounts = transactionAmount(transaction);
       if (isCoinExchange(currentAmounts)) return;
-      const { coin, value } = findPrimaryCoin(currentAmounts);
+      const { amounts: editableAmounts, walletBeforeTransaction } = buildTransactionEditState(wallet, currentAmounts);
       const formData = await openFormModal({
         title: 'Modifica transazione',
         submitLabel: 'Salva',
-        content: moneyFields({
-          amount: Math.abs(value),
-          coin,
-          reason: transaction.reason ?? '',
-          occurredOn: formatDateValue(transaction.occurred_on || transaction.created_at),
+        cardClass: 'modal-card--quick-action',
+        content: `<label class="ui-field transaction-edit-direction"><span class="ui-field__label">Tipo movimento</span><select class="ui-control" name="direction"><option value="receive" ${transaction.direction === 'receive' ? 'selected' : ''}>Entrata</option><option value="pay" ${transaction.direction === 'pay' ? 'selected' : ''}>Pagamento</option></select></label>${moneyBundleFields({
           direction: transaction.direction,
-          includeDirection: true
-        }),
+          amounts: editableAmounts,
+          wallet: walletBeforeTransaction,
+          reason: transaction.reason ?? '',
+          occurredOn: formatDateValue(transaction.occurred_on || transaction.created_at)
+        })}`,
         onOpen: ({ fieldsEl }) => {
-          const amountInput = fieldsEl?.querySelector('input[name="amount"]');
-          if (amountInput) attachNumberStepper(amountInput, { min: 0 });
+          bindMoneyReasonPicker(fieldsEl);
+          const directionSelect = fieldsEl?.querySelector('select[name="direction"]');
+          const bundle = fieldsEl?.querySelector('.money-bundle');
+          const amountInputs = [...(fieldsEl?.querySelectorAll('.money-bundle__coin input[type="number"]') || [])];
+          const syncDirection = () => {
+            const direction = directionSelect?.value === 'pay' ? 'pay' : 'receive';
+            bundle?.classList.toggle('money-bundle--pay', direction === 'pay');
+            bundle?.classList.toggle('money-bundle--receive', direction !== 'pay');
+            const intro = bundle?.querySelector('.money-bundle__intro');
+            if (intro) intro.textContent = `${direction === 'pay' ? 'Indica tutte le monete da consegnare.' : 'Indica tutte le monete ricevute.'} I valori a zero verranno ignorati.`;
+            amountInputs.forEach((input) => {
+              const coin = input.name.replace('amount_', '');
+              if (direction === 'pay') input.max = String(walletBeforeTransaction[coin] || 0);
+              else input.removeAttribute('max');
+              const helper = input.closest('.money-bundle__coin')?.querySelector('small');
+              if (helper) helper.textContent = direction === 'pay' ? `${walletBeforeTransaction[coin] || 0} disponibili` : 'Aggiungi quantità';
+            });
+          };
+          directionSelect?.addEventListener('change', syncDirection);
+          amountInputs.forEach((input) => {
+            attachNumberStepper(input, { min: 0 });
+          });
+          syncDirection();
+          return () => directionSelect?.removeEventListener('change', syncDirection);
         }
       });
       if (!formData) return;
       const nextDirection = formData.get('direction') || transaction.direction;
-      const nextCoin = formData.get('coin');
-      const amountValue = Number(formData.get('amount') || 0);
-      const sign = nextDirection === 'pay' ? -1 : 1;
-      const nextSigned = { cp: 0, sp: 0, gp: 0, pp: 0, [nextCoin]: amountValue * sign };
+      let nextSigned;
+      try {
+        nextSigned = buildCoinBundleMovement(walletBeforeTransaction, {
+          pp: formData.get('amount_pp'), gp: formData.get('amount_gp'),
+          sp: formData.get('amount_sp'), cp: formData.get('amount_cp')
+        }, nextDirection);
+      } catch (error) {
+        createToast(error.message, 'error');
+        return;
+      }
       await runWithGlobalLoader(async () => {
         try {
           const saved = await updateTransaction(transaction.id, {

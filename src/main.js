@@ -46,6 +46,10 @@ registerRoute('home', async (container) => {
   const { renderHome } = await import('./app/features/home/index.js');
   await renderHome(container);
 });
+registerRoute('home-concept', async (container) => {
+  const { renderHome } = await import('./app/features/home/index.js');
+  await renderHome(container, { presentation: 'concept' });
+});
 registerRoute('characters', async (container) => {
   const { renderCharacterSelect } = await import('./app/features/characterSelection/index.js');
   await renderCharacterSelect(container);

@@ -47,6 +47,12 @@
   --control-height-lg: 44px;
   --shadow-sm: var(--shadow-sm-value);
   --shadow-focus: var(--shadow-focus-value);
+  --shadow-dashboard: var(--shadow-dashboard-value);
+  --dashboard-surface: var(--paper-50);
+  --dashboard-surface-muted: var(--paper-100);
+  --dashboard-border: var(--sand-200);
+  --dashboard-accent: var(--wine-700);
+  --dashboard-gold: var(--gold-400);
   --transition-interactive: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
   --modal-width-sm: 420px;
   --modal-width-md: 640px;

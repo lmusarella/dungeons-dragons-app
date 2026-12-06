@@ -1,4 +1,8 @@
-import { SHEET_PULL_THRESHOLD } from './sheetLayout.constants.js';
+import {
+  SHEET_LAYOUT_DEFAULTS,
+  SHEET_LAYOUT_STORAGE_KEY,
+  SHEET_PULL_THRESHOLD
+} from './sheetLayout.constants.js';
 import { bindPullToRefresh } from '../../../../shared/ui/pullToRefresh.js';
 import { embeddedHomePanelShortcuts } from '../../shortcuts/registry.js';
 import { mountInventoryShortcut } from '../../shortcuts/inventory/index.js';
@@ -13,6 +17,80 @@ import { prepareCatalogLayout } from './catalogLayout.view.js';
 import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 
 const retainedDialogs = new WeakMap();
+const shortcutKeyByTitle = Object.freeze({
+  Attacchi: 'attacks',
+  'Tiri Abilità': 'skills',
+  'Tiri salvezza': 'saves',
+  'Abilità & Poteri': 'resources',
+  Inventario: 'inventory',
+  'Famigli & Evocazioni': 'companions',
+  Diario: 'journal',
+  Incantesimi: 'spells'
+});
+
+export function readSheetLayoutPreference(storage = globalThis.localStorage) {
+  try {
+    const stored = JSON.parse(storage?.getItem(SHEET_LAYOUT_STORAGE_KEY) || '{}');
+    return {
+      variant: stored.variant === 'classic' ? 'classic' : SHEET_LAYOUT_DEFAULTS.variant,
+      navigation: ['compact', 'expanded'].includes(stored.navigation) ? stored.navigation : SHEET_LAYOUT_DEFAULTS.navigation
+    };
+  } catch {
+    return { ...SHEET_LAYOUT_DEFAULTS };
+  }
+}
+
+function saveSheetLayoutPreference(preference, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(SHEET_LAYOUT_STORAGE_KEY, JSON.stringify(preference));
+  } catch {
+    // The dashboard remains usable when private browsing blocks persistence.
+  }
+}
+
+function mountLayoutControls(layout, rail) {
+  const preference = readSheetLayoutPreference();
+  const controls = document.createElement('div');
+  controls.className = 'sheet-layout-controls';
+  controls.setAttribute('aria-label', 'Aspetto della scheda');
+  controls.innerHTML = `
+    <span class="sheet-layout-controls__label">Vista sperimentale</span>
+    <div class="sheet-layout-controls__group" role="group" aria-label="Variante grafica">
+      <button type="button" data-sheet-variant="modern">Moderna</button>
+      <button type="button" data-sheet-variant="classic">Classica</button>
+    </div>
+    <button class="sheet-layout-density" type="button" data-sheet-navigation aria-label="Compatta navigazione"><span aria-hidden="true">⇤</span><strong>Compatta</strong></button>`;
+
+  const applyPreference = () => {
+    layout.classList.toggle('sheet-dashboard--modern', preference.variant === 'modern');
+    layout.classList.toggle('sheet-dashboard--classic', preference.variant === 'classic');
+    rail.dataset.navigation = preference.navigation;
+    controls.querySelectorAll('[data-sheet-variant]').forEach((button) => {
+      const selected = button.dataset.sheetVariant === preference.variant;
+      button.classList.toggle('is-active', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    });
+    const density = controls.querySelector('[data-sheet-navigation]');
+    const compact = preference.navigation === 'compact';
+    density.setAttribute('aria-pressed', String(compact));
+    density.setAttribute('aria-label', compact ? 'Estendi navigazione' : 'Compatta navigazione');
+    density.querySelector('span').textContent = compact ? '⇥' : '⇤';
+    density.querySelector('strong').textContent = compact ? 'Estendi' : 'Compatta';
+  };
+
+  controls.addEventListener('click', (event) => {
+    const variant = event.target.closest('[data-sheet-variant]')?.dataset.sheetVariant;
+    if (variant) preference.variant = variant;
+    if (event.target.closest('[data-sheet-navigation]')) {
+      preference.navigation = preference.navigation === 'compact' ? 'expanded' : 'compact';
+    }
+    if (!variant && !event.target.closest('[data-sheet-navigation]')) return;
+    saveSheetLayoutPreference(preference);
+    applyPreference();
+  });
+  rail.prepend(controls);
+  applyPreference();
+}
 
 // `Element.moveBefore()` only guarantees an atomic, state-preserving move for
 // hierarchies accepted by the browser. In particular, moving an open dialog
@@ -78,17 +156,18 @@ export function retainOpenSheetPanel(container) {
 // Move the original nodes so their controls and subsequent event bindings survive.
 export function mountTabletLayout(container, configuration = {}) {
   const layout = container.querySelector('.home-layout');
-  if (!layout?.querySelector('.character-overview')) return;
+  if (!layout?.querySelector('.character-overview, .concept-dashboard')) return;
   if (layout.dataset.tabletLayoutMounted === 'true') return;
   layout.dataset.tabletLayoutMounted = 'true';
   layout.classList.add('sheet-dashboard');
   mergeSkillRolls(layout);
   const shortcutButtons = document.createDocumentFragment();
-  function addPanel(node, icon, title, hint) {
+  function addPanel(node, icon, title, hint, shortcutKey = '') {
     if (!node) return;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'sheet-shortcut';
+    button.dataset.sheetShortcut = shortcutKey || shortcutKeyByTitle[title] || 'generic';
     button.innerHTML = `<span aria-hidden="true">${icon}</span><strong>${title}</strong><small>${hint}</small>`;
     const panelIdentifier = node.matches('.home-feature-panel--spells') ? 'Lancia incantesimi' : title;
     const retained = retainedDialogs.get(container);
@@ -175,11 +254,12 @@ export function mountTabletLayout(container, configuration = {}) {
     if (title === 'Tiri Abilità') installSkillRankFilters(node, configuration.proficiencyBonus, configuration.abilityModifiers);
     if (title === 'Tiri salvezza') installSavingThrowFilters(node, configuration.proficiencyBonus, configuration.abilityModifiers);
     relocateSheetNode(layout, dialog);
-    button.addEventListener('click', () => { delete dialog.dataset.resumePanel; dialog.showModal(); });
+    button.addEventListener('click', () => { delete dialog.dataset.resumePanel; button.classList.add('is-active'); dialog.showModal(); });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) dialog.close();
     });
     dialog.addEventListener('close', () => {
+      button.classList.remove('is-active');
       window.setTimeout(() => {
         delete dialog.dataset.shortcutView;
         delete dialog.dataset.resourceId;
@@ -198,8 +278,8 @@ export function mountTabletLayout(container, configuration = {}) {
     shortcutButtons.append(button);
     return button;
   }
-  embeddedHomePanelShortcuts.forEach(({ panelSelector, icon, title, hint }) => {
-    addPanel(layout.querySelector(panelSelector), icon, title, hint);
+  embeddedHomePanelShortcuts.forEach(({ key, panelSelector, icon, title, hint }) => {
+    addPanel(layout.querySelector(panelSelector), icon, title, hint, key);
   });
   layout.querySelector('[data-home-shortcut-sources]')?.remove();
   const spellPanel = layout.querySelector('.home-feature-panel--spells');
@@ -236,6 +316,7 @@ export function mountTabletLayout(container, configuration = {}) {
   leftRail.setAttribute('aria-label', 'Scorciatoie della scheda');
   leftRail.append(shortcutButtons);
   layout.prepend(leftRail);
+  mountLayoutControls(layout, leftRail);
   installSheetPullToRefresh(layout);
   const toolbar = document.createElement('footer');
   toolbar.className = 'sheet-quickbar sheet-action-footer';

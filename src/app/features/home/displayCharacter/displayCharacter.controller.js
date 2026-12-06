@@ -4,6 +4,7 @@ import { openQuickRollEditor } from '../shortcuts/shared/quickRollEditor.js';
 import { bindHomeShortcuts } from '../shortcuts/shortcuts.controller.js';
 import { fetchCharacters, fetchResources } from '../services/character.repository.js';
 import { fetchItems } from '../shortcuts/inventory/services/inventory.repository.js';
+import { fetchWallet } from '../shortcuts/inventory/wallet/services/wallet.repository.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../../core/state/state.js';
 import { createToast, openFormModal, setGlobalLoading } from '../../../shared/ui/components.js';
 import { hasCatalogSelection } from '../shortcuts/resources/catalogResourceSync.js';
@@ -21,6 +22,7 @@ import {
   buildHomeLayout,
   buildProficiencyOverview
 } from './displayCharacter.view.js';
+import { buildConceptHomeLayout, buildConceptHomeOverview } from './conceptHome.view.js';
 import { buildHomeShortcutSources } from '../shortcuts/shortcuts.view.js';
 import { buildAttackSection } from '../shortcuts/attacks/index.js';
 import { buildSpellSection } from '../shortcuts/spells/index.js';
@@ -98,7 +100,13 @@ function restoreHomeScrollState(container, scrollState) {
     setTimeout(restore, 0);
   }
 }
-export async function renderHome(container) {
+export async function renderHome(container, options = {}) {
+  const route = window.location.hash.replace(/^#\/?/, '').split(/[/?]/, 1)[0];
+  const presentation = options.presentation === 'concept' || route === 'home-concept'
+    ? 'concept'
+    : 'current';
+  if (presentation === 'concept') container.dataset.homePresentation = 'concept';
+  else delete container.dataset.homePresentation;
   const renderSequence = (homeRenderSequences.get(container) || 0) + 1;
   homeRenderSequences.set(container, renderSequence);
   const scrollState = captureHomeScrollState(container);
@@ -136,6 +144,7 @@ export async function renderHome(container) {
 
     let resources = Array.isArray(state.cache.resources) ? state.cache.resources : [];
     let items = Array.isArray(state.cache.items) ? state.cache.items : [];
+    let wallet = state.cache.wallet || null;
     let companions = Array.isArray(state.cache.companions) ? state.cache.companions : [];
     let featureMechanics = [];
     if (!offline && activeCharacter) {
@@ -149,9 +158,10 @@ export async function renderHome(container) {
           rulesVersion: String(activeCharacter.data?.rules_version || activeCharacter.system || '2014').replace(/\D/g, '') || '2014'
         })
         : Promise.resolve({ automaticGrants: [], choiceGroups: [] });
-      const [resourcesResult, itemsResult, characterSpellsResult, companionsResult, progressionResult] = await Promise.allSettled([
+      const [resourcesResult, itemsResult, walletResult, characterSpellsResult, companionsResult, progressionResult] = await Promise.allSettled([
         fetchResources(activeCharacter.id),
         fetchItems(activeCharacter.id),
+        fetchWallet(activeCharacter.id),
         fetchCharacterSpells(activeCharacter.id),
         fetchCompanions(activeCharacter.id),
         catalogProgressionRequest
@@ -169,6 +179,12 @@ export async function renderHome(container) {
     } else {
       console.warn('Aggiornamento equipaggiamento non riuscito, uso i dati locali', itemsResult.reason);
       if (!items.length) loadingErrors.push('Errore caricamento equip');
+    }
+    if (walletResult.status === 'fulfilled') {
+      wallet = walletResult.value;
+      updateCache('wallet', wallet);
+    } else {
+      console.warn('Aggiornamento monete non riuscito, uso i dati locali', walletResult.reason);
     }
     if (companionsResult.status === 'fulfilled') {
       companions = companionsResult.value || [];
@@ -221,7 +237,9 @@ export async function renderHome(container) {
     ${activeCharacter && !canManageResources ? '<p class="muted">Connettiti per aggiungere nuove risorse.</p>' : ''}
   `;
   const overview = sheetCharacter
-    ? buildCharacterOverview(sheetCharacter, canEditCharacter, items, companions)
+    ? (presentation === 'concept'
+      ? buildConceptHomeOverview(sheetCharacter, canEditCharacter, items, resources, wallet)
+      : buildCharacterOverview(sheetCharacter, canEditCharacter, items, companions, resources, wallet))
     : buildEmptyState(canCreateCharacter, offline);
   const shortcutSources = buildHomeShortcutSources({
     savingThrows: sheetCharacter ? buildSavingThrowSection(sheetCharacter, canEditCharacter) : noCharacterMessage,
@@ -237,7 +255,9 @@ export async function renderHome(container) {
     canSyncResources: Boolean(activeCharacter && canManageResources && hasCatalogSelection(activeCharacter)),
     canAddResources: Boolean(activeCharacter && canManageResources)
   });
-  container.innerHTML = buildHomeLayout(overview, shortcutSources);
+  container.innerHTML = presentation === 'concept'
+    ? buildConceptHomeLayout(overview, shortcutSources)
+    : buildHomeLayout(overview, shortcutSources);
 
   let attackShortcut = null;
   mountTabletLayout(container, {
@@ -252,6 +272,82 @@ export async function renderHome(container) {
     onConfigureAttack: container.querySelector('[data-edit-character]') ? () => attackShortcut?.configure() : null,
     onOpenAttack: (index) => attackShortcut?.openCustomAttack(index)
   });
+  if (presentation === 'concept') {
+    container.querySelectorAll('[data-concept-panel]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        const panelName = button.dataset.conceptPanel;
+        const dialog = Array.from(container.querySelectorAll('dialog[data-sheet-panel]'))
+          .find((entry) => entry.dataset.sheetPanel === panelName);
+        if (!dialog || dialog.open) return;
+        dialog.showModal();
+        if (panelName === 'Inventario') void dialog.loadInventory?.();
+      });
+    });
+    const applyConceptFilters = (sectionName) => {
+      const section = container.querySelector(`.concept-${CSS.escape(sectionName)}`);
+      if (!section) return;
+      const activeFilters = Array.from(section.querySelectorAll('[data-concept-filter-key][aria-pressed="true"]'))
+        .filter((control) => control.dataset.conceptFilterValue !== 'all')
+        .map((control) => ({ key: control.dataset.conceptFilterKey, value: control.dataset.conceptFilterValue }));
+      section.querySelectorAll('[data-concept-order-card]').forEach((card) => {
+        card.hidden = activeFilters.some((filter) => card.dataset[`conceptFilter${filter.key[0].toUpperCase()}${filter.key.slice(1)}`] !== filter.value);
+      });
+    };
+    container.querySelectorAll('[data-concept-filter-section]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const sectionName = button.dataset.conceptFilterSection;
+        const key = button.dataset.conceptFilterKey;
+        container.querySelectorAll(`[data-concept-filter-section="${CSS.escape(sectionName)}"][data-concept-filter-key="${CSS.escape(key)}"]`)
+          .forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+        applyConceptFilters(sectionName);
+      });
+    });
+    container.querySelectorAll('[data-concept-move-group]').forEach((button) => {
+      button.addEventListener('click', async (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (!activeCharacter || !canEditCharacter) return;
+        const group = button.dataset.conceptMoveGroup;
+        const id = button.dataset.conceptMoveId;
+        const direction = Number(button.dataset.conceptMoveDirection) || 0;
+        const cards = Array.from(container.querySelectorAll(`[data-concept-order-card="${CSS.escape(group)}"]`));
+        const orderedIds = cards.map((card) => String(card.dataset.conceptOrderId));
+        const currentIndex = orderedIds.indexOf(String(id));
+        const nextIndex = currentIndex + direction;
+        if (currentIndex < 0 || nextIndex < 0 || nextIndex >= orderedIds.length) return;
+        [orderedIds[currentIndex], orderedIds[nextIndex]] = [orderedIds[nextIndex], orderedIds[currentIndex]];
+        container.querySelectorAll(`[data-concept-move-group="${CSS.escape(group)}"]`)
+          .forEach((control) => { control.disabled = true; });
+        const labels = { attacks: 'attacchi', resources: 'risorse e abilità', spells: 'incantesimi' };
+        await saveCharacterData(activeCharacter, {
+          ...(activeCharacter.data || {}),
+          concept_home_order: {
+            ...(activeCharacter.data?.concept_home_order || {}),
+            [group]: orderedIds
+          }
+        }, `Ordine ${labels[group] || 'card'} aggiornato`, () => renderHome(container));
+      });
+    });
+  }
+  container.querySelectorAll('[data-open-quick-resources]').forEach((quickResourcesButton) => {
+    quickResourcesButton.addEventListener('click', () => {
+      const dialog = container.querySelector('dialog[data-sheet-panel="Abilità & Poteri"]');
+      if (!dialog) return;
+      dialog.showModal();
+      const resourceId = quickResourcesButton.dataset.quickResourceId;
+      if (resourceId) window.setTimeout(() => dialog.querySelector(`[data-resource-card="${CSS.escape(resourceId)}"]`)?.click(), 0);
+    });
+  });
+  const quickInventoryButton = container.querySelector('[data-open-quick-inventory]');
+  if (quickInventoryButton) {
+    quickInventoryButton.addEventListener('click', () => {
+      const dialog = container.querySelector('dialog[data-sheet-panel="Inventario"]');
+      if (!dialog) return;
+      dialog.showModal();
+      void dialog.loadInventory?.();
+    });
+  }
   attackShortcut = bindHomeShortcuts({
     container,
     character: activeCharacter,

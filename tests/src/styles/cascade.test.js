@@ -106,7 +106,9 @@ describe('stylesheet cascade', () => {
       'src/styles/features/home/polish/responsive.css',
       'src/styles/features/home/polish/detailActions.css',
       'src/styles/features/home/polish/familiarDashboard.css',
-      'src/styles/features/home/polish/characterActions.css'
+      'src/styles/features/home/polish/characterActions.css',
+      'src/styles/features/home/experimentalDashboard.css',
+      'src/styles/features/home/conceptHome.css'
     ]);
   });
 

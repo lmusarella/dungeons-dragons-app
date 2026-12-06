@@ -193,4 +193,20 @@ describe('src/app/features/home/shortcuts/inventory/inventory.controller.js', ()
     expect(modal).toContain("name: 'ignore_contents_weight'");
     expect(modal).toContain("formData.get('ignore_contents_weight') === 'on'");
   });
+
+  it('keeps the inline new-item editor scrollable inside the inventory picker', () => {
+    const styles = readFileSync('src/styles/features/home/inventory/itemEditor.css', 'utf8');
+    expect(styles).toContain('.sheet-inline-detail.modal-card--item-editor > .sheet-inline-detail__content');
+    expect(styles).toMatch(/sheet-inline-detail\.modal-card--item-editor[^}]*overflow:\s*hidden/s);
+    expect(styles).toMatch(/sheet-inline-detail__content[^}]*overflow-y:\s*auto/s);
+  });
+
+  it('edits every denomination of a transaction without zeroing the others', () => {
+    const inventory = readFileSync('src/app/features/home/shortcuts/inventory/inventory.controller.js', 'utf8');
+    expect(inventory).toContain('amounts: editableAmounts');
+    expect(inventory).toContain('walletBeforeTransaction');
+    expect(inventory).toContain("pp: formData.get('amount_pp'), gp: formData.get('amount_gp')");
+    expect(inventory).toContain("sp: formData.get('amount_sp'), cp: formData.get('amount_cp')");
+    expect(inventory).not.toContain('findPrimaryCoin');
+  });
 });

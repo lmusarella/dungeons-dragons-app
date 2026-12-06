@@ -19,6 +19,9 @@ import {
   parseProficiencyNotesSections
 } from '../../../shared/utils/character.js';
 import { getActiveWildShape } from './wildShape.controller.js';
+import { getEquipSlots } from '../../../shared/domain/equipment.js';
+import { getCategoryLabel } from '../shortcuts/inventory/utils.js';
+import { coinIcons } from '../shortcuts/inventory/wallet/coinAssets.constants.js';
 
 export function buildHomeLayout(overview, shortcutSources) {
   return `
@@ -48,7 +51,84 @@ export function buildEmptyState(canCreateCharacter, offline) {
   `;
 }
 
-export function buildCharacterOverview(character, canEditCharacter, items = [], companions = []) {
+const resourceRecoveryLabels = Object.freeze({
+  short_rest: 'Riposo breve',
+  long_rest: 'Riposo lungo',
+  dawn: 'Alba',
+  manual: 'Manuale'
+});
+
+export function buildQuickResourceSummary(resources = []) {
+  const available = resources
+    .filter((resource) => !resource.parent_resource_id && Number(resource.max_uses) > 0)
+    .sort((left, right) => Number(right.max_uses) - Number(left.max_uses))
+    .slice(0, 4);
+  return `
+    <section class="character-sheet-section character-sheet-section--resources" aria-labelledby="character-resources-title">
+      <header class="character-sheet-section__header character-sheet-section__header--action">
+        <div><strong id="character-resources-title">Risorse rapide</strong><small>Utilizzi e recupero delle capacità</small></div>
+        <button class="character-section-link" type="button" data-open-quick-resources>Mostra tutte <span aria-hidden="true">›</span></button>
+      </header>
+      <div class="character-resource-grid">
+        ${available.length ? available.map((resource) => {
+    const maximum = Math.max(0, Number(resource.max_uses) || 0);
+    const used = Math.max(0, Math.min(maximum, Number(resource.used) || 0));
+    const remaining = Math.max(0, maximum - used);
+    const recovery = resourceRecoveryLabels[resource.reset_on] || resource.reset_on || 'Recupero manuale';
+    const indicator = maximum <= 6
+      ? `<span class="ui-resource-uses" aria-hidden="true">${Array.from({ length: maximum }, (_, index) => `<i class="${index < remaining ? 'is-available' : ''}"></i>`).join('')}</span>`
+      : `<progress class="ui-progress" aria-label="Disponibilità ${escapeHtml(resource.name || 'risorsa')}" max="${maximum}" value="${remaining}">${remaining} su ${maximum}</progress>`;
+    return `
+          <button class="ui-resource-summary character-resource-card" type="button" data-open-quick-resources data-quick-resource-id="${escapeHtml(resource.id)}" aria-label="Apri ${escapeHtml(resource.name || 'Risorsa')}: ${remaining} utilizzi su ${maximum}">
+            <span class="ui-resource-summary__icon" aria-hidden="true">◆</span>
+            <span class="ui-resource-summary__copy"><strong>${escapeHtml(resource.name || 'Risorsa')}</strong><small>${escapeHtml(recovery)}</small></span>
+            <span class="ui-resource-summary__value"><strong>${remaining}</strong><small>/${maximum}</small></span>
+            ${indicator}
+          </button>`;
+  }).join('') : '<p class="character-resource-empty">Nessuna risorsa a utilizzi configurata.</p>'}
+      </div>
+    </section>`;
+}
+
+const equipmentFallbackIcons = Object.freeze({
+  weapon: '⚔', armor: '◈', shield: '⬡', container: '▣', consumable: '◉', gear: '◇'
+});
+
+export function buildEquipmentSummary(items = [], wallet = null) {
+  const equippedItems = items.filter((item) => Boolean(item.equipped) || getEquipSlots(item).length > 0);
+  const coins = ['gp', 'sp', 'cp', 'pp'];
+  return `
+    <section class="character-sheet-section character-sheet-section--equipment" aria-labelledby="character-equipment-title">
+      <header class="character-sheet-section__header character-sheet-section__header--action">
+        <div><strong id="character-equipment-title">Equipaggiamento</strong><small>Oggetti indossati e monete disponibili</small></div>
+        <button class="character-section-link" type="button" data-open-quick-inventory>Apri inventario <span aria-hidden="true">›</span></button>
+      </header>
+      <div class="character-equipment-summary">
+        <div class="character-equipment-slider" role="list" aria-label="Oggetti equipaggiati">
+          ${equippedItems.length ? equippedItems.map((item) => {
+    const image = sanitizeImageUrl(item.image_url);
+    const name = escapeHtml(item.name || 'Oggetto');
+    const category = escapeHtml(getCategoryLabel(item.category));
+    const slots = getEquipSlots(item).map((slot) => escapeHtml(slot)).join(' · ');
+    const fallback = equipmentFallbackIcons[item.category] || '◇';
+    return `
+            <button class="character-equipment-card" type="button" role="listitem" data-item-preview="${escapeHtml(item.id)}" aria-label="Apri dettaglio ${name}">
+              <span class="character-equipment-card__media">${image ? `<img src="${image}" alt="" loading="lazy" />` : `<span aria-hidden="true">${fallback}</span>`}</span>
+              <span class="character-equipment-card__copy"><strong>${name}</strong><small>${slots || category}</small></span>
+            </button>`;
+  }).join('') : '<p class="character-equipment-empty">Nessun oggetto equipaggiato.</p>'}
+        </div>
+        <aside class="character-wallet-summary" aria-label="Monete disponibili">
+          <span class="character-wallet-summary__label">Monete</span>
+          <div class="character-wallet-coins">
+            ${coins.map((key) => `<span class="character-wallet-coin" title="${key.toUpperCase()}"><img src="${coinIcons[key]}" alt="" loading="lazy" /><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}
+          </div>
+        </aside>
+      </div>
+    </section>`;
+}
+
+export function buildCharacterOverview(character, canEditCharacter, items = [], companions = [], resources = [], wallet = null) {
   const data = character.data || {};
   const hp = data.hp || {};
   const hitDice = data.hit_dice || {};
@@ -89,6 +169,7 @@ export function buildCharacterOverview(character, canEditCharacter, items = [], 
   const deathSaveSuccesses = Math.max(0, Math.min(3, Number(deathSaves.successes) || 0));
   const deathSaveFailures = Math.max(0, Math.min(3, Number(deathSaves.failures) || 0));
   const hpPercent = maxHp ? Math.min(Math.max((Number(currentHp) / maxHp) * 100, 0), 100) : 0;
+  const healthState = hpPercent <= 25 ? 'critical' : hpPercent <= 50 ? 'warning' : 'healthy';
   const characterTempHpValue = Math.max(0, Number(tempHp) || 0);
   const wildShapeBufferValue = activeWildShape ? activeWildShape.hpCurrent : 0;
   const tempHpValue = characterTempHpValue + wildShapeBufferValue;
@@ -201,9 +282,12 @@ export function buildCharacterOverview(character, canEditCharacter, items = [], 
           </button>
         </div>
       </div>
+      ${buildQuickResourceSummary(resources)}
+      ${buildEquipmentSummary(items, wallet)}
       <section class="character-sheet-section character-sheet-section--abilities" aria-labelledby="character-abilities-title">
         <header class="character-sheet-section__header">
           <div><strong id="character-abilities-title">Caratteristiche</strong><small>Valori e modificatori principali</small></div>
+          <span class="character-proficiency-badge" title="Bonus competenza"><small>Bonus competenza</small><strong>${formatSigned(proficiencyBonus)}</strong></span>
         </header>
         <div class="stat-panel">
           <div class="stat-grid stat-grid--compact stat-grid--abilities">
@@ -211,11 +295,6 @@ export function buildCharacterOverview(character, canEditCharacter, items = [], 
     const score = normalizeNumber(ability.value);
     const modifier = score === null ? '-' : formatModifier(score);
     return `
-            ${ability.key === 'str' ? `
-            <div class="stat-card stat-card--proficiency" title="Bonus competenza" aria-label="Bonus competenza ${formatSigned(proficiencyBonus)}">
-              <span>Bonus competenza</span>
-              <strong>${formatSigned(proficiencyBonus)}</strong>
-            </div>` : ''}
             <button class="stat-card stat-card--interactive stat-card--${ability.key} ${ability.wild ? 'stat-card--wild-shape' : ''}" type="button" data-ability-card="${ability.key}" aria-label="Tira una prova di ${ability.label} con modificatore ${modifier}">
               <span>${ability.label}${ability.wild ? ' <small>forma</small>' : ''}</span>
               <strong>${score ?? '-'}</strong>
@@ -266,7 +345,7 @@ export function buildCharacterOverview(character, canEditCharacter, items = [], 
         <header class="character-sheet-section__header">
           <div><strong id="character-vitals-title">Salute e combattimento</strong><small>Difesa, punti ferita e condizioni attive</small></div>
         </header>
-        <div class="hp-panel" aria-label="Statistiche di combattimento">
+        <div class="hp-panel" data-health-state="${healthState}" aria-label="Statistiche di combattimento, salute ${healthState === 'critical' ? 'critica' : healthState === 'warning' ? 'ridotta' : 'stabile'}">
           <div class="combat-vitals-grid">
           <div class="hp-vitals-card">
             <div class="hp-vitals-card__controls">

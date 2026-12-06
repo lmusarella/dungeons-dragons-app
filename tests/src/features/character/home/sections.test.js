@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { buildHomeLayout } from '../../../../../src/app/features/home/displayCharacter/displayCharacter.view.js';
+import { buildEquipmentSummary, buildHomeLayout, buildQuickResourceSummary } from '../../../../../src/app/features/home/displayCharacter/displayCharacter.view.js';
+import { readSheetLayoutPreference } from '../../../../../src/app/features/home/displayCharacter/layout/sheetLayout.controller.js';
 import { buildHomeShortcutSources } from '../../../../../src/app/features/home/shortcuts/shortcuts.view.js';
 import { readDisplayCharacterStyles, readHomeThemeStyles, readInventoryStyles, readJournalStyles, readResourceStyles, readRollShortcutStyles, readSpellStyles } from '../../../../helpers/styles.js';
 
@@ -26,6 +27,78 @@ function readShortcutViews() {
 }
 
 describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () => {
+  it('keeps the concept home isolated while reusing the existing home infrastructure', () => {
+    const main = readFileSync('src/main.js', 'utf8');
+    const controller = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
+    const concept = readFileSync('src/app/features/home/displayCharacter/conceptHome.view.js', 'utf8');
+    const styles = readFileSync('src/styles/features/home/conceptHome.css', 'utf8');
+
+    expect(main).toContain("registerRoute('home-concept'");
+    expect(controller).toContain("presentation === 'concept'");
+    expect(controller).not.toContain("container.dataset.homePresentation || 'current'");
+    expect(controller).toContain("route === 'home-concept'");
+    expect(controller).toContain('delete container.dataset.homePresentation');
+    expect(controller).toContain('buildConceptHomeOverview');
+    expect(controller).toContain('buildHomeShortcutSources');
+    expect(controller).toContain('mountTabletLayout');
+    expect(readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js', 'utf8'))
+      .toContain(".character-overview, .concept-dashboard");
+    expect(concept).toContain('data-concept-panel="Attacchi"');
+    expect(concept).toContain('data-open-quick-resources');
+    expect(concept).toContain('data-item-preview');
+    expect(concept).toContain('class="concept-health-actions"');
+    expect(concept).toContain('data-hp-action="heal"');
+    expect(concept).toContain('data-roll-hit-dice');
+    expect(concept).toContain('class="concept-wallet-row"');
+    expect(concept).toContain('class="concept-character-badges"');
+    expect(concept).toContain('class="concept-edit-character"');
+    expect(concept).toContain('data-edit-character');
+    expect(concept).toContain('data-toggle-inspiration');
+    expect(concept).not.toContain('data-show-background');
+    expect(concept).toContain('class="concept-proficiency-badge"');
+    expect(concept).not.toContain('concept-ability--proficiency');
+    expect(concept).toContain('<span>Dettaglio</span>');
+    expect(concept).toContain("panelButton('Inventario', 'Apri Inventario')");
+    expect(concept).toContain("panelButton('Attacchi', 'Configura Attacchi')");
+    expect(concept).toContain("panelButton('Abilità & Poteri', 'Gestione Risorse & Abilità')");
+    expect(concept).toContain("panelButton('Lancia incantesimi', 'Gestione Incantesimi')");
+    expect(concept).toContain('data-use-spell=');
+    expect(concept).toContain('data-roll-damage=');
+    expect(concept).toContain('data-use-resource=');
+    expect(concept).toContain('data-roll-resource=');
+    expect(concept).toContain('data-concept-move-group=');
+    expect(concept).toContain('concept_home_order');
+    expect(concept).toContain('data-concept-filter-section=');
+    expect(concept).toContain('data-concept-filter-level=');
+    expect(concept).toContain('data-concept-filter-cast=');
+    expect(concept).toContain("buildFilterGroup('resources', 'cast'");
+    expect(concept).toContain("buildFilterGroup('spells', 'level'");
+    expect(concept).toContain("buildFilterGroup('spells', 'cast'");
+    expect(concept).toContain('class="concept-inline-status"');
+    expect(concept).toContain('class="concept-side-rail"');
+    expect(concept).toContain('concept-dashboard--no-spells');
+    expect(concept).toContain("data.is_spellcaster ? `<section");
+    expect(concept).toContain('class="concept-spell-summary"');
+    expect(concept).toContain('spellSlotEntries.map');
+    expect(concept).not.toContain('concept-mode-switch');
+    expect(concept).not.toContain('concept-panel concept-wallet');
+    expect(styles).toContain(".app-shell[data-route='home-concept']");
+    expect(styles).toContain('grid-template-areas:');
+    expect(styles).toContain('overflow-x: auto');
+    expect(styles).toContain("'portrait hero hero'");
+    expect(styles).toContain("'attacks attacks side'");
+    expect(styles).toContain('grid-template-rows: minmax(0,1fr) var(--game-footer-height)');
+    expect(styles).toContain(".app-main > .concept-home { display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0;");
+    expect(styles).toContain('grid-row: 1; grid-column: 1;');
+    expect(styles).toContain(".app-main > .sheet-action-footer { position: relative; z-index: 32; display: grid; width: 100%; height: var(--game-footer-height); min-height: var(--game-footer-height); grid-row: 2; grid-column: 1;");
+    expect(styles).toContain('.concept-avatar { width: 100%; height: auto;');
+    expect(styles).toContain('aspect-ratio: 1;');
+    expect(concept).toContain('data-edit-weakness');
+    expect(concept).toContain('data-manage-death-saves');
+    expect(controller).toContain('data-concept-order-card');
+    expect(controller).toContain('Ordine ${labels[group]');
+    expect(controller).toContain('applyConceptFilters');
+  });
   it('defines module-level API surface', () => {
     const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     const exports = extractNamedExports(source);
@@ -52,8 +125,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(source).toContain('class="character-level-seal"');
     expect(source).toContain('character-identity__kicker--background');
     expect(source).toContain('character-identity__kicker--alignment');
-    expect(source).toContain('stat-card stat-card--proficiency');
-    expect(source).toContain('<span>Bonus competenza</span>');
+    expect(source).toContain('character-proficiency-badge');
+    expect(source).toContain('<small>Bonus competenza</small>');
     expect(source).toContain('character-identity__kicker character-identity__kicker--race');
     expect(source).not.toContain("<small>Background</small><strong>${data.background ?? '-'}</strong>");
     expect(source).not.toContain("<small>Razza</small><strong>${data.race ?? '-'}</strong>");
@@ -75,6 +148,50 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(source).toContain('data-upload-avatar');
     expect(source).toContain('const initiativeRollKey = configuredInitiativeIndex >= 0');
     expect(source).toContain('data-special-skill-card="${escapeHtml(initiativeRollKey)}"');
+  });
+
+  it('builds a dynamic quick-resource summary without class-specific values', () => {
+    const html = buildQuickResourceSummary([
+      { id: 'pool', name: 'Punti Focus', resource_type: 'pool', max_uses: 5, used: 2, reset_on: 'short_rest' },
+      { id: 'child', name: 'Colpo focalizzato', parent_resource_id: 'pool', max_uses: 0 },
+      { id: 'passive', name: 'Vista acuta', resource_type: 'passive', max_uses: 0 }
+    ]);
+    expect(html).toContain('Punti Focus');
+    expect(html).toContain('<strong>3</strong><small>/5</small>');
+    expect(html).toContain('Riposo breve');
+    expect(html).toContain('data-open-quick-resources');
+    expect(html).not.toContain('Colpo focalizzato');
+    expect(html).not.toContain('Vista acuta');
+  });
+
+  it('normalizes persisted dashboard preferences and falls back safely', () => {
+    const storage = { getItem: () => JSON.stringify({ variant: 'classic', navigation: 'compact' }) };
+    expect(readSheetLayoutPreference(storage)).toEqual({ variant: 'classic', navigation: 'compact' });
+    expect(readSheetLayoutPreference({ getItem: () => JSON.stringify({ variant: 'modern', navigation: 'expanded' }) })).toEqual({ variant: 'modern', navigation: 'expanded' });
+    expect(readSheetLayoutPreference({ getItem: () => '{broken' })).toEqual({ variant: 'modern', navigation: 'compact' });
+  });
+
+  it('renders equipped items and the cached wallet in the compact home summary', () => {
+    const html = buildEquipmentSummary([
+      { id: 'sword', name: 'Spada lunga', category: 'weapon', equip_slots: ['main_hand'], image_url: 'https://example.com/sword.png' },
+      { id: 'rope', name: 'Corda', category: 'gear', equip_slots: [] }
+    ], { gp: 12, sp: 4, cp: 7, pp: 1 });
+    expect(html).toContain('data-item-preview="sword"');
+    expect(html).toContain('Spada lunga');
+    expect(html).not.toContain('Corda');
+    expect(html).toContain('data-open-quick-inventory');
+    expect(html).toContain('<strong>12</strong>');
+  });
+
+  it('keeps the modern landscape home inside the viewport without page scrolling', () => {
+    const styles = readFileSync('src/styles/features/home/experimentalDashboard.css', 'utf8');
+    const compactLandscape = styles.slice(styles.indexOf('@media (min-width: 900px) and (max-height: 900px)'));
+    expect(compactLandscape).toContain('--app-header-height: 52px');
+    expect(compactLandscape).toContain('--game-footer-height: 50px');
+    expect(compactLandscape).toContain('.home-column--center { height: 100%; overflow: hidden;');
+    expect(compactLandscape).toContain('.character-sheet-card { height: 100%; padding: 8px; overflow: hidden;');
+    expect(compactLandscape).toContain('grid-template-columns: repeat(7,minmax(0,1fr))');
+    expect(compactLandscape).toContain('grid-template-columns: repeat(4,minmax(0,1fr))');
   });
 
   it('renders proficiency summaries without decorative diamonds', () => {

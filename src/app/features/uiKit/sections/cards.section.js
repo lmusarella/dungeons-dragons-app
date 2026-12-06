@@ -33,6 +33,18 @@ export const cardsSection = {
       ]
     },
     {
+      id: 'card-dashboard',
+      title: 'Dashboard operative',
+      summary: 'Sintesi compatte per risorse e progressi, progettate per uso touch su tablet.',
+      variants: [
+        {
+          id: 'dashboard-resource', name: 'Risorsa rapida', surface: 'page',
+          usedIn: ['Home personaggio moderna'], classes: ['ui-resource-summary', 'ui-progress'], source: 'styles/shared/ui/cards.css',
+          render: () => demo('<div class="uikit-row uikit-row--stretch"><article class="ui-resource-summary"><span class="ui-resource-summary__icon" aria-hidden="true">◆</span><span class="ui-resource-summary__copy"><strong>Azione Impetuosa</strong><small>Riposo breve</small></span><span class="ui-resource-summary__value"><strong>1</strong><small>/2</small></span><progress class="ui-progress" aria-label="Disponibilità Azione Impetuosa" max="2" value="1">1 su 2</progress></article><article class="ui-resource-summary"><span class="ui-resource-summary__icon" aria-hidden="true">◆</span><span class="ui-resource-summary__copy"><strong>Rune</strong><small>Riposo lungo</small></span><span class="ui-resource-summary__value"><strong>3</strong><small>/3</small></span><progress class="ui-progress" aria-label="Disponibilità Rune" max="3" value="3">3 su 3</progress></article></div>')
+        }
+      ]
+    },
+    {
       id: 'card-content',
       title: 'Contenuti: incantesimi, oggetti, catalogo',
       variants: [

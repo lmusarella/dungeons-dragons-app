@@ -6,6 +6,7 @@ describe('main bootstrap flow', () => {
     const source = readFileSync('src/main.js', 'utf8');
     expect(source).toContain("registerRoute('login'");
     expect(source).toContain("registerRoute('home'");
+    expect(source).toContain("registerRoute('home-concept'");
     expect(source).not.toContain("registerRoute('inventory'");
     expect(source).not.toContain("registerRoute('familiars'");
     expect(source).not.toContain("registerRoute('journal'");

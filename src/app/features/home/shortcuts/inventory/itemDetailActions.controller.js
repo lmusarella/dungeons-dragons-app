@@ -83,4 +83,30 @@ export function bindHomeItemDetails({
       if (item) void openItemDetails(item, { attackDetail: Boolean(button.closest('.play-card--attack')) });
     });
   });
+
+  container.querySelectorAll('[data-unequip-item]').forEach((button) => {
+    button.addEventListener('click', async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!canEditCharacter) return;
+      const item = items.find((entry) => String(entry.id) === button.dataset.unequipItem);
+      if (!item) return;
+      const confirmed = await openConfirmModal({
+        title: 'Rimuovi dall’equipaggiamento',
+        message: `${item.name || 'Questo oggetto'} resterà nell’inventario.`,
+        confirmLabel: 'Rimuovi',
+        cancelLabel: 'Annulla'
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      try {
+        await updateItem(item.id, { equip_slot: null, equip_slots: [] });
+        createToast('Oggetto rimosso dall’equipaggiamento');
+        await onRefresh?.();
+      } catch (error) {
+        button.disabled = false;
+        createToast('Errore durante la rimozione', 'error');
+      }
+    });
+  });
 }

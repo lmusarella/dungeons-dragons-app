@@ -30,6 +30,7 @@ const MULTIPLE_GROUPS = new Set([
 
 const REFERENCE_GROUPS = new Set([
   'stepper-contexts', 'field-states', 'choice-steps', 'button-menu',
+  'card-dashboard',
   'modal-quick', 'modal-editors', 'feedback-toast',
   'token-colors', 'token-type', 'token-shape'
 ]);

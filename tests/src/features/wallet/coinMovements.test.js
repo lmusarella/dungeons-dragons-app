@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { buildCoinMovement, buildCoinBundleMovement, buildCoinExchange, isCoinExchange } from '../../../../src/app/features/home/shortcuts/inventory/wallet/coinMovements.js';
+import { buildCoinMovement, buildCoinBundleMovement, buildCoinExchange, buildTransactionEditState, isCoinExchange } from '../../../../src/app/features/home/shortcuts/inventory/wallet/coinMovements.js';
 vi.mock('../../../../src/app/core/database/supabase.js', () => ({ supabase: { rpc: vi.fn() } }));
 import { supabase } from '../../../../src/app/core/database/supabase.js';
 import { createTransaction } from '../../../../src/app/features/home/shortcuts/inventory/wallet/services/wallet.repository.js';
@@ -22,6 +22,22 @@ describe('coin movements and ledger', () => {
     expect(() => buildCoinBundleMovement(wallet, {}, 'receive')).toThrow('almeno una');
     expect(() => buildCoinBundleMovement(wallet, { gp: 9 }, 'pay')).toThrow('insufficienti');
     expect(() => buildCoinBundleMovement(wallet, { gp: 1.5 }, 'receive')).toThrow('intere');
+  });
+  it('restores every denomination before editing a multi-coin transaction', () => {
+    expect(buildTransactionEditState(
+      { pp: 3, gp: 12, sp: 4, cp: 9 },
+      { pp: 1, gp: 5, sp: 0, cp: 7 }
+    )).toEqual({
+      amounts: { pp: 1, gp: 5, sp: 0, cp: 7 },
+      walletBeforeTransaction: { pp: 2, gp: 7, sp: 4, cp: 2 }
+    });
+    expect(buildTransactionEditState(
+      { pp: 1, gp: 4, sp: 6, cp: 2 },
+      { pp: -1, gp: -3, sp: 0, cp: -2 }
+    )).toEqual({
+      amounts: { pp: 1, gp: 3, sp: 0, cp: 2 },
+      walletBeforeTransaction: { pp: 2, gp: 7, sp: 6, cp: 4 }
+    });
   });
   it('preserves value across denomination exchanges and leaves unusable remainder in the source', () => {
     expect(buildCoinExchange({ cp: 155 }, 'cp', 'gp', 155)).toEqual({ amount: 100, targetAmount: 1, delta: { pp: 0, gp: 1, sp: 0, cp: -100 } });

@@ -22,6 +22,15 @@ export function buildCoinBundleMovement(wallet, amounts = {}, direction) {
   const sign = direction === 'pay' ? -1 : 1;
   return Object.fromEntries(COIN_KEYS.map((key) => [key, normalized[key] ? normalized[key] * sign : 0]));
 }
+export function buildTransactionEditState(wallet = {}, signedAmount = {}) {
+  return {
+    amounts: Object.fromEntries(COIN_KEYS.map((key) => [key, Math.abs(toFiniteNumber(signedAmount?.[key]))])),
+    walletBeforeTransaction: Object.fromEntries(COIN_KEYS.map((key) => [
+      key,
+      Math.max(0, toFiniteNumber(wallet?.[key]) - toFiniteNumber(signedAmount?.[key]))
+    ]))
+  };
+}
 export function isCoinExchange(amount) {
   return COIN_KEYS.some(key => Number(amount?.[key]) < 0) && COIN_KEYS.some(key => Number(amount?.[key]) > 0);
 }
