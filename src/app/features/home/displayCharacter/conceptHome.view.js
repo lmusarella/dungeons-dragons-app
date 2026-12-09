@@ -1,4 +1,4 @@
-import { abilityShortLabel, savingThrowList, skillList } from '../../../shared/constants/character.js';
+import { abilityShortLabel, damageTypeList, equipmentProficiencyList, savingThrowList, skillList } from '../../../shared/constants/character.js';
 import { getEquipSlots } from '../../../shared/domain/equipment.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import {
@@ -8,16 +8,39 @@ import {
   formatModifier,
   formatSigned,
   getAbilityModifier,
-  normalizeNumber
+  isInitiativeSpecialSkill,
+  normalizeNumber,
+  parseProficiencyNotes,
+  parseProficiencyNotesSections
 } from '../../../shared/utils/character.js';
 import { coinIcons } from '../shortcuts/inventory/wallet/coinAssets.constants.js';
+import { formatWeight, getWeightUnit } from '../shortcuts/inventory/utils.js';
+import { calcCarriedWeight } from '../shortcuts/inventory/weight.js';
 import { calculateUnarmedAttackBonuses, getWeaponDamageModes } from '../shortcuts/attacks/index.js';
+import { SPELL_CAST_TIME_OPTIONS } from '../shortcuts/spells/drawer/constants.js';
 import { buildSpellDamageOverlayConfig } from '../shortcuts/spells/spells.model.js';
 
 const abilityNames = Object.freeze({ str: 'FOR', dex: 'DES', con: 'COS', int: 'INT', wis: 'SAG', cha: 'CAR' });
 const abilityOrder = Object.freeze(['str', 'dex', 'con', 'int', 'wis', 'cha']);
-function panelButton(title, label = 'Dettaglio') {
-  return `<button class="concept-section-link" type="button" data-concept-panel="${escapeHtml(title)}" aria-label="${escapeHtml(label)} ${escapeHtml(title)}"><span>${escapeHtml(label)}</span><b aria-hidden="true">›</b></button>`;
+const coinLabels = Object.freeze({ pp: 'Platino', gp: 'Oro', sp: 'Argento', cp: 'Rame' });
+function getDamageTypeLabel(value) {
+  const key = String(value || '').trim();
+  return key ? (damageTypeList.find((entry) => entry.key === key)?.label || key) : '';
+}
+
+function buildSavingThrowInfo(ability) {
+  const label = abilityShortLabel[ability];
+  return label ? `<span class="concept-card-saving-throw" aria-label="Tiro salvezza ${label}"><small>TS</small><strong>${label}</strong></span>` : '';
+}
+
+function buildDamageAction({ id, notation, damageType = '', kind }) {
+  if (!notation) return '';
+  return `<button class="play-card__button play-card__button--damage" type="button" data-roll-damage="${kind}:${escapeHtml(id)}" ${kind === 'spell' ? `data-damage-notation="${escapeHtml(notation)}"` : ''} aria-label="Tira ${escapeHtml(notation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(notation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>`;
+}
+function panelButton(title, label = 'Dettaglio', placement = 'header') {
+  const edgeClass = placement === 'edge' ? ' concept-section-link--edge' : '';
+  const button = `<button class="concept-section-link${edgeClass}" type="button" data-concept-panel="${escapeHtml(title)}" aria-label="${escapeHtml(label)} ${escapeHtml(title)}"><span>${escapeHtml(label)}</span><b aria-hidden="true">›</b></button>`;
+  return placement === 'edge' ? `<div class="concept-section-entry">${button}</div>` : button;
 }
 
 function normalizeFilterToken(value, fallback = 'azione') {
@@ -27,8 +50,6 @@ function normalizeFilterToken(value, fallback = 'azione') {
 function buildFilterGroup(section, key, label, options = []) {
   if (!options.length) return '';
   return `<div class="concept-filter-group" role="group" aria-label="${escapeHtml(label)}">
-    <span class="concept-filter-group__label">${key === 'level' ? 'Liv.' : 'Tempo'}</span>
-    <button type="button" data-concept-filter-section="${section}" data-concept-filter-key="${key}" data-concept-filter-value="all" aria-pressed="true">Tutti</button>
     ${options.map((option) => `<button type="button" data-concept-filter-section="${section}" data-concept-filter-key="${key}" data-concept-filter-value="${escapeHtml(option.value)}" aria-pressed="false">${escapeHtml(option.label)}</button>`).join('')}
   </div>`;
 }
@@ -49,11 +70,15 @@ function buildResourceCards(resources = []) {
   return visible.map((resource) => {
     const maximum = Math.max(1, Number(resource.max_uses) || 1);
     const remaining = Math.max(0, maximum - Math.max(0, Number(resource.used) || 0));
-    const damageNotation = String(resource.damage_dice_notation || '').trim();
+    const damageDice = String(resource.damage_dice_notation || '').trim();
+    const damageModifier = Number(resource.damage_modifier) || 0;
+    const damageNotation = damageDice ? `${damageDice}${damageModifier ? ` ${formatSigned(damageModifier)}` : ''}` : '';
     const dots = maximum <= 6
       ? `<span class="concept-use-dots" aria-hidden="true">${Array.from({ length: maximum }, (_, index) => `<i class="${index < remaining ? 'is-full' : ''}"></i>`).join('')}</span>`
       : `<span class="concept-use-bar" aria-hidden="true"><i style="width:${Math.round((remaining / maximum) * 100)}%"></i></span>`;
     const hasDice = Boolean(damageNotation);
+    const damageType = getDamageTypeLabel(resource.damage_type);
+    const savingThrow = buildSavingThrowInfo(resource.saving_throw_ability);
     const recoveryLabel = recoveryLabels[resource.reset_on] || 'Recupero manuale';
     return `<article class="concept-mini-card concept-resource-card concept-card--clickable" data-concept-filter-card="resources" data-concept-filter-cast="${escapeHtml(normalizeFilterToken(resource.cast_time))}">
       <button class="concept-card-detail-surface" type="button" data-resource-card="${escapeHtml(resource.id)}" data-concept-card-detail aria-label="Apri dettaglio ${escapeHtml(resource.name || 'Risorsa')}"></button>
@@ -61,7 +86,8 @@ function buildResourceCards(resources = []) {
       <footer class="concept-compact-card__footer">
         <span class="concept-card-meta">${dots}<b aria-label="${remaining} utilizzi su ${maximum}">${remaining}/${maximum}</b><em>${escapeHtml(recoveryLabel)}</em></span>
         <span class="concept-card-actions">
-          ${hasDice ? `<button type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}"><strong>${escapeHtml(damageNotation)}</strong></button>` : ''}
+          ${hasDice ? `<button type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(damageNotation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>` : ''}
+          ${savingThrow}
           <button type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}><small>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</small></button>
         </span>
       </footer>
@@ -122,12 +148,12 @@ function buildAttackCards(character, items = [], canEditCharacter = false) {
     <header class="concept-compact-card__title">
       <span class="concept-attack-card__image">${attack.image ? `<img src="${attack.image}" alt="" loading="lazy">` : '<span aria-hidden="true">✊</span>'}</span>
       <strong>${escapeHtml(attack.name)}</strong>${attack.detailType === 'item'
-    ? `<button class="concept-attack-card__unequip" type="button" data-unequip-item="${escapeHtml(attack.detailId)}" ${canEditCharacter ? '' : 'disabled'}>Disequipaggia</button>`
+    ? `<button class="concept-icon-remove concept-attack-card__unequip" type="button" data-unequip-item="${escapeHtml(attack.detailId)}" aria-label="Disequipaggia ${escapeHtml(attack.name)}" title="Disequipaggia" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">×</span></button>`
     : `<span class="concept-compact-card__timing">${escapeHtml(attack.meta)}</span>`}
     </header>
     <footer class="concept-compact-card__footer concept-compact-card__footer--actions-only">
-      <span class="concept-attack-card__actions">
-        <button class="play-card__button play-card__button--with-value play-card__button--primary" type="button" data-roll-attack="${escapeHtml(attack.key)}"><span class="play-card__button-label">Tiro per colpire</span><strong class="play-card__button-value">${escapeHtml(attack.hit)}</strong></button>
+      <span class="concept-card-play-actions concept-attack-card__actions">
+        <button class="play-card__button play-card__button--with-value play-card__button--primary" type="button" data-roll-attack="${escapeHtml(attack.key)}"><span class="play-card__button-label">Colpire</span><strong class="play-card__button-value">${escapeHtml(attack.hit)}</strong></button>
         <button class="play-card__button play-card__button--damage" type="button" data-roll-damage="${escapeHtml(attack.damageKey)}">${escapeHtml(String(attack.damage))}</button>
       </span>
     </footer>
@@ -145,17 +171,20 @@ function buildSpellCards(character, spellAttackBonus = '—') {
     const damageNotation = damageOverlay
       ? `${damageOverlay.notation}${damageOverlay.modifier ? ` ${formatSigned(damageOverlay.modifier)}` : ''}`
       : '';
-    return `<article class="concept-mini-card concept-spell-card concept-card--clickable" data-concept-filter-card="spells" data-concept-filter-level="${level}" data-concept-filter-cast="${escapeHtml(normalizeFilterToken(spell.cast_time))}">
+    const damageType = getDamageTypeLabel(spell.damage_type);
+    const savingThrow = buildSavingThrowInfo(spell.saving_throw_ability);
+    const hasFooter = Boolean(spell.attack_roll || damageOverlay || level > 0 || savingThrow);
+    return `<article class="concept-mini-card concept-spell-card ${hasFooter ? '' : 'concept-spell-card--no-actions'} concept-card--clickable" data-concept-filter-card="spells" data-concept-filter-level="${level}" data-concept-filter-cast="${escapeHtml(normalizeFilterToken(spell.cast_time))}">
       <button class="concept-card-detail-surface" type="button" data-spell-quick-open="${escapeHtml(spell.id)}" data-concept-card-detail aria-label="Apri dettaglio ${escapeHtml(spell.name || 'Incantesimo')}"></button>
-      <header class="concept-compact-card__title"><span class="concept-spell-card__heading"><strong>${escapeHtml(spell.name || 'Incantesimo')}</strong><b>${level ? `${level}°` : 'Trucchetto'}</b></span><span class="concept-compact-card__timing">${escapeHtml(spell.cast_time || 'Azione')}</span></header>
-      <footer class="concept-compact-card__footer">
-        <span class="concept-card-meta">${spell.concentration ? '<em>Concentrazione</em>' : ''}</span>
-        <span class="concept-card-actions concept-spell-card__actions">
-          ${spell.attack_roll ? `<button type="button" data-roll-attack="spell:${escapeHtml(spell.id)}" data-attack-range="${spell.attack_range_type === 'melee' ? 'melee' : 'ranged'}" data-attack-modifier="${escapeHtml(spellAttackBonus)}"><small>Colpire</small><strong>${escapeHtml(spellAttackBonus)}</strong></button>` : ''}
-          ${damageOverlay ? `<button type="button" data-roll-damage="spell:${escapeHtml(spell.id)}" data-damage-notation="${escapeHtml(damageNotation)}" aria-label="Tira ${escapeHtml(damageNotation)}"><strong>${escapeHtml(damageNotation)}</strong></button>` : ''}
-          ${level > 0 ? `<button type="button" data-use-spell="${escapeHtml(spell.id)}"><small>Usa</small></button>` : ''}
+      <header class="concept-compact-card__title"><span class="concept-spell-card__heading"><strong>${escapeHtml(spell.name || 'Incantesimo')}</strong><b>Liv. ${level}</b></span><span class="concept-compact-card__timing">${escapeHtml(spell.cast_time || 'Azione')}</span></header>
+      ${hasFooter ? `<footer class="concept-compact-card__footer concept-compact-card__footer--actions-only">
+        <span class="concept-card-play-actions concept-spell-card__actions">
+          ${spell.attack_roll ? `<button class="play-card__button play-card__button--with-value play-card__button--primary" type="button" data-roll-attack="spell:${escapeHtml(spell.id)}" data-attack-range="${spell.attack_range_type === 'melee' ? 'melee' : 'ranged'}" data-attack-modifier="${escapeHtml(spellAttackBonus)}"><span class="play-card__button-label">Colpire</span><strong class="play-card__button-value">${escapeHtml(spellAttackBonus)}</strong></button>` : ''}
+          ${damageOverlay ? buildDamageAction({ id: spell.id, notation: damageNotation, damageType, kind: 'spell' }) : ''}
+          ${savingThrow}
+          ${level > 0 ? `<button class="play-card__button play-card__button--launch" type="button" data-use-spell="${escapeHtml(spell.id)}">Lancia</button>` : ''}
         </span>
-      </footer>
+      </footer>` : ''}
     </article>`;
   }).join('');
 }
@@ -166,9 +195,9 @@ function buildEquipment(items = [], canEditCharacter = false) {
   return equipped.map((item) => {
     const image = sanitizeImageUrl(item.image_url);
     return `<article class="concept-equipment-card">
-      <button class="concept-equipment-card__media" type="button" data-item-preview="${escapeHtml(item.id)}" aria-label="Apri dettaglio ${escapeHtml(item.name || 'Oggetto')}">${image ? `<img src="${image}" alt="" loading="lazy">` : '<span aria-hidden="true">◇</span>'}</button>
-      <button class="concept-equipment-card__name" type="button" data-item-preview="${escapeHtml(item.id)}"><strong>${escapeHtml(item.name || 'Oggetto')}</strong></button>
-      <button class="concept-equipment-card__remove" type="button" data-unequip-item="${escapeHtml(item.id)}" ${canEditCharacter ? '' : 'disabled'}>Rimuovi</button>
+      <button class="concept-equipment-card__media" type="button" data-item-preview="${escapeHtml(item.id)}" data-concept-card-detail aria-label="Apri dettaglio ${escapeHtml(item.name || 'Oggetto')}">${image ? `<img src="${image}" alt="" loading="lazy">` : '<span aria-hidden="true">◇</span>'}</button>
+      <button class="concept-equipment-card__name" type="button" data-item-preview="${escapeHtml(item.id)}" data-concept-card-detail><strong>${escapeHtml(item.name || 'Oggetto')}</strong></button>
+      <button class="concept-icon-remove concept-equipment-card__remove" type="button" data-unequip-item="${escapeHtml(item.id)}" aria-label="Disequipaggia ${escapeHtml(item.name || 'Oggetto')}" title="Disequipaggia" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">×</span></button>
     </article>`;
   }).join('');
 }
@@ -183,7 +212,9 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const hp = data.hp || {};
   const currentHp = normalizeNumber(hp.current) ?? 0;
   const maxHp = normalizeNumber(hp.max) ?? 0;
+  const tempHp = Math.max(0, Number(hp.temp) || 0);
   const hpPercent = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((currentHp / maxHp) * 100))) : 0;
+  const tempHpPercent = maxHp > 0 ? Math.max(0, Math.min(100, Math.round((tempHp / maxHp) * 100))) : 0;
   const hitDice = data.hit_dice || {};
   const hitDiceMaximum = Math.max(0, Number(hitDice.max) || 0);
   const hitDiceRemaining = Math.max(0, hitDiceMaximum - (Number(hitDice.used) || 0));
@@ -198,8 +229,8 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const darkvisionRange = normalizeNumber(data.darkvision_range_m);
   const armorClass = calculateArmorClass(data, abilities, items);
   const initiative = normalizeNumber(data.initiative) ?? getAbilityModifier(abilities.dex) ?? 0;
-  const initiativeRoll = (Array.isArray(data.special_skill_rolls) ? data.special_skill_rolls : [])
-    .find((entry) => String(entry?.name || '').trim().toLowerCase() === 'iniziativa');
+  const configuredSpecialSkills = Array.isArray(data.special_skill_rolls) ? data.special_skill_rolls : [];
+  const initiativeRoll = configuredSpecialSkills.find(isInitiativeSpecialSkill);
   const initiativeRollKey = String(initiativeRoll?.id ?? 'default_initiative');
   const equipped = items.filter((item) => item.equipped || getEquipSlots(item).length);
   const conditions = Array.isArray(data.conditions) ? data.conditions : [];
@@ -209,8 +240,51 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const avatar = sanitizeImageUrl(data.avatar_url);
   const selectedSkills = [...skillList]
     .sort((left, right) => Number(Boolean(skillStates[right.key])) - Number(Boolean(skillStates[left.key])));
-  const className = data.class_name || 'Avventuriero';
-  const archetype = data.class_archetype && data.class_archetype !== className ? data.class_archetype : '';
+  const specialSkillRows = configuredSpecialSkills.filter((skill) => !isInitiativeSpecialSkill(skill)).map((skill, index) => {
+    const abilityKey = abilityShortLabel[skill.ability] ? skill.ability : 'str';
+    const proficient = Boolean(skill.proficient);
+    const mastery = Boolean(skill.mastery) && proficient;
+    const baseTotal = calculateSkillModifier(abilities[abilityKey], proficiency, proficient ? (mastery ? 2 : 1) : 0);
+    const total = (baseTotal ?? 0) + (Number(skill.bonus) || 0) + skillBonus;
+    const rankLabel = mastery ? 'Maestria' : proficient ? 'Competente' : 'Tiro speciale';
+    const label = skill.name?.trim() || `Tiro speciale ${index + 1}`;
+    return `<button class="concept-skill-row--special" type="button" data-special-skill-card="${escapeHtml(String(skill.id ?? index))}" aria-label="${escapeHtml(label)} (${abilityShortLabel[abilityKey]}): ${rankLabel}, ${formatSigned(total)}"><i class="${mastery ? 'is-mastered' : proficient ? 'is-trained' : ''}" title="${rankLabel}"></i><span>${escapeHtml(label)}</span><small class="concept-skill-ability">${abilityShortLabel[abilityKey]}</small><strong>${formatSigned(total)}</strong></button>`;
+  }).join('');
+  const abilityCards = abilityOrder.map((key) => {
+    const score = normalizeNumber(abilities[key]);
+    return `<button class="concept-ability concept-ability--${key}" type="button" data-ability-card="${key}"><small>${abilityNames[key]}</small><strong>${score ?? '—'}</strong><span>${score === null ? '—' : formatModifier(score)}</span></button>`;
+  }).join('');
+  const damageDefenses = data.damage_defenses || {};
+  const damageLabels = (keys = []) => (Array.isArray(keys) ? keys : [])
+    .map((key) => damageTypeList.find((type) => type.key === key)?.label || key)
+    .filter(Boolean);
+  const proficiencySections = parseProficiencyNotesSections(data.proficiency_notes || '');
+  const uniqueLabels = (entries = []) => [...entries.reduce((labels, entry) => {
+    const label = String(entry || '').trim();
+    if (label) labels.set(label.toLocaleLowerCase('it'), label);
+    return labels;
+  }, new Map()).values()];
+  const languages = uniqueLabels([
+    ...parseProficiencyNotes(data.language_proficiencies || ''),
+    ...proficiencySections.languages
+  ]);
+  const tools = uniqueLabels(proficiencySections.tools);
+  const talents = uniqueLabels(parseProficiencyNotes(data.talents || ''));
+  const equipmentProficiencies = equipmentProficiencyList
+    .filter((entry) => Boolean(data.proficiencies?.[entry.key]))
+    .map((entry) => entry.label);
+  const fightingStyles = uniqueLabels(parseProficiencyNotes(data.fighting_styles || ''));
+  const profileCards = [
+    { key: 'defenses', label: 'Difese', values: equipmentProficiencies },
+    { key: 'resistances', label: 'Resistenze', values: damageLabels(damageDefenses.resistances) },
+    { key: 'immunities', label: 'Immunità', values: damageLabels(damageDefenses.immunities) },
+    { key: 'vulnerabilities', label: 'Vulnerabilità', values: damageLabels(damageDefenses.vulnerabilities) },
+    { key: 'talents', label: 'Talenti', values: talents },
+    { key: 'languages', label: 'Lingue', values: languages },
+    { key: 'tools', label: 'Strumenti', values: tools },
+    { key: 'styles', label: 'Stili', values: fightingStyles }
+  ].map(({ key, label, values }) => `<article class="concept-profile-card concept-profile-card--${key}" title="${escapeHtml(values.join(', ') || 'Nessuna voce configurata')}"><small>${label}</small><div>${values.length ? values.map((value) => `<span>${escapeHtml(value)}</span>`).join('') : '<em>—</em>'}</div></article>`).join('');
+  const carriedWeight = formatWeight(calcCarriedWeight(items), getWeightUnit(character));
   const spellcasting = data.spellcasting || {};
   const spellAbilityModifier = spellcasting.ability ? getAbilityModifier(abilities[spellcasting.ability]) : null;
   const spellSaveDc = spellAbilityModifier === null ? '—' : 8 + proficiency + spellAbilityModifier;
@@ -228,19 +302,19 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const resourceCastFilters = buildFilterGroup('resources', 'cast', 'Filtra risorse per tempo di lancio', getCastTimeOptions(visibleResources));
   const spellLevelFilters = buildFilterGroup('spells', 'level', 'Filtra incantesimi per livello', [...new Set(visibleSpells.map((spell) => Number(spell.level) || 0))]
     .sort((left, right) => left - right)
-    .map((level) => ({ value: String(level), label: level ? `${level}°` : 'Trucchetti' })));
-  const spellCastFilters = buildFilterGroup('spells', 'cast', 'Filtra incantesimi per tempo di lancio', getCastTimeOptions(visibleSpells));
+    .map((level) => ({ value: String(level), label: level ? `${level}°` : '0' })));
+  const spellCastFilters = buildFilterGroup('spells', 'cast', 'Filtra incantesimi per tempo di lancio', SPELL_CAST_TIME_OPTIONS
+    .map((label) => ({ value: normalizeFilterToken(label), label })));
   return `<div class="concept-dashboard ${data.is_spellcaster ? '' : 'concept-dashboard--no-spells'}">
     <header class="concept-character-header">
       <div class="concept-character-identity">
         <h1>${escapeHtml(character.name)}</h1>
-        <p><strong>${escapeHtml(className)}</strong>${archetype ? `<span>·</span><strong>${escapeHtml(archetype)}</strong>` : ''}<span>•</span>${escapeHtml(data.race || 'Specie non definita')}</p>
       </div>
       <div class="concept-character-badges">
-        ${canEditCharacter ? '<button class="concept-edit-character" type="button" data-edit-character><span aria-hidden="true">✎</span> Modifica personaggio</button>' : ''}
-        <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">★</span></button>
+        <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">★</span><strong>Ispirazione</strong></button>
         <span class="concept-level"><small>Livello</small><strong>${escapeHtml(data.level ?? '—')}</strong></span>
         <span class="concept-proficiency-badge"><small>Competenza</small><strong>${formatSigned(proficiency)}</strong></span>
+        ${canEditCharacter ? '<button class="concept-edit-character" type="button" data-edit-character>Modifica</button>' : ''}
       </div>
     </header>
 
@@ -256,11 +330,11 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
           <div class="concept-health-core">
             <div class="concept-health-core__top"><span><small>Punti ferita</small><strong>${currentHp} <i>/ ${maxHp || '—'}</i></strong></span><b>${hpPercent}%</b></div>
             <div class="concept-health-bar"><i style="width:${hpPercent}%"></i></div>
+            ${tempHp > 0 ? `<div class="concept-temp-health" aria-label="Punti ferita temporanei ${tempHp}"><span>PF temporanei <strong>${tempHp}</strong></span><i><b style="width:${tempHpPercent}%"></b></i></div>` : ''}
           </div>
           <button class="concept-health-action concept-health-action--heal" type="button" data-hp-action="heal" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">+</span><strong>Cura</strong></button>
         </div>
         <div class="concept-health-stats">
-          <div class="concept-temp-hp"><small>PF temp.</small><strong>${Math.max(0, Number(hp.temp) || 0)}</strong></div>
           <div class="concept-combat-stat"><small>CA</small><strong>${armorClass ?? '—'}</strong></div>
           <button class="concept-combat-stat" type="button" data-special-skill-card="${escapeHtml(initiativeRollKey)}"><small>Iniziativa</small><strong>${formatSigned(initiative)}</strong></button>
           <div class="concept-combat-stat"><small>Velocità</small><strong>${escapeHtml(data.speed ?? '—')}<i> m</i></strong></div>
@@ -270,56 +344,61 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
         </div>
       </div>
       <div class="concept-inline-status">
-        <div class="concept-inline-status__heading"><strong>Stato del personaggio</strong><button class="concept-section-link" type="button" data-edit-conditions><span>Dettaglio</span><b aria-hidden="true">›</b></button></div>
         <div class="concept-status-grid">
           <button type="button" data-toggle-concentration><small>Concentrazione</small><strong>${data.concentration_active ? 'Attiva' : 'Non attiva'}</strong></button>
           <button type="button" data-edit-weakness><small>Punti indebolimento</small><strong>${weakPoints}/6</strong></button>
           <button type="button" data-edit-conditions><small>Condizioni</small><strong>${conditions.length ? conditions.join(', ') : 'Nessuna'}</strong></button>
           <button type="button" data-manage-death-saves><small>TS contro morte</small><strong>${deathSaveSuccesses} ✓ · ${deathSaveFailures} ✕</strong></button>
         </div>
+        <div class="concept-inline-abilities" aria-label="Caratteristiche">${abilityCards}</div>
       </div>
     </section>
 
+    <section class="concept-panel concept-characteristics concept-profile" aria-labelledby="concept-profile-title">
+      <header><h2 id="concept-profile-title">Difese &amp; Competenze</h2></header>
+      <div class="concept-profile-strip">${profileCards}</div>
+    </section>
+
     <section class="concept-panel concept-strip concept-attacks" aria-labelledby="concept-attacks-title">
-      <header><h2 id="concept-attacks-title">Attacchi &amp; Armi</h2>${panelButton('Attacchi', 'Configura Attacchi')}</header>
+      <header><h2 id="concept-attacks-title">Attacchi &amp; Armi</h2></header>
       <div class="concept-card-row">${buildAttackCards(character, items, canEditCharacter)}</div>
+      ${panelButton('Attacchi', 'Configura Attacchi', 'edge')}
     </section>
 
     <section class="concept-panel concept-strip concept-resources" aria-labelledby="concept-resources-title">
-      <header><h2 id="concept-resources-title">Risorse e abilità</h2><div class="concept-section-tools">${resourceCastFilters}${panelButton('Abilità & Poteri', 'Gestione Risorse & Abilità')}</div></header>
+      <header><h2 id="concept-resources-title">Risorse e abilità</h2>${resourceCastFilters}</header>
       <div class="concept-card-row">${buildResourceCards(resources)}</div>
+      ${panelButton('Abilità & Poteri', 'Gestione Risorse & Abilità', 'edge')}
     </section>
 
     ${data.is_spellcaster ? `<section class="concept-panel concept-strip concept-spells" aria-labelledby="concept-spells-title">
-      <header><h2 id="concept-spells-title">Incantesimi</h2><div class="concept-spell-tools"><div class="concept-spell-filters">${spellLevelFilters}${spellCastFilters}</div><div class="concept-spell-summary" aria-label="Riepilogo incantesimi"><span><small>CD inc.</small><strong>${spellSaveDc}</strong></span><span><small>TC inc.</small><strong>${spellAttackBonus}</strong></span>${spellSlotEntries.map((entry) => `<span class="concept-spell-slot"><small>Slot ${entry.level}°</small><strong>${entry.remaining}/${entry.maximum}</strong></span>`).join('')}</div>${panelButton('Lancia incantesimi', 'Gestione Incantesimi')}</div></header>
-      <div class="concept-card-row">${buildSpellCards(character, spellAttackBonus)}</div>
+      <header><h2 id="concept-spells-title">Incantesimi</h2><div class="concept-spell-filters">${spellLevelFilters}${spellCastFilters}</div></header>
+      <div class="concept-spells__body">
+        <div class="concept-spell-summary" aria-label="Riepilogo incantesimi"><span class="concept-spell-stat"><small>CD</small><strong>${spellSaveDc}</strong></span><span class="concept-spell-stat"><small>TC</small><strong>${spellAttackBonus}</strong></span>${spellSlotEntries.map((entry) => `<span class="concept-spell-slot"><small>Slot ${entry.level}°</small><span class="concept-spell-slot__dots" aria-hidden="true">${Array.from({ length: entry.maximum }, (_, index) => `<i class="${index < entry.remaining ? 'is-full' : ''}"></i>`).join('')}</span><strong>${entry.remaining}/${entry.maximum}</strong></span>`).join('')}</div>
+        <div class="concept-card-row">${buildSpellCards(character, spellAttackBonus)}</div>
+      </div>
+      ${panelButton('Lancia incantesimi', 'Gestione Incantesimi', 'edge')}
     </section>` : ''}
 
     <section class="concept-panel concept-equipment" aria-labelledby="concept-equipment-title">
       <header>
         <h2 id="concept-equipment-title">Equipaggiamento</h2>
-        <div class="concept-equipment-tools">
+        <div class="concept-equipment-summary">
           <button class="concept-wallet-row" type="button" data-game-action data-money-action="pay" aria-label="Gestisci monete">
-            ${['pp', 'gp', 'sp', 'cp'].map((key) => `<span><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt="${key.toUpperCase()}"></i><em>${key.toUpperCase()}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}
+            ${['pp', 'gp', 'sp', 'cp'].map((key) => `<span><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt="Moneta di ${coinLabels[key]}"></i><em>${coinLabels[key]}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}
           </button>
-          ${panelButton('Inventario', 'Apri Inventario')}
+          <span class="concept-carried-weight"><small>Peso trasportato</small><strong>${escapeHtml(carriedWeight)}</strong></span>
         </div>
       </header>
       <div class="concept-equipment-body">
         <div class="concept-equipment-row">${buildEquipment(equipped, canEditCharacter)}</div>
       </div>
+      ${panelButton('Inventario', 'Apri Inventario', 'edge')}
     </section>
 
     <aside class="concept-side-rail" aria-label="Statistiche del personaggio">
-      <section class="concept-panel concept-abilities" aria-labelledby="concept-abilities-title">
-        <header><h2 id="concept-abilities-title">Caratteristiche</h2>${panelButton('Tiri Abilità')}</header>
-        <div class="concept-ability-grid">${abilityOrder.map((key) => {
-    const score = normalizeNumber(abilities[key]);
-    return `<button class="concept-ability concept-ability--${key}" type="button" data-ability-card="${key}"><small>${abilityNames[key]}</small><strong>${score === null ? '—' : formatModifier(score)}</strong><span>${score ?? '—'}</span></button>`;
-  }).join('')}</div>
-      </section>
       <section class="concept-panel concept-saves" aria-labelledby="concept-saves-title">
-        <header><h2 id="concept-saves-title">Tiri salvezza</h2>${panelButton('Tiri salvezza')}</header>
+        <header><h2 id="concept-saves-title">Tiri salvezza</h2></header>
         <div class="concept-save-grid">${savingThrowList.map((save) => {
     const isTrained = Boolean(savingStates[save.key]);
     const total = (calculateSkillModifier(abilities[save.key], proficiency, isTrained ? 1 : 0) ?? 0) + saveBonus;
@@ -328,13 +407,13 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   }).join('')}</div>
       </section>
       <section class="concept-panel concept-skills" aria-labelledby="concept-skills-title">
-        <header><h2 id="concept-skills-title">Tiri abilità</h2>${panelButton('Tiri Abilità')}</header>
+        <header><h2 id="concept-skills-title">Tiri abilità</h2></header>
         <div class="concept-roll-list">${selectedSkills.map((skill) => {
     const rank = masteryStates[skill.key] ? 2 : skillStates[skill.key] ? 1 : 0;
     const total = (calculateSkillModifier(abilities[skill.ability], proficiency, rank) ?? 0) + skillBonus;
     const rankLabel = rank === 2 ? 'Maestria' : rank === 1 ? 'Competente' : 'Non competente';
     return `<button type="button" data-skill-card="${skill.key}" aria-label="${escapeHtml(skill.label)} (${abilityShortLabel[skill.ability]}): ${rankLabel}, ${formatSigned(total)}"><i class="${rank === 2 ? 'is-mastered' : rank === 1 ? 'is-trained' : ''}" title="${rankLabel}"></i><span>${escapeHtml(skill.label)}</span><small class="concept-skill-ability">${abilityShortLabel[skill.ability]}</small><strong>${formatSigned(total)}</strong></button>`;
-  }).join('')}</div>
+  }).join('')}${specialSkillRows}</div>
       </section>
     </aside>
   </div>`;

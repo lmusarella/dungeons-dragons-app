@@ -89,8 +89,7 @@ export function bindHomeItemDetails({
       const attackDetail = shortcutAttackDetail || conceptAttackDetail;
       const attackDialog = shortcutAttackDetail ? button.closest('dialog.sheet-detail') : null;
       const present = attackDialog?.open ? (options) => presentSheetDetail(attackDialog, options) : undefined;
-      const shortcutSize = button.dataset.conceptCardDetail !== undefined || conceptAttackDetail;
-      if (item) void openItemDetails(item, { attackDetail, present, shortcutSize });
+      if (item) void openItemDetails(item, { attackDetail, present });
     });
   });
 

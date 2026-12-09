@@ -289,7 +289,7 @@ export function bindResourcesShortcut({ container, character, resources = [], ca
   card.addEventListener('click', (event) => {
   if (event.target.closest('button') && event.target.closest('button') !== card) return;
   const resource = resources.find((entry) => String(entry.id) === String(card.dataset.resourceCard));
-  openResourceDetails(resource, { shortcutSize: card.dataset.conceptCardDetail !== undefined });
+  openResourceDetails(resource);
   });
   });
   

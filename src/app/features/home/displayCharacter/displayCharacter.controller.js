@@ -288,7 +288,6 @@ export async function renderHome(container, options = {}) {
       const section = container.querySelector(`.concept-${CSS.escape(sectionName)}`);
       if (!section) return;
       const activeFilters = Array.from(section.querySelectorAll('[data-concept-filter-key][aria-pressed="true"]'))
-        .filter((control) => control.dataset.conceptFilterValue !== 'all')
         .map((control) => ({ key: control.dataset.conceptFilterKey, value: control.dataset.conceptFilterValue }));
       section.querySelectorAll('[data-concept-filter-card]').forEach((card) => {
         card.hidden = activeFilters.some((filter) => card.dataset[`conceptFilter${filter.key[0].toUpperCase()}${filter.key.slice(1)}`] !== filter.value);
@@ -298,8 +297,10 @@ export async function renderHome(container, options = {}) {
       button.addEventListener('click', () => {
         const sectionName = button.dataset.conceptFilterSection;
         const key = button.dataset.conceptFilterKey;
+        const nextPressed = button.getAttribute('aria-pressed') !== 'true';
         container.querySelectorAll(`[data-concept-filter-section="${CSS.escape(sectionName)}"][data-concept-filter-key="${CSS.escape(key)}"]`)
-          .forEach((control) => control.setAttribute('aria-pressed', String(control === button)));
+          .forEach((control) => control.setAttribute('aria-pressed', 'false'));
+        button.setAttribute('aria-pressed', String(nextPressed));
         applyConceptFilters(sectionName);
       });
     });
@@ -340,7 +341,7 @@ export async function renderHome(container, options = {}) {
     container.querySelectorAll('[data-concept-custom-attack]').forEach((button) => {
       button.addEventListener('click', () => {
         const index = Number(button.dataset.conceptCustomAttack);
-        if (Number.isInteger(index)) attackShortcut?.openCustomAttack(index, { shortcutSize: true });
+        if (Number.isInteger(index)) attackShortcut?.openCustomAttack(index);
       });
     });
   }

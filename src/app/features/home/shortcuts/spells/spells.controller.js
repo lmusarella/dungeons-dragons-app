@@ -116,7 +116,7 @@ export function bindSpellShortcut({ container, character, canEditCharacter, open
     if (!spell) return;
     openSpellQuickDetailModal(character, spell, onRefresh, {
       present: (options) => presentSheetDetail(button.closest('dialog'), options),
-      shortcutSize: button.dataset.conceptCardDetail !== undefined,
+      shortcutSize: false,
       onEdit: canEditCharacter ? () => openSpellDrawer(character, onRefresh, spell) : null,
       onDelete: canEditCharacter ? () => deleteSpell(character, spell, onRefresh) : null
     });
