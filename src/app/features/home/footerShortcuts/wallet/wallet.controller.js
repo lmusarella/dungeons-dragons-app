@@ -4,6 +4,33 @@ import { bindMoneyReasonPicker, moneyBundleFields } from '../../shortcuts/invent
 import { buildCoinBundleMovement } from '../../shortcuts/inventory/wallet/coinMovements.js';
 import { createTransaction, fetchWallet } from '../../shortcuts/inventory/wallet/services/wallet.repository.js';
 
+export async function handleWalletChoiceShortcut(context) {
+  if (!context?.activeCharacter) return;
+  const content = document.createElement('div');
+  content.className = 'wallet-choice';
+  content.innerHTML = `
+    <p class="wallet-choice__intro">Scegli l'operazione da effettuare sulle monete del personaggio.</p>
+    <label class="wallet-choice__option is-selected"><input type="radio" name="money_action" value="pay" checked><span><strong>Paga</strong><small>Registra una spesa usando una o più tipologie di moneta.</small></span></label>
+    <label class="wallet-choice__option"><input type="radio" name="money_action" value="receive"><span><strong>Ricevi</strong><small>Registra un'entrata usando una o più tipologie di moneta.</small></span></label>`;
+  const selection = await openFormModal({
+    title: 'Gestione monete',
+    submitLabel: 'Continua',
+    cardClass: 'modal-card--quick-action',
+    content,
+    onOpen: ({ fieldsEl }) => {
+      const updateSelection = () => fieldsEl?.querySelectorAll('.wallet-choice__option').forEach((option) => {
+        option.classList.toggle('is-selected', Boolean(option.querySelector('input')?.checked));
+      });
+      fieldsEl?.addEventListener('change', updateSelection);
+      updateSelection();
+      return () => fieldsEl?.removeEventListener('change', updateSelection);
+    }
+  });
+  const direction = selection?.get('money_action');
+  if (!['pay', 'receive'].includes(direction)) return;
+  await handleWalletShortcut(direction, context);
+}
+
 export async function handleWalletShortcut(direction, { activeCharacter, canEditCharacter, onRefresh }) {
   if (!activeCharacter) return;
   if (!canEditCharacter) {

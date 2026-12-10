@@ -4,8 +4,8 @@ import { saveCharacterData } from '../displayCharacter/characterPersistence.cont
 import { buildWildShapeAdjustedCharacter } from '../displayCharacter/wildShape.controller.js';
 import { handleDiceShortcut } from './dice/dice.controller.js';
 import { handleLootShortcut } from './loot/loot.controller.js';
-import { handleRestShortcut } from './rest/rest.controller.js';
-import { handleWalletShortcut } from './wallet/wallet.controller.js';
+import { handleRestChoiceShortcut, handleRestShortcut } from './rest/rest.controller.js';
+import { handleWalletChoiceShortcut, handleWalletShortcut } from './wallet/wallet.controller.js';
 import {
   handleConditionsAction,
   handleHpAction,
@@ -51,20 +51,24 @@ function bindFabHandlers() {
         return;
       }
       const { activeCharacter, canEditCharacter } = getHomeContext();
-      await handleWalletShortcut(moneyButton.dataset.moneyAction, {
+      const walletContext = {
         activeCharacter,
         canEditCharacter,
         onRefresh: container ? () => renderHome(container) : null
-      });
+      };
+      if (moneyButton.dataset.moneyAction === 'choose') await handleWalletChoiceShortcut(walletContext);
+      else await handleWalletShortcut(moneyButton.dataset.moneyAction, walletContext);
       return;
     }
     if (restButton) {
       const { activeCharacter } = getHomeContext();
-      await handleRestShortcut(restButton.dataset.rest, {
+      const restContext = {
         activeCharacter,
         container,
         onRefresh: container ? () => renderHome(container) : null
-      });
+      };
+      if (restButton.dataset.rest === 'choose') await handleRestChoiceShortcut(restContext);
+      else await handleRestShortcut(restButton.dataset.rest, restContext);
       return;
     }
     if (diceButton) {

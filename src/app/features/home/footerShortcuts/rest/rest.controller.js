@@ -7,6 +7,105 @@ import { applyRestRecovery, getAbilityModifier, getHitDiceSides } from '../../..
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
 import { getWeaponMasteryLabel, getWeaponMasterySummary } from '../../shortcuts/inventory/weaponProperties.js';
 
+const escapeHtml = (value) => String(value ?? '')
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#039;');
+
+function getResourceRecovery(resource, resetOn) {
+  const maximum = Math.max(0, Number(resource?.max_uses) || 0);
+  const used = Math.max(0, Number(resource?.used) || 0);
+  if (!maximum || !used || !resource?.reset_on || resource.reset_on === 'none') return 0;
+  const configured = Number(resetOn === 'short_rest' ? resource.recovery_short : resource.recovery_long);
+  const hasConfiguredRecovery = resource[resetOn === 'short_rest' ? 'recovery_short' : 'recovery_long'] !== null
+    && resource[resetOn === 'short_rest' ? 'recovery_short' : 'recovery_long'] !== '';
+  if (resource.catalog_key) return Math.min(used, Math.max(0, configured || 0));
+  if (resetOn === 'short_rest' && resource.reset_on !== 'short_rest') return 0;
+  if (resetOn === 'long_rest' && resource.reset_on === 'short_rest') {
+    const shortValue = resource.recovery_short;
+    const shortConfigured = shortValue !== null && shortValue !== '';
+    return Math.min(used, Math.max(0, shortConfigured ? Number(shortValue) || 0 : maximum));
+  }
+  const fallback = resource.reset_on === resetOn ? maximum : 0;
+  return Math.min(used, Math.max(0, hasConfiguredRecovery ? configured || 0 : fallback));
+}
+
+export function getRestRecoveryPreview(activeCharacter, resources = [], resetOn = 'short_rest') {
+  const resourceRecoveries = resources
+    .map((resource) => ({
+      name: resource.name || 'Risorsa',
+      amount: getResourceRecovery(resource, resetOn)
+    }))
+    .filter((entry) => entry.amount > 0);
+  const spellcasting = activeCharacter?.data?.spellcasting || {};
+  const shouldRecoverSlots = resetOn === 'long_rest' || spellcasting.recharge === 'short_rest';
+  const slotRecoveries = shouldRecoverSlots
+    ? Array.from({ length: 9 }, (_, index) => {
+        const level = index + 1;
+        const current = Math.max(0, Number(spellcasting.slots?.[level]) || 0);
+        const maximum = Math.max(current, Number(spellcasting.slots_max?.[level]) || 0);
+        return { level, amount: Math.max(0, maximum - current) };
+      }).filter((entry) => entry.amount > 0)
+    : [];
+  const hp = activeCharacter?.data?.hp || {};
+  const hpRecovered = resetOn === 'long_rest'
+    ? Math.max(0, (Number(hp.max) || 0) - (Number(hp.current) || 0))
+    : 0;
+  const hitDice = activeCharacter?.data?.hit_dice || {};
+  const hitDiceRecovered = resetOn === 'long_rest'
+    ? Math.min(Number(hitDice.used) || 0, Math.floor((Number(hitDice.max) || 0) / 2))
+    : 0;
+  return { resourceRecoveries, slotRecoveries, hpRecovered, hitDiceRecovered };
+}
+
+function buildRecoveryList(preview) {
+  const rows = [
+    ...preview.resourceRecoveries.map((entry) => `<li><span>${escapeHtml(entry.name)}</span><strong>+${entry.amount}</strong></li>`),
+    ...preview.slotRecoveries.map((entry) => `<li><span>Slot di ${entry.level}° livello</span><strong>+${entry.amount}</strong></li>`),
+    ...(preview.hpRecovered ? [`<li><span>Punti ferita</span><strong>+${preview.hpRecovered}</strong></li>`] : []),
+    ...(preview.hitDiceRecovered ? [`<li><span>Dadi vita</span><strong>+${preview.hitDiceRecovered}</strong></li>`] : [])
+  ];
+  return rows.length ? `<ul class="rest-choice__recoveries">${rows.join('')}</ul>` : '<p class="rest-choice__empty">Nessun recupero disponibile al momento.</p>';
+}
+
+export async function handleRestChoiceShortcut({ activeCharacter, container, onRefresh }) {
+  if (!activeCharacter) return;
+  const resources = getState().cache.resources || [];
+  const shortPreview = getRestRecoveryPreview(activeCharacter, resources, 'short_rest');
+  const longPreview = getRestRecoveryPreview(activeCharacter, resources, 'long_rest');
+  const content = document.createElement('div');
+  content.className = 'rest-choice';
+  content.innerHTML = `
+    <p class="rest-choice__intro">Scegli il riposo. Prima di confermare puoi vedere esattamente cosa verrà recuperato.</p>
+    <label class="rest-choice__option is-selected">
+      <input type="radio" name="rest_type" value="short_rest" checked>
+      <span><strong>Riposo breve</strong><small>Recupera le risorse configurate per il riposo breve e gli eventuali slot a ricarica breve.</small>${buildRecoveryList(shortPreview)}</span>
+    </label>
+    <label class="rest-choice__option">
+      <input type="radio" name="rest_type" value="long_rest">
+      <span><strong>Riposo lungo</strong><small>Ripristina PF, parte dei dadi vita, slot e risorse previste dal riposo lungo; include i recuperi brevi compatibili.</small>${buildRecoveryList(longPreview)}</span>
+    </label>`;
+  const selection = await openFormModal({
+    title: 'Scegli il riposo',
+    content,
+    submitLabel: 'Conferma riposo',
+    cardClass: ['modal-card--wide', 'modal-card--scrollable', 'modal-card--rest-choice'],
+    onOpen: ({ fieldsEl }) => {
+      const updateSelection = () => fieldsEl?.querySelectorAll('.rest-choice__option').forEach((option) => {
+        option.classList.toggle('is-selected', Boolean(option.querySelector('input')?.checked));
+      });
+      fieldsEl?.addEventListener('change', updateSelection);
+      updateSelection();
+      return () => fieldsEl?.removeEventListener('change', updateSelection);
+    }
+  });
+  const resetOn = selection?.get('rest_type');
+  if (!['short_rest', 'long_rest'].includes(resetOn)) return;
+  await handleRestShortcut(resetOn, { activeCharacter, container, onRefresh }, { skipConfirm: true });
+}
+
 async function configureLongRestWeaponMasteries(character, items, onRefresh) {
   const current = Array.isArray(character?.data?.weapon_masteries) ? character.data.weapon_masteries : [];
   if (!character?.data?.weapon_mastery_enabled && !current.length) return;
@@ -41,9 +140,9 @@ async function configureLongRestWeaponMasteries(character, items, onRefresh) {
   }, null, onRefresh);
 }
 
-export async function handleRestShortcut(resetOn, { activeCharacter, container, onRefresh }) {
+export async function handleRestShortcut(resetOn, { activeCharacter, container, onRefresh }, { skipConfirm = false } = {}) {
   if (!activeCharacter) return;
-  const shouldRest = await openConfirmModal({
+  const shouldRest = skipConfirm || await openConfirmModal({
     title: 'Conferma riposo',
     message: resetOn === 'long_rest'
       ? 'Stai per effettuare un riposo lungo: risorse, slot e recuperi verranno aggiornati in base alle regole configurate.'

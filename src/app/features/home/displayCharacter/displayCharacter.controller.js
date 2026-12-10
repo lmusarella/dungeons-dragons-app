@@ -261,6 +261,7 @@ export async function renderHome(container, options = {}) {
 
   let attackShortcut = null;
   mountTabletLayout(container, {
+    presentation,
     characterName: activeCharacter?.name || '',
     proficiencyBonus: formatSigned(normalizeNumber(activeCharacter?.data?.proficiency_bonus)),
     abilityModifiers: Object.fromEntries(['str', 'dex', 'con', 'int', 'wis', 'cha'].map((key) => [

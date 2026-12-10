@@ -322,7 +322,13 @@ export function mountTabletLayout(container, configuration = {}) {
   toolbar.className = 'sheet-quickbar sheet-action-footer';
   toolbar.dataset.sheetActionFooter = '';
   toolbar.setAttribute('aria-label', 'Azioni rapide di gioco');
-  homeFooterShortcuts.forEach(({ icon, label, dataset, tone }) => {
+  const footerShortcuts = configuration.presentation === 'concept'
+    ? [
+        homeFooterShortcuts.find((shortcut) => shortcut.key === 'dice'),
+        { key: 'rest', icon: '☾', label: 'Riposo', tone: 'long-rest', dataset: { rest: 'choose' } }
+      ].filter(Boolean)
+    : homeFooterShortcuts;
+  footerShortcuts.forEach(({ icon, label, dataset, tone }) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `sheet-action-footer__button sheet-action-footer__button--${tone}`;
