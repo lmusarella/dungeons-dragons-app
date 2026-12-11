@@ -69,10 +69,11 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(concept).not.toContain('class="concept-character-badges"');
     expect(concept).not.toContain('class="concept-portrait-name"');
     expect(concept).toContain('class="concept-identity-strip"');
-    expect(concept).toContain('class="concept-section-link concept-health-edit"');
+    expect(concept).toContain('class="concept-section-link concept-health-edit concept-health-edit--floating"');
     expect(concept).toContain('data-edit-character');
     expect(concept).toContain('data-toggle-inspiration');
-    expect(concept).not.toContain('data-show-background');
+    expect(concept).toContain('class="concept-character-info"');
+    expect(concept).toContain('data-show-background');
     expect(concept).toContain('<small>Competenza</small>');
     expect(concept).not.toContain('concept-ability--proficiency');
     expect(concept).toContain("function panelButton(title, label = 'Dettaglio', placement = 'header')");
@@ -152,6 +153,7 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(concept).not.toContain('id="concept-characteristics-title">Caratteristiche</h2>');
     expect(concept).not.toContain('concept-panel concept-abilities');
     expect(concept).toContain('class="concept-side-rail"');
+    expect(concept.indexOf('concept-panel concept-wallet')).toBeLessThan(concept.indexOf('class="concept-side-rail"'));
     expect(concept).toContain('concept-dashboard--no-spells');
     expect(concept).toContain("data.is_spellcaster ? `<section");
     expect(concept).toContain('class="concept-spell-summary"');
@@ -166,6 +168,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(styles).toContain("'side portrait health'");
     expect(styles).toContain("'side characteristics characteristics'");
     expect(styles).toContain("'side attacks attacks'");
+    expect(styles).toContain("'side wallet equipment'");
+    expect(styles).toContain('.concept-health-edit--floating');
     expect(styles).toContain('grid-template-rows: minmax(0,1fr) var(--game-footer-height)');
     expect(styles).toContain(".app-main > .concept-home { display: grid; width: 100%; height: 100%; min-width: 0; min-height: 0;");
     expect(styles).toContain('grid-row: 1; grid-column: 1;');
@@ -177,6 +181,13 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(styles).toContain('.concept-resource-card,.concept-spell-card,.concept-attack-card');
     expect(styles).toContain('.concept-strip .concept-card-row::after,.concept-equipment-row::after');
     expect(styles).toContain('--concept-shortcut-image');
+    expect(styles).toContain("url('/img/attacchi_button.png')");
+    expect(styles).toContain("url('/img/abilita_button.png')");
+    expect(styles).toContain("url('/img/incantesimi_button.png')");
+    expect(styles).toContain("url('/img/inventario_button.png')");
+    expect(styles).toContain("url('/img/monete_button.png')");
+    expect(styles).toContain("url('/img/dadi_button.png')");
+    expect(styles).toContain("url('/img/cerca_dungeon.png')");
     expect(styles).toContain('width: 50px; height: 50px; min-height: 0;');
     expect(styles).toContain('.concept-card-detail-surface');
     expect(concept).toContain('data-edit-weakness');
@@ -233,8 +244,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(layout).toContain("dataset: { rest: 'choose' }");
     expect(layout).toContain("label: 'Trova oggetto'");
     expect(layout).toContain("dataset: { addLoot: '' }");
-    expect(layout).toContain("shortcut.key === 'pay'");
-    expect(layout).toContain("shortcut.key === 'receive'");
+    expect(layout).not.toContain("homeFooterShortcuts.find((shortcut) => shortcut.key === 'pay')");
+    expect(layout).not.toContain("homeFooterShortcuts.find((shortcut) => shortcut.key === 'receive')");
     expect(layout).toContain("label: 'Cerca Dungeon'");
     expect(layout).toContain("dataset: { navigate: 'game-rooms' }");
     expect(layout).toContain("label: 'Compendio'");
@@ -249,7 +260,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(wallet).toContain("await handleWalletShortcut(direction, context)");
     expect(concept).not.toContain('Peso trasportato');
     expect(concept).not.toContain('calcCarriedWeight(items)');
-    expect(concept).toContain('<strong>Ispirazione</strong>');
+    expect(concept).toContain('title="Ispirazione"');
+    expect(concept).toContain("data.inspiration ? '★' : '☆'");
     expect(concept).toContain('data-edit-character aria-label="Modifica personaggio"');
     expect(styles).toContain('.concept-roll-list button i.is-mastered { border-color: var(--gold-400); background: var(--gold-400);');
     expect(concept).not.toContain('class="concept-save__rank"');
@@ -260,6 +272,9 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(styles).toContain('.concept-equipment > .concept-equipment-body { box-sizing: border-box; height: calc(100% - 6px); max-height: calc(100% - 6px);');
     expect(concept).toContain('concept-combat-stat concept-combat-stat--armor');
     expect(concept).toContain('concept-combat-stat concept-combat-stat--speed');
+    expect(concept).toContain("str: 'Forza'");
+    expect(concept).toContain("dex: 'Destrezza'");
+    expect(concept).toContain("con: 'Costituzione'");
     expect(styles).toContain('.concept-profile-row { grid-template-columns: minmax(0,5.8fr) minmax(0,4.2fr);');
     expect(styles).toContain('.concept-profile-popover { position: fixed;');
     expect(styles).toContain(".concept-profile-popover[data-placement='right']::before");
@@ -267,7 +282,11 @@ describe('src/app/features/home/displayCharacter/displayCharacter.view.js', () =
     expect(controller).toContain('const positionProfileTooltip = (card) =>');
     expect(controller).toContain("placement = 'bottom'");
     expect(controller).toContain("profilePopover.className = 'concept-profile-popover'");
-    expect(concept).toContain('class="concept-identity-strip__title"');
+    expect(concept).toContain('class="concept-identity-strip__lead"');
+    expect(concept).toContain('class="concept-identity-strip__details"');
+    expect(concept).toContain('class="concept-identity-strip__metrics"');
+    expect(concept).toContain('ui-choice-card ui-choice-card--wide');
+    expect(concept).not.toContain('<span>Apri</span>');
     expect(concept).toContain("data.class_name ?? data.class_archetype");
     expect(styles).toContain('grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: minmax(0,1fr);');
     expect(styles).toContain('grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: minmax(0,1fr);');

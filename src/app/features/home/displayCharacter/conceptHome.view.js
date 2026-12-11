@@ -21,7 +21,7 @@ import {
   getRollAdjustmentGroups
 } from './rollAdjustments.controller.js';
 
-const abilityNames = Object.freeze({ str: 'FOR', dex: 'DES', con: 'COS', int: 'INT', wis: 'SAG', cha: 'CAR' });
+const abilityNames = Object.freeze({ str: 'Forza', dex: 'Destrezza', con: 'Costituzione', int: 'Intelligenza', wis: 'Saggezza', cha: 'Carisma' });
 const abilityOrder = Object.freeze(['str', 'dex', 'con', 'int', 'wis', 'cha']);
 const coinLabels = Object.freeze({ pp: 'Platino', gp: 'Oro', sp: 'Argento', cp: 'Rame' });
 function getDamageTypeLabel(value) {
@@ -309,23 +309,32 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const spellCastFilters = buildFilterGroup('spells', 'cast', 'Filtra incantesimi per tempo di lancio', SPELL_CAST_TIME_OPTIONS
     .map((label) => ({ value: normalizeFilterToken(label), label })));
   const equipmentFilters = `${buildFilterGroup('equipment', 'magic', 'Filtra equipaggiamento magico', [{ value: 'true', label: 'Magici' }])}${buildFilterGroup('equipment', 'attunement', 'Filtra equipaggiamento in sintonia', [{ value: 'true', label: 'In sintonia' }])}`;
-  const identityMeta = [data.class_name ?? data.class_archetype, data.archetype, data.race]
-    .map((value) => String(value || '').trim())
-    .filter(Boolean)
-    .join(' · ');
+  const identityDetails = [data.class_name ?? data.class_archetype, data.archetype, data.race]
+    .map((value) => String(value || '').trim()).filter(Boolean);
   return `<div class="concept-dashboard ${data.is_spellcaster ? '' : 'concept-dashboard--no-spells'}">
     <div class="concept-identity-strip" aria-label="Personaggio attivo">
-      <span class="concept-identity-strip__title"><strong title="${escapeHtml(character.name)}">${escapeHtml(character.name)}</strong>${identityMeta ? `<small>${escapeHtml(identityMeta)}</small>` : ''}</span>
-      <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
-      <span><small>Competenza</small><b>${formatSigned(proficiency)}</b></span>
-      <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">★</span><strong>Ispirazione</strong></button>
+      <div class="concept-identity-strip__lead">
+        <div class="concept-identity-strip__primary">
+          <strong class="concept-identity-strip__name" title="${escapeHtml(character.name)}">${escapeHtml(character.name)}</strong>
+          <div class="concept-identity-strip__primary-metrics">
+            <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
+            <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" title="Ispirazione" ${canEditCharacter ? '' : 'disabled'}><b aria-hidden="true">${data.inspiration ? '★' : '☆'}</b></button>
+          </div>
+        </div>
+        <span class="concept-identity-strip__details">${identityDetails.map((value) => `<b>${escapeHtml(value)}</b>`).join('')}</span>
+      </div>
+      <div class="concept-identity-strip__metrics">
+        <span><small>Competenza</small><b>${formatSigned(proficiency)}</b></span>
+        <button class="concept-character-info" type="button" data-show-background>Info su ${escapeHtml(character.name)} <b aria-hidden="true">›</b></button>
+      </div>
     </div>
     <aside class="concept-portrait-slot" aria-label="Ritratto del personaggio">
       <button class="concept-avatar" type="button" ${canEditCharacter ? 'data-upload-avatar' : ''} aria-label="Ritratto di ${escapeHtml(character.name)}">${avatar ? `<img src="${avatar}" alt="">` : '<span aria-hidden="true">♙</span>'}</button>
     </aside>
 
+    ${canEditCharacter ? '<button class="concept-section-link concept-health-edit concept-health-edit--floating" type="button" data-edit-character aria-label="Modifica personaggio"><span>Modifica personaggio</span><b aria-hidden="true">›</b></button>' : ''}
     <section class="concept-panel concept-health" aria-labelledby="concept-health-title">
-      <header><h2 id="concept-health-title">Salute e Combattimento</h2>${canEditCharacter ? '<button class="concept-section-link concept-health-edit" type="button" data-edit-character aria-label="Modifica personaggio"><span>Modifica personaggio</span><b aria-hidden="true">›</b></button>' : ''}</header>
+      <header><h2 id="concept-health-title">Salute e Combattimento</h2></header>
       <div class="concept-health__body concept-health-grid">
         <div class="concept-health-main">
           <div class="concept-health-vitals">
@@ -350,7 +359,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
           </div>
           <div class="concept-health-actions">
             <button class="concept-combat-stat concept-combat-stat--initiative concept-combat-stat--interactive" type="button" data-special-skill-card="${escapeHtml(initiativeRollKey)}" aria-label="Tira iniziativa: ${formatSigned(initiative)}"><small>Tira iniziativa</small><strong>${formatSigned(initiative)}</strong></button>
-            <button class="concept-combat-stat concept-combat-stat--concentration concept-combat-stat--interactive ${data.concentration_active ? 'is-active' : ''}" type="button" data-toggle-concentration aria-pressed="${Boolean(data.concentration_active)}"><span class="concept-toggle-indicator" aria-hidden="true">${data.concentration_active ? '✓' : ''}</span><small>Concentrazione</small></button>
+            <button class="ui-choice-card ui-choice-card--wide concept-combat-stat concept-combat-stat--concentration concept-combat-stat--interactive ${data.concentration_active ? 'is-selected is-active' : ''}" type="button" data-toggle-concentration role="switch" aria-checked="${Boolean(data.concentration_active)}" aria-pressed="${Boolean(data.concentration_active)}"><span class="ui-choice-card__text"><strong>Concentrazione</strong></span></button>
             ${data.wild_shape_enabled ? `<button class="concept-transform-action ${data.wild_shape?.active_companion_id ? 'is-active' : ''}" type="button" data-open-wild-shape ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">♞</span><strong>${data.wild_shape?.active_companion_id ? 'Forma attiva' : 'Trasformati'}</strong></button>` : ''}
           </div>
         </div>
@@ -401,6 +410,14 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
       ${panelButton('Inventario', 'Inventario', 'edge')}
     </section>
 
+    <section class="concept-panel concept-wallet" aria-labelledby="concept-wallet-title">
+      <header><h2 id="concept-wallet-title">Monete</h2></header>
+      <div class="concept-wallet-layout" aria-label="Monete possedute">
+        ${[['pp', 'gp'], ['sp', 'cp']].map((keys) => `<div class="concept-wallet-column">${keys.map((key) => `<span class="concept-wallet-coin"><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt=""></i><em>${coinLabels[key]}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}</div>`).join('')}
+        <button class="concept-wallet-open" type="button" data-game-action data-money-action="choose" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
+      </div>
+    </section>
+
     <aside class="concept-side-rail" aria-label="Statistiche del personaggio">
       <section class="concept-panel concept-saves" aria-labelledby="concept-saves-title">
         <header><h2 id="concept-saves-title">Tiri salvezza</h2></header>
@@ -419,13 +436,6 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     const rankLabel = rank === 2 ? 'Maestria' : rank === 1 ? 'Competente' : 'Non competente';
     return `<button type="button" data-skill-card="${skill.key}" aria-label="${escapeHtml(skill.label)} (${abilityShortLabel[skill.ability]}): ${rankLabel}, ${formatSigned(total)}"><i class="${rank === 2 ? 'is-mastered' : rank === 1 ? 'is-trained' : ''}" title="${rankLabel}"></i><span>${escapeHtml(skill.label)}</span><small class="concept-skill-ability">${abilityShortLabel[skill.ability]}</small><strong>${formatSigned(total)}</strong></button>`;
   }).join('')}${specialSkillRows}</div>
-      </section>
-      <section class="concept-panel concept-wallet" aria-labelledby="concept-wallet-title">
-        <header><h2 id="concept-wallet-title">Monete</h2></header>
-        <div class="concept-wallet-layout" aria-label="Monete possedute">
-          ${[['pp', 'gp'], ['sp', 'cp']].map((keys) => `<div class="concept-wallet-column">${keys.map((key) => `<span class="concept-wallet-coin"><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt=""></i><em>${coinLabels[key]}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}</div>`).join('')}
-          <button class="concept-wallet-open" type="button" data-game-action data-money-action="choose" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
-        </div>
       </section>
     </aside>
   </div>`;
