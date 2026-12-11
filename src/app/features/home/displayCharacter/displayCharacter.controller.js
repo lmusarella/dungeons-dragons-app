@@ -273,7 +273,51 @@ export async function renderHome(container, options = {}) {
     onConfigureAttack: container.querySelector('[data-edit-character]') ? () => attackShortcut?.configure() : null,
     onOpenAttack: (index) => attackShortcut?.openCustomAttack(index)
   });
+  document.querySelector('[data-concept-profile-popover]')?.remove();
   if (presentation === 'concept') {
+    const profilePopover = document.createElement('div');
+    profilePopover.className = 'concept-profile-popover';
+    profilePopover.dataset.conceptProfilePopover = '';
+    profilePopover.setAttribute('role', 'tooltip');
+    profilePopover.hidden = true;
+    document.body.append(profilePopover);
+    const positionProfileTooltip = (card) => {
+      const tooltipSource = card.querySelector('.concept-profile-card__tooltip');
+      if (!tooltipSource) return;
+      profilePopover.textContent = tooltipSource.textContent;
+      profilePopover.hidden = false;
+      const cardRect = card.getBoundingClientRect();
+      const tooltipWidth = 210;
+      const tooltipHeight = 52;
+      const viewportGap = 8;
+      const cardGap = 10;
+      let placement = 'right';
+      let left = cardRect.right + cardGap;
+      let top = cardRect.top + ((cardRect.height - tooltipHeight) / 2);
+      if (left + tooltipWidth > window.innerWidth - viewportGap) {
+        placement = 'left';
+        left = cardRect.left - tooltipWidth - cardGap;
+      }
+      if (left < viewportGap) {
+        placement = 'bottom';
+        left = cardRect.left + ((cardRect.width - tooltipWidth) / 2);
+        top = cardRect.bottom + cardGap;
+      }
+      left = Math.max(viewportGap, Math.min(left, window.innerWidth - tooltipWidth - viewportGap));
+      top = Math.max(viewportGap, Math.min(top, window.innerHeight - tooltipHeight - viewportGap));
+      profilePopover.dataset.placement = placement;
+      profilePopover.style.setProperty('--profile-tooltip-left', `${Math.round(left)}px`);
+      profilePopover.style.setProperty('--profile-tooltip-top', `${Math.round(top)}px`);
+    };
+    container.querySelectorAll('.concept-profile-card').forEach((card) => {
+      card.addEventListener('mouseenter', () => positionProfileTooltip(card));
+      card.addEventListener('focusin', () => positionProfileTooltip(card));
+      card.addEventListener('click', () => positionProfileTooltip(card));
+      card.addEventListener('mouseleave', () => {
+        if (document.activeElement !== card) profilePopover.hidden = true;
+      });
+      card.addEventListener('focusout', () => { profilePopover.hidden = true; });
+    });
     container.querySelectorAll('[data-concept-panel]').forEach((button) => {
       button.addEventListener('click', (event) => {
         event.preventDefault();

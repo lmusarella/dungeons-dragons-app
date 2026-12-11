@@ -325,13 +325,18 @@ export function mountTabletLayout(container, configuration = {}) {
   const footerShortcuts = configuration.presentation === 'concept'
     ? [
         homeFooterShortcuts.find((shortcut) => shortcut.key === 'dice'),
-        { key: 'rest', icon: '☾', label: 'Riposo', tone: 'long-rest', dataset: { rest: 'choose' } }
+        { key: 'rest', icon: '☾', label: 'Riposo', tone: 'long-rest', dataset: { rest: 'choose' } },
+        { key: 'find-item', icon: '◇', label: 'Trova oggetto', tone: 'loot', dataset: { addLoot: '' } },
+        homeFooterShortcuts.find((shortcut) => shortcut.key === 'pay'),
+        homeFooterShortcuts.find((shortcut) => shortcut.key === 'receive'),
+        { key: 'compendium', icon: '▤', label: 'Compendio', tone: 'compendium', dataset: { navigate: 'dnd-catalog' } },
+        { key: 'dungeon', icon: '⌖', label: 'Cerca Dungeon', tone: 'dungeon', dataset: { navigate: 'game-rooms' } }
       ].filter(Boolean)
     : homeFooterShortcuts;
-  footerShortcuts.forEach(({ icon, label, dataset, tone }) => {
+  footerShortcuts.forEach(({ key, icon, label, dataset, tone }) => {
     const button = document.createElement('button');
     button.type = 'button';
-    button.className = `sheet-action-footer__button sheet-action-footer__button--${tone}`;
+    button.className = `sheet-action-footer__button sheet-action-footer__button--${tone} sheet-action-footer__button--key-${key}`;
     button.innerHTML = `<span class="sheet-action-footer__icon" aria-hidden="true">${icon}</span><strong>${label}</strong>`;
     button.dataset.gameAction = '';
     Object.assign(button.dataset, dataset);

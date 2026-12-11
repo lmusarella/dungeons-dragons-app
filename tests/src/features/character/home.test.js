@@ -254,6 +254,8 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     const walletActions = readFileSync('src/app/features/home/footerShortcuts/wallet/wallet.controller.js', 'utf8');
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(fab).toContain("event.target.closest('[data-game-action]')");
+    expect(fab).toContain("event.target.closest('[data-navigate]')");
+    expect(fab).toContain('navigate(navigationButton.dataset.navigate)');
     expect(fab).not.toContain("event.target.closest('[data-actions-fab]')");
     expect(fab).not.toContain('openHomeDiceShortcut');
     expect(fab).not.toContain('buildSkillRollOptions');

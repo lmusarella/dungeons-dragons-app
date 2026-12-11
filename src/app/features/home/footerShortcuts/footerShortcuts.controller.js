@@ -1,4 +1,5 @@
 import { getState, normalizeCharacterId } from '../../../core/state/state.js';
+import { navigate } from '../../../core/router/router.js';
 import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { saveCharacterData } from '../displayCharacter/characterPersistence.controller.js';
 import { buildWildShapeAdjustedCharacter } from '../displayCharacter/wildShape.controller.js';
@@ -38,8 +39,13 @@ function bindFabHandlers() {
     const conditionsButton = event.target.closest('[data-edit-conditions]');
     const resistancesButton = event.target.closest('[data-edit-resistances]');
     const rollAdjustmentsButton = event.target.closest('[data-edit-roll-adjustments]');
-    if (!hpButton && !moneyButton && !restButton && !diceButton && !lootButton && !conditionsButton && !resistancesButton && !rollAdjustmentsButton) return;
+    const navigationButton = event.target.closest('[data-navigate]');
+    if (!hpButton && !moneyButton && !restButton && !diceButton && !lootButton && !conditionsButton && !resistancesButton && !rollAdjustmentsButton && !navigationButton) return;
     event.preventDefault();
+    if (navigationButton) {
+      navigate(navigationButton.dataset.navigate);
+      return;
+    }
     const container = lastHomeContainer ?? null;
     if (hpButton) {
       await handleHpAction(hpButton.dataset.hpAction, container);

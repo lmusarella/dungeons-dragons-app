@@ -66,30 +66,31 @@ function getCastTimeOptions(entries = []) {
 
 function buildResourceCards(resources = []) {
   const recoveryLabels = { short_rest: 'Riposo breve', long_rest: 'Riposo lungo', daily: 'Giornaliero', none: 'Nessun recupero' };
-  const visible = resources.filter((resource) => !resource.parent_resource_id && Number(resource.max_uses) > 0);
+  const visible = resources.filter((resource) => !resource.parent_resource_id);
   if (!visible.length) return '<p class="concept-empty">Nessuna risorsa configurata.</p>';
   return visible.map((resource) => {
-    const maximum = Math.max(1, Number(resource.max_uses) || 1);
-    const remaining = Math.max(0, maximum - Math.max(0, Number(resource.used) || 0));
+    const isPassive = resource.resource_type === 'passive' || Number(resource.max_uses) <= 0;
+    const maximum = isPassive ? 0 : Math.max(1, Number(resource.max_uses) || 1);
+    const remaining = isPassive ? 0 : Math.max(0, maximum - Math.max(0, Number(resource.used) || 0));
     const damageDice = String(resource.damage_dice_notation || '').trim();
     const damageModifier = Number(resource.damage_modifier) || 0;
     const damageNotation = damageDice ? `${damageDice}${damageModifier ? ` ${formatSigned(damageModifier)}` : ''}` : '';
-    const dots = maximum <= 6
+    const dots = isPassive ? '' : maximum <= 6
       ? `<span class="concept-use-dots" aria-hidden="true">${Array.from({ length: maximum }, (_, index) => `<i class="${index < remaining ? 'is-full' : ''}"></i>`).join('')}</span>`
       : `<span class="concept-use-bar" aria-hidden="true"><i style="width:${Math.round((remaining / maximum) * 100)}%"></i></span>`;
     const hasDice = Boolean(damageNotation);
     const damageType = getDamageTypeLabel(resource.damage_type);
     const savingThrow = buildSavingThrowInfo(resource.saving_throw_ability);
-    const recoveryLabel = recoveryLabels[resource.reset_on] || 'Recupero manuale';
-    return `<article class="concept-mini-card concept-resource-card concept-card--clickable" data-concept-filter-card="resources" data-concept-filter-cast="${escapeHtml(normalizeFilterToken(resource.cast_time))}">
+    const recoveryLabel = isPassive ? 'Sempre attiva' : (recoveryLabels[resource.reset_on] || 'Recupero manuale');
+    return `<article class="concept-mini-card concept-resource-card ${isPassive ? 'concept-resource-card--passive' : ''} concept-card--clickable" data-concept-filter-card="resources" data-concept-filter-kind="${isPassive ? 'passive' : 'consumable'}" data-concept-filter-cast="${escapeHtml(normalizeFilterToken(resource.cast_time))}">
       <button class="concept-card-detail-surface" type="button" data-resource-card="${escapeHtml(resource.id)}" data-concept-card-detail aria-label="Apri dettaglio ${escapeHtml(resource.name || 'Risorsa')}"></button>
       <header class="concept-compact-card__title"><strong>${escapeHtml(resource.name || 'Risorsa')}</strong><span class="concept-compact-card__timing">${escapeHtml(resource.cast_time || 'Azione')}</span></header>
       <footer class="concept-compact-card__footer">
-        <span class="concept-card-meta">${dots}<b aria-label="${remaining} utilizzi su ${maximum}">${remaining}/${maximum}</b><em>${escapeHtml(recoveryLabel)}</em></span>
+        <span class="concept-card-meta">${dots}<b ${isPassive ? '' : `aria-label="${remaining} utilizzi su ${maximum}"`}>${isPassive ? 'Passiva' : `${remaining}/${maximum}`}</b><em>${escapeHtml(recoveryLabel)}</em></span>
         <span class="concept-card-actions">
           ${hasDice ? `<button type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(damageNotation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>` : ''}
           ${savingThrow}
-          <button type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}><small>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</small></button>
+          ${isPassive ? '' : `<button type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}><small>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</small></button>`}
         </span>
       </footer>
     </article>`;
@@ -201,7 +202,7 @@ function buildEquipment(items = [], canEditCharacter = false) {
 }
 
 export function buildConceptHomeLayout(overview, shortcutSources) {
-  return `<div class="home-layout concept-home"><main class="home-column home-column--center"><section class="concept-sheet">${overview}</section></main>${shortcutSources}</div>`;
+  return `<div class="home-layout concept-home"><main class="home-column home-column--center">${overview}</main>${shortcutSources}</div>`;
 }
 
 export function buildConceptHomeOverview(character, canEditCharacter, items = [], resources = [], wallet = null) {
@@ -256,27 +257,35 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const damageLabels = (keys = []) => (Array.isArray(keys) ? keys : [])
     .map((key) => damageTypeList.find((type) => type.key === key)?.label || key)
     .filter(Boolean);
-  const uniqueLabels = (entries = []) => [...entries.reduce((labels, entry) => {
-    const label = String(entry || '').trim();
-    if (label) labels.set(label.toLocaleLowerCase('it'), label);
-    return labels;
-  }, new Map()).values()];
   const strategicEffects = getRollAdjustmentGroups(character, items).flatMap(({ scope, entries }) => entries.flatMap((entry) => {
     const manual = getManualRollAdjustment(character, scope, entry.key, entry.label);
     const automatic = getAutomaticRollAdjustment(character, items, scope, entry).effects;
-    return [manual, ...automatic].filter(Boolean);
+    return [manual, ...automatic].filter(Boolean).map((effect) => ({
+      ...effect,
+      target: entry.label || entry.key || scope,
+      detail: String(effect.reason || '').replace(/^(Vantaggio|Svantaggio):\s*/i, '')
+    }));
   }));
-  const strategicValues = (mode) => uniqueLabels(strategicEffects
+  const strategicValues = (mode) => [...strategicEffects
     .filter((effect) => effect.mode === mode)
-    .map((effect) => String(effect.reason || '').replace(/^(Vantaggio|Svantaggio):\s*/i, '')));
+    .reduce((values, effect) => {
+      const label = String(effect.target || effect.detail || '').trim();
+      const detail = String(effect.detail || label).trim();
+      if (label) values.set(`${label}|${detail}`.toLocaleLowerCase('it'), { label, detail });
+      return values;
+    }, new Map()).values()];
   const profileEntries = [
-    { key: 'resistances', label: 'Resistenze', values: damageLabels(damageDefenses.resistances) },
-    { key: 'immunities', label: 'Immunità', values: damageLabels(damageDefenses.immunities) },
-    { key: 'advantages', label: 'Vantaggi strategici', values: strategicValues('advantage') },
-    { key: 'disadvantages', label: 'Svantaggi strategici', values: strategicValues('disadvantage') }
+    { key: 'resistances', label: 'Resistenza', avatar: 'R', values: damageLabels(damageDefenses.resistances).map((value) => ({ label: value, detail: `Resistenza: ${value}` })) },
+    { key: 'immunities', label: 'Immunità', avatar: 'I', values: damageLabels(damageDefenses.immunities).map((value) => ({ label: value, detail: `Immunità: ${value}` })) },
+    { key: 'advantages', label: 'Vantaggio', avatar: '+', values: strategicValues('advantage') },
+    { key: 'disadvantages', label: 'Svantaggio', avatar: '−', values: strategicValues('disadvantage') }
   ].filter(({ values }) => values.length);
   const profileCards = profileEntries
-    .flatMap(({ key, label, values }) => values.map((value) => `<article class="concept-profile-card concept-profile-card--${key}" title="${escapeHtml(`${label}: ${value}`)}"><small>${label}</small><strong>${escapeHtml(value)}</strong></article>`))
+    .flatMap(({ key, label, avatar: profileAvatar, values }) => values.map((value, index) => {
+      const tooltipId = `concept-profile-${key}-${index}`;
+      const detail = value.detail || `${label}: ${value.label}`;
+      return `<button class="concept-profile-card concept-profile-card--${key}" type="button" aria-describedby="${tooltipId}"><small>${label}</small><span class="concept-profile-card__avatar" data-profile-avatar="${key}" aria-hidden="true">${profileAvatar}</span><strong>${escapeHtml(value.label)}</strong><span class="concept-profile-card__tooltip" id="${tooltipId}" role="tooltip">${escapeHtml(detail)}</span></button>`;
+    }))
     .join('');
   const spellcasting = data.spellcasting || {};
   const spellAbilityModifier = spellcasting.ability ? getAbilityModifier(abilities[spellcasting.ability]) : null;
@@ -290,34 +299,33 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     const maximum = Math.max(remaining, Number(spellSlotsMax[level]) || 0);
     return { level, remaining, maximum };
   }).filter((entry) => entry.maximum > 0);
-  const visibleResources = resources.filter((resource) => !resource.parent_resource_id && Number(resource.max_uses) > 0);
+  const visibleResources = resources.filter((resource) => !resource.parent_resource_id);
   const visibleSpells = (Array.isArray(data.spells) ? data.spells : []).filter((spell) => spell.prep_state !== 'unprepared');
   const resourceCastFilters = buildFilterGroup('resources', 'cast', 'Filtra risorse per tempo di lancio', getCastTimeOptions(visibleResources));
+  const resourceKindFilters = buildFilterGroup('resources', 'kind', 'Filtra risorse consumabili o passive', [{ value: 'consumable', label: 'Consumabili' }, { value: 'passive', label: 'Passive' }]);
   const spellLevelFilters = buildFilterGroup('spells', 'level', 'Filtra incantesimi per livello', [...new Set(visibleSpells.map((spell) => Number(spell.level) || 0))]
     .sort((left, right) => left - right)
     .map((level) => ({ value: String(level), label: level ? `${level}°` : '0' })));
   const spellCastFilters = buildFilterGroup('spells', 'cast', 'Filtra incantesimi per tempo di lancio', SPELL_CAST_TIME_OPTIONS
     .map((label) => ({ value: normalizeFilterToken(label), label })));
   const equipmentFilters = `${buildFilterGroup('equipment', 'magic', 'Filtra equipaggiamento magico', [{ value: 'true', label: 'Magici' }])}${buildFilterGroup('equipment', 'attunement', 'Filtra equipaggiamento in sintonia', [{ value: 'true', label: 'In sintonia' }])}`;
+  const identityMeta = [data.class_name ?? data.class_archetype, data.archetype, data.race]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean)
+    .join(' · ');
   return `<div class="concept-dashboard ${data.is_spellcaster ? '' : 'concept-dashboard--no-spells'}">
-    <header class="concept-character-header">
-      <div class="concept-character-identity">
-        <h1>${escapeHtml(character.name)}</h1>
-      </div>
-      <div class="concept-character-badges">
-        <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">★</span><strong>Ispirazione</strong></button>
-        <span class="concept-level"><small>Livello</small><strong>${escapeHtml(data.level ?? '—')}</strong></span>
-        <span class="concept-proficiency-badge"><small>Competenza</small><strong>${formatSigned(proficiency)}</strong></span>
-        ${canEditCharacter ? '<button class="concept-edit-character" type="button" data-edit-character>Modifica</button>' : ''}
-      </div>
-    </header>
-
+    <div class="concept-identity-strip" aria-label="Personaggio attivo">
+      <span class="concept-identity-strip__title"><strong title="${escapeHtml(character.name)}">${escapeHtml(character.name)}</strong>${identityMeta ? `<small>${escapeHtml(identityMeta)}</small>` : ''}</span>
+      <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
+      <span><small>Competenza</small><b>${formatSigned(proficiency)}</b></span>
+      <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">★</span><strong>Ispirazione</strong></button>
+    </div>
     <aside class="concept-portrait-slot" aria-label="Ritratto del personaggio">
       <button class="concept-avatar" type="button" ${canEditCharacter ? 'data-upload-avatar' : ''} aria-label="Ritratto di ${escapeHtml(character.name)}">${avatar ? `<img src="${avatar}" alt="">` : '<span aria-hidden="true">♙</span>'}</button>
     </aside>
 
     <section class="concept-panel concept-health" aria-labelledby="concept-health-title">
-      <header><h2 id="concept-health-title">Salute e Combattimento</h2></header>
+      <header><h2 id="concept-health-title">Salute e Combattimento</h2>${canEditCharacter ? '<button class="concept-section-link concept-health-edit" type="button" data-edit-character aria-label="Modifica personaggio"><span>Modifica personaggio</span><b aria-hidden="true">›</b></button>' : ''}</header>
       <div class="concept-health__body concept-health-grid">
         <div class="concept-health-main">
           <div class="concept-health-vitals">
@@ -325,23 +333,30 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
             <div class="concept-health-core">
               <div class="concept-health-core__top"><span><small>Punti ferita</small><strong>${currentHp} <i>/ ${maxHp || '—'}</i></strong></span><b>${hpPercent}%</b></div>
               <div class="concept-health-bar"><i style="width:${hpPercent}%"></i></div>
-              ${tempHp > 0 ? `<div class="concept-temp-health" aria-label="Punti ferita temporanei ${tempHp}"><span>PF temporanei <strong>${tempHp}</strong></span><i><b style="width:${tempHpPercent}%"></b></i></div>` : ''}
+              ${tempHp > 0 ? `<div class="concept-temp-health" aria-label="Punti ferita temporanei ${tempHp}"><span>Punti ferita temporanei <strong>${tempHp}</strong></span><i><b style="width:${tempHpPercent}%"></b></i></div>` : ''}
             </div>
             <button class="concept-health-action concept-health-action--heal" type="button" data-hp-action="heal" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">+</span><strong>Cura</strong></button>
-            <button class="concept-hit-dice" type="button" data-roll-hit-dice ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">◆</span><small>Dadi vita</small><strong>${hitDiceRemaining}/${hitDiceMaximum || '—'}</strong></button>
+            <div class="concept-health-tools">
+              <button class="concept-hit-dice" type="button" data-roll-hit-dice ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">◆</span><small>Dadi vita</small><strong>${hitDiceRemaining}/${hitDiceMaximum || '—'}</strong></button>
+            </div>
           </div>
           <div class="concept-health-stats">
-            <div class="concept-combat-stat"><small>CA</small><strong>${armorClass ?? '—'}</strong></div>
-            <button class="concept-combat-stat" type="button" data-special-skill-card="${escapeHtml(initiativeRollKey)}"><small>Iniziativa</small><strong>${formatSigned(initiative)}</strong></button>
-            <div class="concept-combat-stat"><small>Velocità</small><strong>${escapeHtml(data.speed ?? '—')}<i> m</i></strong></div>
-            <div class="concept-combat-stat concept-combat-stat--sense"><small>Scurovisione</small><strong>${hasDarkvision ? `${darkvisionRange ?? 18}<i> m</i>` : 'No'}</strong></div>
-            <div class="concept-combat-stat concept-combat-stat--sense"><small>Percezione passiva</small><strong>${passivePerception ?? '—'}</strong></div>
+            <div class="concept-health-stat-cluster">
+              <div class="concept-combat-stat concept-combat-stat--armor"><small>CA</small><strong>${armorClass ?? '—'}</strong></div>
+              <div class="concept-combat-stat concept-combat-stat--speed"><small>Velocità</small><strong>${escapeHtml(data.speed ?? '—')}<i> m</i></strong></div>
+              <div class="concept-combat-stat concept-combat-stat--sense"><small>Scurovisione</small><strong>${hasDarkvision ? `${darkvisionRange ?? 18}<i> m</i>` : 'No'}</strong></div>
+              <div class="concept-combat-stat concept-combat-stat--sense"><small>Percezione passiva</small><strong>${passivePerception ?? '—'}</strong></div>
+            </div>
+          </div>
+          <div class="concept-health-actions">
+            <button class="concept-combat-stat concept-combat-stat--initiative concept-combat-stat--interactive" type="button" data-special-skill-card="${escapeHtml(initiativeRollKey)}" aria-label="Tira iniziativa: ${formatSigned(initiative)}"><small>Tira iniziativa</small><strong>${formatSigned(initiative)}</strong></button>
+            <button class="concept-combat-stat concept-combat-stat--concentration concept-combat-stat--interactive ${data.concentration_active ? 'is-active' : ''}" type="button" data-toggle-concentration aria-pressed="${Boolean(data.concentration_active)}"><span class="concept-toggle-indicator" aria-hidden="true">${data.concentration_active ? '✓' : ''}</span><small>Concentrazione</small></button>
+            ${data.wild_shape_enabled ? `<button class="concept-transform-action ${data.wild_shape?.active_companion_id ? 'is-active' : ''}" type="button" data-open-wild-shape ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">♞</span><strong>${data.wild_shape?.active_companion_id ? 'Forma attiva' : 'Trasformati'}</strong></button>` : ''}
           </div>
         </div>
         <div class="concept-status-grid">
-          <button class="concept-status-card ${data.concentration_active ? 'is-selected' : ''}" type="button" data-toggle-concentration aria-pressed="${Boolean(data.concentration_active)}"><span class="concept-status-avatar concept-status-avatar--concentration" aria-hidden="true">◉</span><span><small>Concentrazione</small><strong>${data.concentration_active ? 'Attiva' : 'Non attiva'}</strong></span></button>
-          <button class="concept-status-card" type="button" data-edit-weakness><span class="concept-status-avatar concept-status-avatar--weakness" data-state-avatar="weakness" aria-hidden="true">${weakPoints || '—'}</span><span><small>Punti indebolimento</small><strong>${weakPoints}/6</strong></span></button>
           <button class="concept-status-card" type="button" data-edit-conditions><span class="concept-status-avatar concept-status-avatar--conditions" data-state-avatar="conditions" aria-hidden="true">◆</span><span><small>Condizioni</small><strong>${conditions.length ? conditions.join(', ') : 'Nessuna'}</strong></span></button>
+          <button class="concept-status-card" type="button" data-edit-weakness><span class="concept-status-avatar concept-status-avatar--weakness" data-state-avatar="weakness" aria-hidden="true">${weakPoints || '—'}</span><span><small>Punti indebolimento</small><strong>${weakPoints}/6</strong></span></button>
           <button class="concept-status-card" type="button" data-manage-death-saves><span class="concept-status-avatar concept-status-avatar--death" aria-hidden="true">†</span><span><small>TS contro morte</small><strong>${deathSaveSuccesses} ✓ · ${deathSaveFailures} ✕</strong></span></button>
         </div>
       </div>
@@ -349,11 +364,11 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
 
     <div class="concept-profile-row" aria-label="Caratteristiche, difese e competenze">
       <section class="concept-panel concept-characteristics" aria-labelledby="concept-abilities-title"><header><h2 id="concept-abilities-title">Caratteristiche</h2></header><div class="concept-inline-abilities" aria-label="Caratteristiche">${abilityCards}</div></section>
-      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Difese &amp; Competenze</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
+      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Difese - Condizioni Extra</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
     </div>
 
     <section class="concept-panel concept-strip concept-attacks" aria-labelledby="concept-attacks-title">
-      <header><h2 id="concept-attacks-title">Attacchi &amp; Armi</h2></header>
+      <header><h2 id="concept-attacks-title">Attacchi</h2></header>
       <div class="concept-attacks__body">
         <div class="concept-card-row">${buildAttackCards(character, items, canEditCharacter)}</div>
       </div>
@@ -361,7 +376,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     </section>
 
     <section class="concept-panel concept-strip concept-resources" aria-labelledby="concept-resources-title">
-      <header><h2 id="concept-resources-title">Risorse e abilità</h2>${resourceCastFilters}</header>
+      <header><h2 id="concept-resources-title">Abilità</h2><div class="concept-resource-filters">${resourceKindFilters}${resourceCastFilters}</div></header>
       <div class="concept-card-row">${buildResourceCards(resources)}</div>
       ${panelButton('Abilità & Poteri', 'Gestione Abilità', 'edge')}
     </section>
