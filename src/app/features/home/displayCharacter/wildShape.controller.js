@@ -3,6 +3,7 @@ import { createToast, openFormModal } from '../../../shared/ui/components.js';
 import { escapeHtml } from '../../../shared/utils/html.js';
 import { saveCharacterData } from './characterPersistence.controller.js';
 import { getAbilityModifier } from '../../../shared/utils/character.js';
+import { pickWildShapeForm } from './wildShapePicker.js';
 
 export function normalizeCreatureStatBlock(raw) {
   const source = raw && typeof raw === 'object' ? raw : {};
@@ -90,40 +91,7 @@ export async function openWildShapePicker({ character, companions = [], onRefres
     if (confirmed) await endWildShape(character, onRefresh);
     return;
   }
-  if (!forms.length) {
-    createToast('Crea prima una forma nella sezione Famigli', 'error');
-    return;
-  }
-
-  const currentWildShape = character.data?.wild_shape || {};
-  const content = document.createElement('div');
-  content.className = 'wild-shape-picker';
-  content.innerHTML = `
-    <p class="wild-shape-picker__intro">Scegli la forma da assumere. La trasformazione partirà con tutti i suoi punti ferita.</p>
-    <div class="wild-shape-picker__grid" role="radiogroup" aria-label="Forme selvatiche disponibili">
-      ${forms.map((form, index) => {
-    const statBlock = normalizeCreatureStatBlock(form.stat_block);
-    const hpMax = Math.max(Number(statBlock.hp.max) || Number(statBlock.hp.current) || 1, 1);
-    const armorClass = statBlock.armor_class ?? (10 + (getAbilityModifier(statBlock.abilities.dex) || 0));
-    const selected = String(currentWildShape.active_companion_id || forms[0]?.id || '') === String(form.id);
-    return `
-        <label class="wild-shape-picker__choice">
-          <input type="radio" name="wild_shape_companion_id" value="${escapeHtml(form.id)}" ${selected || (!currentWildShape.active_companion_id && index === 0) ? 'checked' : ''} />
-          <span class="wild-shape-picker__icon" aria-hidden="true">♞</span>
-          <span class="wild-shape-picker__copy"><strong>${escapeHtml(form.name)}</strong><small>${hpMax} PF · CA ${armorClass}</small></span>
-          <i aria-hidden="true">✓</i>
-        </label>`;
-  }).join('')}
-    </div>`;
-  const formData = await openFormModal({
-    title: 'Scegli forma selvatica',
-    submitLabel: 'Trasformati',
-    content,
-    cardClass: ['modal-card--form', 'modal-card--wild-shape']
-  });
-  if (!formData) return;
-  const companionId = String(formData.get('wild_shape_companion_id') || '');
-  const selected = forms.find((entry) => String(entry.id) === companionId);
+  const selected = await pickWildShapeForm({ character, forms, normalizeStatBlock: normalizeCreatureStatBlock });
   if (!selected) return;
   const statBlock = normalizeCreatureStatBlock(selected.stat_block);
   const hpMax = Math.max(Number(statBlock.hp.max) || Number(statBlock.hp.current) || 1, 1);

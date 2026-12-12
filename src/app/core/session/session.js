@@ -1,12 +1,22 @@
 import { supabase } from '../database/supabase.js';
-import { clearStoredActiveCharacterIds, getState, resetSessionState, setState } from '../state/state.js';
+import { clearStoredActiveCharacterIds, getState, getStoredActiveCharacterId, getStoredActiveDungeon, resetSessionState, setState } from '../state/state.js';
+
+function restoreSessionUser(user) {
+  const { activeCharacterId, activeDungeon } = getState();
+  setState({
+    user,
+    activeCharacterId: activeCharacterId ?? getStoredActiveCharacterId(user?.id),
+    activeDungeon: activeDungeon ?? getStoredActiveDungeon(user?.id)
+  });
+}
 
 export async function initSession() {
   const { data } = await supabase.auth.getSession();
-  setState({ user: data.session?.user ?? null });
+  if (data.session?.user) restoreSessionUser(data.session.user);
+  else setState({ user: null });
   supabase.auth.onAuthStateChange((_event, session) => {
     if (session?.user) {
-      setState({ user: session.user });
+      restoreSessionUser(session.user);
     } else {
       resetSessionState();
     }

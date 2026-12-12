@@ -101,7 +101,7 @@ function buildAttackCards(character, items = []) {
   const data = character.data || {};
   const proficiency = normalizeNumber(data.proficiency_bonus) ?? 0;
   const proficiencies = data.proficiencies || {};
-  const weapons = items.filter((item) => item.category === 'weapon' && (item.equipped || getEquipSlots(item).length));
+  const weapons = items.filter((item) => item.category === 'weapon' && item.equipable && getEquipSlots(item).length);
   const unarmed = Array.isArray(data.unarmed_attacks) ? data.unarmed_attacks : [];
   const cards = weapons.map((weapon) => {
     const range = weapon.weapon_range || (weapon.range_normal ? 'ranged' : 'melee');
@@ -199,6 +199,23 @@ function buildEquipment(items = [], canEditCharacter = false) {
       <button class="concept-icon-remove concept-equipment-card__remove" type="button" data-unequip-item="${escapeHtml(item.id)}" aria-label="Disequipaggia ${escapeHtml(item.name || 'Oggetto')}" title="Disequipaggia" ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">×</span></button>
     </article>`;
   }).join('');
+}
+
+export function buildEmptyState(canCreateCharacter, offline) {
+  if (!canCreateCharacter) {
+    const message = offline
+      ? 'Modalità offline attiva: crea un personaggio quando torni online.'
+      : 'Accedi per creare un personaggio.';
+    return `<p class="muted">${message}</p>`;
+  }
+  return `
+    <div>
+      <p>Non hai ancora un personaggio.</p>
+      <div class="button-row">
+        <button class="cb__primary" data-create-character>Nuovo personaggio</button>
+      </div>
+    </div>
+  `;
 }
 
 export function buildConceptHomeLayout(overview, shortcutSources) {
@@ -317,15 +334,15 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
         <div class="concept-identity-strip__primary">
           <strong class="concept-identity-strip__name" title="${escapeHtml(character.name)}">${escapeHtml(character.name)}</strong>
           <div class="concept-identity-strip__primary-metrics">
-            <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
             <button class="concept-inspiration ${data.inspiration ? 'is-active' : ''}" type="button" data-toggle-inspiration aria-pressed="${Boolean(data.inspiration)}" aria-label="${data.inspiration ? 'Rimuovi' : 'Attiva'} ispirazione" title="Ispirazione" ${canEditCharacter ? '' : 'disabled'}><b aria-hidden="true">${data.inspiration ? '★' : '☆'}</b></button>
           </div>
         </div>
         <span class="concept-identity-strip__details">${identityDetails.map((value) => `<b>${escapeHtml(value)}</b>`).join('')}</span>
       </div>
       <div class="concept-identity-strip__metrics">
+        <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
         <span><small>Competenza</small><b>${formatSigned(proficiency)}</b></span>
-        <button class="concept-character-info" type="button" data-show-background>Info su ${escapeHtml(character.name)} <b aria-hidden="true">›</b></button>
+        <button class="concept-character-info" type="button" data-show-background aria-label="Info su ${escapeHtml(character.name)}">Info <b aria-hidden="true">›</b></button>
       </div>
     </div>
     <aside class="concept-portrait-slot" aria-label="Ritratto del personaggio">
@@ -414,7 +431,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
       <header><h2 id="concept-wallet-title">Monete</h2></header>
       <div class="concept-wallet-layout" aria-label="Monete possedute">
         ${[['pp', 'gp'], ['sp', 'cp']].map((keys) => `<div class="concept-wallet-column">${keys.map((key) => `<span class="concept-wallet-coin"><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt=""></i><em>${coinLabels[key]}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}</div>`).join('')}
-        <button class="concept-wallet-open" type="button" data-game-action data-money-action="choose" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
+        <button class="concept-wallet-open" type="button" data-concept-panel="Monete" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
       </div>
     </section>
 

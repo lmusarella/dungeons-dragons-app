@@ -1,4 +1,6 @@
-import { closeDrawer, openDrawer } from '../../shared/ui/components.js';
+import { navigate } from '../router/router.js';
+import { setStageView } from './stage.controller.js';
+import { closeDrawer, openConfirmModal, openDrawer } from '../../shared/ui/components.js';
 import { getState } from '../state/state.js';
 import { buildAppMenu } from './header.controller.js';
 import { buildAppShell } from './shell.view.js';
@@ -11,16 +13,25 @@ export function renderLayout(container) {
     openDrawer(buildAppMenu());
     menuButton.setAttribute('aria-expanded', 'true');
   });
+  container.querySelector('[data-character-row]')?.addEventListener('click', async (event) => {
+    event.preventDefault();
+    const shell = container.querySelector('.app-shell');
+    if (shell?.dataset.route === 'characters') return;
+    if (shell?.dataset.view === 'dungeon') {
+      setStageView('sheet');
+      return;
+    }
+    const confirmed = await openConfirmModal({
+      title: 'Cambiare personaggio?',
+      message: 'Vuoi cambiare il personaggio attivo? Verrai portato alla selezione dei personaggi.',
+      confirmLabel: 'Sì, cambia'
+    });
+    if (confirmed) navigate('characters');
+  });
   container.addEventListener('click', event => {
     if (!event.target.closest('[data-drawer-close]')) return;
     closeDrawer();
     menuButton?.setAttribute('aria-expanded', 'false');
-  });
-}
-
-export function updateActiveTab(route) {
-  document.querySelectorAll('[data-bottom-nav] a').forEach(link => {
-    link.classList.toggle('active', link.getAttribute('href') === `#/${route}`);
   });
 }
 

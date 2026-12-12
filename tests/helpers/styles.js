@@ -32,7 +32,6 @@ const HOME_POLISH_STYLE_SHEETS = [
   'src/styles/features/home/polish/characterSheet.css',
   'src/styles/features/home/polish/shortcutRail.css',
   'src/styles/features/home/polish/rollPanels.css',
-  'src/styles/features/home/polish/footerActions.css',
   'src/styles/features/home/polish/dialogChrome.css',
   'src/styles/features/home/polish/familiarRoster.css',
   'src/styles/features/home/polish/responsive.css',

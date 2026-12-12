@@ -6,7 +6,10 @@ import { createToast, setGlobalLoading } from '../../shared/ui/components.js';
 import { createCharacter } from '../home/services/character.repository.js';
 import { ABILITY_KEYS } from '../../shared/constants/character.js';
 import { getClassDetails, getClassFeatureLevels, getSpeciesAsiSources } from '../dndCatalog/services/catalogRelations.repository.js';
-import { loadBackgroundRecord, loadBuilderOptions } from './services/builder.repository.js';
+import { loadBackgroundRecord, loadBuilderOptions, loadFeats } from './services/builder.repository.js';
+import { asiPointsAfterFeats, choiceCountAtLevel, featSlots, featuresComplete, grantsBonusFeat, selectedOptionIds } from './characterBuilder.features.js';
+import { getCharacterProgression } from '../dndCatalog/services/catalogRelations.repository.js';
+import { syncCatalogResources } from '../home/shortcuts/resources/catalogResourceSync.js';
 import {
   buildSpeciesAsiRecord, emptyAsi, evaluateAsiChoice, reconcileAsiChoice, resolveBackgroundAsi, resolveSpeciesAsi,
   asiLevelsFromFeatures, asiPointsForLevel, buildCharacterPayload, canAddAsi,
@@ -28,6 +31,7 @@ function createState() {
     background: null, backgroundId: null, backgroundChoice: { optionId: null, picks: [] },
     abilities: { mode: 'pointbuy', pointBuy: defaultBaseScores(), standard: {}, manual: Object.fromEntries(ABILITY_KEYS.map((key) => [key, 10])) },
     asi: {}, classPicks: [], backgroundPicks: [], filter: '', sources: null, availableSources: [], filterSources: false, alignment: '',
+    features: { loadedKey: null, progression: null, choices: {}, error: false }, feats: [], featOptions: { version: null, rows: [] }, sliderFocus: {},
     equipment: { key: null, sources: [], items: [], error: false, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } }
   };
 }
@@ -54,8 +58,11 @@ export async function renderCharacterBuilder(container) {
     const classSkills = state.classDetails ? extractClassSkills(state.classDetails) : { fixed: [], choices: [] };
     const backgroundSkills = state.background ? extractBackgroundSkills(state.background) : { fixed: [], choices: [] };
     const skillSelection = resolveSkillSelection({ classSkills, backgroundSkills, classPicks: state.classPicks, backgroundPicks: state.backgroundPicks });
-    const asiPoints = asiPointsForLevel(state.asiLevels.levels, state.level);
-    return { speciesResolution, backgroundResolution, speciesEval, backgroundEval, base, totals, classSkills, backgroundSkills, skillSelection, asiPoints };
+    const rawAsiPoints = asiPointsForLevel(state.asiLevels.levels, state.level);
+    const bonusFeat = grantsBonusFeat({ species: state.speciesSources?.species, variant: state.speciesSources?.variant, version: state.version });
+    const slots = featSlots({ asiPoints: rawAsiPoints, bonusFeat });
+    const asiPoints = asiPointsAfterFeats({ asiPoints: rawAsiPoints, feats: state.feats, bonusFeat });
+    return { featSlots: slots, bonusFeat, speciesResolution, backgroundResolution, speciesEval, backgroundEval, base, totals, classSkills, backgroundSkills, skillSelection, asiPoints };
   };
 
   const subclassAvailable = () => Boolean(state.classDetails?.subclasses?.length) && state.level >= (state.classDetails.subclass_selection_level || 1);
@@ -81,6 +88,7 @@ export async function renderCharacterBuilder(container) {
       }
       case 'background': return state.backgroundId ? null : 'Scegli un background.';
       case 'skills': return data.skillSelection.complete ? null : 'Completa le scelte di competenza.';
+      case 'features': return state.features.loadedKey && !featuresComplete(state.features.progression, state.features.choices, state.level) ? 'Completa le scelte di abilità richieste.' : null;
       case 'equipment': return resolveEquipment(state.equipment.sources, state.equipment.selection).complete ? null : 'Completa le scelte dell’equipaggiamento iniziale.';
       default: return null;
     }
@@ -92,6 +100,7 @@ export async function renderCharacterBuilder(container) {
     const key = STEPS[state.step].key;
     const error = validate(key);
     stepsNav.innerHTML = buildBuilderSteps(state, STEPS);
+    body.dataset.step = key;
     body.innerHTML = renderers[key]();
     const last = state.step === STEPS.length - 1;
     backButton.disabled = state.step === 0;
@@ -99,6 +108,7 @@ export async function renderCharacterBuilder(container) {
     nextButton.disabled = state.loading || Boolean(error);
     hint.textContent = state.loading ? '' : error || '';
     bindBody(key);
+    bindSlider();
   };
 
   const busy = async (task) => {
@@ -129,6 +139,30 @@ export async function renderCharacterBuilder(container) {
     });
   };
 
+  const featuresKey = () => [state.classId, state.subclass?.id, state.speciesId, state.variantId, state.backgroundId, state.level, state.version].join('|');
+
+  const loadFeatures = async () => {
+    const key = featuresKey();
+    if (state.features.loadedKey === key) return;
+    await busy(async () => {
+      let progression = { automaticGrants: [], choiceGroups: [] };
+      let error = false;
+      try {
+        progression = await getCharacterProgression({
+          classId: state.classId, subclassId: state.subclass?.id, speciesId: state.speciesId, speciesVariantId: state.variantId,
+          backgroundId: state.backgroundId, level: state.level, classLevel: state.level, rulesVersion: state.version
+        });
+      } catch (cause) { console.error('Abilità del catalogo non caricate', cause); error = true; }
+      state.features = { loadedKey: key, progression, choices: {}, error };
+    });
+  };
+
+  const loadFeatOptions = async () => {
+    const data = derived();
+    if (!data.featSlots || state.featOptions.version === state.version) return;
+    try { state.featOptions = { version: state.version, rows: await loadFeats(state.version) }; render(); } catch (cause) { console.error('Talenti non caricati', cause); state.featOptions = { version: state.version, rows: [] }; }
+  };
+
   const refreshSpeciesChoice = () => {
     const resolution = derived().speciesResolution;
     state.speciesChoice = resolution ? reconcileAsiChoice(resolution, {}) : { optionId: null, picks: [] };
@@ -139,6 +173,8 @@ export async function renderCharacterBuilder(container) {
     state.maxStep = Math.max(state.maxStep, state.step);
     render();
     if (['equipment', 'summary'].includes(STEPS[state.step].key)) void loadEquipment();
+    if (STEPS[state.step].key === 'abilities') void loadFeatOptions();
+    if (STEPS[state.step].key === 'features') void loadFeatures();
     container.querySelector('.cb__body')?.scrollTo?.({ top: 0 });
   };
 
@@ -150,13 +186,13 @@ export async function renderCharacterBuilder(container) {
       const sizeSelect = body.querySelector('[data-cb-filter-size]');
       const apply = () => {
         const text = (input?.value || '').trim().toLowerCase();
-        body.querySelectorAll('[data-cb-cards] [data-cb-filter-text]').forEach((cardElement) => {
+        body.querySelectorAll('[data-cb-cards] [data-cb-filter-text], [data-cb-slider] [data-cb-filter-text]').forEach((cardElement) => {
           cardElement.hidden = (Boolean(text) && !cardElement.dataset.cbFilterText.includes(text))
             || (Boolean(sourceSelect?.value) && cardElement.dataset.cbSource !== sourceSelect.value)
             || (Boolean(sizeSelect?.value) && cardElement.dataset.cbSize !== sizeSelect.value);
         });
       };
-      [input, sourceSelect, sizeSelect].forEach((control) => control?.addEventListener(control.tagName === 'INPUT' ? 'input' : 'change', apply));
+      [input, sourceSelect, sizeSelect].forEach((control) => control?.addEventListener(control.tagName === 'INPUT' ? 'input' : 'change', () => { apply(); body.dispatchEvent(new Event('cb-refilter')); }));
     };
     if (key === 'version') {
       on('[data-cb-version]', 'click', async (element) => {
@@ -176,6 +212,7 @@ export async function renderCharacterBuilder(container) {
         state.level = Math.min(20, Math.max(1, Number(value) || 1));
         if (state.classDetails && !subclassAvailable()) state.subclass = null;
         state.asi = {};
+        state.feats = [];
         render();
       };
       body.querySelector('[data-cb-level]')?.addEventListener('change', (event) => setLevel(event.target.value));
@@ -197,6 +234,7 @@ export async function renderCharacterBuilder(container) {
       });
     }
     if (key === 'class') {
+      bindFilter();
       on('[data-cb-class]', 'click', async (element) => {
         const id = element.dataset.cbClass;
         if (id === state.classId) return;
@@ -274,6 +312,28 @@ export async function renderCharacterBuilder(container) {
       });
     }
     if (key === 'abilities') {
+      on('[data-cb-feat]', 'change', (element) => {
+        const slot = Number(element.dataset.cbFeat);
+        const next = [...state.feats];
+        if (element.value) next[slot] = element.value; else next.splice(slot, 1);
+        state.feats = next.filter(Boolean);
+        state.asi = {};
+        render();
+      });
+    }
+    if (key === 'features') {
+      on('[data-cb-feature-option]', 'change', (element) => {
+        const groupId = element.dataset.cbFeatureOption;
+        const group = (state.features.progression?.choiceGroups || []).find((entry) => String(entry.id) === groupId);
+        const limit = choiceCountAtLevel(group, state.level);
+        const current = state.features.choices[groupId] || [];
+        let next = element.checked ? [...current, element.value] : current.filter((value) => value !== element.value);
+        if (next.length > limit) next = next.slice(next.length - limit);
+        state.features.choices = { ...state.features.choices, [groupId]: next };
+        render();
+      });
+    }
+    if (key === 'abilities') {
       ['species', 'background'].forEach((scope) => {
         const choiceKey = scope === 'species' ? 'speciesChoice' : 'backgroundChoice';
         const resolution = () => (scope === 'species' ? derived().speciesResolution : derived().backgroundResolution);
@@ -333,6 +393,36 @@ export async function renderCharacterBuilder(container) {
     }
   }
 
+  const bindSlider = () => {
+    const track = body.querySelector('[data-cb-slider]');
+    if (!track) return;
+    const stateKey = track.dataset.cbSlider;
+    const visible = () => [...track.querySelectorAll('[data-cb-slide]')].filter((slide) => !slide.hidden);
+    const centerOf = (slide) => slide.offsetLeft + slide.offsetWidth / 2;
+    const goTo = (slide, behavior = 'smooth') => track.scrollTo({ left: centerOf(slide) - track.clientWidth / 2, behavior });
+    const focus = () => {
+      const center = track.scrollLeft + track.clientWidth / 2;
+      const nearest = visible().reduce((best, slide) => (!best || Math.abs(centerOf(slide) - center) < Math.abs(centerOf(best) - center) ? slide : best), null);
+      track.querySelectorAll('[data-cb-slide]').forEach((slide) => slide.classList.toggle('is-focused', slide === nearest));
+      if (nearest) state.sliderFocus[stateKey] = nearest.dataset.cbSlide;
+    };
+    let timer = null;
+    track.addEventListener('scroll', () => { window.clearTimeout(timer); timer = window.setTimeout(focus, 90); }, { passive: true });
+    track.addEventListener('click', (event) => {
+      const slide = event.target.closest('[data-cb-slide]');
+      if (slide && !slide.classList.contains('is-focused')) { event.stopPropagation(); event.preventDefault(); goTo(slide); }
+    }, true);
+    const step = (direction) => { const slides = visible(); const index = slides.findIndex((slide) => slide.classList.contains('is-focused')); if (slides[index + direction]) goTo(slides[index + direction]); };
+    body.querySelector('[data-cb-slider-prev]')?.addEventListener('click', () => step(-1));
+    body.querySelector('[data-cb-slider-next]')?.addEventListener('click', () => step(1));
+    body.addEventListener('cb-refilter', () => { const first = visible()[0]; if (first) { goTo(first, 'auto'); window.setTimeout(focus, 30); } });
+    window.requestAnimationFrame(() => {
+      const slides = visible();
+      const remembered = slides.find((slide) => slide.dataset.cbSlide === state.sliderFocus[stateKey]) || slides.find((slide) => slide.classList.contains('is-selected')) || slides[0];
+      if (remembered) { goTo(remembered, 'auto'); window.setTimeout(focus, 30); }
+    });
+  };
+
   const create = async () => {
     const data = derived();
     const speciesRecord = state.speciesSources?.species || null;
@@ -347,6 +437,8 @@ export async function renderCharacterBuilder(container) {
     const equipmentResolution = resolveEquipment(state.equipment.sources, state.equipment.selection);
     const equipmentRecord = buildStartingEquipmentRecord({ sources: state.equipment.sources, resolution: equipmentResolution, selection: state.equipment.selection });
     payload.data.starting_equipment = equipmentRecord;
+    payload.data.catalog_choice_option_ids = selectedOptionIds(state.features.choices);
+    payload.data.feats = state.feats.map((id) => { const row = state.featOptions.rows.find((entry) => String(entry.id) === String(id)); return { shared_feat_id: id, name: row ? (row.name_it || row.name) : '' }; });
     await busy(async () => {
       let created = await createCharacter(payload);
       try {
@@ -357,6 +449,10 @@ export async function renderCharacterBuilder(container) {
         console.error('Equipaggiamento iniziale non applicato', error);
         createToast(`Personaggio creato, ma l’equipaggiamento iniziale non è stato applicato completamente: ${error?.message || 'errore'}`, 'error');
         if (error?.record) created = { ...created, data: { ...created.data, starting_equipment: error.record } };
+      }
+      try { await syncCatalogResources(created); } catch (error) {
+        console.error('Sincronizzazione abilità non riuscita', error);
+        createToast('Personaggio creato, ma le abilità non sono state sincronizzate: usa «Sincronizza» dalle Abilità.', 'error');
       }
       const characters = [...getState().characters, created];
       setState({ characters });

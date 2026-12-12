@@ -302,7 +302,7 @@
 
 /* Character selection: hero + tactile character cards over sfondo_selezione. */
 .character-select-view.auth-screen {
-  min-height: calc(100dvh - 72px);
+  min-height: calc(100dvh - var(--app-header-height) - var(--app-footer-height));
   padding: clamp(18px, 3vw, 38px);
   align-items: center;
   justify-content: center;
@@ -371,12 +371,6 @@
 .character-select-empty { grid-column: 1 / -1; min-height: 150px; justify-content: center; border-color: var(--sand-300); background: rgb(var(--paper-50-rgb) / .62); }
 
 /* Game footer replaces the removed floating Actions launcher. */
-body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-footer { grid-column: 2; grid-template-columns: repeat(6,minmax(74px,1fr)) !important; }
-body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-footer button[data-open-dice] {
-  border-color: var(--gold-350);
-  background: linear-gradient(145deg,var(--color-surface-alt),var(--gold-200));
-  color: var(--umber-750);
-}
 
 .modal-card.modal-card--quick-action.modal-card--hp-action {
   width: min(820px, calc(100vw - 40px));
@@ -538,10 +532,6 @@ body .modal-card.modal-card--shortcut-size.modal-card--shortcut-size {
 
 @media (max-width: 940px) {
   .character-select-card--refined .character-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-footer { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
-}
-@media (max-width: 800px) {
-  body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-footer { grid-column: 1; }
 }
 @media (max-width: 760px) {
   .login-experience { min-height: calc(100dvh - 32px); grid-template-columns: 1fr; }
@@ -554,7 +544,6 @@ body .modal-card.modal-card--shortcut-size.modal-card--shortcut-size {
   .character-select-hero__actions { width: 100%; justify-content: space-between; }
 }
 @media (max-width: 580px) {
-  body .app-shell[data-route='home'] .home-layout.sheet-dashboard .sheet-action-footer { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
   .app-brand__eyebrow, .app-brand__caption { display: none; }
   .app-brand strong { font-size: .86rem; }
   .header-meta-item[data-user-row] { display: none; }

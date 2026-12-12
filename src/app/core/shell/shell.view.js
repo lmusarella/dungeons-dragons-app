@@ -1,3 +1,4 @@
+import { buildAppFooter } from './footer.view.js';
 import { buildAppHeader } from './header.view.js';
 
 export function buildAppShell(baseUrl) {
@@ -6,6 +7,8 @@ export function buildAppShell(baseUrl) {
       ${buildAppHeader(baseUrl)}
       <div class="offline-banner" data-offline-banner hidden>Offline (solo lettura)</div>
       <main class="app-main" data-route-outlet></main>
+      <section class="app-dungeon" data-dungeon-stage aria-label="Dungeon" aria-hidden="true" inert></section>
+      ${buildAppFooter(baseUrl)}
       <div class="drawer" data-drawer><div class="drawer-overlay" data-drawer-close></div><div class="drawer-panel"><div data-drawer-body></div></div></div>
       <div class="modal ui-modal-host" data-confirm-modal hidden>
         <div class="modal-overlay ui-modal__backdrop" data-confirm-overlay></div>
@@ -23,6 +26,6 @@ export function buildAppShell(baseUrl) {
         </div>
       </div>
       <div class="toast-container" data-toast-container></div>
-      <div class="app-loading-overlay" data-app-loader hidden><div class="app-loading-spinner" aria-hidden="true"></div><p class="app-loading-text">Caricamento in corso...</p></div>
+      <div class="app-loading-overlay is-visible is-page" data-app-loader><div class="app-loading-spinner" aria-hidden="true"></div><p class="app-loading-text">Caricamento in corso...</p></div>
     </div>`;
 }

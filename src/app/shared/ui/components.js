@@ -1,6 +1,7 @@
 import { normalizeTextFields } from './fields/index.js';
 
 let globalLoadingDepth = 0;
+let pageLoadingDepth = 0;
 
 // Compatibilita': le feature esistenti possono continuare a importare i field
 // factory da components.js mentre la migrazione passa gradualmente a ui/fields.
@@ -29,21 +30,27 @@ function syncDialogLoadingOverlay() {
   overlay.innerHTML = '<div class="app-loading-spinner" aria-hidden="true"></div><p class="app-loading-text">Caricamento in corso...</p>';
   dialog.appendChild(overlay);
 }
-export function setGlobalLoading(isLoading) {
+// By default the loader is a translucent overlay above the current screen. `page` loaders
+// (route changes, entering a room) replace the screen with the full-page artwork instead.
+export function setGlobalLoading(isLoading, { page = false } = {}) {
   const loader = document.querySelector('[data-app-loader]');
   if (!loader) return;
 
   if (isLoading) {
     globalLoadingDepth += 1;
+    if (page) pageLoadingDepth += 1;
     loader.hidden = false;
     loader.classList.add('is-visible');
+    loader.classList.toggle('is-page', pageLoadingDepth > 0);
     syncDialogLoadingOverlay();
     return;
   }
 
   globalLoadingDepth = Math.max(0, globalLoadingDepth - 1);
+  if (page) pageLoadingDepth = Math.max(0, pageLoadingDepth - 1);
+  loader.classList.toggle('is-page', pageLoadingDepth > 0);
   if (globalLoadingDepth === 0) {
-    loader.classList.remove('is-visible');
+    loader.classList.remove('is-visible', 'is-page');
     loader.hidden = true;
   }
   syncDialogLoadingOverlay();
@@ -448,8 +455,9 @@ export function openContentModal({
       <div class="modal-body ui-modal__body">${content}</div>
       ${footer ? `<footer class="modal-footer ui-modal__footer"><div class="modal-divider" aria-hidden="true"></div>${footer}</footer>` : ''}
     </section>`;
-  document.body.appendChild(host);
-  const onKey = (event) => { if (event.key === 'Escape') close(); };
+  // Una modale nativa vive nel top layer: il contenuto va montato al suo interno per restare visibile.
+  (getTopOpenDialog() || document.body).appendChild(host);
+  const onKey = (event) => { if (event.key !== 'Escape') return; event.preventDefault(); close(); };
   const close = () => {
     if (!host.isConnected) return;
     document.removeEventListener('keydown', onKey);

@@ -1,6 +1,7 @@
 import './styles/index.css';
 import { renderLayout, updateOfflineBanner } from './app/core/shell/shell.controller.js';
 import { updateHeaderInfo } from './app/core/shell/header.controller.js';
+import { updateFooter } from './app/core/shell/footer.controller.js';
 import { initRouter, registerRoute } from './app/core/router/router.js';
 import { renderRoute } from './app/core/shell/navigation/routeRenderer.js';
 import { initSession, ensureProfile, signOut } from './app/core/session/session.js';
@@ -17,7 +18,7 @@ const ensureFabHandlers = async () => {
 
 
 document.addEventListener('pointerdown', (event) => {
-  const target = event.target.closest('button, .bottom-nav a, .menu-item');
+  const target = event.target.closest('button, .menu-item');
   if (!target) return;
   target.classList.remove('is-pressed');
   // force reflow to restart animation on repeated clicks
@@ -46,10 +47,6 @@ registerRoute('home', async (container) => {
   const { renderHome } = await import('./app/features/home/index.js');
   await renderHome(container);
 });
-registerRoute('home-concept', async (container) => {
-  const { renderHome } = await import('./app/features/home/index.js');
-  await renderHome(container, { presentation: 'concept' });
-});
 registerRoute('characters', async (container) => {
   const { renderCharacterSelect } = await import('./app/features/characterSelection/index.js');
   await renderCharacterSelect(container);
@@ -74,10 +71,6 @@ registerRoute('spell-aliases', async (container) => {
   const { renderSpellAliases } = await import('./app/features/spellReferences/index.js');
   await renderSpellAliases(container);
 });
-registerRoute('game-rooms', async (container) => {
-  const { renderGameRooms } = await import('./app/features/gameRooms/index.js');
-  await renderGameRooms(container);
-});
 registerRoute('ui-kit', async (container) => {
   const { renderUiKit } = await import('./app/features/uiKit/index.js');
   await renderUiKit(container);
@@ -86,6 +79,7 @@ registerRoute('ui-kit', async (container) => {
 subscribe(() => {
   updateOfflineBanner();
   updateHeaderInfo();
+  updateFooter();
 });
 
 window.addEventListener('online', () => setState({ offline: false }));
@@ -100,6 +94,7 @@ const bootstrapApp = async () => {
     await ensureProfile(user);
   }
   updateHeaderInfo();
+  updateFooter();
   initRouter(renderRoute);
 
   const warmup = () => {

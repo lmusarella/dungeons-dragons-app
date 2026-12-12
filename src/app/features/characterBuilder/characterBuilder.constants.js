@@ -30,6 +30,7 @@ export const STEPS = [
   { key: 'abilities', label: 'Caratteristiche' },
   { key: 'skills', label: 'Competenze' },
   { key: 'equipment', label: 'Equipaggiamento' },
+  { key: 'features', label: 'Abilità' },
   { key: 'summary', label: 'Riepilogo' }
 ];
 

@@ -23,14 +23,14 @@ describe('src/app/features/characterSelection/characterSelection.controller.js',
     });
   });
 
-  it('renders character counts and a dedicated empty state', () => {
+  it('renders a slider whose selection lives in the global footer', () => {
     const source = readFileSync('src/app/features/characterSelection/characterSelection.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterSelection/characterSelection.view.js', 'utf8');
-    const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
-    expect(source).toContain('character-select-header__count');
-    expect(source).toContain('character-select-experience');
-    expect(source).toContain('character-card-status');
+    const footer = readFileSync('src/app/core/shell/footer.constants.js', 'utf8');
+    expect(source).toContain('data-slider-track');
     expect(source).toContain('character-select-empty');
-    expect(styles).toContain('.character-select-card--refined .character-card.is-active');
-    expect(styles).toContain("url('/img/sfondo_selezione.webp')");
+    expect(source).toContain("[data-footer-selection]");
+    expect(footer).toContain("selection: 'custom'");
+    expect(footer).toContain("selection: 'select'");
+    expect(footer).toContain("selection: 'guided'");
   });
 });

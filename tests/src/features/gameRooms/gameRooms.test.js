@@ -7,10 +7,11 @@ describe('game rooms entry point and Supabase integration', () => {
     const main = readFileSync('src/main.js', 'utf8');
     const layout = readFileSync('src/app/core/shell/header.view.js', 'utf8') + readFileSync('src/app/core/shell/header.constants.js', 'utf8');
     const router = readFileSync('src/app/core/shell/navigation/routeRenderer.js', 'utf8') + '\n' + readFileSync('src/app/core/shell/navigation/constants.js', 'utf8');
-    expect(main).toContain("registerRoute('game-rooms'");
-    expect(layout).toContain("route: 'game-rooms'");
-    expect(layout).toContain("label: 'Stanze di gioco'");
-    expect(router).toContain("'game-rooms'");
+    const shortcut = readFileSync('src/app/features/home/shortcuts/dungeon/index.js', 'utf8');
+    expect(main).not.toContain("registerRoute('game-rooms'");
+    expect(layout).not.toContain("route: 'game-rooms'");
+    expect(router).not.toContain("'game-rooms'");
+    expect(shortcut).toContain('renderGameRooms');
   });
 
   it('uses the secured room RPCs and a private realtime channel', () => {

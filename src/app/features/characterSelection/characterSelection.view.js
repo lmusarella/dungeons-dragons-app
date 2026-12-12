@@ -1,60 +1,44 @@
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 
-export function buildCharacterSelectionView(characters, activeCharacter, canCreateCharacter) {
+export function buildCharacterSelectionView(characters, activeCharacter) {
   return `
-    <section class="auth-screen character-select-view">
-      <div class="character-select-experience">
-        <header class="character-select-hero">
-          <div class="character-select-hero__copy">
-            <span class="character-select-header__eyebrow">Sala degli eroi</span>
-            <h1>Scegli il tuo personaggio</h1>
-            <p>Riprendi l’avventura da dove l’avevi lasciata.</p>
+    <section class="auth-screen character-select-view character-select-view--slider">
+      ${characters.length ? `
+        <div class="character-slider" data-character-slider>
+          <button class="character-slider__nav character-slider__nav--prev" type="button" data-slider-prev aria-label="Personaggio precedente">‹</button>
+          <div class="character-slider__track" data-slider-track role="listbox" aria-label="I tuoi personaggi" tabindex="0">
+            ${characters.map((character) => buildCharacterSlide(character, String(character.id) === String(activeCharacter?.id))).join('')}
           </div>
-          <div class="character-select-hero__actions">
-            <span class="character-select-header__count"><strong>${characters.length}</strong> ${characters.length === 1 ? 'personaggio' : 'personaggi'}</span>
-            ${canCreateCharacter ? '<button class="character-select-add" type="button" data-create-character><span aria-hidden="true">＋</span> Nuovo personaggio</button><button class="character-select-add" type="button" data-guided-character><span aria-hidden="true">✦</span> Creazione guidata</button>' : ''}
-          </div>
-        </header>
-        <div class="card character-select-card character-select-card--refined">
-          <div class="character-card-grid">
-          ${characters.length
-    ? characters.map((character) => buildCharacterCard(character, character.id === activeCharacter?.id)).join('')
-    : '<div class="character-select-empty"><span aria-hidden="true">◇</span><div><strong>Nessun personaggio</strong><small>Crea il tuo primo personaggio per iniziare l’avventura.</small></div></div>'}
-          </div>
+          <button class="character-slider__nav character-slider__nav--next" type="button" data-slider-next aria-label="Personaggio successivo">›</button>
         </div>
-      </div>
-    </section>
-  `;
+        <div class="character-slider__footer">
+          <div class="character-slider__dots" data-slider-dots>${characters.map((character) => `<button type="button" data-slider-dot="${escapeHtml(character.id)}" aria-label="Vai a ${escapeHtml(character.name)}"></button>`).join('')}</div>
+          <p class="character-slider__status" data-slider-status aria-live="polite"></p>
+        </div>` : `
+        <div class="character-select-empty">
+          <span aria-hidden="true">◇</span>
+          <div><strong>Nessun personaggio</strong><small>Usa i tasti in basso per creare il tuo primo personaggio.</small></div>
+        </div>`}
+    </section>`;
 }
 
-function buildCharacterCard(character, isActive) {
+function buildCharacterSlide(character, isActive) {
   const data = character.data || {};
-  const safeName = escapeHtml(character.name);
-  const safeAvatarUrl = sanitizeImageUrl(data.avatar_url);
-  const avatar = safeAvatarUrl
-    ? `<img src="${safeAvatarUrl}" alt="Ritratto di ${safeName}" />`
-    : `<span>${escapeHtml(getInitials(character.name))}</span>`;
-  const levelLabel = data.level ? `Livello ${data.level}` : null;
+  const name = escapeHtml(character.name);
+  const avatarUrl = sanitizeImageUrl(data.avatar_url);
   const classLabel = data.class_name || data.class_archetype || data.archetype;
-  const primaryMeta = [levelLabel, classLabel].filter(Boolean);
-  const tagMeta = [...primaryMeta, data.race].filter(Boolean);
+  const meta = [data.level ? `Livello ${data.level}` : null, classLabel, data.race].filter(Boolean);
   return `
-    <button class="character-card ${isActive ? 'is-active' : ''}" type="button" data-character-card="${escapeHtml(character.id)}">
-      <div class="character-card-avatar">
-        ${avatar}
+    <article class="character-slide ${isActive ? 'is-active' : ''}" role="option" aria-selected="false" data-character-slide="${escapeHtml(character.id)}" data-character-name="${name}">
+      <div class="character-slide__portrait">
+        ${avatarUrl ? `<img src="${avatarUrl}" alt="Ritratto di ${name}" draggable="false" />` : `<span aria-hidden="true">${escapeHtml(getInitials(character.name))}</span>`}
+        ${isActive ? '<em class="character-slide__badge">In uso</em>' : ''}
       </div>
-      <div class="character-card-info">
-        <span class="character-card-status">${isActive ? 'In uso' : 'Apri scheda'}</span>
-        <h3>${safeName}</h3>
-        ${tagMeta.length
-    ? `<div class="character-card-tags">
-            ${tagMeta.map((item) => `<span class="character-tag">${escapeHtml(item)}</span>`).join('')}
-          </div>`
-    : '<p class="character-card-meta muted">Dettagli base non specificati</p>'}
+      <div class="character-slide__info">
+        <h2>${name}</h2>
+        <div class="character-slide__tags">${meta.length ? meta.map((item) => `<span>${escapeHtml(item)}</span>`).join('') : '<span>Dettagli non specificati</span>'}</div>
       </div>
-      <span class="character-card-enter" aria-hidden="true">›</span>
-    </button>
-  `;
+    </article>`;
 }
 
 function getInitials(name = '') {

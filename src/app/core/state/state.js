@@ -1,4 +1,4 @@
-import { ACTIVE_CHARACTER_STORAGE_KEY } from './constants.js';
+import { ACTIVE_CHARACTER_STORAGE_KEY, ACTIVE_DUNGEON_STORAGE_KEY } from './constants.js';
 const listeners = new Set();
 
 const state = {
@@ -6,6 +6,7 @@ const state = {
   profile: null,
   characters: [],
   activeCharacterId: null,
+  activeDungeon: null,
   offline: false,
   cache: {
     items: [],
@@ -53,6 +54,27 @@ export function clearStoredActiveCharacterIds(userId) {
     .forEach((key) => localStorage.removeItem(key));
 }
 
+export function getStoredActiveDungeon(userId) {
+  if (typeof localStorage === 'undefined' || !userId) return null;
+  try {
+    const stored = JSON.parse(localStorage.getItem(`${ACTIVE_DUNGEON_STORAGE_KEY}:${userId}`) || 'null');
+    return stored?.id ? { id: String(stored.id), title: String(stored.title || '') } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setActiveDungeon(dungeon) {
+  const next = dungeon?.id ? { id: String(dungeon.id), title: String(dungeon.title || '') } : null;
+  state.activeDungeon = next;
+  const userId = state.user?.id;
+  if (typeof localStorage !== 'undefined' && userId) {
+    if (next) localStorage.setItem(`${ACTIVE_DUNGEON_STORAGE_KEY}:${userId}`, JSON.stringify(next));
+    else localStorage.removeItem(`${ACTIVE_DUNGEON_STORAGE_KEY}:${userId}`);
+  }
+  listeners.forEach((cb) => cb(state));
+}
+
 export function getState() {
   return state;
 }
@@ -78,6 +100,7 @@ export function resetSessionState() {
   state.profile = null;
   state.characters = [];
   state.activeCharacterId = null;
+  state.activeDungeon = null;
   state.cache = {
     items: [],
     resources: [],

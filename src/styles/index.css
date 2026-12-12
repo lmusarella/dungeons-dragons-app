@@ -10,6 +10,7 @@
  *   5. theme.css         paper/parchment surfaces layered on top of base.css
  *   6. dice-roller       dice overlay (self-contained, `diceov-*` namespace)
  *   7. shellExperience   app shell, login, character select, quick-action modals
+ *   8. appChrome         definitive compact header and action footer shared by every route
  *
  * Feature stylesheets that are only needed by a lazy route (home, library,
  * game rooms, catalog, builder, aliases, starting equipment) stay next to their
@@ -35,6 +36,7 @@
 @import './core/theme.css';
 @import './shared/diceRoller.css';
 @import './core/shellExperience.css';
+@import './core/appChrome.css';
 @import './shared/ui/textField.css';
 @import './shared/ui/formControls.css';
 @import './shared/ui/searchField.css';

@@ -1,3 +1,4 @@
+import { buildMoneyTradeSection } from './wallet/moneyTrade.view.js';
 import { coinIcons } from './wallet/coinAssets.constants.js';
 import { TRANSACTION_SCROLL_THRESHOLD } from './inventory.constants.js';
 import { isCoinExchange } from './wallet/coinMovements.js';
@@ -303,7 +304,7 @@ export function moneyFields({ amount = 0, coin = 'gp', reason = '', occurredOn, 
   `;
 }
 
-export function moneyBundleFields({ direction = 'receive', amounts = {}, wallet = {}, reason = '', occurredOn, showDate = true } = {}) {
+export function moneyBundleFields({ direction = 'receive', amounts = {}, wallet = {}, reason = '', occurredOn, showDate = true, trade = false } = {}) {
   const now = new Date();
   const resolvedDate = occurredOn || new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().split('T')[0];
   const baseUrl = import.meta.env.BASE_URL;
@@ -354,6 +355,7 @@ export function moneyBundleFields({ direction = 'receive', amounts = {}, wallet 
           </div>
           <label class="ui-field"><span class="ui-field__label">Descrizione del movimento</span><input class="ui-control" type="text" data-money-reason-custom placeholder="Aggiungi dettagli al motivo" value="${escapeHtml(reasonDescription)}" /></label>
         </fieldset>
+        ${trade ? buildMoneyTradeSection() : ''}
         ${showDate
     ? `<label class="field"><span>Data</span><input name="occurred_on" type="date" value="${escapeHtml(resolvedDate)}" /></label>`
     : `<input name="occurred_on" type="hidden" value="${escapeHtml(resolvedDate)}" />`}

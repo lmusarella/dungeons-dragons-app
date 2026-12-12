@@ -6,23 +6,18 @@ import { fetchCharacters, fetchResources } from '../services/character.repositor
 import { fetchItems } from '../shortcuts/inventory/services/inventory.repository.js';
 import { fetchWallet } from '../shortcuts/inventory/wallet/services/wallet.repository.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../../core/state/state.js';
-import { createToast, openFormModal, setGlobalLoading } from '../../../shared/ui/components.js';
+import { createToast, setGlobalLoading } from '../../../shared/ui/components.js';
 import { hasCatalogSelection } from '../shortcuts/resources/catalogResourceSync.js';
-import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel } from './layout/sheetLayout.controller.js';
+import { mountTabletLayout, captureSheetPanel, restoreSheetPanel, retainOpenSheetPanel, openSheetPanel } from './layout/sheetLayout.controller.js';
 import { handleHitDiceShortcut } from '../footerShortcuts/rest/rest.controller.js';
 import {
   bindGlobalFabHandlers,
   getHomeContext,
   openDiceRollerModal,
+  runPendingFooterAction,
   setLastHomeContainer
 } from '../footerShortcuts/footerShortcuts.controller.js';
-import {
-  buildCharacterOverview,
-  buildEmptyState,
-  buildHomeLayout,
-  buildProficiencyOverview
-} from './displayCharacter.view.js';
-import { buildConceptHomeLayout, buildConceptHomeOverview } from './conceptHome.view.js';
+import { buildConceptHomeLayout, buildConceptHomeOverview, buildEmptyState } from './conceptHome.view.js';
 import { buildHomeShortcutSources } from '../shortcuts/shortcuts.view.js';
 import { buildAttackSection } from '../shortcuts/attacks/index.js';
 import { buildSpellSection } from '../shortcuts/spells/index.js';
@@ -47,25 +42,23 @@ import {
 } from '../../../shared/utils/character.js';
 
 const homeRenderSequences = new WeakMap();
+const DETAIL_PANELS = Object.freeze([
+  ['.concept-attacks', 'Attacchi'],
+  ['.concept-resources', 'Abilità & Poteri'],
+  ['.concept-spells', 'Lancia incantesimi'],
+  ['.concept-equipment', 'Inventario']
+]);
 
-function bindProficiencyTabs(root) {
-  root?.querySelectorAll('[data-proficiency-tabs]').forEach((tabGroup) => {
-    const buttons = Array.from(tabGroup.querySelectorAll('[data-proficiency-tab]'));
-    const panels = Array.from(tabGroup.querySelectorAll('[data-proficiency-panel]'));
-    if (!buttons.length || !panels.length) return;
-    const setActiveTab = (tabKey) => {
-      buttons.forEach((button) => {
-        const isActive = button.dataset.proficiencyTab === tabKey;
-        button.classList.toggle('is-active', isActive);
-        button.setAttribute('aria-selected', String(isActive));
-      });
-      panels.forEach((panel) => {
-        panel.classList.toggle('is-active', panel.dataset.proficiencyPanel === tabKey);
-      });
-    };
-    buttons.forEach((button) => button.addEventListener('click', () => setActiveTab(button.dataset.proficiencyTab)));
-    setActiveTab(buttons.find((button) => button.classList.contains('is-active'))?.dataset.proficiencyTab ?? buttons[0].dataset.proficiencyTab);
-  });
+// Card details open inside their shortcut dialog (larger view) instead of a standalone modal:
+// the dialog is opened first, so the detail handlers present their content inline.
+function bindDetailsInShortcuts(container) {
+  if (container.dataset.detailsInShortcuts) return;
+  container.dataset.detailsInShortcuts = 'true';
+  container.addEventListener('click', (event) => {
+    const detail = event.target.closest('[data-concept-card-detail], [data-concept-attack-detail], [data-concept-custom-attack]');
+    const panel = detail && DETAIL_PANELS.find(([selector]) => detail.closest(selector));
+    if (panel) openSheetPanel(container, panel[1]);
+  }, true);
 }
 
 function captureHomeScrollState(container) {
@@ -100,13 +93,77 @@ function restoreHomeScrollState(container, scrollState) {
     setTimeout(restore, 0);
   }
 }
-export async function renderHome(container, options = {}) {
-  const route = window.location.hash.replace(/^#\/?/, '').split(/[/?]/, 1)[0];
-  const presentation = options.presentation === 'concept' || route === 'home-concept'
-    ? 'concept'
-    : 'current';
-  if (presentation === 'concept') container.dataset.homePresentation = 'concept';
-  else delete container.dataset.homePresentation;
+function bindProfileTooltips(container) {
+  document.querySelector('[data-concept-profile-popover]')?.remove();
+  const profilePopover = document.createElement('div');
+  profilePopover.className = 'concept-profile-popover';
+  profilePopover.dataset.conceptProfilePopover = '';
+  profilePopover.setAttribute('role', 'tooltip');
+  profilePopover.hidden = true;
+  document.body.append(profilePopover);
+  const positionProfileTooltip = (card) => {
+    const tooltipSource = card.querySelector('.concept-profile-card__tooltip');
+    if (!tooltipSource) return;
+    profilePopover.textContent = tooltipSource.textContent;
+    profilePopover.hidden = false;
+    const cardRect = card.getBoundingClientRect();
+    const tooltipWidth = 210;
+    const tooltipHeight = 52;
+    const viewportGap = 8;
+    const cardGap = 10;
+    let placement = 'right';
+    let left = cardRect.right + cardGap;
+    let top = cardRect.top + ((cardRect.height - tooltipHeight) / 2);
+    if (left + tooltipWidth > window.innerWidth - viewportGap) {
+      placement = 'left';
+      left = cardRect.left - tooltipWidth - cardGap;
+    }
+    if (left < viewportGap) {
+      placement = 'bottom';
+      left = cardRect.left + ((cardRect.width - tooltipWidth) / 2);
+      top = cardRect.bottom + cardGap;
+    }
+    left = Math.max(viewportGap, Math.min(left, window.innerWidth - tooltipWidth - viewportGap));
+    top = Math.max(viewportGap, Math.min(top, window.innerHeight - tooltipHeight - viewportGap));
+    profilePopover.dataset.placement = placement;
+    profilePopover.style.setProperty('--profile-tooltip-left', `${Math.round(left)}px`);
+    profilePopover.style.setProperty('--profile-tooltip-top', `${Math.round(top)}px`);
+  };
+  container.querySelectorAll('.concept-profile-card').forEach((card) => {
+    card.addEventListener('mouseenter', () => positionProfileTooltip(card));
+    card.addEventListener('focusin', () => positionProfileTooltip(card));
+    card.addEventListener('click', () => positionProfileTooltip(card));
+    card.addEventListener('mouseleave', () => {
+      if (document.activeElement !== card) profilePopover.hidden = true;
+    });
+    card.addEventListener('focusout', () => { profilePopover.hidden = true; });
+  });
+}
+
+function bindConceptFilters(container) {
+  const applyConceptFilters = (sectionName) => {
+    const section = container.querySelector(`.concept-${CSS.escape(sectionName)}`);
+    if (!section) return;
+    const activeFilters = Array.from(section.querySelectorAll('[data-concept-filter-key][aria-pressed="true"]'))
+      .map((control) => ({ key: control.dataset.conceptFilterKey, value: control.dataset.conceptFilterValue }));
+    section.querySelectorAll('[data-concept-filter-card]').forEach((card) => {
+      card.hidden = activeFilters.some((filter) => card.dataset[`conceptFilter${filter.key[0].toUpperCase()}${filter.key.slice(1)}`] !== filter.value);
+    });
+  };
+  container.querySelectorAll('[data-concept-filter-section]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const sectionName = button.dataset.conceptFilterSection;
+      const key = button.dataset.conceptFilterKey;
+      const nextPressed = button.getAttribute('aria-pressed') !== 'true';
+      container.querySelectorAll(`[data-concept-filter-section="${CSS.escape(sectionName)}"][data-concept-filter-key="${CSS.escape(key)}"]`)
+        .forEach((control) => control.setAttribute('aria-pressed', 'false'));
+      button.setAttribute('aria-pressed', String(nextPressed));
+      applyConceptFilters(sectionName);
+    });
+  });
+}
+
+export async function renderHome(container) {
   const renderSequence = (homeRenderSequences.get(container) || 0) + 1;
   homeRenderSequences.set(container, renderSequence);
   const scrollState = captureHomeScrollState(container);
@@ -237,9 +294,7 @@ export async function renderHome(container, options = {}) {
     ${activeCharacter && !canManageResources ? '<p class="muted">Connettiti per aggiungere nuove risorse.</p>' : ''}
   `;
   const overview = sheetCharacter
-    ? (presentation === 'concept'
-      ? buildConceptHomeOverview(sheetCharacter, canEditCharacter, items, resources, wallet)
-      : buildCharacterOverview(sheetCharacter, canEditCharacter, items, companions, resources, wallet))
+    ? buildConceptHomeOverview(sheetCharacter, canEditCharacter, items, resources, wallet)
     : buildEmptyState(canCreateCharacter, offline);
   const shortcutSources = buildHomeShortcutSources({
     savingThrows: sheetCharacter ? buildSavingThrowSection(sheetCharacter, canEditCharacter) : noCharacterMessage,
@@ -255,13 +310,11 @@ export async function renderHome(container, options = {}) {
     canSyncResources: Boolean(activeCharacter && canManageResources && hasCatalogSelection(activeCharacter)),
     canAddResources: Boolean(activeCharacter && canManageResources)
   });
-  container.innerHTML = presentation === 'concept'
-    ? buildConceptHomeLayout(overview, shortcutSources)
-    : buildHomeLayout(overview, shortcutSources);
+  container.innerHTML = buildConceptHomeLayout(overview, shortcutSources);
+  bindDetailsInShortcuts(container);
 
   let attackShortcut = null;
   mountTabletLayout(container, {
-    presentation,
     characterName: activeCharacter?.name || '',
     proficiencyBonus: formatSigned(normalizeNumber(activeCharacter?.data?.proficiency_bonus)),
     abilityModifiers: Object.fromEntries(['str', 'dex', 'con', 'int', 'wis', 'cha'].map((key) => [
@@ -273,101 +326,14 @@ export async function renderHome(container, options = {}) {
     onConfigureAttack: container.querySelector('[data-edit-character]') ? () => attackShortcut?.configure() : null,
     onOpenAttack: (index) => attackShortcut?.openCustomAttack(index)
   });
-  document.querySelector('[data-concept-profile-popover]')?.remove();
-  if (presentation === 'concept') {
-    const profilePopover = document.createElement('div');
-    profilePopover.className = 'concept-profile-popover';
-    profilePopover.dataset.conceptProfilePopover = '';
-    profilePopover.setAttribute('role', 'tooltip');
-    profilePopover.hidden = true;
-    document.body.append(profilePopover);
-    const positionProfileTooltip = (card) => {
-      const tooltipSource = card.querySelector('.concept-profile-card__tooltip');
-      if (!tooltipSource) return;
-      profilePopover.textContent = tooltipSource.textContent;
-      profilePopover.hidden = false;
-      const cardRect = card.getBoundingClientRect();
-      const tooltipWidth = 210;
-      const tooltipHeight = 52;
-      const viewportGap = 8;
-      const cardGap = 10;
-      let placement = 'right';
-      let left = cardRect.right + cardGap;
-      let top = cardRect.top + ((cardRect.height - tooltipHeight) / 2);
-      if (left + tooltipWidth > window.innerWidth - viewportGap) {
-        placement = 'left';
-        left = cardRect.left - tooltipWidth - cardGap;
-      }
-      if (left < viewportGap) {
-        placement = 'bottom';
-        left = cardRect.left + ((cardRect.width - tooltipWidth) / 2);
-        top = cardRect.bottom + cardGap;
-      }
-      left = Math.max(viewportGap, Math.min(left, window.innerWidth - tooltipWidth - viewportGap));
-      top = Math.max(viewportGap, Math.min(top, window.innerHeight - tooltipHeight - viewportGap));
-      profilePopover.dataset.placement = placement;
-      profilePopover.style.setProperty('--profile-tooltip-left', `${Math.round(left)}px`);
-      profilePopover.style.setProperty('--profile-tooltip-top', `${Math.round(top)}px`);
-    };
-    container.querySelectorAll('.concept-profile-card').forEach((card) => {
-      card.addEventListener('mouseenter', () => positionProfileTooltip(card));
-      card.addEventListener('focusin', () => positionProfileTooltip(card));
-      card.addEventListener('click', () => positionProfileTooltip(card));
-      card.addEventListener('mouseleave', () => {
-        if (document.activeElement !== card) profilePopover.hidden = true;
-      });
-      card.addEventListener('focusout', () => { profilePopover.hidden = true; });
-    });
-    container.querySelectorAll('[data-concept-panel]').forEach((button) => {
-      button.addEventListener('click', (event) => {
-        event.preventDefault();
-        const panelName = button.dataset.conceptPanel;
-        const dialog = Array.from(container.querySelectorAll('dialog[data-sheet-panel]'))
-          .find((entry) => entry.dataset.sheetPanel === panelName);
-        if (!dialog || dialog.open) return;
-        dialog.showModal();
-        if (panelName === 'Inventario') void dialog.loadInventory?.();
-      });
-    });
-    const applyConceptFilters = (sectionName) => {
-      const section = container.querySelector(`.concept-${CSS.escape(sectionName)}`);
-      if (!section) return;
-      const activeFilters = Array.from(section.querySelectorAll('[data-concept-filter-key][aria-pressed="true"]'))
-        .map((control) => ({ key: control.dataset.conceptFilterKey, value: control.dataset.conceptFilterValue }));
-      section.querySelectorAll('[data-concept-filter-card]').forEach((card) => {
-        card.hidden = activeFilters.some((filter) => card.dataset[`conceptFilter${filter.key[0].toUpperCase()}${filter.key.slice(1)}`] !== filter.value);
-      });
-    };
-    container.querySelectorAll('[data-concept-filter-section]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const sectionName = button.dataset.conceptFilterSection;
-        const key = button.dataset.conceptFilterKey;
-        const nextPressed = button.getAttribute('aria-pressed') !== 'true';
-        container.querySelectorAll(`[data-concept-filter-section="${CSS.escape(sectionName)}"][data-concept-filter-key="${CSS.escape(key)}"]`)
-          .forEach((control) => control.setAttribute('aria-pressed', 'false'));
-        button.setAttribute('aria-pressed', String(nextPressed));
-        applyConceptFilters(sectionName);
-      });
-    });
-  }
-  container.querySelectorAll('[data-open-quick-resources]').forEach((quickResourcesButton) => {
-    quickResourcesButton.addEventListener('click', () => {
-      const dialog = container.querySelector('dialog[data-sheet-panel="Abilità & Poteri"]');
-      if (!dialog) return;
-      dialog.showModal();
-      const resourceId = quickResourcesButton.dataset.quickResourceId;
-      if (resourceId) window.setTimeout(() => dialog.querySelector(`[data-resource-card="${CSS.escape(resourceId)}"]`)?.click(), 0);
+  bindProfileTooltips(container);
+  container.querySelectorAll('[data-concept-panel]').forEach((button) => {
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      openSheetPanel(container, button.dataset.conceptPanel);
     });
   });
-  const quickInventoryButton = container.querySelector('[data-open-quick-inventory]');
-  if (quickInventoryButton) {
-    quickInventoryButton.addEventListener('click', () => {
-      const dialog = container.querySelector('dialog[data-sheet-panel="Inventario"]');
-      if (!dialog) return;
-      dialog.showModal();
-      void dialog.loadInventory?.();
-    });
-  }
+  bindConceptFilters(container);
   attackShortcut = bindHomeShortcuts({
     container,
     character: activeCharacter,
@@ -382,14 +348,12 @@ export async function renderHome(container, options = {}) {
     openSpellPicker: openSharedSpellPicker,
     onRefresh: () => renderHome(container)
   });
-  if (presentation === 'concept') {
-    container.querySelectorAll('[data-concept-custom-attack]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const index = Number(button.dataset.conceptCustomAttack);
-        if (Number.isInteger(index)) attackShortcut?.openCustomAttack(index);
-      });
+  container.querySelectorAll('[data-concept-custom-attack]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const index = Number(button.dataset.conceptCustomAttack);
+      if (Number.isInteger(index)) attackShortcut?.openCustomAttack(index);
     });
-  }
+  });
   bindGlobalFabHandlers();
 
   const createButton = container.querySelector('[data-create-character]');
@@ -413,37 +377,6 @@ export async function renderHome(container, options = {}) {
     });
   }
 
-  const proficienciesButton = container.querySelector('[data-show-proficiencies]');
-  if (proficienciesButton && activeCharacter) {
-    proficienciesButton.addEventListener('click', () => {
-      const content = document.createElement('div');
-      content.className = 'proficiency-modal';
-      content.innerHTML = buildProficiencyOverview(activeCharacter, items, canEditCharacter);
-      void openFormModal({
-        title: `Competenze di ${activeCharacter.name}`,
-        content,
-        submitLabel: 'Chiudi',
-        cancelLabel: null,
-        cardClass: ['modal-card--wide', 'modal-card--proficiencies'],
-        onOpen: ({ modal, fieldsEl }) => {
-          bindProficiencyTabs(fieldsEl);
-          const submitButton = modal?.querySelector('[data-form-submit]');
-          const leftActions = modal?.querySelector('.modal-footer .modal-actions__left');
-          const rightActions = modal?.querySelector('.modal-footer .modal-actions__right');
-          if (!submitButton || !leftActions || !rightActions) return undefined;
-          submitButton.classList.remove('cb__primary');
-          submitButton.classList.add('cb__ghost', 'proficiency-modal__close');
-          leftActions.appendChild(submitButton);
-          return () => {
-            submitButton.classList.remove('cb__ghost', 'proficiency-modal__close');
-            submitButton.classList.add('cb__primary');
-            rightActions.appendChild(submitButton);
-          };
-        }
-      });
-    });
-  }
-
   const conditionsButton = container.querySelector('[data-edit-conditions]');
   if (conditionsButton) {
     conditionsButton.addEventListener('click', async () => {
@@ -457,7 +390,6 @@ export async function renderHome(container, options = {}) {
     });
   }
 
-  bindProficiencyTabs(container);
 
   const inspirationButton = container.querySelector('[data-toggle-inspiration]');
   if (inspirationButton && activeCharacter && canEditCharacter) {
@@ -508,24 +440,6 @@ export async function renderHome(container, options = {}) {
 
 
 
-  container.querySelectorAll('[data-weakness-level]')
-    .forEach((button) => button.addEventListener('click', async () => {
-      if (!activeCharacter || !canEditCharacter) return;
-      const level = Number(button.dataset.weaknessLevel);
-      if (!level) return;
-      const data = activeCharacter.data || {};
-      const hp = data.hp || {};
-      const current = Math.max(0, Math.min(6, Number(hp.weak_points) || 0));
-      const nextValue = level === current ? 0 : level;
-      await saveCharacterData(activeCharacter, {
-        ...data,
-        hp: {
-          ...hp,
-          weak_points: nextValue
-        }
-      }, 'Punti indebolimento aggiornati', () => renderHome(container));
-    }));
-
   const avatarUpload = container.querySelector('[data-upload-avatar]');
   if (avatarUpload) {
     avatarUpload.addEventListener('click', (event) => {
@@ -534,23 +448,9 @@ export async function renderHome(container, options = {}) {
     });
   }
 
-  const avatar = avatarUpload ? null : container.querySelector('.character-avatar');
-  if (avatar) {
-    avatar.setAttribute('draggable', 'false');
-    avatar.addEventListener('click', (event) => {
-      event.preventDefault();
-      openAvatarModal(activeCharacter);
-    });
-    avatar.addEventListener('contextmenu', (event) => {
-      event.preventDefault();
-    });
-    avatar.addEventListener('dragstart', (event) => {
-      event.preventDefault();
-    });
-  }
-
   restoreHomeScrollState(container, scrollState);
   restoreSheetPanel(container, panelContext);
+  void runPendingFooterAction();
   } finally {
     setGlobalLoading(false);
   }

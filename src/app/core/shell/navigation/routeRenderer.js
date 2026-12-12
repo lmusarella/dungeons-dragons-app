@@ -1,20 +1,20 @@
 import { DEV_PUBLIC_ROUTES, SHELL_HIDDEN_ROUTES } from './constants.js';
 import { getState } from '../../state/state.js';
 import { normalizeTextFields, setGlobalLoading } from '../../../shared/ui/components.js';
-import { updateActiveTab } from '../shell.controller.js';
-
+import { setStageView } from '../stage.controller.js';
+import { setFooterLoading } from '../footer.controller.js';
 
 let navigationSequence = 0;
 
-function setShellVisibility(route, shouldHide) {
-  const hideHeader = route === 'login';
+function setShellVisibility(route) {
+  const hideChrome = SHELL_HIDDEN_ROUTES.has(route);
   const { offline } = getState();
-  const bottomNav = document.querySelector('[data-bottom-nav]');
   const appHeader = document.querySelector('[data-app-header]');
+  const appFooter = document.querySelector('[data-app-footer]');
   const offlineBanner = document.querySelector('[data-offline-banner]');
-  if (bottomNav) bottomNav.hidden = shouldHide;
-  if (appHeader) appHeader.hidden = hideHeader;
-  if (offlineBanner) offlineBanner.hidden = hideHeader || !offline;
+  if (appHeader) appHeader.hidden = hideChrome;
+  if (appFooter) appFooter.hidden = hideChrome;
+  if (offlineBanner) offlineBanner.hidden = hideChrome || !offline;
 }
 
 function applyRouteShellState(route) {
@@ -32,18 +32,18 @@ export async function renderRoute({ route, view }) {
   const outlet = document.querySelector('[data-route-outlet]');
   if (!outlet) return;
   const { user } = getState();
-  const hideShell = SHELL_HIDDEN_ROUTES.has(route);
 
-  setGlobalLoading(true);
+  setGlobalLoading(true, { page: true });
+  setFooterLoading(true);
   try {
     const isDevPublicRoute = import.meta.env.DEV && DEV_PUBLIC_ROUTES.has(route);
     if (!user && route !== 'login' && !isDevPublicRoute) {
-      setShellVisibility(route, true);
+      setShellVisibility('login');
       window.location.hash = '#/login';
       return;
     }
     if (user && route === 'login') {
-      setShellVisibility(route, false);
+      setShellVisibility('home');
       window.location.hash = '#/home';
       return;
     }
@@ -53,10 +53,11 @@ export async function renderRoute({ route, view }) {
     normalizeTextFields(routeBuffer);
     if (navigationId !== navigationSequence) return;
     applyRouteShellState(route);
-    updateActiveTab(route);
-    setShellVisibility(route, hideShell);
+    setStageView('sheet');
+    setShellVisibility(route);
     outlet.replaceWith(routeBuffer);
   } finally {
-    if (navigationId === navigationSequence) setGlobalLoading(false);
+    setGlobalLoading(false, { page: true });
+    if (navigationId === navigationSequence) setFooterLoading(false);
   }
 }

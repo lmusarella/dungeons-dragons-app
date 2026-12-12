@@ -6,10 +6,8 @@ import { readHomeThemeStyles } from '../../../helpers/styles.js';
 describe('inventory equipment management', () => {
   it('removes the redundant equipment shortcut from the character home', () => {
     const home = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
-    const sections = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
     expect(home).not.toContain('buildEquipSection');
     expect(home).not.toContain('data-open-equipment-mannequin');
-    expect(sections).not.toContain('export function buildEquipSection');
   });
 
   it('moves equip and unequip controls into inventory without a duplicate carried-load card', () => {

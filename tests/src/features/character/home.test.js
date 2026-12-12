@@ -251,11 +251,11 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     const fab = readFileSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js', 'utf8');
     const diceActions = readFileSync('src/app/features/home/footerShortcuts/dice/dice.controller.js', 'utf8');
     const catalogPicker = readFileSync('src/app/features/home/shortcuts/inventory/catalogPicker.js', 'utf8');
-    const walletActions = readFileSync('src/app/features/home/footerShortcuts/wallet/wallet.controller.js', 'utf8');
+    const walletActions = readFileSync('src/app/features/home/shortcuts/inventory/wallet/moneyTrade.controller.js', 'utf8');
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(fab).toContain("event.target.closest('[data-game-action]')");
-    expect(fab).toContain("event.target.closest('[data-navigate]')");
-    expect(fab).toContain('navigate(navigationButton.dataset.navigate)');
+    expect(fab).toContain("navigate('home')");
+    expect(fab).toContain('pendingFooterAction = action');
     expect(fab).not.toContain("event.target.closest('[data-actions-fab]')");
     expect(fab).not.toContain('openHomeDiceShortcut');
     expect(fab).not.toContain('buildSkillRollOptions');
@@ -263,24 +263,9 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     const quickActionUses = (source.match(/modal-card--quick-action/g)?.length || 0)
       + (catalogPicker.match(/modal-card--quick-action/g)?.length || 0)
       + (walletActions.match(/modal-card--quick-action/g)?.length || 0);
-    expect(quickActionUses).toBeGreaterThanOrEqual(2);
+    expect(quickActionUses).toBeGreaterThanOrEqual(1);
     expect(styles).toContain('.modal-card--quick-action .modal-footer');
     expect(styles).toContain('.modal-card--quick-action .modal-actions');
-  });
-
-  it('removes the redundant character header and keeps editing inside the wide profile card', () => {
-    const source = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/displayCharacter/sheetActions.controller.js', 'utf8');
-    const sections = readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js', 'utf8');
-    const styles = readHomePolishStyles();
-    expect(source).not.toContain('character-sheet-header__crest');
-    expect(source).not.toContain('Panoramica di gioco');
-    expect(sections).toContain('character-edit-trigger character-edit-trigger--identity');
-    expect(sections).toContain('<span>Modifica personaggio</span>');
-    expect(styles).toContain('.character-edit-trigger--identity');
-    expect(styles).toContain(".app-shell[data-route='home'] > .app-main");
-    expect(styles).toContain('grid-template-columns: 160px minmax(300px,1fr)');
-    expect(styles).toContain('width: 160px; height: 160px; min-height: 160px; max-height: 160px');
-    expect(styles).toContain('grid-template-columns: repeat(4,minmax(0,1fr)); grid-auto-rows: minmax(46px,1fr)');
   });
 
   it('edits shortcut modifiers in place and includes them in actual rolls', () => {

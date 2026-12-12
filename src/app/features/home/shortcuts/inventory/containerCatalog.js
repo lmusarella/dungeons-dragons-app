@@ -171,15 +171,7 @@ export function getContainerView(items, filters = {}, containerId = '') {
   };
 }
 
-export function buildContainerCatalog(view, weightUnit = 'kg') {
-  const current = view.container;
-  const breadcrumb = current ? '<nav class="container-breadcrumb container-breadcrumb--prominent" aria-label="Percorso inventario"><button type="button" data-open-container="">Tutti gli oggetti</button>' + view.trail.map(item => '<span aria-hidden="true">›</span><button type="button" data-open-container="'+escapeHtml(item.id)+'" '+(String(item.id) === String(current.id) ? 'aria-current="page"' : '')+'>'+escapeHtml(item.name)+'</button>').join('') + '</nav>' : '';
-  const virtualTools = current?.isLocation ? '' : `<div class="inventory-equipped-tools"><button type="button" class="cb__ghost inventory-equipment-action inventory-equipment-action--equip" data-equip-container ${view.allItems.some((item) => item.equipable && !isEquippedItem(item)) ? '' : 'disabled'}>+ Equipaggia oggetto</button></div>`;
-  const heading = current?.isVirtual
-    ? `<div class="container-content-heading__title"><h3>${escapeHtml(current.name)}</h3><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`
-    : `<div class="container-content-heading__title"><button type="button" class="container-heading-detail" data-item-preview="${escapeHtml(current?.id || '')}" aria-label="Apri dettaglio ${escapeHtml(current?.name || '')}"><h3>${escapeHtml(current?.name || '')}</h3></button><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`;
-  const tools = current ? '<div class="container-content-heading">'+heading+(current.isVirtual ? virtualTools : '<div class="compact-row-actions"><button type="button" class="cb__ghost" data-insert-container="'+escapeHtml(current.id)+'">+ Inserisci oggetti</button><button type="button" class="icon-button" data-delete="'+escapeHtml(current.id)+'" aria-label="Elimina contenitore">×</button></div>')+'</div>' : '';
-  const cards = view.containers.length ? '<div class="inventory-container-grid">' + view.containers.map(item => {
+function buildContainerCard(item, weightUnit, { selected = false, open = false, depth = 0 } = {}) {
     const image = sanitizeImageUrl(item.image_url);
     const symbol = item.isLocation ? '⌂' : item.isVirtual ? '♙' : '▱';
     const modifier = item.isLocation ? 'inventory-container-card--location' : item.isVirtual ? 'inventory-container-card--equipped' : '';
@@ -194,9 +186,34 @@ export function buildContainerCatalog(view, weightUnit = 'kg') {
     const valueLabel = visibleCoins.map((key) => coinParts[key]+' '+(coinParts[key] === 1 ? coinMeta[key].singular : coinMeta[key].plural)).join(', ');
     const valueCoins = visibleCoins.map((key) => '<span class="inventory-container-card__denomination"><span class="inventory-container-card__coin coin-avatar coin-avatar--'+key+'" aria-hidden="true"><img src="'+import.meta.env.BASE_URL+'icons/'+coinMeta[key].icon+'" alt="" loading="lazy"></span><span><b>'+coinParts[key]+'</b><small>'+(coinParts[key] === 1 ? coinMeta[key].singular : coinMeta[key].plural)+'</small></span></span>').join('');
     const valueMarkup = '<span class="inventory-container-card__value" aria-label="Valore totale: '+escapeHtml(valueLabel)+'"><small class="inventory-container-card__value-label">Valore totale</small><span class="inventory-container-card__breakdown">'+valueCoins+'</span></span>';
-    return '<button type="button" class="inventory-container-card '+modifier+'" data-open-container="'+escapeHtml(item.id)+'">'+(image ? '<img src="'+image+'" alt="">' : '<span class="container-card-symbol" aria-hidden="true">'+symbol+'</span>')+'<span><strong>'+escapeHtml(item.name)+'</strong><small>'+item.childCount+' oggetti'+(item.matchingCount < item.childCount ? ' · '+item.matchingCount+' corrispondenti' : '')+' · '+escapeHtml(formatWeight(item.totalWeight, weightUnit))+'</small>'+valueMarkup+'</span><span aria-hidden="true">›</span></button>';
-  }).join('')+'</div>' : '';
-  const table = view.items.length ? buildCompactItemList(view.items, weightUnit, { allowExtract: Boolean(current && !current.isVirtual), allowEquip: !current, allowUnequip: Boolean(current?.isVirtual && !current.isLocation), allowContainerNavigation: Boolean(current), allItems: view.allItems }) : !view.containers.length ? '<p class="compact-table-empty muted">Nessun oggetto corrisponde ai filtri in questa posizione.</p>' : '';
+    return '<button type="button" role="listitem" class="inventory-container-card '+modifier+(selected ? ' is-selected' : '')+(open ? ' is-open' : '')+(depth ? ' inventory-container-card--nested' : '')+'" aria-pressed="'+selected+'" style="--nav-depth:'+depth+'" data-open-container="'+escapeHtml(item.id)+'">'+(image ? '<img src="'+image+'" alt="">' : '<span class="container-card-symbol" aria-hidden="true">'+symbol+'</span>')+'<span><strong>'+escapeHtml(item.name)+'</strong><small>'+item.childCount+' oggetti'+(item.matchingCount < item.childCount ? ' · '+item.matchingCount+' corrispondenti' : '')+' · '+escapeHtml(formatWeight(item.totalWeight, weightUnit))+'</small>'+valueMarkup+'</span><span aria-hidden="true">›</span></button>';
+  }
+
+function buildNavigation(view, weightUnit, filters) {
+  const current = view.container;
+  const currentId = current ? String(current.id) : '';
+  const trailIds = new Set(view.trail.map((entry) => String(entry.id)));
+  const rootView = getContainerView(view.allItems, filters, '');
+  const looseCount = rootView.items.length;
+  const loose = '<button type="button" role="listitem" class="inventory-container-card inventory-container-card--loose'+(!current ? ' is-selected' : '')+'" aria-pressed="'+(!current)+'" data-open-container=""><span class="container-card-symbol" aria-hidden="true">☰</span><span><strong>Oggetti sfusi</strong><small>'+looseCount+(looseCount === 1 ? ' oggetto' : ' oggetti')+'</small></span><span aria-hidden="true">›</span></button>';
+  const branch = (containers, depth) => containers.map((item) => {
+    const id = String(item.id);
+    const open = trailIds.has(id);
+    const children = open && !item.isVirtual ? branch(getContainerView(view.allItems, filters, id).containers, depth + 1) : '';
+    return buildContainerCard(item, weightUnit, { selected: id === currentId, open, depth }) + children;
+  }).join('');
+  return '<div class="inventory-container-grid" role="list">'+loose+branch(rootView.containers, 0)+'</div>';
+}
+
+export function buildContainerCatalog(view, weightUnit = 'kg', { filters = {} } = {}) {
+  const current = view.container;
+  const breadcrumb = current ? '<nav class="container-breadcrumb container-breadcrumb--prominent" aria-label="Percorso inventario"><button type="button" data-open-container="">Tutti gli oggetti</button>' + view.trail.map(item => '<span aria-hidden="true">›</span><button type="button" data-open-container="'+escapeHtml(item.id)+'" '+(String(item.id) === String(current.id) ? 'aria-current="page"' : '')+'>'+escapeHtml(item.name)+'</button>').join('') + '</nav>' : '';
+  const virtualTools = current?.isLocation ? '' : `<div class="inventory-equipped-tools"><button type="button" class="cb__ghost inventory-equipment-action inventory-equipment-action--equip" data-equip-container ${view.allItems.some((item) => item.equipable && !isEquippedItem(item)) ? '' : 'disabled'}>+ Equipaggia oggetto</button></div>`;
+  const heading = current?.isVirtual
+    ? `<div class="container-content-heading__title"><h3>${escapeHtml(current.name)}</h3><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`
+    : `<div class="container-content-heading__title"><button type="button" class="container-heading-detail" data-item-preview="${escapeHtml(current?.id || '')}" aria-label="Apri dettaglio ${escapeHtml(current?.name || '')}"><h3>${escapeHtml(current?.name || '')}</h3></button><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`;
+  const tools = current ? '<div class="container-content-heading">'+heading+(current.isVirtual ? virtualTools : '<div class="compact-row-actions"><button type="button" class="cb__ghost" data-insert-container="'+escapeHtml(current.id)+'">+ Inserisci oggetti</button><button type="button" class="icon-button" data-delete="'+escapeHtml(current.id)+'" aria-label="Elimina contenitore">×</button></div>')+'</div>' : '';
+  const table = view.items.length ? buildCompactItemList(view.items, weightUnit, { allowExtract: Boolean(current && !current.isVirtual), allowEquip: !current, allowUnequip: Boolean(current?.isVirtual && !current.isLocation), allowContainerNavigation: true, allItems: view.allItems }) : '<p class="compact-table-empty muted">Nessun oggetto corrisponde ai filtri in questa posizione.</p>';
   const locationLabel = current?.isLocation ? `Oggetti in ${escapeHtml(current.name)}` : current?.isVirtual ? 'Oggetti equipaggiati' : current ? 'Contenuto' : 'Oggetti sfusi';
-  return (current ? breadcrumb : '') + tools + cards + (view.items.length ? '<p class="inventory-location-label">'+locationLabel+'</p>' : '') + table;
+  return '<div class="inventory-split"><nav class="inventory-nav" aria-label="Posizioni inventario">'+buildNavigation(view, weightUnit, filters)+'</nav><section class="inventory-content">'+breadcrumb+tools+'<p class="inventory-location-label">'+locationLabel+'</p>'+table+'</section></div>';
 }

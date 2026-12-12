@@ -74,24 +74,15 @@ describe('expanded shortcut reference',()=>{
   it('keeps parent ability cards option-first and exposes the eight-action footer',()=>{
     const cards=readPlayCardSources();
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
-    const footer=readFileSync('src/app/features/home/footerShortcuts/registry.js','utf8')
-      + readFileSync('src/app/features/home/footerShortcuts/dice/index.js','utf8')
-      + readFileSync('src/app/features/home/footerShortcuts/rest/index.js','utf8')
-      + readFileSync('src/app/features/home/footerShortcuts/wallet/index.js','utf8')
-      + readFileSync('src/app/features/home/footerShortcuts/loot/index.js','utf8');
+    const footer=readFileSync('src/app/core/shell/footer.constants.js','utf8');
     const styles=readHomeThemeStyles();
     expect(cards).toContain('if (dice && !options)');
     expect(cards).toContain("options ? 'Scegli opzione'");
-    ['Dadi','Riposo breve','Riposo lungo','Paga','Ricevi','Loot rapido'].forEach(label=>expect(footer).toContain(`'${label}'`));
+    ['Dadi','Riposo','Trova oggetto','Compendio','Cerca Dungeon'].forEach(label=>expect(footer).toContain(`'${label}'`));
     expect(layout).not.toContain("['−', 'Danno'");
     expect(layout).not.toContain("['+', 'Cura'");
-    expect(layout).toContain("toolbar.className = 'sheet-quickbar sheet-action-footer'");
-    expect(layout).toContain("toolbar.dataset.sheetActionFooter = ''");
-    expect(layout).toContain("button.dataset.gameAction = ''");
-    expect(layout).toContain('layout.after(toolbar)');
-    expect(layout).not.toContain('layout.append(toolbar)');
-    expect(styles).toContain('grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr) var(--game-footer-height)');
-    expect(styles).toContain('grid-column: 1; grid-row: 2');
+    expect(readFileSync('src/app/core/shell/footer.view.js','utf8')).toContain('data-game-action');
+    expect(layout).not.toContain('layout.after(toolbar)');
   });
   it('surfaces saving throws and labeled weapon facts in shortcut card footers',()=>{
     const sections=readFileSync('src/app/features/home/shortcuts/resources/resources.view.js','utf8')
@@ -140,21 +131,14 @@ describe('expanded shortcut reference',()=>{
     const home=readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js','utf8');
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
     expect(home).toContain("characterName: activeCharacter?.name || ''");
-    expect(layout).toContain('const dialogTitle = characterName ? `${title} di ${characterName}` : title');
+    expect(layout).toContain('const dialogTitle = characterName && characterScoped ? `${title} di ${characterName}` : title');
     expect(layout).toContain('heading.textContent = dialogTitle');
   });
   it('styles lateral shortcuts as compact command menus matching the footer shell',()=>{
     const layout=readFileSync('src/app/features/home/displayCharacter/layout/sheetLayout.controller.js','utf8');
-    const sections=readFileSync('src/app/features/home/displayCharacter/displayCharacter.view.js','utf8');
     const styles=readHomeThemeStyles();
     expect(layout).not.toContain("'Competenze', 'Lingue e competenze extra'");
     expect(layout).not.toContain('proficiencyShortcut');
-    expect(sections).not.toContain('character-proficiency-section');
-    expect(sections).toContain('data-show-proficiencies');
-    expect(sections).toContain('proficiency-modal__hero');
-    expect(sections).toContain('Competenze e conoscenze');
-    expect(styles).toContain('.modal-card--proficiencies .proficiency-tab-bar');
-    expect(styles).toContain('.proficiency-modal__hero-icon');
     expect(styles).toContain('margin-bottom: 3px;');
     expect(styles).toContain(".home-layout.sheet-dashboard :is(.sheet-shortcuts--left,.sheet-shortcuts--right)");
     expect(styles).toContain('background: rgb(var(--paper-50-rgb) / .96)');

@@ -6,7 +6,8 @@
  * --feature-color, ...) stay next to the component that owns them.
  */
 :root {
-  --app-header-height: 72px;
+  --app-header-height: 46px;
+  --app-footer-height: 44px;
   /* Brand accent (wine). Translucent variant: rgb(var(--accent-rgb) / 0.3). */
   --accent: var(--wine-700);
   --accent-strong: var(--wine-800);

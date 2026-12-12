@@ -98,7 +98,7 @@ export const modalsSection = {
       variants: [
         {
           id: 'modal-pay', name: 'Paga monete', surface: 'page',
-          usedIn: ['Footer scheda'], classes: ['modal-card--quick-action', 'money-bundle'], source: 'home/footerShortcuts/wallet/wallet.controller.js',
+          usedIn: ['Shortcut Monete'], classes: ['modal-card--quick-action', 'money-bundle'], source: 'home/shortcuts/inventory/inventory.controller.js',
           render: opener('Apri Paga monete', openMoney('pay', attachNumberStepper))
         },
         {

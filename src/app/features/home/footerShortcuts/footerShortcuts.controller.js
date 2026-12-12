@@ -3,20 +3,15 @@ import { navigate } from '../../../core/router/router.js';
 import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { saveCharacterData } from '../displayCharacter/characterPersistence.controller.js';
 import { buildWildShapeAdjustedCharacter } from '../displayCharacter/wildShape.controller.js';
+import { openSheetPanel } from '../displayCharacter/layout/sheetLayout.controller.js';
 import { handleDiceShortcut } from './dice/dice.controller.js';
 import { handleLootShortcut } from './loot/loot.controller.js';
 import { handleRestChoiceShortcut, handleRestShortcut } from './rest/rest.controller.js';
-import { handleWalletChoiceShortcut, handleWalletShortcut } from './wallet/wallet.controller.js';
-import {
-  handleConditionsAction,
-  handleHpAction,
-  handleResistancesAction,
-  handleRollAdjustmentsAction,
-  renderHome
-} from '../home.controller.js';
+import { renderHome } from '../home.controller.js';
 
 let fabHandlersBound = false;
 let lastHomeContainer = null;
+let pendingFooterAction = null;
 
 export function setLastHomeContainer(container) {
   lastHomeContainer = container;
@@ -26,86 +21,58 @@ export function bindGlobalFabHandlers() {
   bindFabHandlers();
 }
 
+const isHomeRoute = () => (window.location.hash.replace(/^#\/?/, '') || 'home').split(/[/?]/, 1)[0] === 'home';
+
+async function runFooterAction(action) {
+  const container = lastHomeContainer;
+  const onRefresh = container ? () => renderHome(container) : null;
+  const { activeCharacter } = getHomeContext();
+  if ('openDice' in action) {
+    handleDiceShortcut(action.openDice, {
+      ...getHomeContext(),
+      items: getState().cache.items || [],
+      openRoller: openDiceRollerModal
+    });
+  } else if ('rest' in action) {
+    const restContext = { activeCharacter, container, onRefresh };
+    if (action.rest === 'choose') await handleRestChoiceShortcut(restContext);
+    else await handleRestShortcut(action.rest, restContext);
+  } else if ('addLoot' in action) {
+    await handleLootShortcut({ activeCharacter, container, onRefresh });
+  } else if (action.openShortcut) {
+    openSheetPanel(container, action.openShortcut);
+  } else if (action.dungeonView) {
+    const stage = await import('../shortcuts/dungeon/dungeonStage.controller.js');
+    if (action.dungeonView === 'show') await stage.showDungeonView();
+    else stage.showSheetView();
+  }
+}
+
+// Le azioni che dipendono dalla scheda si completano dopo il ritorno alla home.
+export async function runPendingFooterAction() {
+  const action = pendingFooterAction;
+  pendingFooterAction = null;
+  if (!action) return;
+  // La home viene montata nel documento solo a fine navigazione.
+  for (let attempt = 0; attempt < 60 && !lastHomeContainer?.isConnected; attempt += 1) {
+    await new Promise((resolve) => window.setTimeout(resolve, 50));
+  }
+  if (lastHomeContainer?.isConnected) await runFooterAction(action);
+}
+
 function bindFabHandlers() {
   if (fabHandlersBound) return;
-  document.addEventListener('click', async (event) => {
-    const gameAction = event.target.closest('[data-game-action]');
-    if (!gameAction) return;
-    const hpButton = event.target.closest('[data-hp-action]');
-    const moneyButton = event.target.closest('[data-money-action]');
-    const restButton = event.target.closest('[data-rest]');
-    const diceButton = event.target.closest('[data-open-dice]');
-    const lootButton = event.target.closest('[data-add-loot]');
-    const conditionsButton = event.target.closest('[data-edit-conditions]');
-    const resistancesButton = event.target.closest('[data-edit-resistances]');
-    const rollAdjustmentsButton = event.target.closest('[data-edit-roll-adjustments]');
-    const navigationButton = event.target.closest('[data-navigate]');
-    if (!hpButton && !moneyButton && !restButton && !diceButton && !lootButton && !conditionsButton && !resistancesButton && !rollAdjustmentsButton && !navigationButton) return;
+  document.addEventListener('click', (event) => {
+    const control = event.target.closest('[data-game-action]');
+    if (!control) return;
     event.preventDefault();
-    if (navigationButton) {
-      navigate(navigationButton.dataset.navigate);
+    const action = { ...control.dataset };
+    if (!('openDice' in action) && action.dungeonView !== 'hide' && !isHomeRoute()) {
+      pendingFooterAction = action;
+      navigate('home');
       return;
     }
-    const container = lastHomeContainer ?? null;
-    if (hpButton) {
-      await handleHpAction(hpButton.dataset.hpAction, container);
-      return;
-    }
-    if (moneyButton) {
-      const route = window.location.hash.replace('#/', '') || 'home';
-      if (route === 'inventory') {
-        return;
-      }
-      const { activeCharacter, canEditCharacter } = getHomeContext();
-      const walletContext = {
-        activeCharacter,
-        canEditCharacter,
-        onRefresh: container ? () => renderHome(container) : null
-      };
-      if (moneyButton.dataset.moneyAction === 'choose') await handleWalletChoiceShortcut(walletContext);
-      else await handleWalletShortcut(moneyButton.dataset.moneyAction, walletContext);
-      return;
-    }
-    if (restButton) {
-      const { activeCharacter } = getHomeContext();
-      const restContext = {
-        activeCharacter,
-        container,
-        onRefresh: container ? () => renderHome(container) : null
-      };
-      if (restButton.dataset.rest === 'choose') await handleRestChoiceShortcut(restContext);
-      else await handleRestShortcut(restButton.dataset.rest, restContext);
-      return;
-    }
-    if (diceButton) {
-      const context = getHomeContext();
-      handleDiceShortcut(diceButton.dataset.openDice, {
-        ...context,
-        items: getState().cache.items || [],
-        openRoller: openDiceRollerModal
-      });
-      return;
-    }
-    if (lootButton) {
-      const { activeCharacter } = getHomeContext();
-      await handleLootShortcut({
-        activeCharacter,
-        container,
-        onRefresh: container ? () => renderHome(container) : null
-      });
-      return;
-    }
-    if (conditionsButton) {
-      await handleConditionsAction(container);
-      return;
-    }
-    if (resistancesButton) {
-      await handleResistancesAction(container);
-      return;
-    }
-    if (rollAdjustmentsButton) {
-      await handleRollAdjustmentsAction(container);
-    }
+    void runFooterAction(action);
   });
   fabHandlersBound = true;
 }

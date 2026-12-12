@@ -20,6 +20,11 @@ export function buildAppHeader(baseUrl) {
             <div class="header-meta-text"><span class="header-meta-label">Personaggio</span><strong data-character-name></strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </a>
+          <button class="header-meta-item header-meta-item--dungeon" type="button" data-dungeon-row data-game-action data-dungeon-view="show" aria-label="Apri il dungeon attivo" hidden>
+            <div class="header-avatar header-avatar--dungeon" aria-hidden="true">⌖</div>
+            <div class="header-meta-text"><span class="header-meta-label">Dungeon</span><strong data-dungeon-name></strong></div>
+            <span class="header-character-chevron" aria-hidden="true">›</span>
+          </button>
         </div>
         <div class="header-action-wrap">
           <button class="menu-button" type="button" data-menu-button aria-label="Apri menu" aria-expanded="false"><span></span><span></span><span></span></button>

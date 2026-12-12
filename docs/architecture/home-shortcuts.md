@@ -18,16 +18,18 @@ Ogni dominio vive in `src/app/features/home/shortcuts/<dominio>`:
 - `shortcuts.view.js`: compone esclusivamente le sorgenti delle shortcut; non contiene logica di dominio.
 - `registry.js`: ordine e catalogo completo delle shortcut.
 
-## Shortcut del footer
+## Footer globale
 
-Ogni dominio vive in `src/app/features/home/footerShortcuts/<dominio>`:
+Il footer è parte della shell (`core/shell/footer.constants.js` e `footer.view.js`) ed è visibile su ogni route autenticata, con lo stesso header compatto (stili in `styles/core/appChrome.css`). Le azioni sono: dadi, riposo, trova oggetto, compendio e cerca dungeon. Fuori dalla home le azioni che dipendono dalla scheda navigano alla home e vengono completate al termine del rendering (`runPendingFooterAction`).
+
+Gli handler vivono in `src/app/features/home/footerShortcuts/<dominio>`:
 
 - `dice`: configurazione e apertura dei tiri.
 - `rest`: riposo breve/lungo, maestrie, dadi vita e preparazione incantesimi.
-- `wallet`: pagamenti e accrediti.
 - `loot`: inserimento rapido da catalogo o manuale.
-- `footerShortcuts.controller.js`: orchestratore condiviso degli eventi del footer e dei relativi refresh della home.
-- `registry.js`: ordine delle azioni visualizzate nel footer.
+- `footerShortcuts.controller.js`: orchestratore condiviso delle azioni del footer.
+
+Compendio e Cerca Dungeon sono shortcut modali (`shortcuts/compendium`, `shortcuts/dungeon`) montate come le altre dal layout della home, così come le Monete (`mountWalletShortcut` in `shortcuts/inventory`). Il flusso paga/ricevi permette di associare oggetti al movimento (acquisto dal catalogo, vendita dall'inventario) tramite `inventory/wallet/moneyTrade.*`.
 
 ## Regola di estensione
 

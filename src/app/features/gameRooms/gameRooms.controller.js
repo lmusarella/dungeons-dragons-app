@@ -220,9 +220,12 @@ function renderTacticalRange(canvas, map, token, cells, kind) {
   layer.innerHTML = cells.map((entry) => `<span class="game-map-range-cell game-map-range-cell--${kind}" style="left:${((offsetX + entry.gridX * cell) / width) * 100}%;top:${((offsetY + entry.gridY * cell) / height) * 100}%;width:${(cell / width) * 100}%;height:${(cell / height) * 100}%"></span>`).join('');
 }
 
-export async function renderGameRooms(container) {
+export async function renderGameRooms(container, options = {}) {
   const state = getState();
-  if (!state.user) return;
+  if (!state.user) return () => {};
+  const embedded = Boolean(options.roomId);
+  container.dataset.embeddedLobby = String(embedded);
+  let selectedRoomId = null;
   let cleanupRealtime = null;
   let realtimeRefreshTimer = null;
   const showList = async () => {
@@ -231,26 +234,43 @@ export async function renderGameRooms(container) {
     cleanupRealtime?.(); cleanupRealtime = null;
     try {
       const rooms = await fetchGameRooms(state.user.id);
-      renderRoomList(container, rooms);
+      renderRoomList(container, rooms, { selectedId: selectedRoomId, activeId: options.activeRoomId });
+      const enterRoom = async (roomId) => (options.onEnterRoom ? options.onEnterRoom({ id: roomId, title: rooms.find((entry) => String(entry.id) === String(roomId))?.title }) : showLobby(roomId));
       container.querySelector('[data-create-room]')?.addEventListener('click', async () => {
-        try { const room = await openCreateRoom(); if (room) await showLobby(room.id); }
+        try { const room = await openCreateRoom(); if (room) await enterRoom(room.id); }
         catch (error) { createToast(formatError(error), 'error'); }
       });
       container.querySelector('[data-join-room]')?.addEventListener('click', async () => {
-        try { const roomId = await openJoinRoom(state); if (roomId) await showLobby(roomId); }
+        try { const roomId = await openJoinRoom(state); if (roomId) await enterRoom(roomId); }
         catch (error) { createToast(formatError(error), 'error'); }
       });
-      container.querySelectorAll('[data-open-room]').forEach((button) => button.addEventListener('click', () => { void showLobby(button.dataset.openRoom); }));
+      container.querySelectorAll('[data-select-room]').forEach((card) => card.addEventListener('click', () => {
+        selectedRoomId = String(card.dataset.selectRoom) === String(selectedRoomId) ? null : String(card.dataset.selectRoom);
+        container.querySelectorAll('[data-select-room]').forEach((entry) => {
+          const selected = String(entry.dataset.selectRoom) === String(selectedRoomId);
+          entry.classList.toggle('is-selected', selected);
+          entry.setAttribute('aria-pressed', String(selected));
+        });
+        options.onSelectionChange?.(rooms.find((entry) => String(entry.id) === selectedRoomId) || null);
+      }));
+      container.querySelectorAll('[data-select-room]').forEach((card) => card.addEventListener('keydown', (event) => {
+        if (!['Enter', ' '].includes(event.key)) return;
+        event.preventDefault();
+        card.click();
+      }));
+      options.onSelectionChange?.(null);
     } catch (error) {
       container.innerHTML = `<section class="game-rooms-page"><div class="game-room-error"><h1>Stanze di gioco</h1><p>${escapeHtml(formatError(error))}</p><button class="cb__ghost" type="button" data-room-retry>Riprova</button></div></section>`;
       container.querySelector('[data-room-retry]')?.addEventListener('click', () => { void showList(); });
     }
   };
+  const leaveLobby = () => (embedded ? options.onExit?.() : showList());
   const showLobby = async (roomId) => {
-    setGlobalLoading(true);
+    setGlobalLoading(true, { page: true });
     cleanupRealtime?.();
     try {
       let lobby = await fetchGameRoom(roomId);
+      options.onLobbyLoaded?.(lobby.room);
       let sharedCreatures = [];
       if (String(lobby.room.master_user_id) === String(state.user.id)) {
         try { sharedCreatures = await fetchSharedGameCreatures(); }
@@ -533,15 +553,15 @@ export async function renderGameRooms(container) {
             focusTokenId = null;
           } else if (nextViewport && previousScroll) nextViewport.scrollTo({ left: previousScroll.left, top: previousScroll.top, behavior: 'auto' });
         });
-        container.querySelector('[data-room-list]')?.addEventListener('click', () => { void showList(); });
+        container.querySelector('[data-room-list]')?.addEventListener('click', () => { void leaveLobby(); });
         container.querySelector('[data-copy-invite]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(lobby.room.invite_code); createToast('Codice copiato'); });
         container.querySelector('[data-rotate-invite]')?.addEventListener('click', async () => { try { lobby.room.invite_code = await rotateGameRoomInvite(roomId); paint(); createToast('Codice rigenerato'); } catch (error) { createToast(formatError(error), 'error'); } });
         container.querySelector('[data-delete-room]')?.addEventListener('click', async () => {
           if (!await openConfirmModal({ title: 'Eliminare la sessione?', message: 'La stanza, le mappe e tutte le pedine verranno eliminate definitivamente.', confirmLabel: 'Elimina sessione' })) return;
-          try { cleanupRealtime?.(); cleanupRealtime = null; await deleteGameRoom(roomId); createToast('Sessione eliminata'); await showList(); }
+          try { cleanupRealtime?.(); cleanupRealtime = null; await deleteGameRoom(roomId); createToast('Sessione eliminata'); await leaveLobby(); }
           catch (error) { createToast(formatError(error), 'error'); }
         });
-        container.querySelector('[data-leave-room]')?.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Uscire dalla stanza?', message: 'Potrai rientrare soltanto usando nuovamente il codice.', confirmLabel: 'Esci' })) return; await leaveGameRoom(roomId); await showList(); });
+        container.querySelector('[data-leave-room]')?.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Uscire dalla stanza?', message: 'Potrai rientrare soltanto usando nuovamente il codice.', confirmLabel: 'Esci' })) return; await leaveGameRoom(roomId); await leaveLobby(); });
         container.querySelectorAll('[data-kick-member]').forEach((button) => button.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Espelli giocatore?', message: 'Il giocatore non potrà rientrare con lo stesso codice.', confirmLabel: 'Espelli' })) return; await kickGameRoomMember(roomId, button.dataset.kickMember); lobby = await fetchGameRoom(roomId); paint(); }));
         container.querySelector('[data-position-token]')?.addEventListener('click', () => {
           creaturePaletteOpen = !creaturePaletteOpen;
@@ -720,9 +740,16 @@ export async function renderGameRooms(container) {
           paint();
         }
       });
-    } catch (error) { createToast(formatError(error), 'error'); await showList(); }
-    finally { setGlobalLoading(false); }
+    } catch (error) { createToast(formatError(error), 'error'); await leaveLobby(); }
+    finally { setGlobalLoading(false, { page: true }); }
   };
-  await showList();
-  window.addEventListener('hashchange', () => cleanupRealtime?.(), { once: true });
+  if (embedded) await showLobby(options.roomId);
+  else await showList();
+  const dispose = () => {
+    clearTimeout(realtimeRefreshTimer);
+    cleanupRealtime?.();
+    cleanupRealtime = null;
+  };
+  window.addEventListener('hashchange', dispose, { once: true });
+  return dispose;
 }

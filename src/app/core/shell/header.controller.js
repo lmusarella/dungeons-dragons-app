@@ -6,7 +6,7 @@ export function updateHeaderInfo() {
   const headerMeta = document.querySelector('[data-header-meta]');
   const menuButton = document.querySelector('[data-menu-button]');
   if (!headerMeta) return;
-  const { user, characters, activeCharacterId } = getState();
+  const { user, characters, activeCharacterId, activeDungeon } = getState();
   const activeCharacter = characters.find(character => character.id === activeCharacterId);
   const userName = user?.user_metadata?.display_name || user?.email || 'Utente';
   const userRow = headerMeta.querySelector('[data-user-row]');
@@ -15,6 +15,10 @@ export function updateHeaderInfo() {
   if (characterRow) characterRow.hidden = !activeCharacter;
   const userNameElement = headerMeta.querySelector('[data-user-name]');
   const characterNameElement = headerMeta.querySelector('[data-character-name]');
+  const dungeonRow = headerMeta.querySelector('[data-dungeon-row]');
+  if (dungeonRow) dungeonRow.hidden = !user || !activeDungeon;
+  const dungeonName = headerMeta.querySelector('[data-dungeon-name]');
+  if (dungeonName) dungeonName.textContent = activeDungeon?.title || 'Dungeon attivo';
   if (userNameElement) userNameElement.textContent = user ? userName : '';
   if (characterNameElement) characterNameElement.textContent = activeCharacter?.name ?? '';
   renderAvatar(headerMeta.querySelector('[data-user-avatar]'), userName, user?.user_metadata?.avatar_url);

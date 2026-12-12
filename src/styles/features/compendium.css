@@ -1,0 +1,89 @@
+/* Compendium shortcut: tabbed reference tables inside the sheet dialog. */
+.sheet-compendium-host { display: flex; width: 100%; min-width: 0; height: 100%; min-height: 0; flex-direction: column; }
+.sheet-detail--compendium > .modal-body,
+.sheet-detail--dungeon > .modal-body { display: flex; min-height: 0; flex-direction: column; overflow: hidden; }
+.sheet-detail--compendium .sheet-modal-content,
+.sheet-detail--dungeon .sheet-modal-content { display: flex; min-height: 0; flex: 1 1 auto; flex-direction: column; }
+.compendium-manage-link { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+
+.compendium { display: grid; width: 100%; min-height: 0; flex: 1 1 auto; grid-template-rows: auto minmax(0, 1fr); gap: 10px; }
+.compendium__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; border: 1px solid var(--gold-350); border-radius: 12px; background: rgb(var(--paper-50-rgb) / .9); }
+.compendium__tabs button { display: grid; min-width: 0; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; align-items: center; column-gap: 8px; padding: 6px 10px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--wine-800); text-align: left; cursor: pointer; }
+.compendium__tabs button > span { display: grid; width: 26px; height: 26px; grid-row: 1 / 3; place-items: center; border-radius: 8px; background: rgb(var(--gold-200-rgb) / .7); font-size: .95rem; }
+.compendium__tabs button strong { overflow: hidden; font: 850 .8rem/1.1 var(--font-family-ui); text-overflow: ellipsis; white-space: nowrap; }
+.compendium__tabs button small { overflow: hidden; color: var(--color-ink-muted); font: 700 .62rem/1.2 var(--font-family-ui); text-overflow: ellipsis; white-space: nowrap; }
+.compendium__tabs button:hover { background: rgb(var(--gold-200-rgb) / .4); }
+.compendium__tabs button[aria-selected='true'] { border-color: var(--wine-650); background: var(--wine-650); color: var(--paper-50); box-shadow: 0 3px 8px rgb(var(--wine-900-rgb) / .22); }
+.compendium__tabs button[aria-selected='true'] small { color: rgb(var(--paper-50-rgb) / .82); }
+.compendium__tabs button[aria-selected='true'] > span { background: rgb(var(--paper-50-rgb) / .2); }
+
+.compendium__panel { display: grid; min-height: 0; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; }
+.compendium__toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 14px; padding: 8px 10px; border: 1px solid var(--dashboard-border, var(--gold-350)); border-radius: 12px; background: rgb(var(--paper-50-rgb) / .9); }
+.compendium-filter { display: grid; min-width: 0; gap: 4px; margin: 0; }
+.compendium-filter--search { min-width: 220px; flex: 1 1 240px; }
+.compendium-filter--select { min-width: 130px; }
+.compendium-filter__label { color: var(--wine-700); font: 850 .55rem/1 var(--font-family-ui); letter-spacing: .08em; text-transform: uppercase; }
+.compendium-filter__chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.compendium-filter__chips button { min-height: 28px; padding: 4px 10px; border: 1px solid var(--gold-350); border-radius: 999px; background: var(--paper-50); color: var(--wine-800); font: 800 .66rem/1 var(--font-family-ui); cursor: pointer; }
+.compendium-filter__chips button:hover { background: rgb(var(--gold-200-rgb) / .6); }
+.compendium-filter__chips button[aria-pressed='true'] { border-color: var(--wine-650); background: var(--wine-650); color: var(--paper-50); }
+.compendium__status { color: var(--color-ink-muted); font: 800 .7rem/1 var(--font-family-ui); }
+.compendium__status:empty { display: none; }
+
+.compendium__table-wrap { min-height: 0; overflow: auto; background: var(--paper-50); }
+.compendium-table { min-width: 560px; font-size: .8rem; }
+.compendium-table thead th { font: 850 .62rem/1.2 var(--font-family-ui); white-space: nowrap; }
+.compendium-table td { vertical-align: middle; }
+.compendium-table__row { cursor: pointer; }
+.compendium-table__row:focus-visible { outline: 2px solid var(--wine-650); outline-offset: -2px; }
+.compendium-table__row:hover td { background: rgb(var(--gold-200-rgb) / .45); }
+.compendium-name { display: inline-flex; min-width: 0; align-items: center; gap: 8px; }
+.compendium-name img,
+.compendium-name i { display: grid; width: 28px; height: 28px; flex: none; place-items: center; overflow: hidden; border: 1px solid var(--gold-350); border-radius: 7px; background: var(--paper-100); object-fit: cover; color: var(--wine-700); font-style: normal; }
+.compendium-name strong { color: var(--wine-900); font-weight: 800; }
+.compendium-tag { display: inline-block; margin-right: 4px; padding: 2px 7px; border: 1px solid var(--gold-350); border-radius: 999px; background: rgb(var(--gold-200-rgb) / .5); color: var(--wine-800); font: 800 .6rem/1.2 var(--font-family-ui); white-space: nowrap; }
+.compendium-tag--magic { border-color: rgb(var(--purple-650-rgb) / .4); background: var(--purple-200); color: var(--purple-700); }
+.compendium-table__placeholder td { padding: 28px 12px; text-align: center; }
+.compendium-empty { color: var(--color-ink-muted); font: 700 .82rem/1.4 var(--font-family-ui); }
+.compendium-empty--error { color: var(--red-600); }
+.compendium-loader { display: inline-flex; align-items: center; gap: 10px; color: var(--wine-800); font: 800 .8rem/1 var(--font-family-ui); }
+.compendium-loader i { width: 18px; height: 18px; border: 3px solid rgb(var(--wine-650-rgb) / .24); border-top-color: var(--wine-650); border-radius: 50%; animation: app-spinner-rotate .8s linear infinite; }
+
+.compendium__pagination { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.compendium__pagination:empty { display: none; }
+.compendium__pagination button { min-height: 32px; padding: 5px 12px; border: 1px solid var(--gold-350); border-radius: 8px; background: var(--paper-50); color: var(--wine-800); font: 800 .7rem/1 var(--font-family-ui); cursor: pointer; }
+.compendium__pagination button:disabled { cursor: not-allowed; opacity: .45; }
+.compendium__pagination span { display: grid; text-align: center; }
+.compendium__pagination strong { color: var(--wine-900); font: 850 .72rem/1.2 var(--font-family-ui); }
+.compendium__pagination small { color: var(--color-ink-muted); font: 700 .6rem/1.2 var(--font-family-ui); }
+
+@media (max-width: 720px) {
+  .compendium__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compendium__tabs button small { display: none; }
+}
+
+/* Dungeon shortcut: the rooms screens adapt to the dialog instead of the page height. */
+.sheet-dungeon-host { display: flex; width: 100%; min-width: 0; min-height: 0; flex: 1 1 auto; flex-direction: column; overflow: auto; }
+.sheet-dungeon-host .game-room-lobby { height: 100%; min-height: 480px; margin-block: 0; }
+
+/* Catalog detail modals opened from the compendium live inside the dialog: keep their header legible. */
+.sheet-detail .ui-modal-host .modal-header__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sheet-detail .ui-modal-host .modal-title { margin: 0; text-align: left; }
+.sheet-detail .ui-modal-host .modal-subtitle { color: var(--paper-100); opacity: .9; }
+
+/* Room cards in the dungeon picker are selectable. */
+.game-room-card[data-select-room] { cursor: pointer; border: 2px solid transparent; transition: border-color .15s ease, box-shadow .15s ease; }
+.game-room-card[data-select-room]:hover { border-color: var(--gold-350); }
+.game-room-card.is-selected { border-color: var(--wine-650); box-shadow: 0 0 0 3px rgb(var(--wine-650-rgb) / .18); }
+.game-room-card__pick { display: block; margin-top: 4px; color: var(--wine-700); font: 800 .7rem/1 var(--font-family-ui); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
+.game-room-card.is-selected .game-room-card__pick { color: var(--green-650); }
+.game-room-card.is-selected .game-room-card__pick::before { content: '✓ '; }
+.dungeon-enter-action { margin-left: auto; }
+
+/* A selected room must be unmistakable. */
+.game-room-card[data-select-room] { position: relative; }
+.game-room-card.is-selected { border-color: var(--wine-650); background: linear-gradient(145deg, rgb(var(--gold-200-rgb) / .7), var(--paper-50)); box-shadow: 0 0 0 4px rgb(var(--wine-650-rgb) / .25), 0 10px 24px rgb(var(--wine-900-rgb) / .2); transform: translateY(-2px); }
+.game-room-card.is-selected::after { content: '✓'; position: absolute; top: -10px; right: -10px; display: grid; width: 30px; height: 30px; place-items: center; border: 2px solid var(--paper-50); border-radius: 50%; background: var(--wine-650); color: var(--paper-50); font: 900 .95rem/1 var(--font-family-ui); box-shadow: 0 4px 10px rgb(var(--wine-900-rgb) / .35); }
+.game-room-card.is-selected .game-room-card__pick { font-size: 0; }
+.game-room-card.is-selected .game-room-card__pick::before { content: none; }
+.game-room-card.is-selected .game-room-card__pick::after { content: 'Stanza selezionata'; color: var(--wine-700); font: 850 .72rem/1 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }

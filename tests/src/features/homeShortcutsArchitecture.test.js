@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { homeFooterShortcuts } from '../../../src/app/features/home/footerShortcuts/registry.js';
+import { FOOTER_ACTIONS } from '../../../src/app/core/shell/footer.constants.js';
 import { homeShortcuts } from '../../../src/app/features/home/shortcuts/registry.js';
 
 describe('home shortcut architecture', () => {
@@ -65,14 +65,12 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/shortcuts/inventory/wallet/index.js')).toBe(true);
   });
 
-  it('registers footer actions by operational domain', () => {
-    expect(homeFooterShortcuts.map(({ key }) => key)).toEqual([
-      'dice', 'short-rest', 'long-rest', 'pay', 'receive', 'loot'
-    ]);
-    ['dice', 'rest', 'wallet', 'loot'].forEach((domain) => {
-      expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/index.js`)).toBe(true);
+  it('registers the global footer actions and their operational domains', () => {
+    expect(FOOTER_ACTIONS.map(({ key }) => key)).toEqual(['dice', 'rest', 'find-item', 'compendium', 'dungeon-search', 'dungeon-enter']);
+    ['dice', 'rest', 'loot'].forEach((domain) => {
       expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/${domain}.controller.js`)).toBe(true);
     });
     expect(existsSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js')).toBe(true);
+    ['compendium', 'dungeon'].forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/index.js`)).toBe(true));
   });
 });

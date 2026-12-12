@@ -1,152 +1,88 @@
-/* Global application feedback: transient notifications and connectivity state. */
+/* Global application feedback: transient notifications, connectivity state and loading. */
 .toast-container {
   position: fixed;
-  top: max(18px, env(safe-area-inset-top));
+  bottom: calc(var(--app-footer-height) + 14px + env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  width: min(460px, calc(100vw - 28px));
+  gap: 8px;
+  width: min(420px, calc(100vw - 24px));
   z-index: 100000;
   pointer-events: none;
 }
 
 .toast {
-  --toast-color: var(--teal-650);
-  --toast-accent: #4fb8ad;
-  --toast-surface: var(--gray-50);
-  --toast-border: #b6e5df;
-  --toast-ink: #1f2a2c;
+  --toast-color: var(--wine-650);
+  --toast-surface: var(--paper-50);
   position: relative;
-  isolation: isolate;
-  width: 100%;
-  color: var(--toast-ink);
-  padding: 14px 16px 14px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--toast-border);
-  background: var(--toast-surface);
-  box-shadow:
-    0 22px 54px rgb(var(--gray-900-rgb) / 0.22),
-    0 8px 18px color-mix(in srgb, var(--toast-color) 22%, transparent),
-    inset 0 1px 0 rgb(var(--white-rgb) / 0.86);
-  backdrop-filter: blur(18px) saturate(1.12);
-  -webkit-backdrop-filter: blur(18px) saturate(1.12);
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px 8px 10px;
   overflow: hidden;
-  line-height: 1.35;
+  border: 1px solid var(--gold-350);
+  border-left: 4px solid var(--toast-color);
+  border-radius: 10px;
+  background: var(--toast-surface);
+  color: var(--wine-900);
+  line-height: 1.3;
+  box-shadow: 0 8px 22px rgb(var(--wine-900-rgb) / .22), inset 0 1px 0 rgb(var(--white-rgb) / .7);
   opacity: 0;
-  transform: translateY(-18px) scale(0.96);
-  transition:
-    opacity 0.26s ease,
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.36s ease;
-  filter: saturate(0.9) blur(1px);
+  transform: translateY(10px);
+  transition: opacity .2s ease, transform .25s cubic-bezier(.22, 1, .36, 1);
   pointer-events: auto;
   cursor: pointer;
 }
 
-.toast::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 5px;
-  background: var(--toast-accent);
-  z-index: -1;
-}
-
-.toast::after {
-  content: '';
-  position: absolute;
-  inset: auto 16px 0 16px;
-  height: 3px;
-  border-radius: 999px 999px 0 0;
-  background: var(--toast-accent);
-  opacity: 0.34;
-}
-
 .toast__icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 34px;
-  color: var(--white);
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border-radius: 50%;
   background: var(--toast-color);
-  box-shadow:
-    0 0 0 5px color-mix(in srgb, var(--toast-accent) 18%, transparent),
-    0 10px 22px color-mix(in srgb, var(--toast-color) 28%, transparent);
-  font-size: 1rem;
-  font-weight: 900;
+  color: var(--white);
+  font: 900 .78rem/1 var(--font-family-ui);
 }
 
 .toast__content {
   display: grid;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
 .toast__title {
-  color: color-mix(in srgb, var(--toast-color) 78%, var(--gray-900));
-  font-size: 0.72rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
+  color: var(--toast-color);
+  font: 850 .56rem/1 var(--font-family-ui);
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
 .toast__message {
-  color: #263235;
-  font-size: 0.94rem;
-  font-weight: 700;
+  color: var(--wine-900);
+  font: 700 .8rem/1.3 var(--font-family-ui);
 }
 
 .toast.visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
-  filter: saturate(1) blur(0);
+  transform: translateY(0);
 }
 
 .toast.toast-leaving {
   opacity: 0;
-  transform: translateY(-12px) scale(0.98);
+  transform: translateY(6px);
 }
 
-.toast-error {
-  --toast-color: var(--red-600);
-  --toast-accent: #ef7b8f;
-  --toast-surface: var(--wine-100);
-  --toast-border: var(--clay-250);
-}
+.toast-success { --toast-color: var(--green-650); --toast-surface: var(--green-50); }
+.toast-warning { --toast-color: #9b5a16; --toast-surface: var(--paper-100); }
+.toast-error { --toast-color: var(--red-600); --toast-surface: var(--wine-100); }
 
-.toast-warning {
-  --toast-color: #9b5a16;
-  --toast-accent: #f4b24d;
-  --toast-surface: var(--paper-100);
-  --toast-border: var(--gold-200);
-}
-
-.toast-success {
-  --toast-color: var(--green-650);
-  --toast-accent: #62c99f;
-  --toast-surface: var(--green-50);
-  --toast-border: #a9e2c8;
-}
-
-@media (max-width: 860px) {
-  .toast-container {
-    top: max(12px, env(safe-area-inset-top));
-    width: min(420px, calc(100vw - 24px));
-  }
-
-  .toast {
-    padding: 12px 14px 12px 12px;
-    border-radius: 18px;
-  }
+@media (max-width: 720px) {
+  .toast-container { width: calc(100vw - 20px); }
 }
 
 .offline-banner {
@@ -169,6 +105,28 @@
   gap: 6px;
   color: var(--paper-100);
 }
+
+/* The route loader fills only the content area: header and footer stay visible around the login artwork. */
+.app-loading-overlay[data-app-loader] {
+  top: var(--app-header-height);
+  bottom: var(--app-footer-height);
+  background: rgb(var(--wine-950-rgb) / .38);
+  backdrop-filter: blur(2px);
+}
+.app-loading-overlay[data-app-loader] .app-loading-spinner { width: 64px; height: 64px; border-width: 7px; }
+.app-loading-overlay[data-app-loader] .app-loading-text { font-size: .8rem; }
+.app-loading-overlay[data-app-loader].is-page {
+  background-image:
+    linear-gradient(120deg, rgb(var(--wine-900-rgb) / .48), rgb(var(--wine-850-rgb) / .22)),
+    url('/img/sfondo_login.jpg');
+  background-position: center;
+  background-size: cover;
+  backdrop-filter: none;
+}
+.app-loading-overlay[data-app-loader].is-page .app-loading-spinner { width: 100px; height: 100px; border-width: 10px; }
+.app-loading-overlay[data-app-loader].is-page .app-loading-text { font-size: 1rem; }
+.app-shell:has(> [data-app-header][hidden]) > .app-loading-overlay[data-app-loader] { top: 0; }
+.app-shell:has(> [data-app-footer][hidden]) > .app-loading-overlay[data-app-loader] { bottom: 0; }
 
 .app-loading-spinner {
   width: 100px;

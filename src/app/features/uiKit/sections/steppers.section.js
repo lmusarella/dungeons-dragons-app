@@ -71,7 +71,7 @@ export const steppersSection = {
         {
           id: 'ctx-money-pay', name: 'Paga monete', surface: 'modal',
           usedIn: ['Footer scheda › Paga'], ...stepperMeta(['money-bundle', 'money-bundle__coin']),
-          source: 'home/footerShortcuts/wallet/wallet.controller.js',
+          source: 'home/shortcuts/inventory/inventory.controller.js',
           render: () => moneyDemo('pay', attachNumberStepper)
         },
         {

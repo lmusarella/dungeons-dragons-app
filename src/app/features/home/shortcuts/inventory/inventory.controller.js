@@ -24,6 +24,7 @@ import { showShortcutLoader } from '../shared/shortcutUi.js';
 import { getContainerDescendants, ensureWallet } from './inventory.model.js';
 import { chooseContainerDeleteMode, openLooseItemsPicker } from './dialogs.js';
 import { equipInventoryItem } from './equipment/commands.js';
+import { applyMoneyTrade, bindMoneyTrade, describeMoneyTrade } from './wallet/moneyTrade.controller.js';
 
 export { getContainerDescendants } from './inventory.model.js';
 
@@ -131,6 +132,7 @@ export async function renderInventory(container) {
   if (magicFilter) magicFilter.checked = Boolean(previousFilters.magicOnly);
   if (attunementFilter) attunementFilter.checked = Boolean(previousFilters.attunementOnly);
   function renderList() {
+    if (!listEl) return;
     const term = '';
     const category = categorySelect?.value || '';
     const selectedCategories = categorySelect
@@ -202,7 +204,7 @@ export async function renderInventory(container) {
     if (container.hasAttribute('data-inventory-shortcut')) {
       const view = getContainerView(items, container.inventoryFilters, container.dataset.inventoryContainer);
       if (!view.container) delete container.dataset.inventoryContainer;
-      listEl.innerHTML = buildContainerCatalog(view, weightUnit);
+      listEl.innerHTML = buildContainerCatalog(view, weightUnit, { filters: container.inventoryFilters });
       listEl.querySelectorAll('[data-open-container]').forEach(button => button.addEventListener('click', () => {
         container.dataset.inventoryContainer = button.dataset.openContainer;
         renderList();
@@ -448,19 +450,24 @@ export async function renderInventory(container) {
         wallet = ensureWallet(wallet, latestCharacter);
         const initialAmounts = button.dataset.coin ? { [button.dataset.coin]: 1 } : {};
         const openedFromShortcut = Boolean(button.closest('[data-inventory-shortcut]'));
+        let trade = null;
         const formData = await openFormModal({
           title,
           submitLabel,
           cardClass: 'modal-card--quick-action',
-          content: moneyBundleFields({ direction, amounts: initialAmounts, wallet, showDate: !openedFromShortcut }),
+          content: moneyBundleFields({ direction, amounts: initialAmounts, wallet, showDate: !openedFromShortcut, trade: openedFromShortcut }),
           onOpen: ({ fieldsEl }) => {
             bindMoneyReasonPicker(fieldsEl);
             fieldsEl?.querySelectorAll('.money-bundle__coin input[type="number"]').forEach((input) => {
               attachNumberStepper(input, { min: 0, max: input.max === '' ? null : Number(input.max) });
             });
+            trade = bindMoneyTrade(fieldsEl, { direction, items });
           }
         });
         if (!formData) return;
+        const tradeSelection = trade?.getSelection() ?? null;
+        const tradeSummary = describeMoneyTrade(tradeSelection);
+        const movementReason = [formData.get('reason'), tradeSummary].filter(Boolean).join(' · ');
         let signedDelta;
         try {
           signedDelta = buildCoinBundleMovement(wallet, {
@@ -476,12 +483,22 @@ export async function renderInventory(container) {
               character_id: activeCharacterId,
               direction,
               amount: signedDelta,
-              reason: formData.get('reason'),
+              reason: movementReason,
               occurred_on: formData.get('occurred_on')
             });
             wallet = saved;
             updateCache('wallet', saved);
-            createToast('Wallet aggiornato');
+            if (tradeSelection) {
+              try {
+                await applyMoneyTrade(tradeSelection, { character: latestCharacter, items });
+              } catch (error) {
+                console.error('Aggiornamento oggetti collegato al movimento non riuscito', error);
+                createToast('Monete aggiornate, ma gli oggetti collegati non sono stati modificati. Controlla l’inventario.', 'error');
+                await refreshAfterMutation();
+                return;
+              }
+            }
+            createToast(tradeSelection ? (tradeSelection.mode === 'buy' ? 'Acquisto registrato: monete e inventario aggiornati' : 'Vendita registrata: monete e inventario aggiornati') : 'Wallet aggiornato', tradeSelection ? 'success' : 'info');
             refreshAfterMutation();
           } catch (error) {
             createToast('Errore aggiornamento denaro', 'error');
@@ -770,7 +787,7 @@ export async function renderInventory(container) {
     }));
 
 
-  container.querySelector('[data-add-item]').addEventListener('click', async () => {
+  container.querySelector('[data-add-item]')?.addEventListener('click', async () => {
     const isShortcut = container.hasAttribute('data-inventory-shortcut');
     let stopCatalogLoader = null;
     if (isShortcut) {

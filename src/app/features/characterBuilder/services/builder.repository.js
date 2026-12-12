@@ -77,3 +77,10 @@ export async function loadBackgroundRecord(id, version, client = supabase) {
   if (error) throw error;
   return data?.[0] || null;
 }
+
+/** Feats available for a rules version (compact list for the wizard selector). */
+export async function loadFeats(version, client = supabase) {
+  const { data, error } = await client.from('shared_feats').select('id,name,name_it,category,prerequisites,source,rules_version').eq('rules_version', version).order('name', { ascending: true });
+  if (error) throw error;
+  return (data || []).sort((x, y) => catalogName(x).localeCompare(catalogName(y), 'it'));
+}

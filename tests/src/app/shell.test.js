@@ -57,8 +57,8 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('menu-navigation__profile');
     expect(source).toContain('aria-current="page"');
     expect(source).not.toContain("route: 'settings'");
-    expect(source).toContain("route: 'home-concept'");
-    expect(source).toContain("label: 'Nuova Home'");
+    expect(source).toContain("route: 'ui-kit'");
+    expect(source).not.toContain("route: 'home'");
     expect(source).toContain("menuButton.setAttribute('aria-expanded', 'true')");
     expect(shellStyles).toContain('.menu-navigation .menu-item.is-active');
     expect(shellStyles).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(\s*\d/i);

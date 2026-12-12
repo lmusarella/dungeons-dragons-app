@@ -303,8 +303,3 @@ body .character-edit-form--guided .spell-list-config__classes .ui-choice-chip { 
   body .character-edit-form--guided .spell-list-config__heading { align-items: stretch; flex-direction: column; }
   body .character-edit-form--guided .spell-list-config__edition { width: 100%; }
   body .character-edit-form--guided .spell-list-config__classes { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-.app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-utility .character-edit-trigger--identity {
-  width: 100%; min-height: 34px; justify-content: center;
-}
-@media (max-width: 760px) {
-  .app-shell[data-route='home'] .sheet-dashboard .character-manual .character-summary-utility .character-edit-trigger--identity { width: auto; } }

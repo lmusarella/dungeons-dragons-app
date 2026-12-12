@@ -420,6 +420,11 @@ export async function renderDndCatalog(container) {
   await load();
 }
 
+/** Dettaglio di sola lettura di un record già caricato, riutilizzato dal compendio. */
+export function openCatalogRecord(catalogKey, record) {
+  return openRecordDetail(getCatalog(catalogKey), record, false, { edit: () => {}, remove: async () => false });
+}
+
 /** Dettaglio di sola lettura di un record del catalogo, riutilizzato dal Character Builder. */
 export async function openCatalogDetailById(catalogKey, id) {
   const catalog = getCatalog(catalogKey);

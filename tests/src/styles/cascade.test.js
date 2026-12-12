@@ -45,6 +45,7 @@ describe('stylesheet cascade', () => {
       'src/styles/core/theme.css',
       'src/styles/shared/diceRoller.css',
       'src/styles/core/shellExperience.css',
+      'src/styles/core/appChrome.css',
       'src/styles/shared/ui/textField.css',
       'src/styles/shared/ui/formControls.css',
       'src/styles/shared/ui/searchField.css',
@@ -100,7 +101,6 @@ describe('stylesheet cascade', () => {
       'src/styles/features/home/polish/characterSheet.css',
       'src/styles/features/home/polish/shortcutRail.css',
       'src/styles/features/home/polish/rollPanels.css',
-      'src/styles/features/home/polish/footerActions.css',
       'src/styles/features/home/polish/dialogChrome.css',
       'src/styles/features/home/polish/familiarRoster.css',
       'src/styles/features/home/polish/responsive.css',
@@ -139,7 +139,6 @@ describe('stylesheet cascade', () => {
       './polish/characterSheet.css',
       './polish/shortcutRail.css',
       './polish/rollPanels.css',
-      './polish/footerActions.css',
       './polish/dialogChrome.css',
       './polish/familiarRoster.css',
       './polish/responsive.css',
@@ -190,10 +189,11 @@ describe('stylesheet cascade', () => {
 
   it('keeps the tablet game header and footer in explicit shell rows', () => {
     const fantasyStyles = readHomeThemeStyles();
-    expect(fantasyStyles).toContain('--game-footer-height: 64px');
-    expect(fantasyStyles).toContain('grid-template-rows: var(--app-header-height) minmax(0,1fr)');
-    expect(fantasyStyles).toContain('grid-template-rows: minmax(0,1fr) var(--game-footer-height)');
-    expect(fantasyStyles).toContain('height: var(--game-footer-height); min-height: var(--game-footer-height)');
+    const chrome = readFileSync('src/styles/core/appChrome.css', 'utf8');
+    expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--app-footer-height: 44px');
+    expect(chrome).toContain('height: var(--app-header-height)');
+    expect(chrome).toContain('height: var(--app-footer-height)');
+    expect(readFileSync('src/styles/features/home/conceptHome.css', 'utf8')).toContain("grid-template-rows: minmax(0,1fr); overflow: hidden;");
   });
 
   it('keeps structural shell rules outside the legacy base sheet', () => {
@@ -294,7 +294,7 @@ describe('stylesheet cascade', () => {
     const compendium = readFileSync('src/styles/shared/compendium.css', 'utf8');
     const base = readFileSync('src/styles/core/base.css', 'utf8');
     expect(editor).toContain('.character-edit-stepper');
-    expect(selection).toContain('.character-card-grid');
+    expect(selection).toContain('.character-slider__track');
     expect(modals).toContain('.modal.modal--foreground');
     expect(modals).toContain('.condition-modal__item');
     expect(compendium).toContain('.character-select-view');
