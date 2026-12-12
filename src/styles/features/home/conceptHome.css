@@ -244,7 +244,7 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
 .concept-identity-strip > .concept-identity-strip__title { display: grid; height: auto; align-content: center; justify-content: start; gap: 3px; padding: 0 4px; border: 0; background: transparent; box-shadow: none; text-align: left; }.concept-identity-strip__title strong { overflow: hidden; color: var(--wine-700); font: 900 1.36rem/1 var(--font-family-display); text-overflow: ellipsis; white-space: nowrap; }.concept-identity-strip__title small { overflow: visible; color: var(--wine-650) !important; font: 850 .57rem/1.1 var(--font-family-ui) !important; text-overflow: clip; text-transform: none !important; white-space: nowrap; }
 
 /* Final sizing fixes: the panel padding already reserves title space. */
-.app-shell[data-route='home'] > .app-main { background: var(--paper-100) !important; }
+.app-shell[data-route='home'] > .app-main { background-color: var(--paper-100); }
 .app-shell[data-route='home'] > .app-main > .concept-home,
 .app-shell[data-route='home'] .concept-home .home-column--center,
 .app-shell[data-route='home'] .concept-dashboard { background: transparent !important; }
@@ -399,3 +399,17 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
 /* Le azioni dell'attacco devono stare sopra la superficie che apre il dettaglio dell'oggetto. */
 .concept-attack-card__image,.concept-attack-card__content { position: relative; z-index: 2; pointer-events: none; }
 .concept-attack-card__actions { position: relative; z-index: 2; }
+
+/* Elegant profile tooltips. */
+.concept-profile-popover { width: 230px; padding: 10px 14px; border: 1px solid var(--gold-350); border-radius: 12px; background: linear-gradient(150deg, var(--wine-900), var(--wine-800)); color: var(--paper-50); font: 600 .72rem/1.5 var(--font-family-ui); letter-spacing: .01em; box-shadow: 0 14px 30px rgb(var(--wine-950-rgb) / .42), inset 0 1px 0 rgb(255 255 255 / .1); }
+.concept-profile-popover::before { background: var(--wine-900); border-color: var(--gold-350); }
+.concept-familiars-action { grid-column: auto; }
+
+/* Combat action buttons: concentration, familiars and transformation get their own accent. */
+.concept-combat-stat--concentration:not(.is-active):not(.is-selected) { border-color: #6b4fa0; background: linear-gradient(145deg, rgb(107 79 160 / .18), rgb(107 79 160 / .06)); }
+.concept-familiars-action { border-color: #2f6b4f; background: linear-gradient(145deg, rgb(47 107 79 / .22), rgb(47 107 79 / .07)); color: #1f4d38; }
+.concept-transform-action:not(.concept-familiars-action):not(.is-active) { border-color: #b07a2e; background: linear-gradient(145deg, rgb(176 122 46 / .24), rgb(176 122 46 / .08)); color: #7a4f12; }
+
+/* Slimmer conditions / weakness / death-save column. */
+.concept-health__body { grid-template-columns: minmax(0, 72fr) minmax(176px, 28fr); }
+.concept-status-grid .concept-status-card { padding-inline: 8px; }

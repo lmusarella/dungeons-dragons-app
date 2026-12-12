@@ -1,7 +1,7 @@
 import { EQUIPPED_CONTAINER_ID, LOCATION_CONTAINER_PREFIX } from './inventory.constants.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { buildCompactItemList } from './compactTables.view.js';
-import { calcItemWeight, calcSelectionCarriedWeight } from './weight.js';
+import { calcItemWeight, calcSelectionCarriedWeight, calcSelectionWeight } from './weight.js';
 import { formatWeight } from './utils.js';
 import { getEquipSlots, getInventoryItemValueDisplay, splitCopperValue } from './utils.js';
 
@@ -160,8 +160,11 @@ export function getContainerView(items, filters = {}, containerId = '') {
       .map((item) => {
         if (item.category !== 'container') return item;
         const contained = descendants(item);
+        const ownWeight = (item.qty === null || item.qty === undefined ? 1 : Math.max(0, Number(item.qty) || 0)) * Math.max(0, Number(item.weight) || 0);
         return {
           ...item,
+          contentWeight: Math.max(0, calcItemWeight(item, items) - ownWeight),
+          contentValueCopper: totalValue(contained),
           containedItemCount: contained.length,
           visibleContainedItemCount: hasActiveFilters
             ? contained.filter((entry) => matchesInventoryFilter(entry, filters)).length
@@ -172,22 +175,10 @@ export function getContainerView(items, filters = {}, containerId = '') {
 }
 
 function buildContainerCard(item, weightUnit, { selected = false, open = false, depth = 0 } = {}) {
-    const image = sanitizeImageUrl(item.image_url);
-    const symbol = item.isLocation ? '⌂' : item.isVirtual ? '♙' : '▱';
-    const modifier = item.isLocation ? 'inventory-container-card--location' : item.isVirtual ? 'inventory-container-card--equipped' : '';
-    const coinParts = splitCopperValue(item.totalContentValue);
-    const coinMeta = {
-      gp: { icon: 'moneta_oro.png', singular: "moneta d'oro", plural: "monete d'oro" },
-      sp: { icon: 'moneta_argento.png', singular: "moneta d'argento", plural: "monete d'argento" },
-      cp: { icon: 'moneta_rame.png', singular: 'moneta di rame', plural: 'monete di rame' }
-    };
-    const visibleCoins = ['gp', 'sp', 'cp'].filter((key) => coinParts[key] > 0);
-    if (!visibleCoins.length) visibleCoins.push('cp');
-    const valueLabel = visibleCoins.map((key) => coinParts[key]+' '+(coinParts[key] === 1 ? coinMeta[key].singular : coinMeta[key].plural)).join(', ');
-    const valueCoins = visibleCoins.map((key) => '<span class="inventory-container-card__denomination"><span class="inventory-container-card__coin coin-avatar coin-avatar--'+key+'" aria-hidden="true"><img src="'+import.meta.env.BASE_URL+'icons/'+coinMeta[key].icon+'" alt="" loading="lazy"></span><span><b>'+coinParts[key]+'</b><small>'+(coinParts[key] === 1 ? coinMeta[key].singular : coinMeta[key].plural)+'</small></span></span>').join('');
-    const valueMarkup = '<span class="inventory-container-card__value" aria-label="Valore totale: '+escapeHtml(valueLabel)+'"><small class="inventory-container-card__value-label">Valore totale</small><span class="inventory-container-card__breakdown">'+valueCoins+'</span></span>';
-    return '<button type="button" role="listitem" class="inventory-container-card '+modifier+(selected ? ' is-selected' : '')+(open ? ' is-open' : '')+(depth ? ' inventory-container-card--nested' : '')+'" aria-pressed="'+selected+'" style="--nav-depth:'+depth+'" data-open-container="'+escapeHtml(item.id)+'">'+(image ? '<img src="'+image+'" alt="">' : '<span class="container-card-symbol" aria-hidden="true">'+symbol+'</span>')+'<span><strong>'+escapeHtml(item.name)+'</strong><small>'+item.childCount+' oggetti'+(item.matchingCount < item.childCount ? ' · '+item.matchingCount+' corrispondenti' : '')+' · '+escapeHtml(formatWeight(item.totalWeight, weightUnit))+'</small>'+valueMarkup+'</span><span aria-hidden="true">›</span></button>';
-  }
+  const modifier = item.isLocation ? 'inventory-container-card--location' : item.isVirtual ? 'inventory-container-card--equipped' : '';
+  const count = Number(item.childCount) || 0;
+  return '<button type="button" role="listitem" class="inventory-container-card '+modifier+(selected ? ' is-selected' : '')+(open ? ' is-open' : '')+(depth ? ' inventory-container-card--nested' : '')+'" aria-pressed="'+selected+'" style="--nav-depth:'+depth+'" data-open-container="'+escapeHtml(item.id)+'"><strong>'+escapeHtml(item.name)+'</strong><small>'+count+(count === 1 ? ' oggetto' : ' oggetti')+' · '+escapeHtml(formatWeight(item.totalWeight, weightUnit))+'</small></button>';
+}
 
 function buildNavigation(view, weightUnit, filters) {
   const current = view.container;
@@ -195,7 +186,7 @@ function buildNavigation(view, weightUnit, filters) {
   const trailIds = new Set(view.trail.map((entry) => String(entry.id)));
   const rootView = getContainerView(view.allItems, filters, '');
   const looseCount = rootView.items.length;
-  const loose = '<button type="button" role="listitem" class="inventory-container-card inventory-container-card--loose'+(!current ? ' is-selected' : '')+'" aria-pressed="'+(!current)+'" data-open-container=""><span class="container-card-symbol" aria-hidden="true">☰</span><span><strong>Oggetti sfusi</strong><small>'+looseCount+(looseCount === 1 ? ' oggetto' : ' oggetti')+'</small></span><span aria-hidden="true">›</span></button>';
+  const loose = '<button type="button" role="listitem" class="inventory-container-card inventory-container-card--loose'+(!current ? ' is-selected' : '')+'" aria-pressed="'+(!current)+'" data-open-container=""><strong>Oggetti sfusi</strong><small>'+looseCount+(looseCount === 1 ? ' oggetto' : ' oggetti')+' · '+escapeHtml(formatWeight(calcSelectionWeight(rootView.items, view.allItems), weightUnit))+'</small></button>';
   const branch = (containers, depth) => containers.map((item) => {
     const id = String(item.id);
     const open = trailIds.has(id);
@@ -209,11 +200,8 @@ export function buildContainerCatalog(view, weightUnit = 'kg', { filters = {} } 
   const current = view.container;
   const breadcrumb = current ? '<nav class="container-breadcrumb container-breadcrumb--prominent" aria-label="Percorso inventario"><button type="button" data-open-container="">Tutti gli oggetti</button>' + view.trail.map(item => '<span aria-hidden="true">›</span><button type="button" data-open-container="'+escapeHtml(item.id)+'" '+(String(item.id) === String(current.id) ? 'aria-current="page"' : '')+'>'+escapeHtml(item.name)+'</button>').join('') + '</nav>' : '';
   const virtualTools = current?.isLocation ? '' : `<div class="inventory-equipped-tools"><button type="button" class="cb__ghost inventory-equipment-action inventory-equipment-action--equip" data-equip-container ${view.allItems.some((item) => item.equipable && !isEquippedItem(item)) ? '' : 'disabled'}>+ Equipaggia oggetto</button></div>`;
-  const heading = current?.isVirtual
-    ? `<div class="container-content-heading__title"><h3>${escapeHtml(current.name)}</h3><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`
-    : `<div class="container-content-heading__title"><button type="button" class="container-heading-detail" data-item-preview="${escapeHtml(current?.id || '')}" aria-label="Apri dettaglio ${escapeHtml(current?.name || '')}"><h3>${escapeHtml(current?.name || '')}</h3></button><small>${view.items.length}${view.items.length === 1 ? ' oggetto visibile' : ' oggetti visibili'}</small></div>`;
-  const tools = current ? '<div class="container-content-heading">'+heading+(current.isVirtual ? virtualTools : '<div class="compact-row-actions"><button type="button" class="cb__ghost" data-insert-container="'+escapeHtml(current.id)+'">+ Inserisci oggetti</button><button type="button" class="icon-button" data-delete="'+escapeHtml(current.id)+'" aria-label="Elimina contenitore">×</button></div>')+'</div>' : '';
+  const actions = current?.isVirtual ? virtualTools : current ? '<div class="compact-row-actions"><button type="button" class="cb__ghost" data-insert-container="'+escapeHtml(current.id)+'">+ Inserisci oggetti</button><button type="button" class="icon-button" data-delete="'+escapeHtml(current.id)+'" aria-label="Elimina contenitore">×</button></div>' : '';
+  const tools = actions ? '<div class="container-content-heading">'+actions+'</div>' : '';
   const table = view.items.length ? buildCompactItemList(view.items, weightUnit, { allowExtract: Boolean(current && !current.isVirtual), allowEquip: !current, allowUnequip: Boolean(current?.isVirtual && !current.isLocation), allowContainerNavigation: true, allItems: view.allItems }) : '<p class="compact-table-empty muted">Nessun oggetto corrisponde ai filtri in questa posizione.</p>';
-  const locationLabel = current?.isLocation ? `Oggetti in ${escapeHtml(current.name)}` : current?.isVirtual ? 'Oggetti equipaggiati' : current ? 'Contenuto' : 'Oggetti sfusi';
-  return '<div class="inventory-split"><nav class="inventory-nav" aria-label="Posizioni inventario">'+buildNavigation(view, weightUnit, filters)+'</nav><section class="inventory-content">'+breadcrumb+tools+'<p class="inventory-location-label">'+locationLabel+'</p>'+table+'</section></div>';
+  return '<div class="inventory-split"><nav class="inventory-nav" aria-label="Posizioni inventario">'+buildNavigation(view, weightUnit, filters)+'</nav><section class="inventory-content">'+breadcrumb+tools+table+'</section></div>';
 }

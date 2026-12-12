@@ -5,6 +5,7 @@ import { bindHomeShortcuts } from '../shortcuts/shortcuts.controller.js';
 import { fetchCharacters, fetchResources } from '../services/character.repository.js';
 import { fetchItems } from '../shortcuts/inventory/services/inventory.repository.js';
 import { fetchWallet } from '../shortcuts/inventory/wallet/services/wallet.repository.js';
+import { navigate } from '../../../core/router/router.js';
 import { getState, normalizeCharacterId, setActiveCharacter, setState, updateCache } from '../../../core/state/state.js';
 import { createToast, setGlobalLoading } from '../../../shared/ui/components.js';
 import { hasCatalogSelection } from '../shortcuts/resources/catalogResourceSync.js';
@@ -42,6 +43,8 @@ import {
 } from '../../../shared/utils/character.js';
 
 const homeRenderSequences = new WeakMap();
+// A WeakSet (not a data attribute): route containers are cloned from the outlet and would inherit the flag.
+const detailBoundContainers = new WeakSet();
 const DETAIL_PANELS = Object.freeze([
   ['.concept-attacks', 'Attacchi'],
   ['.concept-resources', 'Abilità & Poteri'],
@@ -52,8 +55,8 @@ const DETAIL_PANELS = Object.freeze([
 // Card details open inside their shortcut dialog (larger view) instead of a standalone modal:
 // the dialog is opened first, so the detail handlers present their content inline.
 function bindDetailsInShortcuts(container) {
-  if (container.dataset.detailsInShortcuts) return;
-  container.dataset.detailsInShortcuts = 'true';
+  if (detailBoundContainers.has(container)) return;
+  detailBoundContainers.add(container);
   container.addEventListener('click', (event) => {
     const detail = event.target.closest('[data-concept-card-detail], [data-concept-attack-detail], [data-concept-custom-attack]');
     const panel = detail && DETAIL_PANELS.find(([selector]) => detail.closest(selector));
@@ -189,8 +192,10 @@ export async function renderHome(container) {
 
     const activeId = normalizeCharacterId(state.activeCharacterId);
     const hasActive = characters.some((char) => normalizeCharacterId(char.id) === activeId);
-    if (!hasActive && characters.length) {
-      setActiveCharacter(characters[0].id);
+    if (!hasActive) {
+      if (activeId) setActiveCharacter(null);
+      navigate('characters');
+      return;
     }
 
     const resolvedActiveId = normalizeCharacterId(getState().activeCharacterId);

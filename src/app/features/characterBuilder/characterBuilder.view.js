@@ -6,11 +6,12 @@ import { entryLabel } from '../startingEquipment/startingEquipment.view.js';
 import { renderBundleSection } from '../startingEquipment/bundle.view.js';
 import { averageGoldFromFormula, categoryOptions, entryEquipmentType, formatCoins, resolveEquipment } from '../startingEquipment/startingEquipment.model.js';
 import { ALIGNMENTS, BREAKDOWN_LABELS, POINT_BUY_BUDGET, POINT_BUY_COST, POINT_BUY_MIN, STANDARD_ARRAY } from './characterBuilder.constants.js';
-import { grantsUpToLevel, choiceCountAtLevel, optionLabel } from './characterBuilder.features.js';
+import { grantsUpToLevel, choiceCountAtLevel, optionLabel, grantOrigin } from './characterBuilder.features.js';
+import { getSpellcastingProfile, grantedSpells, isSpellGroup } from './characterBuilder.spells.js';
 import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, parseHitDie, pointBuySpent, validateBaseScores } from './characterBuilder.model.js';
 
 export function buildCharacterBuilderView() {
-  return '<section class="cb"><nav class="cb__steps" data-cb-steps></nav><div class="cb__body" data-cb-body></div><footer class="cb__footer"><span class="cb__footer-actions"><button type="button" class="cb__ghost" data-cb-cancel>Annulla</button><button type="button" class="cb__ghost" data-cb-back>← Indietro</button></span><span class="cb__hint" data-cb-hint></span><button type="button" class="cb__primary" data-cb-next>Avanti →</button></footer></section>';
+  return '<section class="cb"><nav class="cb__steps" data-cb-steps></nav><div class="cb__stepbar"><div class="cb__stepbar-copy"><strong data-cb-title></strong><span data-cb-desc></span></div><button type="button" class="cb__cancel" data-cb-cancel>Annulla</button></div><p class="cb__hint" data-cb-hint></p><div class="cb__body" data-cb-body></div></section>';
 }
 
 export function buildBuilderSteps(state, steps) {
@@ -41,12 +42,15 @@ export function createBuilderStepViews(state, derived) {
   const slide = ({ id, title, sub, desc, image, selected, attr, source = '', size = '', detail = null }) => {
     const src = sanitizeImageUrl(image);
     return `<article class="cb-slide ${selected ? 'is-selected' : ''}" data-cb-slide="${escapeHtml(id)}" data-cb-filter-text="${escapeHtml(String(title).toLowerCase())}" data-cb-source="${escapeHtml(String(source))}" data-cb-size="${escapeHtml(String(size))}">
-      <div class="cb-slide__media">${src ? `<img src="${src}" alt="" draggable="false">` : `<b aria-hidden="true">${escapeHtml(String(title).slice(0, 2))}</b>`}${selected ? '<em>Scelta</em>' : ''}</div>
+      <div class="cb-slide__media">${src ? `<img src="${src}" alt="" draggable="false">` : `<b aria-hidden="true">${escapeHtml(String(title).slice(0, 2))}</b>`}${selected ? '<em>Scelta</em>' : ''}${detail ? `<button type="button" class="cb-slide__info" data-cb-detail="${escapeHtml(detail)}:${escapeHtml(id)}" title="Dettagli" aria-label="Dettagli di ${escapeHtml(title)}">i</button>` : ''}</div>
       <div class="cb-slide__body"><strong>${escapeHtml(title)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}${desc ? `<p>${escapeHtml(desc)}</p>` : ''}</div>
-      <div class="cb-slide__actions"><button type="button" class="cb__primary" ${attr}="${escapeHtml(id)}">${selected ? 'Selezionata' : 'Scegli'}</button>${detail ? `<button type="button" class="cb__ghost" data-cb-detail="${escapeHtml(detail)}:${escapeHtml(id)}">Dettagli</button>` : ''}</div>
+      <button type="button" class="cb-slide__choose" tabindex="-1" aria-hidden="true" ${attr}="${escapeHtml(id)}"></button>
     </article>`;
   };
-  const slider = (key, slides) => `<div class="cb-slider"><button type="button" class="cb-slider__nav" data-cb-slider-prev aria-label="Precedente">‹</button><div class="cb-slider__track" data-cb-slider="${key}">${slides}</div><button type="button" class="cb-slider__nav" data-cb-slider-next aria-label="Successivo">›</button></div>`;
+  const staticCard = (options, changeAttr, changeText) => `<div class="cb-pick-left">${slide({ ...options, selected: true, attr: 'data-cb-selected-card' }).replace('class="cb-slide ', 'class="cb-slide is-focused is-static ')}<button type="button" class="cb__ghost" ${changeAttr}>${changeText}</button></div>`;
+  const slider = (key, slides) => `<div class="cb-slider"><button type="button" class="cb-slider__nav" data-cb-slider-prev aria-label="Precedente">‹</button><div class="cb-slider__track" data-cb-slider="${key}">${slides}</div><span class="cb-slider__count" data-cb-slider-count aria-live="polite"></span><button type="button" class="cb-slider__nav" data-cb-slider-next aria-label="Successivo">›</button></div>`;
+  const selectedBar = (label, name, attr, text) => `<div class="cb-selected-bar"><span>${escapeHtml(label)}</span><strong>${escapeHtml(name)}</strong><button type="button" class="cb__ghost" ${attr}>${text}</button></div>`;
+  const manualFilters = (rows) => `<div class="cb-filters">${filterBox()}<label class="cb-filter"><span>Manuale</span><select data-cb-filter-source><option value="">Tutti</option>${[...new Set(rows.map((row) => row.source).filter(Boolean))].sort().map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(catalogSourceLabel(code))}</option>`).join('')}</select></label></div>`;
   const descriptionOf = (row) => cleanText(catalogDescription(row)).slice(0, 140);
   const filterBox = () => '<label class="cb-filter ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" data-cb-filter placeholder="Filtra per nome…"></label>';
 
@@ -68,10 +72,13 @@ export function createBuilderStepViews(state, derived) {
   };
 
   return {
-    version: () => `<div class="cb-intro"><h2>Regole e identità</h2><p>Scegli la versione delle regole, il nome, l’allineamento e il livello. Cambiare versione in seguito azzera le scelte successive.</p></div>
-      <div class="cb-row"><label class="ui-field"><span class="ui-field__label">Nome del personaggio</span><input class="ui-control" data-cb-name value="${escapeHtml(state.name)}" placeholder="Es. Aria Lunargento" autocomplete="off"></label>
-      <label class="cb-field cb-field--medium"><span>Allineamento</span><select data-cb-alignment><option value="">Non definito</option>${ALIGNMENTS.map((entry) => `<option value="${escapeHtml(entry)}" ${state.alignment === entry ? 'selected' : ''}>${escapeHtml(entry)}</option>`).join('')}</select></label>
-      <div class="cb-field cb-field--small"><span>Livello di classe</span><span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-level-step="-1" ${state.level <= 1 ? 'disabled' : ''} aria-label="Diminuisci livello">−</button><input type="number" data-cb-level min="1" max="20" value="${state.level}"><button type="button" class="number-stepper__button" data-cb-level-step="1" ${state.level >= 20 ? 'disabled' : ''} aria-label="Aumenta livello">+</button></span></div></div>
+    version: () => `<div class="cb-start"><section class="cb-panel cb-start__identity"><header><h3>Identità</h3></header>
+      <div class="cb-name"><span class="ui-field__label">Nome del personaggio</span><div class="cb-name__row"><input class="ui-control" data-cb-name value="${escapeHtml(state.name)}" placeholder="Es. Aria Lunargento" autocomplete="off">
+        <div class="cb-name__random"><button type="button" class="cb__ghost" data-cb-random-name="f" title="Nome casuale femminile" aria-label="Nome casuale femminile"><b class="cb-gender cb-gender--f" aria-hidden="true">♀</b><span>Casuale</span></button><button type="button" class="cb__ghost" data-cb-random-name="m" title="Nome casuale maschile" aria-label="Nome casuale maschile"><b class="cb-gender cb-gender--m" aria-hidden="true">♂</b><span>Casuale</span></button></div></div></div>
+      <div class="cb-field cb-field--small"><span>Livello di classe</span><span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-level-step="-1" ${state.level <= 1 ? 'disabled' : ''} aria-label="Diminuisci livello">−</button><input type="number" data-cb-level min="1" max="20" value="${state.level}"><button type="button" class="number-stepper__button" data-cb-level-step="1" ${state.level >= 20 ? 'disabled' : ''} aria-label="Aumenta livello">+</button></span></div>
+      <div class="cb-field"><span>Allineamento</span><div class="cb-align-grid">${ALIGNMENTS.map((entry) => `<button type="button" class="cb-align ${state.alignment === entry ? 'is-selected' : ''}" data-cb-alignment-card="${escapeHtml(entry)}" aria-pressed="${state.alignment === entry}">${escapeHtml(entry)}</button>`).join('')}</div></div>
+    </section>
+    <section class="cb-panel cb-start__rules"><header><h3>Regole</h3></header>
       <section class="cb-manuals">
         <div class="cb-choices">
           ${['2014', '2024'].map((version) => `<button type="button" class="cb-rule ${state.version === version ? 'is-selected' : ''}" data-cb-version="${version}" aria-pressed="${state.version === version ? 'true' : 'false'}"><span class="cb-rule__check" aria-hidden="true">✓</span><span class="cb-rule__edition">D&amp;D</span><strong>${version}</strong><small>${state.version === version ? 'Selezionata' : 'Seleziona'}</small></button>`).join('')}
@@ -90,43 +97,47 @@ export function createBuilderStepViews(state, derived) {
   }).join('')}</div>
           <p class="cb-note">Classi, sottoclassi, specie e background dei manuali deselezionati non verranno proposti.</p>
         </div>` : ''}
-      </section>`,
+      </section></section></div>`,
 
     class: () => {
-      const classCard = (row, extra = {}) => card({ id: row.id, title: catalogName(row), sub: manualOf(row), source: row.source, desc: descriptionOf(row), image: row.image_url, selected: state.classId === row.id, attr: 'data-cb-class', detail: 'classes', ...extra });
+      const classCard = (row) => ({ id: row.id, title: catalogName(row), sub: manualOf(row), desc: descriptionOf(row), image: row.image_url, source: row.source, detail: 'classes' });
       if (state.classId && state.classDetails) {
-        const row = (state.options?.classes || []).find((entry) => String(entry.id) === String(state.classId)) || state.classDetails;
+        const selectedRow = (state.options?.classes || []).find((entry) => String(entry.id) === String(state.classId)) || state.classDetails;
         const minLevel = state.classDetails.subclass_selection_level || 1;
         const subclasses = (state.classDetails.subclasses || []).filter(sourceAllowed);
-        let subclassBlock = '';
-        if (state.classDetails.subclasses?.length) {
-          subclassBlock = state.level < minLevel
-            ? `<p class="cb-note">La sottoclasse si sceglie dal livello ${minLevel}. Il personaggio è di livello ${state.level}: potrai sceglierla in seguito.</p>`
-            : `<section class="cb-panel cb-panel--variant"><header><h3>Sottoclasse di ${escapeHtml(catalogName(state.classDetails))}</h3><small>Obbligatoria dal livello ${minLevel}</small></header><div class="cb-grid">${subclasses.map((entry) => card({ id: entry.id, title: catalogName(entry), sub: manualOf(entry), desc: descriptionOf(entry), image: entry.image_url, selected: state.subclass?.id === entry.id, attr: 'data-cb-subclass', detail: 'subclasses' })).join('') || '<p class="cb-empty">Nessuna sottoclasse disponibile con i manuali selezionati.</p>'}</div></section>`;
-        }
-        return `<div class="cb-split"><div class="cb-selected"><div class="cb-grid">${classCard(row, { attr: 'data-cb-class-selected', selected: true })}</div><button type="button" class="cb__ghost" data-cb-class-change>← Cambia classe</button></div><div class="cb-split__side">${subclassBlock || '<p class="cb-note">Questa classe non richiede ulteriori scelte.</p>'}</div></div>`;
+        let side;
+        if (!state.classDetails.subclasses?.length) side = '<p class="cb-note">Questa classe non prevede archetipi.</p>';
+        else if (state.level < minLevel) side = `<p class="cb-note">L’archetipo si sceglie dal livello ${minLevel}: il personaggio è di livello ${state.level}, potrai sceglierlo in seguito.</p>`;
+        else if (!subclasses.length) side = '<p class="cb-empty">Nessun archetipo disponibile con i manuali selezionati.</p>';
+        else side = slider('subclass', subclasses.map((entry) => slide({ id: entry.id, title: catalogName(entry), sub: manualOf(entry), desc: descriptionOf(entry), image: entry.image_url, selected: state.subclass?.id === entry.id, attr: 'data-cb-subclass', detail: 'subclasses' })).join(''));
+        return `<div class="cb-split cb-split--pick">${staticCard(classCard(selectedRow), 'data-cb-class-change', '← Cambia classe')}<div class="cb-pick-right">${side}</div></div>`;
       }
       const classes = optionList('classes');
-      const manuals = [...new Set(classes.map((row) => row.source).filter(Boolean))].sort();
-      return `<div class="cb-filters">${filterBox()}<label class="cb-filter"><span>Manuale</span><select data-cb-filter-source><option value="">Tutti</option>${manuals.map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(catalogSourceLabel(code))}</option>`).join('')}</select></label></div>
-      ${classes.length ? slider('class', classes.map((row) => slide({ id: row.id, title: catalogName(row), sub: manualOf(row), desc: descriptionOf(row), image: row.image_url, selected: state.classId === row.id, attr: 'data-cb-class', source: row.source, detail: 'classes' })).join('')) : '<p class="cb-empty">Nessuna classe disponibile per questa versione.</p>'}`;
+      return classes.length
+        ? slider('class', classes.map((row) => slide({ ...classCard(row), selected: state.classId === row.id, attr: 'data-cb-class' })).join(''))
+        : '<p class="cb-empty">Nessuna classe disponibile per questa versione.</p>';
     },
 
     species: () => {
-      const speciesCard = (row, extra = {}) => card({ id: row.id, title: catalogName(row), sub: [manualOf(row), row.size, Number(row.speed) ? `${Math.round(Number(row.speed) * 0.3 * 10) / 10} m` : ''].filter(Boolean).join(' · '), source: row.source, size: row.size, image: row.image_url, selected: state.speciesId === row.id, attr: 'data-cb-species', detail: 'species', ...extra });
+      const speciesSub = (row) => [manualOf(row), row.size, Number(row.speed) ? `${Math.round(Number(row.speed) * 0.3 * 10) / 10} m` : ''].filter(Boolean).join(' · ');
+      const speciesCard = (row) => ({ id: row.id, title: catalogName(row), sub: speciesSub(row), desc: descriptionOf(row), image: row.image_url, source: row.source, size: row.size, detail: 'species' });
       if (state.speciesId && state.speciesSources) {
-        const row = (state.options?.species || []).find((entry) => String(entry.id) === String(state.speciesId)) || state.speciesSources.species;
         const variants = state.speciesSources.variants || [];
-        const variantBlock = variants.length ? `<section class="cb-panel cb-panel--variant"><header><h3>Sottorazza di ${escapeHtml(catalogName(state.speciesSources.species))}</h3><small>Facoltativa</small></header><div class="cb-grid">${card({ id: '', title: 'Nessuna sottorazza', compact: true, selected: !state.variantId, attr: 'data-cb-variant' })}${variants.map((entry) => card({ id: entry.id, title: catalogName(entry), sub: manualOf(entry), compact: true, selected: state.variantId === entry.id, attr: 'data-cb-variant', detail: 'species-variants' })).join('')}</div></section>` : '';
-        return `<div class="cb-split"><div class="cb-selected"><div class="cb-grid">${speciesCard(row, { attr: 'data-cb-species-selected', selected: true })}</div><button type="button" class="cb__ghost" data-cb-species-change>← Cambia specie</button></div><div class="cb-split__side">${variantBlock || '<p class="cb-note">Questa specie non ha sottorazze.</p>'}</div></div>`;
+        const selectedRow = (state.options?.species || []).find((entry) => String(entry.id) === String(state.speciesId)) || state.speciesSources.species;
+        const side = variants.length
+          ? slider('variant', [
+            slide({ id: '', title: 'Nessuna sottospecie', sub: 'Facoltativa', selected: !state.variantId, attr: 'data-cb-variant' }),
+            ...variants.map((entry) => slide({ id: entry.id, title: catalogName(entry), sub: manualOf(entry), desc: descriptionOf(entry), image: entry.image_url, selected: state.variantId === entry.id, attr: 'data-cb-variant', detail: 'species-variants' }))
+          ].join(''))
+          : '<p class="cb-note">Questa specie non ha sottospecie.</p>';
+        return `<div class="cb-split cb-split--pick">${staticCard(speciesCard(selectedRow), 'data-cb-species-change', '← Cambia specie')}<div class="cb-pick-right">${side}</div></div>`;
       }
       const species = optionList('species');
       const sizes = [...new Set(species.map((row) => row.size).filter(Boolean))].sort();
-      const manuals = [...new Set(species.map((row) => row.source).filter(Boolean))].sort();
-      return `<div class="cb-filters">${filterBox()}
-        <label class="cb-filter"><span>Manuale</span><select data-cb-filter-source><option value="">Tutti</option>${manuals.map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(catalogSourceLabel(code))}</option>`).join('')}</select></label>
-        <label class="cb-filter"><span>Taglia</span><select data-cb-filter-size><option value="">Tutte</option>${sizes.map((size) => `<option value="${escapeHtml(size)}">${escapeHtml(size)}</option>`).join('')}</select></label></div>
-      ${species.length ? slider('species', species.map((row) => slide({ id: row.id, title: catalogName(row), sub: [manualOf(row), row.size, Number(row.speed) ? `${Math.round(Number(row.speed) * 0.3 * 10) / 10} m` : ''].filter(Boolean).join(' · '), desc: descriptionOf(row), image: row.image_url, selected: state.speciesId === row.id, attr: 'data-cb-species', source: row.source, size: row.size, detail: 'species' })).join('')) : '<p class="cb-empty">Nessuna specie disponibile per questa versione.</p>'}`;
+      const filters = manualFilters(species).replace('</div>', `<label class="cb-filter"><span>Taglia</span><select data-cb-filter-size><option value="">Tutte</option>${sizes.map((size) => `<option value="${escapeHtml(size)}">${escapeHtml(size)}</option>`).join('')}</select></label></div>`);
+      return filters + (species.length
+        ? slider('species', species.map((row) => slide({ ...speciesCard(row), selected: state.speciesId === row.id, attr: 'data-cb-species' })).join(''))
+        : '<p class="cb-empty">Nessuna specie disponibile per questa versione.</p>');
     },
 
     abilities: () => {
@@ -153,8 +164,7 @@ export function createBuilderStepViews(state, derived) {
           <td>${data.asiPoints ? `<span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="-1" ${asi <= 0 ? 'disabled' : ''}>−</button><span class="number-stepper__value"><b>${asi}</b></span><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="1" ${canAddAsi(data.asiPoints, state.asi, data.totals.preAsi, key) ? '' : 'disabled'}>+</button></span>` : '—'}</td>
           <td><strong class="cb-total">${final || '—'}</strong> <small>${final ? signed(abilityModifier(final)) : ''}</small></td></tr>`;
       }).join('');
-      return `<div class="cb-intro"><h2>Punteggi di caratteristica</h2></div>
-        <div class="cb-tabs">${[['pointbuy', 'Point buy'], ['standard', 'Standard array'], ['manual', 'Manuale']].map(([mode, label]) => `<button type="button" class="${abilityState.mode === mode ? 'is-active' : ''}" data-cb-mode="${mode}">${label}</button>`).join('')}</div>
+      return `<div class="cb-cols"><div class="cb-col"><div class="cb-tabs">${[['pointbuy', 'Point buy'], ['standard', 'Standard array'], ['manual', 'Manuale']].map(([mode, label]) => `<button type="button" class="${abilityState.mode === mode ? 'is-active' : ''}" data-cb-mode="${mode}">${label}</button>`).join('')}</div>
         <div class="cb-chips">${abilityState.mode === 'pointbuy' ? `<span class="cb-chip">Punti: <b>${remainingPoints}</b> / ${POINT_BUY_BUDGET}</span>` : ''}${abilityState.mode === 'standard' ? `<span class="cb-chip">Valori: ${STANDARD_ARRAY.join(', ')}</span>` : ''}${data.asiPoints ? `<span class="cb-chip cb-chip--accent">Aumenti di classe: <b>${remainingAsi}</b> / ${data.asiPoints}</span>` : ''}${state.asiLevels.fromCatalog ? '' : '<span class="cb-chip cb-chip--muted">Livelli di aumento standard</span>'}</div>
         ${baseCheck.errors?.length && abilityState.mode !== 'standard' ? `<ul class="cb-warnings">${baseCheck.errors.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}
         <div class="cb-table-wrap"><table class="cb-table ui-table ui-table--centered"><thead><tr><th>Caratteristica</th><th>Base</th><th>Specie</th><th>Background</th><th>Classe</th><th>Totale</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -163,14 +173,19 @@ export function createBuilderStepViews(state, derived) {
           const options = state.featOptions.rows.filter((row) => String(row.id) === String(state.feats[slot]) || !state.feats.includes(row.id));
           return `<label class="cb-field"><span>${data.bonusFeat && slot === 0 ? 'Talento della specie' : 'Talento al posto di +2'}</span><select data-cb-feat="${slot}"><option value="">${state.featOptions.version ? 'Nessuno' : 'Caricamento…'}</option>${options.map((row) => `<option value="${escapeHtml(row.id)}" ${String(state.feats[slot]) === String(row.id) ? 'selected' : ''}>${escapeHtml(catalogName(row))}${row.category ? ` · ${escapeHtml(row.category)}` : ''}</option>`).join('')}</select></label>`;
         }).join('')}</div></section>` : ''}
+        </div><div class="cb-col">${data.featSlots ? `<section class="cb-panel cb-panel--feats"><header><h3>Talenti</h3><small>${state.feats.length}/${data.featSlots} scelti · ogni talento al posto di un aumento vale 2 punti</small></header><div class="cb-feat-slots">${Array.from({ length: data.featSlots }, (_, slot) => {
+          const options = state.featOptions.rows.filter((row) => String(row.id) === String(state.feats[slot]) || !state.feats.includes(row.id));
+          return `<label class="cb-field"><span>${data.bonusFeat && slot === 0 ? 'Talento della specie' : 'Talento al posto di +2'}</span><select data-cb-feat="${slot}"><option value="">${state.featOptions.version ? 'Nessuno' : 'Caricamento…'}</option>${options.map((row) => `<option value="${escapeHtml(row.id)}" ${String(state.feats[slot]) === String(row.id) ? 'selected' : ''}>${escapeHtml(catalogName(row))}${row.category ? ` · ${escapeHtml(row.category)}` : ''}</option>`).join('')}</select></label>`;
+        }).join('')}</div></section>` : ''}
         ${asiEditor('species', data.speciesResolution, state.speciesChoice, data.speciesEval || { errors: [], option: null }, 'Incrementi della specie')}
-        ${asiEditor('background', data.backgroundResolution, state.backgroundChoice, data.backgroundEval, 'Incrementi del background')}`;
+        ${asiEditor('background', data.backgroundResolution, state.backgroundChoice, data.backgroundEval, 'Incrementi del background')}</div></div>`;
     },
 
     background: () => {
-      const data = derived();
-      return `<div class="cb-intro"><h2>Scegli il background</h2></div><div class="cb-filters">${filterBox()}<label class="cb-filter"><span>Manuale</span><select data-cb-filter-source><option value="">Tutti</option>${[...new Set(optionList('backgrounds').map((row) => row.source).filter(Boolean))].sort().map((code) => `<option value="${escapeHtml(code)}">${escapeHtml(catalogSourceLabel(code))}</option>`).join('')}</select></label></div>
-      <div class="cb-grid" data-cb-cards>${optionList('backgrounds').map((row) => card({ id: row.id, title: catalogName(row), sub: manualOf(row), source: row.source, compact: true, selected: state.backgroundId === row.id, attr: 'data-cb-background', detail: 'backgrounds' })).join('') || '<p class="cb-empty">Nessun background disponibile per questa versione.</p>'}</div>`;
+      const backgrounds = optionList('backgrounds');
+      return manualFilters(backgrounds) + (backgrounds.length
+        ? slider('background', backgrounds.map((row) => slide({ id: row.id, title: catalogName(row), sub: manualOf(row), desc: descriptionOf(row), image: row.image_url, selected: state.backgroundId === row.id, attr: 'data-cb-background', source: row.source, detail: 'backgrounds' })).join(''))
+        : '<p class="cb-empty">Nessun background disponibile per questa versione.</p>');
     },
 
     skills: () => {
@@ -230,45 +245,127 @@ export function createBuilderStepViews(state, derived) {
         return `<section class="cb-panel"><header><h3>${source.type === 'class' ? 'Classe' : 'Background'}: ${escapeHtml(source.ownerName)}</h3></header>${goldBlock}${goldOn ? '<p class="cb-note">Scegliendo il denaro rinunci all’equipaggiamento di questa sorgente.</p>' : source.groups.map(groupHtml).join('') || '<p class="cb-empty">Nessun oggetto previsto.</p>'}</section>`;
       };
       const finalItems = resolution.items.map((entry) => `<span class="cb-chip cb-chip--skill">${escapeHtml(itemById(entry.sharedItemId) ? itemName(itemById(entry.sharedItemId)) : 'Oggetto')}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}</span>`).join('');
-      return `<div class="cb-intro"><h2>Equipaggiamento iniziale</h2><p>Scegli le alternative previste da classe e background. Gli oggetti verranno aggiunti all’inventario senza essere equipaggiati.</p></div>
-        ${eq.error ? `<p class="cb-warnings">Dotazione iniziale non disponibile dal catalogo${typeof eq.error === 'string' ? ` (${escapeHtml(eq.error)})` : ''}: potrai aggiungere gli oggetti dall’inventario.</p>` : ''}
-        ${eq.sources.map(sourceHtml).join('') || (eq.error ? '' : '<p class="cb-empty">Nessuna dotazione iniziale nel catalogo per questa classe o background.</p>')}
-        <section class="cb-panel"><header><h3>Dotazione finale</h3><small>${resolution.coinsCp ? escapeHtml(formatCoins(resolution.coinsCp)) : ''}</small></header><div class="cb-chips">${finalItems || '<span class="cb-empty">Nessun oggetto ancora selezionato</span>'}</div>${resolution.skipped.length ? `<p class="cb-note">Da gestire manualmente: ${resolution.skipped.map((entry) => escapeHtml(entry.label)).join(', ')}</p>` : ''}</section>`;
+      const finalPanel = `<section class="cb-panel"><header><h3>Dotazione finale</h3><small>${resolution.coinsCp ? escapeHtml(formatCoins(resolution.coinsCp)) : ''}</small></header><div class="cb-chips">${finalItems || '<span class="cb-empty">Nessun oggetto ancora selezionato</span>'}</div>${resolution.skipped.length ? `<p class="cb-note">Da gestire manualmente: ${resolution.skipped.map((entry) => escapeHtml(entry.label)).join(', ')}</p>` : ''}</section>`;
+      const errorBlock = eq.error ? `<p class="cb-warnings cb-eq__error">Dotazione iniziale non disponibile dal catalogo${typeof eq.error === 'string' ? ` (${escapeHtml(eq.error)})` : ''}: potrai aggiungere gli oggetti dall’inventario.</p>` : '';
+      return `${errorBlock}<div class="cb-eq"><div class="cb-eq-sources">${eq.sources.map(sourceHtml).join('') || (eq.error ? '' : '<p class="cb-empty">Nessuna dotazione iniziale nel catalogo per questa classe o background.</p>')}</div><aside class="cb-eq-final">${finalPanel}</aside></div>`;
     },
 
     features: () => {
       const features = state.features;
       if (!features.loadedKey) return '<p class="cb-empty">Caricamento delle abilità…</p>';
-      const grants = grantsUpToLevel(features.progression, state.level);
-      const groups = features.progression?.choiceGroups || [];
-      const grantList = grants.length ? `<ul class="cb-feature-list">${grants.map((grant) => `<li><b>Lv. ${Number(grant.unlock_level) || 1}</b><span><strong>${escapeHtml(catalogName(grant.entity))}</strong><small>${escapeHtml(cleanText(catalogDescription(grant.entity, grant.notes || '')).slice(0, 110))}</small></span></li>`).join('')}</ul>` : '<p class="cb-empty">Nessuna abilità automatica per questo livello.</p>';
-      const groupsHtml = groups.map((group) => {
+      const single = (row) => ({ '*': row ? catalogName(row) : '' });
+      const names = {
+        class: single(state.classDetails), subclass: single(state.subclass), species: single(state.speciesSources?.species),
+        variant: single(state.speciesSources?.variant), background: single(state.background),
+        feat: Object.fromEntries(state.featOptions.rows.map((row) => [String(row.id), catalogName(row)]))
+      };
+      const order = ['class', 'subclass', 'species', 'variant', 'background', 'feat'];
+      const rank = (origin) => (order.indexOf(origin.kind) < 0 ? order.length : order.indexOf(origin.kind));
+      const badge = (origin) => `<em class="cb-origin cb-origin--${origin.kind}">${escapeHtml(origin.label)}${origin.name ? ` · ${escapeHtml(origin.name)}` : ''}</em>`;
+      const rows = [
+        ...state.feats.map((id) => ({ origin: { kind: 'feat', label: 'Talento', name: names.feat[String(id)] || '' }, level: 1, title: names.feat[String(id)] || 'Talento', text: 'Talento scelto nella creazione' })),
+        ...grantsUpToLevel(features.progression, state.level).map((grant) => ({ origin: grantOrigin(grant, names), level: Number(grant.unlock_level) || 1, title: catalogName(grant.entity), text: cleanText(catalogDescription(grant.entity, grant.notes || '')).slice(0, 120) }))
+      ].sort((x, y) => rank(x.origin) - rank(y.origin) || x.level - y.level);
+      const grantList = rows.length ? `<ul class="cb-feature-list">${rows.map((row) => `<li><b>Lv. ${row.level}</b><span><strong>${escapeHtml(row.title)}</strong>${badge(row.origin)}${row.text ? `<small>${escapeHtml(row.text)}</small>` : ''}</span></li>`).join('')}</ul>` : '<p class="cb-empty">Nessuna abilità automatica per questo livello.</p>';
+      const groupsHtml = (features.progression?.choiceGroups || []).filter((group) => !isSpellGroup(group)).map((group) => {
         const limit = choiceCountAtLevel(group, state.level);
         if (!limit) return '';
         const picked = features.choices[group.id] || [];
-        return `<section class="cb-panel"><header><h3>${escapeHtml(catalogName(group))}</h3><small>${picked.length}/${limit} scelte</small></header><div class="cb-chips cb-chips--select">${group.options.map((option) => {
+        return `<section class="cb-panel"><header><h3>${escapeHtml(catalogName(group))}</h3><small>${picked.length}/${limit} scelte</small></header>${badge(grantOrigin(group, names))}<div class="cb-chips cb-chips--select">${group.options.map((option) => {
           const checked = picked.includes(String(option.id));
           const locked = !checked && picked.length >= limit;
           return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}"><input type="checkbox" data-cb-feature-option="${escapeHtml(group.id)}" value="${escapeHtml(option.id)}" ${checked ? 'checked' : ''}><span>${escapeHtml(optionLabel(option))}</span></label>`;
         }).join('')}</div></section>`;
       }).join('');
-      return `<div class="cb-split cb-split--features"><section class="cb-panel"><header><h3>Abilità del personaggio</h3><small>Verranno convertite nelle abilità della scheda</small></header>${features.error ? '<p class="cb-warnings">Catalogo delle abilità non disponibile.</p>' : ''}${grantList}</section><div class="cb-split__side">${groupsHtml || '<p class="cb-note">Nessuna scelta di abilità richiesta a questo livello.</p>'}</div></div>`;
+      return `<div class="cb-split cb-split--features"><section class="cb-panel"><header><h3>Abilità ricevute</h3><small>Verranno convertite nelle abilità della scheda</small></header>${features.error ? '<p class="cb-warnings">Catalogo delle abilità non disponibile.</p>' : ''}${grantList}</section><div class="cb-split__side">${groupsHtml || '<p class="cb-note">Nessuna scelta di abilità richiesta a questo livello.</p>'}</div></div>`;
+    },
+
+    spells: () => {
+      const spells = state.spells;
+      if (!spells.loadedKey) return '<p class="cb-empty">Caricamento degli incantesimi…</p>';
+      const data = derived();
+      const profile = getSpellcastingProfile(state.classDetails, state.level, data.totals.final);
+      const single = (row) => ({ '*': row ? catalogName(row) : '' });
+      const names = {
+        class: single(state.classDetails), subclass: single(state.subclass), species: single(state.speciesSources?.species),
+        variant: single(state.speciesSources?.variant), background: single(state.background),
+        feat: Object.fromEntries(state.featOptions.rows.map((row) => [String(row.id), catalogName(row)]))
+      };
+      const badge = (origin) => `<em class="cb-origin cb-origin--${origin.kind}">${escapeHtml(origin.label)}${origin.name ? ` · ${escapeHtml(origin.name)}` : ''}</em>`;
+      const granted = grantedSpells(state.features.progression, state.level);
+      const groups = (state.features.progression?.choiceGroups || []).filter(isSpellGroup).filter((group) => choiceCountAtLevel(group, state.level));
+      const grantedIds = new Set(granted.map((grant) => String(grant.entity.id)));
+      const grantedList = granted.length
+        ? `<ul class="cb-feature-list">${granted.map((grant) => `<li><b>${Number(grant.entity.level) ? `${grant.entity.level}°` : 'Trucc.'}</b><span><strong>${escapeHtml(catalogName(grant.entity))}</strong>${badge(grantOrigin(grant, names))}</span></li>`).join('')}</ul>`
+        : '<p class="cb-empty">Nessun incantesimo concesso automaticamente.</p>';
+      const groupsHtml = groups.map((group) => {
+        const limit = choiceCountAtLevel(group, state.level);
+        const picked = state.features.choices[group.id] || [];
+        return `<section class="cb-panel"><header><h3>${escapeHtml(catalogName(group))}</h3><small>${picked.length}/${limit} scelte</small></header>${badge(grantOrigin(group, names))}<div class="cb-chips cb-chips--select">${group.options.map((option) => {
+          const checked = picked.includes(String(option.id));
+          const locked = !checked && picked.length >= limit;
+          return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}"><input type="checkbox" data-cb-feature-option="${escapeHtml(group.id)}" value="${escapeHtml(option.id)}" ${checked ? 'checked' : ''}><span>${escapeHtml(optionLabel(option))}</span></label>`;
+        }).join('')}</div></section>`;
+      }).join('');
+      const slotsText = Object.entries(profile.slots).map(([level, amount]) => `${level}°: ${amount}`).join(' · ');
+      const summary = profile.isCaster
+        ? `<div class="cb-chips">${profile.ability ? `<span class="cb-chip cb-chip--accent">Caratteristica: ${escapeHtml(ABILITY_LABELS_IT[profile.ability] || profile.ability)}</span>` : ''}<span class="cb-chip">${profile.canPrepare ? 'Incantesimi preparati' : 'Incantesimi conosciuti'}: ${profile.pickCount}</span><span class="cb-chip">Trucchetti: ${profile.cantrips}</span>${slotsText ? `<span class="cb-chip cb-chip--muted">Slot ${escapeHtml(slotsText)}</span>` : ''}</div>`
+        : '<p class="cb-note">La classe scelta non lancia incantesimi: restano solo quelli concessi da specie, talenti o archetipo.</p>';
+      const picker = (kind, title, limit, rows) => {
+        const picked = spells.picks[kind];
+        const byLevel = new Map();
+        rows.filter((row) => !grantedIds.has(String(row.id))).forEach((row) => byLevel.set(Number(row.level) || 0, [...(byLevel.get(Number(row.level) || 0) || []), row]));
+        const blocks = [...byLevel.entries()].sort((a, b) => a[0] - b[0]).map(([level, entries]) => `<div class="cb-spell-level"><small>${level ? `${level}° livello` : 'Trucchetti'}</small><div class="cb-chips cb-chips--select">${entries.map((row) => {
+          const checked = picked.includes(String(row.id));
+          const locked = !checked && picked.length >= limit;
+          return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}" data-cb-spell-name="${escapeHtml(catalogName(row).toLowerCase())}"><input type="checkbox" data-cb-spell-pick="${kind}" value="${escapeHtml(row.id)}" ${checked ? 'checked' : ''}><span>${escapeHtml(catalogName(row))}</span></label>`;
+        }).join('')}</div></div>`).join('');
+        return `<section class="cb-panel cb-panel--scroll"><header><h3>${title}</h3><small>${picked.length}/${limit}</small></header>${blocks || '<p class="cb-empty">Nessun incantesimo disponibile.</p>'}</section>`;
+      };
+      const lists = profile.isCaster
+        ? `${spells.error ? '<p class="cb-warnings">Archivio degli incantesimi non disponibile.</p>' : ''}${profile.cantrips ? picker('cantrips', 'Trucchetti', profile.cantrips, spells.rows.filter((row) => Number(row.level) === 0)) : ''}${profile.pickCount ? picker('prepared', profile.canPrepare ? 'Incantesimi preparati' : 'Incantesimi conosciuti', profile.pickCount, spells.rows.filter((row) => Number(row.level) > 0)) : ''}`
+        : '';
+      const search = profile.isCaster ? '<label class="cb-filter ui-field ui-search-field cb-spell-search"><span class="ui-field__label">Cerca incantesimo</span><input class="ui-control ui-control--search" type="search" data-cb-spell-search placeholder="Filtra per nome…"></label>' : '';
+      return `<div class="cb-cols3"><div class="cb-col"><section class="cb-panel"><header><h3>Già noti</h3><small>Concessi da classe, archetipo, specie, background e talenti</small></header>${summary}${grantedList}</section>${groupsHtml}</div>${profile.isCaster ? `<div class="cb-col">${search}${lists}</div>` : ''}</div>`;
     },
 
     summary: () => {
       const data = derived();
-      const rows = ABILITY_KEYS.map((key) => `<div><small>${ABILITY_LABELS_IT[key]}</small><strong>${data.totals.final[key]}</strong><em>${signed(abilityModifier(data.totals.final[key]))}</em></div>`).join('');
       const hitDie = parseHitDie(state.classDetails);
-      return `<div class="cb-intro"><h2>Riepilogo</h2><p>Controlla le scelte: potrai modificare ogni dettaglio dalla scheda del personaggio.</p></div>
-        <section class="cb-panel"><dl class="cb-summary"><div><dt>Nome</dt><dd>${escapeHtml(state.name)}</dd></div><div><dt>Regole</dt><dd>D&amp;D ${state.version}</dd></div><div><dt>Classe</dt><dd>${escapeHtml(catalogName(state.classDetails))} ${state.level}${state.subclass ? ` · ${escapeHtml(catalogName(state.subclass))}` : ''}</dd></div><div><dt>Specie</dt><dd>${escapeHtml(catalogName(state.speciesSources?.species))}${state.speciesSources?.variant ? ` (${escapeHtml(catalogName(state.speciesSources.variant))})` : ''}</dd></div><div><dt>Background</dt><dd>${escapeHtml(catalogName(state.background))}</dd></div>${hitDie ? `<div><dt>Dado vita</dt><dd>d${hitDie}</dd></div>` : ''}</dl></section>
-        <section class="cb-panel"><header><h3>Caratteristiche</h3></header><div class="cb-scores">${rows}</div></section>
-        <section class="cb-panel"><header><h3>Competenze</h3></header><div class="cb-chips">${data.skillSelection.selected.map((key) => `<span class="cb-chip cb-chip--skill">${escapeHtml(skillLabel(key))}</span>`).join('') || '<span class="cb-empty">Nessuna</span>'}</div></section>
-        ${(() => {
-    const resolution = resolveEquipment(state.equipment.sources, state.equipment.selection);
-    const nameOf = (id) => { const item = state.equipment.items.find((entry) => String(entry.id) === String(id)); return item ? (item.name_it || item.name) : 'Oggetto'; };
-    return `<section class="cb-panel"><header><h3>Equipaggiamento</h3><small>${resolution.coinsCp ? escapeHtml(formatCoins(resolution.coinsCp)) : ''}</small></header><div class="cb-chips">${resolution.items.map((entry) => `<span class="cb-chip cb-chip--skill">${escapeHtml(nameOf(entry.sharedItemId))}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}</span>`).join('') || '<span class="cb-empty">Nessuno</span>'}</div></section>`;
-  })()}
-        ${data.asiPoints && asiRemaining(data.asiPoints, state.asi) > 0 ? `<p class="cb-warnings">Hai ancora ${asiRemaining(data.asiPoints, state.asi)} punti di aumento di classe non assegnati.</p>` : ''}`;
+      const find = (list, id) => (state.options?.[list] || []).find((entry) => String(entry.id) === String(id));
+      const mini = (label, row, extra = '') => {
+        const name = row ? catalogName(row) : '—';
+        const image = sanitizeImageUrl(row?.image_url);
+        return `<div class="cb-mini"><span class="cb-mini__media">${image ? `<img src="${image}" alt="">` : `<b>${escapeHtml(String(name).slice(0, 2))}</b>`}</span><span class="cb-mini__text"><small>${label}</small><strong>${escapeHtml(name)}</strong>${extra ? `<em>${escapeHtml(extra)}</em>` : ''}</span></div>`;
+      };
+      const minis = [
+        mini('Classe', find('classes', state.classId) || state.classDetails, `Livello ${state.level}${hitDie ? ` · d${hitDie}` : ''}`),
+        state.subclass ? mini('Archetipo', state.subclass) : '',
+        mini('Specie', find('species', state.speciesId) || state.speciesSources?.species),
+        state.speciesSources?.variant ? mini('Sottospecie', state.speciesSources.variant) : '',
+        mini('Background', find('backgrounds', state.backgroundId) || state.background)
+      ].join('');
+      const scores = ABILITY_KEYS.map((key) => `<div><small>${ABILITY_LABELS_IT[key]}</small><strong>${data.totals.final[key]}</strong><em>${signed(abilityModifier(data.totals.final[key]))}</em></div>`).join('');
+      const chips = (items, cls = 'cb-chip--skill') => items.length ? items.map((text) => `<span class="cb-chip ${cls}">${escapeHtml(text)}</span>`).join('') : '<span class="cb-empty">Nessuno</span>';
+      const resolution = resolveEquipment(state.equipment.sources, state.equipment.selection);
+      const nameOf = (id) => { const item = state.equipment.items.find((entry) => String(entry.id) === String(id)); return item ? (item.name_it || item.name) : 'Oggetto'; };
+      const equipment = resolution.items.map((entry) => `${nameOf(entry.sharedItemId)}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}`);
+      const feats = state.feats.map((id) => { const row = state.featOptions.rows.find((entry) => String(entry.id) === String(id)); return row ? catalogName(row) : 'Talento'; });
+      const progression = state.features.progression;
+      const featureCount = grantsUpToLevel(progression, state.level).length;
+      const picked = Object.values(state.features.choices || {}).flat().length;
+      const cantrips = state.spells.picks.cantrips.length;
+      const prepared = state.spells.picks.prepared.length;
+      const spellGrants = grantedSpells(progression, state.level).length;
+      const pending = data.asiPoints && asiRemaining(data.asiPoints, state.asi) > 0;
+      return `<div class="cb-summary-grid">
+        <section class="cb-sum-hero"><div><small>Personaggio</small><h3>${escapeHtml(state.name || 'Senza nome')}</h3><span>D&amp;D ${state.version}${state.alignment ? ` · ${escapeHtml(state.alignment)}` : ''}</span></div><div class="cb-minis">${minis}</div></section>
+        <section class="cb-panel"><header><h3>Caratteristiche</h3></header><div class="cb-scores">${scores}</div>${pending ? `<p class="cb-warnings">Hai ancora ${asiRemaining(data.asiPoints, state.asi)} punti di aumento di classe non assegnati.</p>` : ''}</section>
+        <section class="cb-panel"><header><h3>Competenze</h3><small>${data.skillSelection.selected.length}</small></header><div class="cb-chips">${chips(data.skillSelection.selected.map(skillLabel))}</div></section>
+        <section class="cb-panel"><header><h3>Abilità e talenti</h3><small>${featureCount + picked + feats.length}</small></header><div class="cb-chips">${chips([`${featureCount} abilità automatiche`, ...(picked ? [`${picked} scelte`] : []), ...feats], 'cb-chip--accent')}</div></section>
+        <section class="cb-panel"><header><h3>Incantesimi</h3><small>${cantrips + prepared + spellGrants}</small></header><div class="cb-chips">${chips([`${spellGrants} concessi`, `${cantrips} trucchetti`, `${prepared} preparati/conosciuti`], 'cb-chip--save')}</div></section>
+        <section class="cb-panel cb-sum-wide"><header><h3>Equipaggiamento</h3><small>${resolution.coinsCp ? escapeHtml(formatCoins(resolution.coinsCp)) : ''}</small></header><div class="cb-chips">${chips(equipment)}</div></section>
+      </div>`;
     }
   };
 }

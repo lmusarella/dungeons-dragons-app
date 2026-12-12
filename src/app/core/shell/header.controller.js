@@ -4,7 +4,7 @@ import { buildAppMenuView, renderAvatar } from './header.view.js';
 
 export function updateHeaderInfo() {
   const headerMeta = document.querySelector('[data-header-meta]');
-  const menuButton = document.querySelector('[data-menu-button]');
+  const menuButton = document.querySelector('.header-action-wrap [data-logout]');
   if (!headerMeta) return;
   const { user, characters, activeCharacterId, activeDungeon } = getState();
   const activeCharacter = characters.find(character => character.id === activeCharacterId);
@@ -16,9 +16,18 @@ export function updateHeaderInfo() {
   const userNameElement = headerMeta.querySelector('[data-user-name]');
   const characterNameElement = headerMeta.querySelector('[data-character-name]');
   const dungeonRow = headerMeta.querySelector('[data-dungeon-row]');
-  if (dungeonRow) dungeonRow.hidden = !user || !activeDungeon;
+  if (dungeonRow) {
+    dungeonRow.hidden = !user || !activeCharacterId;
+    if (activeDungeon) {
+      delete dungeonRow.dataset.openShortcut;
+      dungeonRow.dataset.dungeonView = 'show';
+    } else {
+      delete dungeonRow.dataset.dungeonView;
+      dungeonRow.dataset.openShortcut = 'Cerca Dungeon';
+    }
+  }
   const dungeonName = headerMeta.querySelector('[data-dungeon-name]');
-  if (dungeonName) dungeonName.textContent = activeDungeon?.title || 'Dungeon attivo';
+  if (dungeonName) dungeonName.textContent = activeDungeon ? (activeDungeon.title || 'Dungeon attivo') : 'Cerca dungeon';
   if (userNameElement) userNameElement.textContent = user ? userName : '';
   if (characterNameElement) characterNameElement.textContent = activeCharacter?.name ?? '';
   renderAvatar(headerMeta.querySelector('[data-user-avatar]'), userName, user?.user_metadata?.avatar_url);

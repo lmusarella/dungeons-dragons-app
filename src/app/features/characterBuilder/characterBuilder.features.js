@@ -47,3 +47,23 @@ export function asiPointsAfterFeats({ asiPoints, feats, bonusFeat }) {
   const classFeats = Math.max(0, feats.length - (bonusFeat ? 1 : 0));
   return Math.max(0, (Number(asiPoints) || 0) - classFeats * 2);
 }
+
+const ORIGIN_FIELDS = [
+  ['subclass', 'Archetipo', ['shared_subclass_id', 'source_subclass_id']],
+  ['class', 'Classe', ['shared_class_id', 'source_class_id']],
+  ['variant', 'Sottospecie', ['shared_species_variant_id', 'source_species_variant_id']],
+  ['species', 'Specie', ['shared_species_id', 'source_species_id']],
+  ['background', 'Background', ['shared_background_id', 'source_background_id']],
+  ['feat', 'Talento', ['shared_feat_id', 'source_feat_id']],
+  ['fighting-style', 'Stile di combattimento', ['shared_fighting_style_id', 'source_fighting_style_id']],
+  ['feature', 'Privilegio', ['parent_feature_id', 'source_feature_id']]
+];
+
+/** Where a grant or choice group comes from: class, archetype, species, background, feat... */
+export function grantOrigin(row, names = {}) {
+  const found = ORIGIN_FIELDS.find(([, , columns]) => columns.some((column) => row?.[column]));
+  if (!found) return { kind: 'other', label: 'Altro', name: '' };
+  const [kind, label, columns] = found;
+  const id = columns.map((column) => row[column]).find(Boolean);
+  return { kind, label, name: names[kind]?.[String(id)] || names[kind]?.['*'] || '' };
+}

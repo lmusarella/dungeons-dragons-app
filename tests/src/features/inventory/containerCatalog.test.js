@@ -15,22 +15,26 @@ describe('container navigation and persistent filters', () => {
     expect(view.items.map(item => item.id)).toEqual(['bag', 'sword']);
     expect(buildContainerCatalog(view)).toContain('data-open-container="bag"');
   });
-  it('shows the total value of recursively transported contents on container cards', () => {
+  it('shows contents value and weight on a second line of the container row, with table totals', () => {
     const valued = [
-      { id: 'bag', name: 'Zaino', category: 'container', value_cp: 500, qty: 1 },
-      { id: 'pouch', name: 'Borsa', category: 'container', container_item_id: 'bag', value_cp: 20, qty: 1 },
-      { id: 'gem', name: 'Gemma', category: 'loot', container_item_id: 'pouch', value_cp: 150, qty: 2 }
+      { id: 'bag', name: 'Zaino', category: 'container', value_cp: 500, qty: 1, weight: 2 },
+      { id: 'pouch', name: 'Borsa', category: 'container', container_item_id: 'bag', value_cp: 20, qty: 1, weight: 1 },
+      { id: 'gem', name: 'Gemma', category: 'loot', container_item_id: 'pouch', value_cp: 150, qty: 2, weight: 0.5 }
     ];
     const view = getContainerView(valued);
     const bag = view.containers.find((item) => item.id === 'bag');
     expect(bag.totalContentValue).toBe(320);
+    const row = view.items.find((item) => item.id === 'bag');
+    expect(row.contentValueCopper).toBe(320);
+    expect(row.contentWeight).toBe(2);
     const html = buildContainerCatalog(view);
-    expect(html).toContain('Valore totale');
+    expect(html).toContain('cell-line--content');
+    expect(html).toContain('<em>Contenuto</em><span class="inventory-item-value-group">');
     expect(html).toContain('coin-avatar--gp');
-    expect(html).toContain('coin-avatar--sp');
-    expect(html).toContain('>3</b><small>monete d\'oro</small>');
-    expect(html).toContain('>2</b><small>monete d\'argento</small>');
-    expect(html).toContain('inventory-container-card__coin');
+    expect(html).toContain('Totale <small>1 oggetto</small>');
+    expect(html).toContain('shortcut-table__total');
+    expect(html).not.toContain('inventory-container-card__coin');
+    expect(html).toContain('1 oggetto');
   });
   it('groups equipped items in a virtual container and removes them from loose locations', () => {
     const root = getContainerView(items);
@@ -40,7 +44,7 @@ describe('container navigation and persistent filters', () => {
     expect(equipped.trail.map(item => item.name)).toEqual(['Equipaggiati']);
     expect(equipped.items.map(item => item.id)).toEqual(['armor']);
     const html = buildContainerCatalog(equipped);
-    expect(html).toContain('Oggetti equipaggiati');
+    expect(html).not.toContain('inventory-location-label');
     expect(html).toContain('Tutti gli oggetti');
     expect(html).toContain('aria-current="page">Equipaggiati');
     expect(html).toContain('data-equip-container');

@@ -108,6 +108,7 @@
 
 /* The route loader fills only the content area: header and footer stay visible around the login artwork. */
 .app-loading-overlay[data-app-loader] {
+  z-index: 35;
   top: var(--app-header-height);
   bottom: var(--app-footer-height);
   background: rgb(var(--wine-950-rgb) / .38);

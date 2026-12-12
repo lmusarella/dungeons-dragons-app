@@ -11,23 +11,24 @@ export function buildAppHeader(baseUrl) {
       </div>
       <div class="app-header-right">
         <div class="header-meta" data-header-meta>
-          <div class="header-meta-item" data-user-row>
-            <div class="header-avatar" data-user-avatar></div>
-            <div class="header-meta-text"><span class="header-meta-label">Utente</span><strong data-user-name></strong></div>
-          </div>
           <a class="header-meta-item header-meta-item--character" href="#/home" data-character-row aria-label="Apri la scheda del personaggio">
             <div class="header-avatar" data-character-avatar></div>
             <div class="header-meta-text"><span class="header-meta-label">Personaggio</span><strong data-character-name></strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </a>
-          <button class="header-meta-item header-meta-item--dungeon" type="button" data-dungeon-row data-game-action data-dungeon-view="show" aria-label="Apri il dungeon attivo" hidden>
-            <div class="header-avatar header-avatar--dungeon" aria-hidden="true">⌖</div>
+          <button class="header-meta-item header-meta-item--dungeon" type="button" data-dungeon-row data-game-action data-open-shortcut="Cerca Dungeon" aria-label="Dungeon" hidden>
+            <div class="header-avatar header-avatar--dungeon" aria-hidden="true"><img src="${baseUrl}img/cerca_dungeon.png" alt="" /></div>
             <div class="header-meta-text"><span class="header-meta-label">Dungeon</span><strong data-dungeon-name></strong></div>
+            <span class="header-character-chevron" aria-hidden="true">›</span>
+          </button>
+          <button class="header-meta-item header-meta-item--compendium" type="button" data-compendium-row data-game-action data-compendium-view="show" aria-label="Apri il compendio">
+            <div class="header-avatar header-avatar--dungeon" aria-hidden="true"><img src="${baseUrl}img/compendio_button.png" alt="" /></div>
+            <div class="header-meta-text"><span class="header-meta-label">Compendio</span><strong>Consulta</strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </button>
         </div>
         <div class="header-action-wrap">
-          <button class="menu-button" type="button" data-menu-button aria-label="Apri menu" aria-expanded="false"><span></span><span></span><span></span></button>
+          <button class="menu-button menu-button--logout" type="button" data-logout aria-label="Esci" title="Esci"><span aria-hidden="true">⏻</span></button>
         </div>
       </div>
     </header>`;

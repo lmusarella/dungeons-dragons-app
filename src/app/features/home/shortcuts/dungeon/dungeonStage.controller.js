@@ -1,6 +1,8 @@
-import { getState, setActiveDungeon } from '../../../../core/state/state.js';
+import { getState, setActiveDungeon, subscribe } from '../../../../core/state/state.js';
 import { setStageView } from '../../../../core/shell/stage.controller.js';
-import { openConfirmModal } from '../../../../shared/ui/components.js';
+import { setFooterLoading } from '../../../../core/shell/footer.controller.js';
+import { createToast, openConfirmModal } from '../../../../shared/ui/components.js';
+import { checkCharacterCanEnter } from '../../../gameRooms/services/gameRooms.repository.js';
 
 let releaseRoom = null;
 let renderedRoomId = null;
@@ -37,7 +39,15 @@ async function renderStage(roomId) {
 }
 
 export async function enterDungeon(room) {
-  const current = getState().activeDungeon;
+  const { activeDungeon: current, activeCharacterId, characters, user } = getState();
+  const problem = await checkCharacterCanEnter({ userId: user.id, characterId: activeCharacterId, roomId: room.id, isMaster: room.isMaster }).catch(() => null);
+  if (problem) {
+    const otherName = characters.find((character) => String(character.id) === String(problem.characterId))?.name || 'un altro personaggio';
+    createToast(problem.reason === 'busy'
+      ? `Questo personaggio è già nel dungeon «${problem.title}»: può stare in un solo dungeon alla volta.`
+      : `In questa stanza partecipi con ${otherName}: selezionalo come personaggio attivo per entrare.`, 'error');
+    return false;
+  }
   if (current && String(current.id) !== String(room.id)) {
     const confirmed = await openConfirmModal({
       title: 'Cambiare dungeon?',
@@ -47,19 +57,35 @@ export async function enterDungeon(room) {
     if (!confirmed) return false;
   }
   setActiveDungeon({ id: room.id, title: room.title || current?.title || '' });
-  await renderStage(room.id);
-  if (!getState().activeDungeon) return false;
-  setStageView('dungeon');
-  return true;
+  setFooterLoading(true);
+  try {
+    await renderStage(room.id);
+    if (!getState().activeDungeon) return false;
+    setStageView('dungeon');
+    return true;
+  } finally {
+    setFooterLoading(false);
+  }
 }
 
 export async function showDungeonView() {
   const active = getState().activeDungeon;
   if (!active) return;
-  if (renderedRoomId !== String(active.id)) await renderStage(active.id);
-  if (getState().activeDungeon) setStageView('dungeon');
+  const needsRender = renderedRoomId !== String(active.id);
+  if (needsRender) setFooterLoading(true);
+  try {
+    if (needsRender) await renderStage(active.id);
+    if (getState().activeDungeon) setStageView('dungeon');
+  } finally {
+    if (needsRender) setFooterLoading(false);
+  }
 }
 
 export function showSheetView() {
   setStageView('sheet');
 }
+
+// A different active character means a different dungeon: drop the pane rendered for the previous one.
+subscribe((state) => {
+  if (renderedRoomId && String(state.activeDungeon?.id || '') !== renderedRoomId) resetStage();
+});

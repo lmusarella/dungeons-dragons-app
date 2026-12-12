@@ -32,6 +32,10 @@ function syncDialogLoadingOverlay() {
 }
 // By default the loader is a translucent overlay above the current screen. `page` loaders
 // (route changes, entering a room) replace the screen with the full-page artwork instead.
+function lockChrome(locked) {
+  document.querySelectorAll('[data-app-header], [data-app-footer]').forEach((element) => element.toggleAttribute('inert', locked));
+}
+
 export function setGlobalLoading(isLoading, { page = false } = {}) {
   const loader = document.querySelector('[data-app-loader]');
   if (!loader) return;
@@ -42,6 +46,7 @@ export function setGlobalLoading(isLoading, { page = false } = {}) {
     loader.hidden = false;
     loader.classList.add('is-visible');
     loader.classList.toggle('is-page', pageLoadingDepth > 0);
+    lockChrome(true);
     syncDialogLoadingOverlay();
     return;
   }
@@ -52,6 +57,7 @@ export function setGlobalLoading(isLoading, { page = false } = {}) {
   if (globalLoadingDepth === 0) {
     loader.classList.remove('is-visible', 'is-page');
     loader.hidden = true;
+    lockChrome(false);
   }
   syncDialogLoadingOverlay();
 }

@@ -1,4 +1,4 @@
-import { FOOTER_ACTIONS, FOOTER_DUNGEON_ACTIONS, FOOTER_SELECTION_ACTIONS } from './footer.constants.js';
+import { FOOTER_ACTIONS, FOOTER_SELECTION_ACTIONS, FOOTER_WIZARD_ACTIONS } from './footer.constants.js';
 
 const toDataAttributes = (dataset = {}) => Object.entries(dataset)
   .map(([key, value]) => `data-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}="${value}"`)
@@ -19,6 +19,7 @@ export function buildAppFooter(baseUrl) {
     <footer class="app-footer" data-app-footer data-mode="loading" data-loading="true" data-has-character="false" data-has-dungeon="false" aria-label="Azioni rapide">
       ${FOOTER_ACTIONS.map((action) => button(baseUrl, action, 'game', `data-game-action ${action.requiresCharacter ? 'data-requires-character' : ''}`)).join('')}
       ${FOOTER_SELECTION_ACTIONS.map((action) => button(baseUrl, action, 'selection', `data-footer-selection="${action.selection}"`)).join('')}
-      ${FOOTER_DUNGEON_ACTIONS.map((action) => button(baseUrl, action, 'dungeon', 'data-game-action')).join('')}
+      ${FOOTER_WIZARD_ACTIONS.map((action) => button(baseUrl, action, 'wizard', `data-footer-wizard="${action.wizard}"`)).join('')}
+      <div class="app-footer__tools" data-footer-group="dungeon" data-footer-room-tools></div>
     </footer>`;
 }

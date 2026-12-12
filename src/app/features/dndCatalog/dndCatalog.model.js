@@ -4,7 +4,7 @@ export function getCatalog(key) {
   return CATALOGS.find((catalog) => catalog.key === key) || CATALOGS[0];
 }
 
-function derivedSlotProgression(spellcasting = {}) {
+export function derivedSlotProgression(spellcasting = {}) {
   const kind = String(spellcasting.casterProgression || spellcasting.caster_progression || '').trim().toLowerCase();
   if (!kind || ['none', 'null', 'pact'].includes(kind)) return null;
   const effectiveLevel = (level) => {

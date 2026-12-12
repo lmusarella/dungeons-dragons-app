@@ -39,8 +39,25 @@ async function runFooterAction(action) {
     else await handleRestShortcut(action.rest, restContext);
   } else if ('addLoot' in action) {
     await handleLootShortcut({ activeCharacter, container, onRefresh });
+  } else if (action.openMoney) {
+    openSheetPanel(container, 'Monete');
+    const dialog = document.querySelector('dialog[data-sheet-panel="Monete"]');
+    dialog?.classList.add('is-silent-open');
+    const selector = `dialog[data-sheet-panel="Monete"] [data-money-action="${action.openMoney}"]`;
+    try {
+      for (let attempt = 0; attempt < 150; attempt += 1) {
+        const button = document.querySelector(selector);
+        if (button && !button.disabled && button.dataset.bound) { button.click(); await new Promise((resolve) => window.setTimeout(resolve, 80)); break; }
+        await new Promise((resolve) => window.setTimeout(resolve, 100));
+      }
+    } finally {
+      dialog?.classList.remove('is-silent-open');
+    }
   } else if (action.openShortcut) {
     openSheetPanel(container, action.openShortcut);
+  } else if (action.compendiumView) {
+    const { showCompendiumView } = await import('../../compendium/compendiumStage.controller.js');
+    await showCompendiumView();
   } else if (action.dungeonView) {
     const stage = await import('../shortcuts/dungeon/dungeonStage.controller.js');
     if (action.dungeonView === 'show') await stage.showDungeonView();

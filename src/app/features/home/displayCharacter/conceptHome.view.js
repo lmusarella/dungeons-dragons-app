@@ -377,6 +377,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
           <div class="concept-health-actions">
             <button class="concept-combat-stat concept-combat-stat--initiative concept-combat-stat--interactive" type="button" data-special-skill-card="${escapeHtml(initiativeRollKey)}" aria-label="Tira iniziativa: ${formatSigned(initiative)}"><small>Tira iniziativa</small><strong>${formatSigned(initiative)}</strong></button>
             <button class="ui-choice-card ui-choice-card--wide concept-combat-stat concept-combat-stat--concentration concept-combat-stat--interactive ${data.concentration_active ? 'is-selected is-active' : ''}" type="button" data-toggle-concentration role="switch" aria-checked="${Boolean(data.concentration_active)}" aria-pressed="${Boolean(data.concentration_active)}"><span class="ui-choice-card__text"><strong>Concentrazione</strong></span></button>
+            <button class="concept-transform-action concept-familiars-action" type="button" data-concept-panel="Famigli &amp; Evocazioni"><span aria-hidden="true">♞</span><strong>Famigli &amp; Evocazioni</strong></button>
             ${data.wild_shape_enabled ? `<button class="concept-transform-action ${data.wild_shape?.active_companion_id ? 'is-active' : ''}" type="button" data-open-wild-shape ${canEditCharacter ? '' : 'disabled'}><span aria-hidden="true">♞</span><strong>${data.wild_shape?.active_companion_id ? 'Forma attiva' : 'Trasformati'}</strong></button>` : ''}
           </div>
         </div>

@@ -70,3 +70,15 @@
 .character-select-empty > span { font-size: 2rem; color: var(--wine-700); }
 .character-select-empty strong { display: block; font-size: .9rem; color: var(--wine-900); }
 .character-select-empty small { color: var(--umber-450); font-size: .7rem; }
+
+/* Bigger cards with larger text. */
+.character-slider__track { padding: 20px calc(50% - 175px); gap: 28px; }
+.character-slide { width: 350px; flex: 0 0 350px; gap: 16px; padding: 16px 16px 22px; border-radius: 26px; }
+.character-slide__portrait { aspect-ratio: 4 / 4.6; font-size: 4rem; }
+.character-slide__info { gap: 12px; }
+.character-slide__info h2 { font-size: 1.9rem; }
+.character-slide__tags { gap: 8px; }
+.character-slide__tags span { padding: 6px 13px; font-size: .82rem; }
+.character-slide__badge { padding: 6px 12px; font-size: .72rem; }
+.character-slider__status { font-size: 1.05rem; }
+@media (max-width: 720px) { .character-slider__track { padding-inline: calc(50% - 140px); } .character-slide { width: 280px; flex-basis: 280px; } .character-slide__info h2 { font-size: 1.5rem; } }

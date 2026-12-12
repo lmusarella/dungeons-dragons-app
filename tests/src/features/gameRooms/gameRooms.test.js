@@ -69,7 +69,7 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('openMapUpload');
     expect(view).not.toContain('Editor mappe: prossimo passaggio');
     expect(view).toContain('game-map-color-picker');
-    expect(view).toContain('game-map-participant-picker');
+    expect(view).toContain('game-map-editor');
     expect(view).toContain('data-delete-map');
     expect(view).toContain('game-room-member-avatar');
     expect(view).toContain('game-map-drop-target');
@@ -85,7 +85,7 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('game-room-member-hp');
     expect(view).toContain('game-room-invite--inline');
     expect(view).not.toContain('data-creature-rules');
-    expect(view).toContain('data-creature-search');
+    expect(view).toContain('data-staged-id');
     expect(view).toContain('game-room-placed-creatures');
     expect(view).toContain('rules_version');
     expect(view).toContain('game-room-member-self');
@@ -105,8 +105,8 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('game-map-placement-overlay');
     expect(view).toContain('const players = members');
     expect(view).not.toContain('masterListed');
-    expect(view).toContain('data-dm-character-id');
-    expect(view).toContain('I tuoi personaggi');
+    expect(view).toContain('Da posizionare');
+    expect(view).toContain('Già posizionate');
     expect(view).toContain('dmCharacters =');
     expect(view).toContain("token.querySelector('.game-map-token__detail-action')?.remove()");
     expect(view).toContain("container.querySelector('[data-map-range-layer]')?.replaceChildren()");

@@ -8,6 +8,9 @@ import { ABILITY_KEYS } from '../../shared/constants/character.js';
 import { getClassDetails, getClassFeatureLevels, getSpeciesAsiSources } from '../dndCatalog/services/catalogRelations.repository.js';
 import { loadBackgroundRecord, loadBuilderOptions, loadFeats } from './services/builder.repository.js';
 import { asiPointsAfterFeats, choiceCountAtLevel, featSlots, featuresComplete, grantsBonusFeat, selectedOptionIds } from './characterBuilder.features.js';
+import { randomCharacterName } from './characterBuilder.names.js';
+import { getSpellcastingProfile, grantedSpells, isSpellGroup, spellEntry, spellsComplete } from './characterBuilder.spells.js';
+import { searchSharedSpells } from '../home/services/spellbook.repository.js';
 import { getCharacterProgression } from '../dndCatalog/services/catalogRelations.repository.js';
 import { syncCatalogResources } from '../home/shortcuts/resources/catalogResourceSync.js';
 import {
@@ -31,7 +34,7 @@ function createState() {
     background: null, backgroundId: null, backgroundChoice: { optionId: null, picks: [] },
     abilities: { mode: 'pointbuy', pointBuy: defaultBaseScores(), standard: {}, manual: Object.fromEntries(ABILITY_KEYS.map((key) => [key, 10])) },
     asi: {}, classPicks: [], backgroundPicks: [], filter: '', sources: null, availableSources: [], filterSources: false, alignment: '',
-    features: { loadedKey: null, progression: null, choices: {}, error: false }, feats: [], featOptions: { version: null, rows: [] }, sliderFocus: {},
+    features: { loadedKey: null, progression: null, choices: {}, error: false }, spells: { loadedKey: null, rows: [], error: false, picks: { cantrips: [], prepared: [] } }, feats: [], featOptions: { version: null, rows: [] }, sliderFocus: {},
     equipment: { key: null, sources: [], items: [], error: false, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } }
   };
 }
@@ -43,8 +46,12 @@ export async function renderCharacterBuilder(container) {
   const body = container.querySelector('[data-cb-body]');
   const stepsNav = container.querySelector('[data-cb-steps]');
   const hint = container.querySelector('[data-cb-hint]');
-  const nextButton = container.querySelector('[data-cb-next]');
-  const backButton = container.querySelector('[data-cb-back]');
+  const titleEl = container.querySelector('[data-cb-title]');
+  const descriptionEl = container.querySelector('[data-cb-desc]');
+  const nextButton = document.querySelector('[data-footer-wizard="next"]');
+  const backButton = document.querySelector('[data-footer-wizard="back"]');
+  const chooseButton = document.querySelector('[data-footer-wizard="choose"]');
+  const cancelButton = container.querySelector('[data-cb-cancel]');
 
   const derived = () => {
     const speciesResolution = state.speciesSources
@@ -67,6 +74,13 @@ export async function renderCharacterBuilder(container) {
 
   const subclassAvailable = () => Boolean(state.classDetails?.subclasses?.length) && state.level >= (state.classDetails.subclass_selection_level || 1);
 
+  const spellProfile = () => getSpellcastingProfile(state.classDetails, state.level, derived().totals.final);
+  const spellAvailability = () => ({ cantrips: state.spells.rows.filter((row) => Number(row.level) === 0).length, prepared: state.spells.rows.filter((row) => Number(row.level) > 0).length });
+  const spellsDone = () => spellsComplete({
+    profile: spellProfile(), picks: { ...state.spells.picks, available: spellAvailability() },
+    groups: (state.features.progression?.choiceGroups || []).filter(isSpellGroup), choices: state.features.choices, level: state.level, choiceCount: choiceCountAtLevel
+  });
+
   const validate = (key) => {
     const data = derived();
     switch (key) {
@@ -88,7 +102,8 @@ export async function renderCharacterBuilder(container) {
       }
       case 'background': return state.backgroundId ? null : 'Scegli un background.';
       case 'skills': return data.skillSelection.complete ? null : 'Completa le scelte di competenza.';
-      case 'features': return state.features.loadedKey && !featuresComplete(state.features.progression, state.features.choices, state.level) ? 'Completa le scelte di abilità richieste.' : null;
+      case 'spells': return state.spells.loadedKey && !spellsDone() ? 'Completa le scelte di incantesimi richieste.' : null;
+      case 'features': return state.features.loadedKey && !featuresComplete({ choiceGroups: (state.features.progression?.choiceGroups || []).filter((group) => !isSpellGroup(group)) }, state.features.choices, state.level) ? 'Completa le scelte di abilità richieste.' : null;
       case 'equipment': return resolveEquipment(state.equipment.sources, state.equipment.selection).complete ? null : 'Completa le scelte dell’equipaggiamento iniziale.';
       default: return null;
     }
@@ -101,13 +116,17 @@ export async function renderCharacterBuilder(container) {
     const error = validate(key);
     stepsNav.innerHTML = buildBuilderSteps(state, STEPS);
     body.dataset.step = key;
+    titleEl.textContent = STEPS[state.step].title;
+    descriptionEl.textContent = STEPS[state.step].description;
     body.innerHTML = renderers[key]();
     const last = state.step === STEPS.length - 1;
     backButton.disabled = state.step === 0;
-    nextButton.textContent = last ? 'Crea personaggio' : 'Avanti →';
+    nextButton.querySelector('strong').textContent = last ? 'Crea personaggio' : 'Avanti';
     nextButton.disabled = state.loading || Boolean(error);
     hint.textContent = state.loading ? '' : error || '';
     bindBody(key);
+    chooseButton.style.display = body.querySelector('[data-cb-slider]') ? '' : 'none';
+    chooseButton.disabled = true;
     bindSlider();
   };
 
@@ -139,7 +158,7 @@ export async function renderCharacterBuilder(container) {
     });
   };
 
-  const featuresKey = () => [state.classId, state.subclass?.id, state.speciesId, state.variantId, state.backgroundId, state.level, state.version].join('|');
+  const featuresKey = () => [state.feats.join(','), state.classId, state.subclass?.id, state.speciesId, state.variantId, state.backgroundId, state.level, state.version].join('|');
 
   const loadFeatures = async () => {
     const key = featuresKey();
@@ -150,10 +169,36 @@ export async function renderCharacterBuilder(container) {
       try {
         progression = await getCharacterProgression({
           classId: state.classId, subclassId: state.subclass?.id, speciesId: state.speciesId, speciesVariantId: state.variantId,
-          backgroundId: state.backgroundId, level: state.level, classLevel: state.level, rulesVersion: state.version
+          backgroundId: state.backgroundId, featIds: state.feats, level: state.level, classLevel: state.level, rulesVersion: state.version
         });
       } catch (cause) { console.error('Abilità del catalogo non caricate', cause); error = true; }
       state.features = { loadedKey: key, progression, choices: {}, error };
+    });
+  };
+
+  const loadSpells = async () => {
+    if (state.features.loadedKey !== featuresKey()) await loadFeatures();
+    const key = `${featuresKey()}|spells`;
+    if (state.spells.loadedKey === key) return;
+    await busy(async () => {
+      const profile = spellProfile();
+      let rows = [];
+      let error = false;
+      if (profile.isCaster && profile.casterKey) {
+        try {
+          for (let level = 0; level <= profile.maxLevel; level += 1) {
+            let page = 1;
+            let result;
+            do {
+              result = await searchSharedSpells({ casterClasses: [profile.casterKey], rulesVersion: state.version, level, page, pageSize: 50 });
+              rows.push(...result.items);
+              page += 1;
+            } while (result.page * result.pageSize < result.total);
+          }
+          rows = rows.filter((row) => String(row.rules_version || state.version) === state.version);
+        } catch (cause) { console.error('Lista incantesimi non caricata', cause); error = true; rows = []; }
+      }
+      state.spells = { loadedKey: key, rows, error, picks: { cantrips: [], prepared: [] } };
     });
   };
 
@@ -175,6 +220,7 @@ export async function renderCharacterBuilder(container) {
     if (['equipment', 'summary'].includes(STEPS[state.step].key)) void loadEquipment();
     if (STEPS[state.step].key === 'abilities') void loadFeatOptions();
     if (STEPS[state.step].key === 'features') void loadFeatures();
+    if (STEPS[state.step].key === 'spells') void loadSpells();
     container.querySelector('.cb__body')?.scrollTo?.({ top: 0 });
   };
 
@@ -207,7 +253,8 @@ export async function renderCharacterBuilder(container) {
         });
       });
       body.querySelector('[data-cb-name]')?.addEventListener('input', (event) => { state.name = event.target.value; const error = validate('version'); nextButton.disabled = Boolean(error); hint.textContent = error || ''; });
-      body.querySelector('[data-cb-alignment]')?.addEventListener('change', (event) => { state.alignment = event.target.value; });
+      on('[data-cb-alignment-card]', 'click', (element) => { state.alignment = state.alignment === element.dataset.cbAlignmentCard ? '' : element.dataset.cbAlignmentCard; render(); });
+      on('[data-cb-random-name]', 'click', (element) => { state.name = randomCharacterName(element.dataset.cbRandomName); render(); });
       const setLevel = (value) => {
         state.level = Math.min(20, Math.max(1, Number(value) || 1));
         if (state.classDetails && !subclassAvailable()) state.subclass = null;
@@ -321,7 +368,22 @@ export async function renderCharacterBuilder(container) {
         render();
       });
     }
-    if (key === 'features') {
+    if (key === 'spells') {
+      on('[data-cb-spell-pick]', 'change', (element) => {
+        const kind = element.dataset.cbSpellPick;
+        const profile = spellProfile();
+        const limit = kind === 'cantrips' ? profile.cantrips : profile.pickCount;
+        const current = state.spells.picks[kind];
+        const next = element.checked ? [...current, element.value] : current.filter((value) => value !== element.value);
+        state.spells.picks = { ...state.spells.picks, [kind]: next.length > limit ? next.slice(next.length - limit) : next };
+        render();
+      });
+      body.querySelector('[data-cb-spell-search]')?.addEventListener('input', (event) => {
+        const text = event.target.value.trim().toLowerCase();
+        body.querySelectorAll('[data-cb-spell-name]').forEach((label) => { label.hidden = Boolean(text) && !label.dataset.cbSpellName.includes(text); });
+      });
+    }
+    if (key === 'features' || key === 'spells') {
       on('[data-cb-feature-option]', 'change', (element) => {
         const groupId = element.dataset.cbFeatureOption;
         const group = (state.features.progression?.choiceGroups || []).find((entry) => String(entry.id) === groupId);
@@ -405,12 +467,19 @@ export async function renderCharacterBuilder(container) {
       const nearest = visible().reduce((best, slide) => (!best || Math.abs(centerOf(slide) - center) < Math.abs(centerOf(best) - center) ? slide : best), null);
       track.querySelectorAll('[data-cb-slide]').forEach((slide) => slide.classList.toggle('is-focused', slide === nearest));
       if (nearest) state.sliderFocus[stateKey] = nearest.dataset.cbSlide;
+      chooseButton.disabled = !nearest || nearest.classList.contains('is-selected');
+      const slides = visible();
+      const counter = body.querySelector('[data-cb-slider-count]');
+      if (counter) counter.textContent = nearest ? `${slides.indexOf(nearest) + 1} / ${slides.length}` : '0';
     };
+    chooseButton.onclick = () => track.querySelector('.cb-slide.is-focused .cb-slide__choose')?.click();
     let timer = null;
     track.addEventListener('scroll', () => { window.clearTimeout(timer); timer = window.setTimeout(focus, 90); }, { passive: true });
     track.addEventListener('click', (event) => {
       const slide = event.target.closest('[data-cb-slide]');
-      if (slide && !slide.classList.contains('is-focused')) { event.stopPropagation(); event.preventDefault(); goTo(slide); }
+      if (!slide || event.target.closest('.cb-slide__info')) return;
+      if (!slide.classList.contains('is-focused')) { event.stopPropagation(); event.preventDefault(); goTo(slide); return; }
+      if (!event.target.closest('.cb-slide__choose')) slide.querySelector('.cb-slide__choose')?.click();
     }, true);
     const step = (direction) => { const slides = visible(); const index = slides.findIndex((slide) => slide.classList.contains('is-focused')); if (slides[index + direction]) goTo(slides[index + direction]); };
     body.querySelector('[data-cb-slider-prev]')?.addEventListener('click', () => step(-1));
@@ -438,6 +507,19 @@ export async function renderCharacterBuilder(container) {
     const equipmentRecord = buildStartingEquipmentRecord({ sources: state.equipment.sources, resolution: equipmentResolution, selection: state.equipment.selection });
     payload.data.starting_equipment = equipmentRecord;
     payload.data.catalog_choice_option_ids = selectedOptionIds(state.features.choices);
+    const profile = spellProfile();
+    const spellRows = new Map(state.spells.rows.map((row) => [String(row.id), row]));
+    const spells = [
+      ...grantedSpells(state.features.progression, state.level).map((grant) => spellEntry(grant.entity, 'always')),
+      ...(state.features.progression?.choiceGroups || []).filter(isSpellGroup).flatMap((group) => (state.features.choices[group.id] || []).map((optionId) => group.options.find((option) => String(option.id) === String(optionId))?.entity).filter(Boolean).map((row) => spellEntry(row, 'always'))),
+      ...state.spells.picks.cantrips.map((id) => spellRows.get(String(id))).filter(Boolean).map((row) => spellEntry(row, null)),
+      ...state.spells.picks.prepared.map((id) => spellRows.get(String(id))).filter(Boolean).map((row) => spellEntry(row, 'prepared'))
+    ];
+    if (profile.isCaster || spells.length) {
+      payload.data.is_spellcaster = true;
+      payload.data.spellcasting = { ability: profile.ability, can_prepare: profile.canPrepare, caster_classes: profile.casterKey ? [profile.casterKey] : [], slots_max: { ...profile.slots }, slots: { ...profile.slots }, rules_version: state.version };
+      payload.data.spells = spells;
+    }
     payload.data.feats = state.feats.map((id) => { const row = state.featOptions.rows.find((entry) => String(entry.id) === String(id)); return { shared_feat_id: id, name: row ? (row.name_it || row.name) : '' }; });
     await busy(async () => {
       let created = await createCharacter(payload);
@@ -462,13 +544,13 @@ export async function renderCharacterBuilder(container) {
     });
   };
 
-  container.querySelector('[data-cb-cancel]').addEventListener('click', () => navigate('characters'));
-  backButton.addEventListener('click', () => goTo(state.step - 1));
-  nextButton.addEventListener('click', () => {
+  cancelButton.onclick = () => navigate('characters');
+  backButton.onclick = () => goTo(state.step - 1);
+  nextButton.onclick = () => {
     if (validate(STEPS[state.step].key)) return;
     if (state.step === STEPS.length - 1) { void create(); return; }
     goTo(state.step + 1);
-  });
+  };
   stepsNav.addEventListener('click', (event) => {
     const button = event.target.closest('[data-cb-go]');
     if (button && !button.disabled) goTo(Number(button.dataset.cbGo));

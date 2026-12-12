@@ -17,7 +17,7 @@ export function renderLayout(container) {
     event.preventDefault();
     const shell = container.querySelector('.app-shell');
     if (shell?.dataset.route === 'characters') return;
-    if (shell?.dataset.view === 'dungeon') {
+    if (shell?.dataset.view && shell.dataset.view !== 'sheet') {
       setStageView('sheet');
       return;
     }

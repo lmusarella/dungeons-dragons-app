@@ -8,6 +8,7 @@ export function buildAppShell(baseUrl) {
       <div class="offline-banner" data-offline-banner hidden>Offline (solo lettura)</div>
       <main class="app-main" data-route-outlet></main>
       <section class="app-dungeon" data-dungeon-stage aria-label="Dungeon" aria-hidden="true" inert></section>
+      <section class="app-compendium" data-compendium-stage aria-label="Compendio" aria-hidden="true" inert></section>
       ${buildAppFooter(baseUrl)}
       <div class="drawer" data-drawer><div class="drawer-overlay" data-drawer-close></div><div class="drawer-panel"><div data-drawer-body></div></div></div>
       <div class="modal ui-modal-host" data-confirm-modal hidden>

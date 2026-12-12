@@ -1,4 +1,5 @@
 import { supabase } from '../../../core/database/supabase.js';
+import { crOf } from '../../home/displayCharacter/wildShapePicker.js';
 
 const signedMapUrlCache = new Map();
 
@@ -108,7 +109,7 @@ export async function fetchGameRoom(roomId) {
 }
 
 export async function fetchSharedGameCreatures() {
-  const rows = unwrap(await supabase.from('shared_creatures').select('*').limit(250)) || [];
+  const rows = unwrap(await supabase.from('shared_creatures').select('*').limit(1000)) || [];
   return rows.map((row) => {
     const data = row.stat_block_it || row.data || row.creature_data || row.stat_block || {};
     const hpSource = data.hp ?? data.hit_points ?? data.hitPoints ?? row.hit_points ?? row.hp ?? {};
@@ -122,7 +123,9 @@ export async function fetchSharedGameCreatures() {
       type: row.type || data.type || data.creature_type || 'Creatura',
       rules: String(row.rules_version || row.rules || row.edition || data.rules_version || data.rules || data.edition || data.source_year || '2014').includes('2024') ? '2024' : '2014',
       hpCurrent: Number(hp.current ?? row.hp_current ?? hp.max ?? row.hp_max ?? 0),
-      hpMax: Number(hp.max ?? row.hp_max ?? hp.current ?? row.hp_current ?? 0)
+      hpMax: Number(hp.max ?? row.hp_max ?? hp.current ?? row.hp_current ?? 0),
+      cr: crOf(row),
+      size: row.size || data.size || ''
     };
   }).sort((a, b) => a.name.localeCompare(b.name, 'it'));
 }
@@ -244,6 +247,24 @@ export async function setGameMapCell({ roomId, mapId, gridX, gridY, cellType }) 
   }, { onConflict: 'map_id,grid_x,grid_y' }).select().single());
 }
 
+/** Paints (or erases when `cellType` is null) several cells at once, e.g. terrain or fog of war. */
+export async function paintGameMapCells({ roomId, mapId, cells, cellType }) {
+  if (!cells.length) return [];
+  if (!cellType) {
+    await Promise.all(cells.map((cell) => supabase.from('game_map_cells').delete().eq('room_id', roomId).eq('map_id', mapId).eq('grid_x', cell.gridX).eq('grid_y', cell.gridY).then(unwrapDelete)));
+    return [];
+  }
+  return unwrap(await supabase.from('game_map_cells').upsert(
+    cells.map((cell) => ({ room_id: roomId, map_id: mapId, grid_x: cell.gridX, grid_y: cell.gridY, cell_type: cellType })),
+    { onConflict: 'map_id,grid_x,grid_y' }
+  ).select());
+}
+
+function unwrapDelete(result) {
+  if (result.error) throw result.error;
+  return result.data;
+}
+
 export async function deleteGameMapToken(roomId, mapId, tokenId) {
   return unwrap(await supabase.rpc('remove_game_map_token', {
     p_room_id: roomId,
@@ -268,3 +289,29 @@ export async function deleteGameRoom(roomId) {
   unwrap(await supabase.from('game_rooms').delete().eq('id', roomId));
 }
 
+
+/** Rooms the current user has joined, with the character used in each. */
+export async function fetchMyRoomMemberships(userId) {
+  return unwrap(await supabase.from('game_room_members').select('room_id,character_id,membership_status').eq('user_id', userId).eq('membership_status', 'joined')) || [];
+}
+
+/** Room (id, title) where the character already plays, ignoring `exceptRoomId`. */
+export async function findCharacterRoom(userId, characterId, exceptRoomId = null) {
+  const joined = (await fetchMyRoomMemberships(userId)).find((row) => String(row.character_id) === String(characterId) && String(row.room_id) !== String(exceptRoomId));
+  if (!joined) return null;
+  const [room] = unwrap(await supabase.from('game_rooms').select('id,title').eq('id', joined.room_id)) || [];
+  return room || { id: joined.room_id, title: 'un altro dungeon' };
+}
+
+/**
+ * A character can stay in one dungeon at a time and a room is played with the character chosen when joining.
+ * Returns null when the character may enter, otherwise a short reason.
+ */
+export async function checkCharacterCanEnter({ userId, characterId, roomId, isMaster = false }) {
+  if (isMaster) return null;
+  const memberships = await fetchMyRoomMemberships(userId);
+  const mine = memberships.find((row) => String(row.room_id) === String(roomId));
+  if (mine?.character_id && String(mine.character_id) !== String(characterId)) return { reason: 'other-character', characterId: mine.character_id };
+  const busy = await findCharacterRoom(userId, characterId, roomId);
+  return busy ? { reason: 'busy', title: busy.title } : null;
+}

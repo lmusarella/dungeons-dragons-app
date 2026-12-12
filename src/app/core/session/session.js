@@ -2,11 +2,11 @@ import { supabase } from '../database/supabase.js';
 import { clearStoredActiveCharacterIds, getState, getStoredActiveCharacterId, getStoredActiveDungeon, resetSessionState, setState } from '../state/state.js';
 
 function restoreSessionUser(user) {
-  const { activeCharacterId, activeDungeon } = getState();
+  const activeCharacterId = getState().activeCharacterId ?? getStoredActiveCharacterId(user?.id);
   setState({
     user,
-    activeCharacterId: activeCharacterId ?? getStoredActiveCharacterId(user?.id),
-    activeDungeon: activeDungeon ?? getStoredActiveDungeon(user?.id)
+    activeCharacterId,
+    activeDungeon: getStoredActiveDungeon(user?.id, activeCharacterId)
   });
 }
 

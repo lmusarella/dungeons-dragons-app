@@ -23,15 +23,16 @@ export const BREAKDOWN_LABELS = { classes: 'classi', subclasses: 'sottoclassi', 
 export const ALIGNMENTS = ['Legale Buono', 'Neutrale Buono', 'Caotico Buono', 'Legale Neutrale', 'Neutrale', 'Caotico Neutrale', 'Legale Malvagio', 'Neutrale Malvagio', 'Caotico Malvagio'];
 
 export const STEPS = [
-  { key: 'version', label: 'Regole e Identità' },
-  { key: 'class', label: 'Classe' },
-  { key: 'species', label: 'Specie' },
-  { key: 'background', label: 'Background' },
-  { key: 'abilities', label: 'Caratteristiche' },
-  { key: 'skills', label: 'Competenze' },
-  { key: 'equipment', label: 'Equipaggiamento' },
-  { key: 'features', label: 'Abilità' },
-  { key: 'summary', label: 'Riepilogo' }
+  { key: 'version', label: 'Regole e Identità', title: 'Regole e identità', description: 'Versione delle regole, nome, allineamento e livello. Cambiare versione azzera le scelte successive.' },
+  { key: 'class', label: 'Classe', title: 'Classe e archetipo', description: 'Scorri e scegli la classe; poi, se previsto dal livello, l’archetipo.' },
+  { key: 'species', label: 'Specie', title: 'Specie e sottospecie', description: 'Scorri e scegli la specie; poi l’eventuale sottospecie.' },
+  { key: 'background', label: 'Background', title: 'Background', description: 'Il passato del personaggio: competenze, equipaggiamento e incrementi.' },
+  { key: 'abilities', label: 'Caratteristiche', title: 'Punteggi di caratteristica', description: 'Distribuisci i punteggi base, gli incrementi di specie e background e, se disponibili, scegli i talenti.' },
+  { key: 'skills', label: 'Competenze', title: 'Competenze', description: 'Quelle imposte sono già assegnate: scegli le restanti dai gruppi indicati.' },
+  { key: 'equipment', label: 'Equipaggiamento', title: 'Equipaggiamento iniziale', description: 'Scegli le alternative di classe e background; gli oggetti vanno nell’inventario senza essere equipaggiati.' },
+  { key: 'features', label: 'Abilità', title: 'Abilità del personaggio', description: 'Capacità ricevute da classe, archetipo, specie, background e talenti, con le scelte richieste.' },
+  { key: 'spells', label: 'Incantesimi', title: 'Incantesimi', description: 'Incantesimi già noti e scelte da classe, archetipo, specie e talenti; poi trucchetti e incantesimi della tua lista.' },
+  { key: 'summary', label: 'Riepilogo', title: 'Riepilogo', description: 'Controlla le scelte: potrai modificare ogni dettaglio dalla scheda.' }
 ];
 
 export const SKILL_KEYS = new Set(skillList.map((skill) => skill.key));

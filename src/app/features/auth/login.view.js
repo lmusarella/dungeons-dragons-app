@@ -5,19 +5,10 @@ export function buildLoginView(baseUrl) {
     <section class="login-view auth-screen">
       <div class="login-experience">
         <aside class="login-story" aria-label="Gestionale schede personaggi">
-          <div class="login-story__brand">
-            <span class="login-story__mark" aria-hidden="true">D20</span>
-            <span>Compendio dell’avventuriero</span>
-          </div>
           <div class="login-story__copy">
-            <p class="login-story__eyebrow">La tua campagna, sempre pronta</p>
+            <p class="login-story__eyebrow">La tua campagna</p>
             <h1>Ogni tiro.<br />Ogni scelta.<br /><em>Un’unica scheda.</em></h1>
-            <p>Accedi al personaggio, ritrova le risorse e torna subito al tavolo.</p>
-            <div class="login-story__features" aria-label="Funzionalità principali">
-              <span>Sessione rapida</span><span>Tablet friendly</span><span>Dati sincronizzati</span>
-            </div>
           </div>
-          <p class="login-story__footer">Pensato per lasciare più spazio al gioco.</p>
         </aside>
         <div class="login-panel">
           <div class="card login-card login-card--refined">

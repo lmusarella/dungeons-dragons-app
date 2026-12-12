@@ -57,7 +57,7 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
   height: var(--app-footer-height);
   min-height: var(--app-footer-height);
   flex: none;
-  grid-template-columns: minmax(0, 125px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 118px) minmax(8px, 1fr) minmax(0, 125px) minmax(0, 140px);
+  grid-template-columns: minmax(0, 125px) minmax(8px, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 125px);
   align-items: center;
   gap: 5px;
   margin: 0;
@@ -94,11 +94,8 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer__button:hover { transform: translateY(-2px); filter: saturate(1.08) brightness(1.04); }
 .app-footer__button:active { transform: translateY(0); }
 .app-footer__button--dice { grid-column: 1; background: #5e3f72; }
-.app-footer__button--rest { grid-column: 2; background: #3f527a; }
-.app-footer__button--find-item { grid-column: 4; background: #6e4b59; }
-.app-footer__button--compendium { grid-column: 6; background: #604e45; }
-.app-footer__button--dungeon-search,
-.app-footer__button--dungeon-enter { grid-column: 7; background: #35676a; }
+.app-footer__button--rest { grid-column: 7; background: #3f527a; }
+.app-footer__button--find-item { grid-column: 3; background: #6e4b59; }
 .app-footer__icon {
   display: block;
   width: 26px;
@@ -139,32 +136,38 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer[data-mode='game'] [data-footer-group]:not([data-footer-group='game']),
 .app-footer[data-mode='selection'] [data-footer-group]:not([data-footer-group='selection']),
 .app-footer[data-mode='dungeon'] [data-footer-group]:not([data-footer-group='dungeon']),
-.app-footer[data-has-character='false'] [data-requires-character],
-.app-footer[data-has-dungeon='true'] .app-footer__button--dungeon-search,
-.app-footer[data-has-dungeon='false'] .app-footer__button--dungeon-enter { display: none; }
+.app-footer[data-mode='wizard'] [data-footer-group]:not([data-footer-group='wizard']),
+.app-footer[data-has-character='false'] [data-requires-character] { display: none; }
 .app-footer[data-mode='game'][data-has-character='false'] { grid-template-columns: minmax(0, 180px); justify-content: center; }
-.app-footer[data-mode='game'][data-has-character='false'] .app-footer__button--compendium { grid-column: 1; }
 .app-footer[data-mode='selection'] { grid-template-columns: minmax(0, 230px) minmax(8px, 1fr) minmax(0, 260px) minmax(8px, 1fr) minmax(0, 230px); }
 .app-footer__button--custom { grid-column: 1; background: #6e4b59; }
 .app-footer__button--select { grid-column: 3; background: #2f6b4f; }
 .app-footer__button--select:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .55; transform: none; }
 .app-footer__button--guided { grid-column: 5; background: #3f527a; }
-.app-footer[data-mode='dungeon'] { grid-template-columns: minmax(0, 230px); justify-content: center; }
-.app-footer__button--sheet { grid-column: 1; background: #5e3f72; }
+.app-footer[data-mode='dungeon'] { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.app-footer__tools { display: flex; min-width: 0; grid-column: 1; height: 100%; align-items: stretch; gap: 6px; }
+.app-footer__tools-main { display: flex; min-width: 0; flex: 1; align-items: stretch; justify-content: center; gap: 6px; }
+.app-footer__tools-end { display: flex; flex: none; align-items: stretch; gap: 6px; }
+.app-footer__tools:empty { display: none; }
+.app-footer__button--tool { flex: 1 1 0; min-width: 0; max-width: 150px; background: #35676a; }
+.app-footer__button--tool strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-footer__button--tool.is-active { background: #8a5a2b; box-shadow: 0 0 0 3px rgb(var(--gold-350-rgb) / .8); }
+.app-footer__button--tool.is-danger { background: #8d3941; }
 .app-footer__icon--glyph { display: grid; place-items: center; background: rgb(var(--white-rgb) / .18); color: var(--white); font: 900 .95rem/1 var(--font-family-ui); }
 
 @media (max-width: 720px) {
   .app-footer { height: 56px; min-height: 56px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding-inline: 6px; }
   .app-footer__button,
   .app-footer__button--dice, .app-footer__button--rest, .app-footer__button--find-item,
-  .app-footer__button--compendium, .app-footer__button--dungeon-search, .app-footer__button--dungeon-enter { height: 100%; grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: 26px minmax(0, 1fr); justify-items: center; gap: 1px; padding: 2px 3px; }
+  .app-footer__button--compendium { height: 100%; grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: 26px minmax(0, 1fr); justify-items: center; gap: 1px; padding: 2px 3px; }
   .app-footer__icon { justify-self: center; }
   .app-footer[data-mode='selection'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .app-footer[data-mode='selection'] .app-footer__button--custom { grid-column: 1; }
   .app-footer[data-mode='selection'] .app-footer__button--select { grid-column: 2; }
   .app-footer[data-mode='selection'] .app-footer__button--guided { grid-column: 3; }
-  .app-footer[data-mode='game'][data-has-character='false'], .app-footer[data-mode='dungeon'] { grid-template-columns: minmax(0, 140px); }
-  .app-footer[data-mode='game'][data-has-character='false'] .app-footer__button--compendium, .app-footer__button--sheet { grid-column: 1; }
+  .app-footer[data-mode='game'][data-has-character='false'] { grid-template-columns: minmax(0, 140px); }
+  .app-footer__button--tool strong { display: none; }
+  .app-footer[data-mode='game'][data-has-character='false'] .app-footer__button--compendium { grid-column: 1; }
   .app-footer__button strong { padding: 0; font-size: 8.5px; }
 }
 
@@ -174,7 +177,10 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 
 /* Header identity group: user, active character and active dungeon. */
 body .app-shell > .app-header .header-meta { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(130px, 1fr); }
+body .app-shell > .app-header .header-meta-item--compendium,
 body .app-shell > .app-header .header-meta-item--dungeon { border-left: 1px solid rgb(var(--accent-rgb) / .18); background: rgb(var(--gold-200-rgb) / .22); color: inherit; text-align: left; cursor: pointer; }
+body .app-shell > .app-header .header-meta-item--compendium:hover,
+body .app-shell > .app-header .header-meta-item--compendium:focus-visible,
 body .app-shell > .app-header .header-meta-item--dungeon:hover,
 body .app-shell > .app-header .header-meta-item--dungeon:focus-visible { background: rgb(var(--gold-200-rgb) / .5); }
 .header-avatar--dungeon { background: #35676a; color: var(--white); font-size: 1rem; }
@@ -196,8 +202,8 @@ body .app-shell > .app-header .header-meta-item--dungeon:focus-visible { backgro
   transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s;
 }
 .app-shell[data-view='dungeon'] > .app-dungeon { transform: translateX(0); visibility: visible; transition-delay: 0s; }
-.app-dungeon__host { min-height: 100%; }
-.app-dungeon .game-room-lobby { height: calc(100dvh - var(--app-header-height) - var(--app-footer-height) - 12px); min-height: 0; margin-block: 6px; }
+.app-dungeon__host { height: 100%; min-height: 0; }
+.app-dungeon .game-room-lobby { height: 100%; min-height: 0; margin: 0; width: 100%; }
 [data-embedded-lobby='true'] .game-room-back { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .app-shell > .app-main, .app-dungeon { transition-duration: .01ms; }
@@ -225,3 +231,117 @@ body .app-shell > .app-header .header-meta-item--dungeon:focus-visible { backgro
   .drawer.drawer--menu-background .drawer-panel { width: calc(100% - 16px); margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .drawer.drawer--menu-background.open .drawer-panel { animation: none; } }
+
+/* Guided creation: cancel, back and next live in the application footer. */
+.app-footer[data-mode='wizard'] { grid-template-columns: minmax(0, 220px) minmax(8px, 1fr) minmax(0, 240px) minmax(8px, 1fr) minmax(0, 220px); }
+.app-footer__button--wizard-back { grid-column: 1; background: #3f527a; }
+.app-footer__button--wizard-choose { grid-column: 3; background: #8a5a2b; }
+.app-footer__button--wizard-next { grid-column: 5; background: #2f6b4f; }
+.app-footer__button--wizard-back:disabled, .app-footer__button--wizard-choose:disabled, .app-footer__button--wizard-next:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .55; transform: none; }
+@media (max-width: 720px) {
+  .app-footer[data-mode='wizard'] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app-footer__button--wizard-back { grid-column: 1; }
+  .app-footer__button--wizard-choose { grid-column: 2; }
+  .app-footer__button--wizard-next { grid-column: 3; }
+}
+
+/* Header: centred character and dungeon cards, logout button, nicer brand label. */
+body .app-shell > .app-header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+body .app-shell > .app-header .app-header-right { display: contents; }
+body .app-shell > .app-header .header-meta { justify-self: center; }
+body .app-shell > .app-header .header-action-wrap { justify-self: end; }
+body .app-shell > .app-header .app-brand strong { font: 700 1.02rem/1.1 var(--font-family-display); letter-spacing: .07em; text-transform: uppercase; background: linear-gradient(90deg, var(--wine-800), var(--gold-400)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+body .app-shell > .app-header .app-brand::after { content: ''; display: block; width: 72%; height: 2px; margin-top: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--gold-350), transparent); }
+body .app-shell > .app-header .menu-button--logout { display: grid; place-items: center; color: var(--wine-800); font-size: 1.15rem; line-height: 1; }
+body .app-shell > .app-header .menu-button--logout span { display: block; width: auto; height: auto; background: none; }
+body .app-shell > .app-header .menu-button--logout:hover { background: var(--color-surface-accent); color: var(--color-danger); }
+
+/* Login on the menu artwork (dark): glass card with light text. */
+.login-panel { background: transparent; }
+.login-card.login-card--refined { border: 1px solid rgb(var(--gold-350-rgb) / .6); background: linear-gradient(rgb(8 5 12 / .5), rgb(8 5 12 / .62)), url('/img/sfondo_menu.jpg') center / cover; backdrop-filter: none; box-shadow: 0 24px 60px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .08); color: var(--paper-50); }
+.login-card--refined .login-title { color: var(--paper-50); }
+.login-card--refined .eyebrow { color: var(--gold-250); }
+.login-card--refined .login-subtitle { color: var(--paper-200); }
+.login-card--refined .ui-field__label { color: var(--gold-200); }
+.login-card--refined .ui-control { border-color: rgb(var(--gold-350-rgb) / .5); background: rgb(255 255 255 / .94); color: var(--color-ink); }
+.login-card--refined .login-form__toggle-row, .login-card--refined .ui-choice-card { border-color: rgb(var(--paper-100-rgb) / .28); background: rgb(255 255 255 / .06); }
+.login-card--refined .login-form__toggle-row strong, .login-card--refined .ui-choice-card strong { color: var(--paper-50); }
+.login-card--refined .login-form__toggle-row small, .login-card--refined .ui-choice-card small { color: var(--paper-200); }
+.login-card--refined .login-logo { filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
+.login-card--refined .login-form__actions .cb__primary { border-color: var(--gold-350); background: linear-gradient(135deg, var(--wine-650), var(--wine-800)); color: var(--paper-50); }
+.login-security-note { color: var(--paper-200); }
+.login-security-note > span:first-child { background: rgb(255 255 255 / .12); color: var(--gold-250); }
+.login-story__brand { text-shadow: 0 2px 10px rgb(0 0 0 / .6); }
+
+/* Header: no brand label, bolder logout border. */
+body .app-shell > .app-header .app-brand { display: none; }
+body .app-shell > .app-header .menu-button--logout { border: 1px solid rgb(var(--accent-rgb) / .45); }
+
+/* Footer tools: one colour per tool. */
+.app-footer__button--tool[data-tool='tokens'] { background: #4a6fa5; }
+.app-footer__button--tool[data-tool='difficult'] { background: #b07a2e; }
+.app-footer__button--tool[data-tool='obstacle'] { background: #6a4a3a; }
+.app-footer__button--tool[data-tool='fog'] { background: #4b3a6e; }
+.app-footer__button--tool[data-tool='erase'] { background: #7a7a82; }
+.app-footer__button--tool[data-tool='attack'] { background: #a83a44; }
+.app-footer__button--tool[data-tool='movement'] { background: #2f7a58; }
+.app-footer__button--tool[data-tool='undo'] { background: #3f6e8f; }
+.app-footer__button--tool.is-active { box-shadow: 0 0 0 3px rgb(var(--gold-350-rgb) / .9); filter: brightness(1.12); }
+
+/* Compendium pane: slides in like the dungeon. */
+.app-shell:is([data-view='dungeon'], [data-view='compendium']) > .app-main { transform: translateX(-100%); }
+.app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s; }
+.app-shell[data-view='compendium'] > .app-compendium { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+.app-compendium__host { min-height: 100%; }
+@media (prefers-reduced-motion: reduce) { .app-compendium { transition-duration: .01ms; } }
+
+/* Buttons keep explicit columns regardless of DOM order: always on the single footer row. */
+.app-footer > .app-footer__button { grid-row: 1; }
+
+/* Header cards: wider, easier to read, all with the character card background. */
+body .app-shell > .app-header .header-meta { grid-auto-columns: minmax(190px, 1fr); background: var(--color-surface); }
+body .app-shell > .app-header .header-meta-item { min-height: 40px; padding: 4px 12px; background: transparent !important; }
+body .app-shell > .app-header .header-meta-item:hover, body .app-shell > .app-header .header-meta-item:focus-visible { background: rgb(var(--gold-200-rgb) / .34) !important; }
+body .app-shell > .app-header .header-meta-label { font-size: .6rem; }
+body .app-shell > .app-header .header-meta-text strong { font-size: .84rem; }
+body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
+.app-compendium.has-manage { padding-top: 30px; }
+.compendium-manage-link { position: absolute; top: 4px; right: 14px; z-index: 3; padding: 2px 10px !important; font-size: .68rem !important; line-height: 1.5; }
+
+/* Footer tools: Pedine on the left, undo on the right, the rest centred. */
+.app-footer__tools-start, .app-footer__tools-end { display: flex; flex: none; align-items: stretch; gap: 6px; }
+.app-footer__tools-start:empty, .app-footer__tools-end:empty { display: none; }
+.app-footer__tools { gap: 10px; }
+.app-footer__button--pay { grid-column: 3; background: #8d3941; }
+.app-footer__button--receive { grid-column: 4; background: #2f6b4f; }
+.app-footer__button--find-item { grid-column: 5; }
+
+/* Home on the shared artwork, softened like the character builder. */
+body .app-shell[data-route='home'] > .app-main { background: linear-gradient(rgb(var(--paper-50-rgb) / .5), rgb(var(--paper-50-rgb) / .5)), url('/img/sfondo_nuova_home.png') center / cover no-repeat; }
+
+/* Header and footer share the same artwork. */
+body .app-shell > .app-header, body .app-shell > .app-footer { background: url('/img/sfondo_header_footer.png') center / 100% 100% no-repeat; }
+/* Header cards: the artwork is zoomed in. */
+.header-avatar--dungeon img { transform: scale(1.7); }
+/* Compendium pane artwork. */
+.app-compendium { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
+/* Room tools: a selected tool is unmistakable; unavailable ones stay visible but disabled. */
+.app-footer__button--tool { position: relative; }
+.app-footer__tools.has-active .app-footer__button--tool:not(.is-active):not(:disabled) { opacity: .7; filter: saturate(.65); }
+.app-footer__button--tool.is-active { z-index: 1; filter: brightness(1.12); box-shadow: 0 0 0 3px var(--gold-350), 0 8px 18px rgb(0 0 0 / .35); transform: translateY(-4px); }
+.app-footer__button--tool.is-active::after { content: '✓'; position: absolute; top: -9px; right: -7px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--gold-350); color: var(--wine-900); font: 900 .72rem/1 var(--font-family-ui); box-shadow: 0 2px 6px rgb(0 0 0 / .35); }
+.app-footer__button--tool:disabled { cursor: not-allowed; opacity: .42; filter: grayscale(.6); box-shadow: none; }
+/* Login: a lighter, neutral story panel over the artwork. */
+.login-experience { background: rgb(var(--wine-900-rgb) / .1); backdrop-filter: none; }
+.login-story::before { background: linear-gradient(135deg, rgb(0 0 0 / .22), transparent 70%); }
+
+/* Silent opening of a shortcut that only hosts a form (pay / receive from the footer). */
+.sheet-detail.is-silent-open, .sheet-detail.is-silent-open::backdrop { opacity: 0; }
+/* Login: bigger welcome card. */
+.login-experience { grid-template-columns: minmax(0, 1fr) minmax(480px, .95fr); }
+.login-card.login-card--refined { width: min(520px, 100%); padding: 46px 44px; }
+.login-card--refined .login-title { font-size: 1.9rem; }
+.login-card--refined .login-logo { width: 64px; height: 64px; }
+.login-card--refined .ui-control { min-height: 50px; font-size: 1rem; }
+.login-card--refined .login-form__actions .cb__primary { min-height: 54px; font-size: 1.05rem; }
+.login-card--refined .login-form { gap: 16px; }

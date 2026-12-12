@@ -1,6 +1,8 @@
 import { GRID_COLORS } from './constants.js';
 import '../../../styles/features/gameRooms.css';
 import { getState } from '../../core/state/state.js';
+import { setFooterRoomTools } from '../../core/shell/footer.controller.js';
+import { pickTokens } from './tokenPicker.js';
 import { createToast, openConfirmModal, openFormModal, setGlobalLoading } from '../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../shared/utils/html.js';
 import { characterOptions, openTokenQuickDetail, renderLobby, renderRoomList } from './gameRooms.view.js';
@@ -12,6 +14,8 @@ import {
   deleteGameMap,
   deleteGameMapToken,
   deleteGameRoom,
+  findCharacterRoom,
+  paintGameMapCells,
   fetchGameRoom,
   fetchGameRooms,
   fetchSharedGameCreatures,
@@ -57,6 +61,11 @@ async function openJoinRoom(state) {
     }
   });
   if (!data) return null;
+  const busy = await findCharacterRoom(state.user.id, data.get('character_id')).catch(() => null);
+  if (busy) {
+    createToast(`Questo personaggio è già nel dungeon «${busy.title}»: un personaggio può stare in un solo dungeon alla volta.`, 'error');
+    return null;
+  }
   setGlobalLoading(true);
   try {
     return await joinGameRoom({ inviteCode: data.get('invite_code'), characterId: data.get('character_id'), displayName: data.get('display_name') });
@@ -116,12 +125,56 @@ async function openMapUpload(roomId) {
 }
 
 
-async function openMapSettings(roomId, map, participants = []) {
+async function openMapSettings(roomId, map, participants = [], overview = {}) {
+  const width = Number(map.image_width_px) || 1;
+  const height = Number(map.image_height_px) || 1;
+  const cell = Number(map.grid_cell_size_px) || 64;
+  const fact = (label, value, id = '') => `<div class="game-map-overview__fact"><small>${label}</small><strong ${id ? `data-overview="${id}"` : ''}>${value}</strong></div>`;
   const data = await openFormModal({
-    title: `Modifica · ${map.title}`,
+    title: `Modifica mappa · ${map.title}`,
     submitLabel: 'Salva modifiche',
-    cardClass: 'modal-card--game-room-map',
-    content: `<div class="game-map-settings"><header><span class="eyebrow">Mappa attiva</span><strong>${escapeHtml(map.title)}</strong></header><section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Griglia</strong><small>Aspetto e dimensione delle caselle</small></div><label class="field"><span>Dimensione delle celle</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="${Number(map.grid_cell_size_px) || 64}" required></label><fieldset class="game-map-color-picker"><legend>Colore</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Nascondila senza perdere le impostazioni.</small></span></label></section>${participants.length ? `<section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Posiziona una pedina</strong><small>Seleziona il personaggio, poi tocca una casella sulla mappa.</small></div><div class="game-map-participant-picker">${participants.map((participant, index) => `<label><input type="radio" name="token_participant" value="${index}"><span>${participant.imageUrl ? `<img src="${escapeHtml(participant.imageUrl)}" alt="">` : '<i aria-hidden="true">♟</i>'}<b>${escapeHtml(participant.name)}</b><small>${participant.isMaster ? 'Dungeon Master' : 'Giocatore'}</small></span></label>`).join('')}</div></section>` : ''}<details class="game-map-new-map"><summary><span><strong>Nuova mappa</strong><small>Carica e attiva un’altra immagine</small></span><b aria-hidden="true">＋</b></summary><div><label class="game-map-dropzone"><strong>Scegli l’immagine</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="new_map_image" accept="image/png,image/jpeg,image/webp"></label><label class="ui-field"><span class="ui-field__label">Nome nuova mappa</span><input class="ui-control" name="new_map_title" maxlength="120" placeholder="Es. Segrete del castello"></label><label class="field"><span>Dimensione celle</span><input name="new_grid_cell_size" type="number" min="4" max="1000" step="1" value="64"></label></div></details></div>`
+    cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
+    content: `<div class="game-map-editor">
+      <aside class="game-map-overview">
+        <div class="game-map-overview__preview" style="--preview-ratio:${width} / ${height}">${map.imageUrl ? `<img src="${escapeHtml(map.imageUrl)}" alt="Anteprima della mappa">` : '<span aria-hidden="true">▦</span>'}<i class="game-map-overview__grid" data-overview-grid style="--cell-w:${(cell / width) * 100}%;--cell-h:${(cell / height) * 100}%;--grid-line:${escapeHtml(map.grid_color || '#000000')}"></i></div>
+        <strong class="game-map-overview__title">${escapeHtml(map.title)}</strong>
+        <div class="game-map-overview__facts">
+          ${fact('Immagine', `${width} × ${height} px`)}
+          ${fact('Griglia', `${Math.ceil(width / cell)} × ${Math.ceil(height / cell)} caselle`, 'grid')}
+          ${fact('Pedine sulla mappa', overview.tokens ?? 0)}
+          ${fact('Terreno (difficile / ostacoli)', overview.terrain ?? 0)}
+          ${fact('Nebbia di guerra', `${overview.fog ?? 0} caselle`)}
+        </div>
+      </aside>
+      <div class="game-map-editor__main">
+        <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Griglia</strong><small>Dimensione e aspetto delle caselle</small></div>
+          <label class="field"><span>Dimensione delle celle (px)</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="${cell}" required></label>
+          <fieldset class="game-map-color-picker"><legend>Colore</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset>
+          <label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Nascondila senza perdere le impostazioni.</small></span></label>
+        </section>
+        <section class="game-map-settings__section game-map-new-map"><div class="game-map-settings__heading"><strong>Nuova mappa</strong><small>Carica e attiva un’altra immagine (PNG, JPG o WebP · massimo 15 MB)</small></div>
+          <label class="game-map-dropzone"><strong>Scegli l’immagine</strong><small>Trascina qui il file o selezionalo</small><input type="file" name="new_map_image" accept="image/png,image/jpeg,image/webp"></label>
+          <div class="game-map-new-map__fields"><label class="ui-field"><span class="ui-field__label">Nome nuova mappa</span><input class="ui-control" name="new_map_title" maxlength="120" placeholder="Es. Segrete del castello"></label><label class="field"><span>Dimensione celle (px)</span><input name="new_grid_cell_size" type="number" min="4" max="1000" step="1" value="64"></label></div>
+        </section>
+      </div>
+    </div>`,
+    onOpen: ({ fieldsEl }) => {
+      const size = fieldsEl.querySelector('[name="grid_cell_size"]');
+      const colors = fieldsEl.querySelectorAll('[name="grid_color"]');
+      const grid = fieldsEl.querySelector('[data-overview-grid]');
+      const label = fieldsEl.querySelector('[data-overview="grid"]');
+      const refresh = () => {
+        const value = Math.max(4, Number(size.value) || cell);
+        grid.style.setProperty('--cell-w', `${(value / width) * 100}%`);
+        grid.style.setProperty('--cell-h', `${(value / height) * 100}%`);
+        const checked = fieldsEl.querySelector('[name="grid_color"]:checked');
+        if (checked) grid.style.setProperty('--grid-line', checked.value);
+        label.textContent = `${Math.ceil(width / value)} × ${Math.ceil(height / value)} caselle`;
+      };
+      size.addEventListener('input', refresh);
+      colors.forEach((input) => input.addEventListener('change', refresh));
+      refresh();
+    }
   });
   if (!data) return null;
   const newFile = data.get('new_map_image');
@@ -224,6 +277,18 @@ export async function renderGameRooms(container, options = {}) {
   const state = getState();
   if (!state.user) return () => {};
   const embedded = Boolean(options.roomId);
+  if (!container.roomMenuBound) {
+    container.roomMenuBound = true;
+    container.addEventListener('click', (event) => {
+      const list = container.querySelector('.game-room-menu__list');
+      const trigger = event.target.closest('[data-room-menu]');
+      const item = event.target.closest('[data-room-menu-target]');
+      const setOpen = (open) => { if (list) list.hidden = !open; container.querySelector('[data-room-menu]')?.setAttribute('aria-expanded', String(open)); };
+      if (trigger) { setOpen(list?.hidden); return; }
+      if (item) { setOpen(false); container.querySelector(item.dataset.roomMenuTarget)?.click(); return; }
+      if (list && !list.hidden && !event.target.closest('.game-room-menu')) setOpen(false);
+    });
+  }
   container.dataset.embeddedLobby = String(embedded);
   let selectedRoomId = null;
   let cleanupRealtime = null;
@@ -235,9 +300,12 @@ export async function renderGameRooms(container, options = {}) {
     try {
       const rooms = await fetchGameRooms(state.user.id);
       renderRoomList(container, rooms, { selectedId: selectedRoomId, activeId: options.activeRoomId });
-      const enterRoom = async (roomId) => (options.onEnterRoom ? options.onEnterRoom({ id: roomId, title: rooms.find((entry) => String(entry.id) === String(roomId))?.title }) : showLobby(roomId));
+      const enterRoom = async (roomId, extra = {}) => {
+        const known = rooms.find((entry) => String(entry.id) === String(roomId));
+        return options.onEnterRoom ? options.onEnterRoom({ id: roomId, title: known?.title, isMaster: known?.isMaster, ...extra }) : showLobby(roomId);
+      };
       container.querySelector('[data-create-room]')?.addEventListener('click', async () => {
-        try { const room = await openCreateRoom(); if (room) await enterRoom(room.id); }
+        try { const room = await openCreateRoom(); if (room) await enterRoom(room.id, { isMaster: true, title: room.title }); }
         catch (error) { createToast(formatError(error), 'error'); }
       });
       container.querySelector('[data-join-room]')?.addEventListener('click', async () => {
@@ -281,7 +349,9 @@ export async function renderGameRooms(container, options = {}) {
       let localSelectedTokenId = null;
       let mapZoom = 1;
       let pendingToken = null;
-      let creaturePaletteOpen = false;
+      let stagedTokens = [];
+      let selectedStagedId = null;
+      let creaturePaletteOpen = true;
       let selectedLobbyUserId = null;
       let selectedCreatureId = null;
       let selectedDmCharacterId = null;
@@ -290,7 +360,159 @@ export async function renderGameRooms(container, options = {}) {
       let tacticalMode = null;
       let selectedWeaponId = null;
       let terrainMode = null;
+      const dragState = { active: false, pending: false };
+      const placeParticipant = async (participant, currentMap, gridX, gridY) => {
+        const tokenIdsBefore = new Set(lobby.tokens.map((token) => String(token.id)));
+        const previousToken = participant.tokenType === 'creature' ? null : lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
+        const previousPosition = previousToken ? { gridX: previousToken.grid_x, gridY: previousToken.grid_y } : null;
+        try {
+          if (participant.tokenType === 'creature') {
+            await createCreatureMapToken({ roomId, mapId: currentMap.id, creature: participant, gridX, gridY });
+          } else {
+            const existingToken = lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
+            const isMaster = String(lobby.room.master_user_id) === String(state.user.id);
+            if (isMaster && existingToken) await moveGameMapToken(roomId, currentMap.id, existingToken.id, gridX, gridY);
+            else if (isMaster) await createCharacterMapToken({ roomId, mapId: currentMap.id, participant, gridX, gridY });
+            else await placeOwnGameMapToken(roomId, currentMap.id, gridX, gridY);
+          }
+          if (participant.stageId) { stagedTokens = stagedTokens.filter((token) => token.stageId !== participant.stageId); selectedStagedId = null; }
+          lobby = await fetchGameRoom(roomId);
+          if (String(lobby.room.master_user_id) === String(state.user.id)) {
+            const createdToken = lobby.tokens.find((token) => !tokenIdsBefore.has(String(token.id)));
+            if (createdToken) pushHistory({ type: 'place', mapId: currentMap.id, tokenId: createdToken.id, staged: participant.stageId ? participant : null });
+            else if (previousToken && previousPosition) pushHistory({ type: 'move', mapId: currentMap.id, tokenId: previousToken.id, from: previousPosition });
+          }
+          const placedToken = participant.tokenType === 'creature'
+            ? null
+            : lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
+          if (placedToken) {
+            localSelectedTokenId = String(placedToken.id);
+            tokenSelections.clear();
+            tokenSelections.set(String(placedToken.id), [participant.name]);
+            focusTokenId = String(placedToken.id);
+          }
+          paint();
+          createToast(`Pedina di ${participant.name} posizionata`);
+        } catch (error) { createToast(formatError(error), 'error'); }
+      };
+      const characterParticipant = (character) => ({ userId: state.user.id, characterId: character.id, id: character.id, name: character.name || 'Personaggio', imageUrl: sanitizeImageUrl(character.data?.avatar_url || ''), hpCurrent: character.data?.hp?.current, hpMax: character.data?.hp?.max, speed: character.data?.speed, isMaster: true, tokenType: 'character', paletteSource: 'dm-character' });
+      const creatureParticipant = (creature) => ({ ...creature, sharedCreatureId: creature.id, tokenType: 'creature', paletteSource: 'creature' });
+      const openTokenPicker = async () => {
+        const rulesVersion = String(lobby.room.rules_version || '2014').includes('2024') ? '2024' : '2014';
+        const picked = await pickTokens({
+          characters: state.characters.map((character) => ({ id: character.id, name: character.name || 'Personaggio', imageUrl: character.data?.avatar_url || '' })),
+          creatures: sharedCreatures,
+          rulesVersion
+        });
+        if (!picked) return;
+        const stamp = () => (globalThis.crypto?.randomUUID?.() || `stage-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+        picked.characters.forEach((id) => { const character = state.characters.find((entry) => String(entry.id) === String(id)); if (character) stagedTokens.push({ ...characterParticipant(character), stageId: stamp() }); });
+        picked.creatures.forEach(({ id, qty }) => { const creature = sharedCreatures.find((entry) => String(entry.id) === String(id)); if (creature) for (let copy = 0; copy < qty; copy += 1) stagedTokens.push({ ...creatureParticipant(creature), stageId: stamp() }); });
+        creaturePaletteOpen = true;
+        paint();
+        createToast(`${picked.characters.length + picked.creatures.reduce((sum, entry) => sum + entry.qty, 0)} pedine pronte da posizionare`);
+      };
+      const participantFromCard = (card) => {
+        if (card.dataset.stagedId) return stagedTokens.find((token) => String(token.stageId) === String(card.dataset.stagedId)) || null;
+        if (card.dataset.creatureId) {
+          const creature = sharedCreatures.find((entry) => String(entry.id) === String(card.dataset.creatureId));
+          return creature ? { ...creature, sharedCreatureId: creature.id, tokenType: 'creature', paletteSource: 'creature' } : null;
+        }
+        const character = state.characters.find((entry) => String(entry.id) === String(card.dataset.dmCharacterId));
+        return character ? { userId: state.user.id, characterId: character.id, id: character.id, name: character.name || 'Personaggio', imageUrl: sanitizeImageUrl(character.data?.avatar_url || ''), hpCurrent: character.data?.hp?.current, hpMax: character.data?.hp?.max, speed: character.data?.speed, isMaster: true, tokenType: 'character', paletteSource: 'dm-character' } : null;
+      };
+      // Drag a palette card onto the map to place it in one gesture.
+      const bindPaletteDrag = () => {
+        container.querySelectorAll('[data-staged-id]').forEach((card) => card.addEventListener('pointerdown', (event) => {
+          if (event.button !== 0) return;
+          const participant = participantFromCard(card);
+          if (!participant) return;
+          const startX = event.clientX;
+          const startY = event.clientY;
+          let ghost = null;
+          const move = (moveEvent) => {
+            if (!ghost && Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) > 8) {
+              dragState.active = true;
+              ghost = document.createElement('div');
+              ghost.className = 'game-map-drag-ghost';
+              ghost.textContent = String(participant.name).slice(0, 2).toUpperCase();
+              const image = sanitizeImageUrl(participant.imageUrl || '');
+              if (image) ghost.style.backgroundImage = `url("${image}")`;
+              document.body.append(ghost);
+              container.querySelector('[data-map-canvas]')?.classList.add('is-drop-target');
+            }
+            if (ghost) { ghost.style.left = `${moveEvent.clientX}px`; ghost.style.top = `${moveEvent.clientY}px`; }
+          };
+          const up = async (upEvent) => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', up);
+            if (!ghost) return;
+            ghost.remove();
+            container.querySelector('[data-map-canvas]')?.classList.remove('is-drop-target');
+            card.dataset.suppressCreatureClick = 'true';
+            const canvas = container.querySelector('[data-map-canvas]');
+            const currentMap = lobby.maps.find((map) => map.is_active);
+            const overMap = canvas && document.elementFromPoint(upEvent.clientX, upEvent.clientY)?.closest('[data-map-canvas]');
+            dragState.active = false;
+            if (overMap && currentMap) {
+              const position = mapGridPosition(upEvent, canvas, currentMap);
+              if (position.valid) { dragState.pending = false; await placeParticipant(participant, currentMap, position.gridX, position.gridY); return; }
+              createToast('Rilascia la pedina su una casella della griglia', 'error');
+            }
+            if (dragState.pending) { dragState.pending = false; paint(); }
+          };
+          window.addEventListener('pointermove', move);
+          window.addEventListener('pointerup', up);
+        }));
+      };
+      // Last DM edits (terrain, fog, token moves) that can be reverted from the footer.
+      const history = [];
+      const pushHistory = (entry) => { history.push(entry); if (history.length > 30) history.shift(); };
+      const undoLast = async () => {
+        const entry = history.pop();
+        if (!entry) return;
+        try {
+          if (entry.type === 'cells') {
+            const groups = new Map();
+            entry.cells.forEach((cell) => groups.set(cell.previousType || '', [...(groups.get(cell.previousType || '') || []), cell]));
+            for (const [type, cells] of groups) await paintGameMapCells({ roomId, mapId: entry.mapId, cells, cellType: type || null });
+            const touched = new Set(entry.cells.map((cell) => `${cell.gridX},${cell.gridY}`));
+            lobby.mapCells = (lobby.mapCells || []).filter((cell) => !touched.has(`${cell.grid_x},${cell.grid_y}`));
+            entry.cells.filter((cell) => cell.previousType).forEach((cell) => lobby.mapCells.push({ id: `pending-cell-${cell.gridX}-${cell.gridY}`, room_id: roomId, map_id: entry.mapId, grid_x: cell.gridX, grid_y: cell.gridY, cell_type: cell.previousType }));
+          } else if (entry.type === 'place') {
+            await deleteGameMapToken(roomId, entry.mapId, entry.tokenId);
+            lobby.tokens = lobby.tokens.filter((token) => String(token.id) !== String(entry.tokenId));
+            if (entry.staged) stagedTokens.push(entry.staged);
+          } else {
+            await moveGameMapToken(roomId, entry.mapId, entry.tokenId, entry.from.gridX, entry.from.gridY);
+            const token = lobby.tokens.find((candidate) => String(candidate.id) === String(entry.tokenId));
+            if (token) { token.grid_x = entry.from.gridX; token.grid_y = entry.from.gridY; }
+          }
+          paint();
+        } catch (error) {
+          history.push(entry);
+          createToast(formatError(error), 'error');
+        }
+      };
+      const finishDrag = () => {
+        dragState.active = false;
+        if (dragState.pending) { dragState.pending = false; paint(); }
+      };
+      const publishFooterTools = () => {
+        const seen = new Set();
+        const tools = [];
+        container.querySelectorAll('[data-position-token], [data-terrain-mode], [data-tactical-mode]').forEach((button) => {
+          const glyph = button.querySelector('span')?.textContent.trim() || '';
+          const label = button.matches('[data-delete-map]') ? 'Elimina mappa' : (button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '');
+          if (!label || seen.has(label)) return;
+          seen.add(label);
+          tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-position-token]') ? 'tokens' : ''), side: button.matches('[data-position-token]') ? 'start' : '', label, glyph: glyph || (button.matches('[data-delete-map]') ? '×' : button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), danger: button.matches('[data-delete-map]'), onClick: () => button.click() });
+        });
+        if (String(lobby.room.master_user_id) === String(state.user.id)) tools.push({ key: 'undo', side: 'end', disabled: !history.length, label: history.length ? `Annulla (${history.length})` : 'Annulla', glyph: '↶', onClick: () => { void undoLast(); } });
+        setFooterRoomTools(tools);
+      };
       const paint = () => {
+        if (dragState.active) { dragState.pending = true; return; }
         const previousViewport = container.querySelector('[data-map-viewport]');
         const previousScroll = previousViewport ? { left: previousViewport.scrollLeft, top: previousViewport.scrollTop } : null;
         const activeCharacter = state.characters.find((character) => String(character.id) === String(state.activeCharacterId)) || state.characters[0] || null;
@@ -298,7 +520,7 @@ export async function renderGameRooms(container, options = {}) {
         const dmCharacters = String(lobby.room.master_user_id) === String(state.user.id) ? state.characters.map((character) => ({ userId: state.user.id, characterId: character.id, id: character.id, name: character.name || 'Personaggio', imageUrl: sanitizeImageUrl(character.data?.avatar_url || ''), hpCurrent: character.data?.hp?.current, hpMax: character.data?.hp?.max, speed: character.data?.speed, isMaster: true, tokenType: 'character' })) : [];
         const equippedWeapons = (state.cache?.items || []).filter((item) => item.category === 'weapon' && item.equipable && ((Array.isArray(item.equip_slots) && item.equip_slots.length) || item.equip_slot));
         if (!selectedWeaponId && equippedWeapons.length) selectedWeaponId = String(equippedWeapons[0].id);
-        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode });
+        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode });
         const syncMapZoom = () => {
           const canvas = container.querySelector('[data-map-canvas]');
           const viewport = container.querySelector('[data-map-viewport]');
@@ -341,31 +563,9 @@ export async function renderGameRooms(container, options = {}) {
               createToast('Seleziona una casella valida della griglia', 'error');
               return;
             }
-            try {
-              const participant = pendingToken;
-              pendingToken = null;
-              if (participant.tokenType === 'creature') {
-                await createCreatureMapToken({ roomId, mapId: currentMap.id, creature: participant, gridX, gridY });
-              } else {
-                const existingToken = lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
-                const isMaster = String(lobby.room.master_user_id) === String(state.user.id);
-                if (isMaster && existingToken) await moveGameMapToken(roomId, currentMap.id, existingToken.id, gridX, gridY);
-                else if (isMaster) await createCharacterMapToken({ roomId, mapId: currentMap.id, participant, gridX, gridY });
-                else await placeOwnGameMapToken(roomId, currentMap.id, gridX, gridY);
-              }
-              lobby = await fetchGameRoom(roomId);
-              const placedToken = participant.tokenType === 'creature'
-                ? null
-                : lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
-              if (placedToken) {
-                localSelectedTokenId = String(placedToken.id);
-                tokenSelections.clear();
-                tokenSelections.set(String(placedToken.id), [participant.name]);
-                focusTokenId = String(placedToken.id);
-              }
-              paint();
-              createToast(`Pedina di ${participant.name} posizionata`);
-            } catch (error) { createToast(formatError(error), 'error'); }
+            const participant = pendingToken;
+            pendingToken = null;
+            await placeParticipant(participant, currentMap, gridX, gridY);
           });
         }
         const currentMapForDrag = lobby.maps.find((map) => map.is_active);
@@ -390,20 +590,54 @@ export async function renderGameRooms(container, options = {}) {
           }
           if (String(lobby.room.master_user_id) === String(state.user.id) && terrainMode) {
             mapCanvas.classList.add('is-editing-terrain');
-            mapCanvas.addEventListener('click', async (event) => {
-              if (event.target.closest('.game-map-token')) return;
-              event.preventDefault(); event.stopPropagation();
+            let painting = null;
+            const placePreview = (element, position) => {
+              const offsetX = Number(currentMapForDrag.grid_offset_x_px) || 0;
+              const offsetY = Number(currentMapForDrag.grid_offset_y_px) || 0;
+              element.style.left = `${((offsetX + position.gridX * position.cell) / position.nativeWidth) * 100}%`;
+              element.style.top = `${((offsetY + position.gridY * position.cell) / position.nativeHeight) * 100}%`;
+              element.style.width = `${(position.cell / position.nativeWidth) * 100}%`;
+              element.style.height = `${(position.cell / position.nativeHeight) * 100}%`;
+            };
+            const addCell = (event) => {
               const position = mapGridPosition(event, mapCanvas, currentMapForDrag);
-              if (!position.valid) return;
-              const existing = (lobby.mapCells || []).find((cell) => Number(cell.grid_x) === position.gridX && Number(cell.grid_y) === position.gridY);
-              try {
-                const cellType = terrainMode === 'erase' ? null : terrainMode;
-                await setGameMapCell({ roomId, mapId: currentMapForDrag.id, gridX: position.gridX, gridY: position.gridY, cellType });
-                lobby.mapCells = (lobby.mapCells || []).filter((cell) => cell !== existing);
-                if (cellType) lobby.mapCells.push({ id: existing?.id || `pending-cell-${Date.now()}`, room_id: roomId, map_id: currentMapForDrag.id, grid_x: position.gridX, grid_y: position.gridY, cell_type: cellType });
-                paint();
-              } catch (error) { createToast(formatError(error), 'error'); }
+              const key = `${position.gridX},${position.gridY}`;
+              if (!position.valid || painting.has(key)) return;
+              const preview = document.createElement('span');
+              preview.className = `game-map-paint-preview game-map-paint-preview--${terrainMode}`;
+              placePreview(preview, position);
+              mapCanvas.append(preview);
+              painting.set(key, { gridX: position.gridX, gridY: position.gridY, preview });
+            };
+            mapCanvas.addEventListener('pointerdown', (event) => {
+              if (event.button !== 0 || event.target.closest('.game-map-token')) return;
+              event.preventDefault(); event.stopPropagation();
+              dragState.active = true;
+              painting = new Map();
+              mapCanvas.setPointerCapture(event.pointerId);
+              addCell(event);
             }, { capture: true });
+            mapCanvas.addEventListener('pointermove', (event) => { if (painting) addCell(event); });
+            const commit = async () => {
+              if (!painting) return;
+              const painted = [...painting.values()];
+              painting = null;
+              painted.forEach((cell) => cell.preview.remove());
+              const cellType = terrainMode === 'erase' ? null : terrainMode;
+              const previousCells = painted.map((cell) => ({ gridX: cell.gridX, gridY: cell.gridY, previousType: (lobby.mapCells || []).find((entry) => Number(entry.grid_x) === cell.gridX && Number(entry.grid_y) === cell.gridY)?.cell_type || null }));
+              try {
+                await paintGameMapCells({ roomId, mapId: currentMapForDrag.id, cells: painted, cellType });
+                pushHistory({ type: 'cells', mapId: currentMapForDrag.id, cells: previousCells });
+                const touched = new Set(painted.map((cell) => `${cell.gridX},${cell.gridY}`));
+                lobby.mapCells = (lobby.mapCells || []).filter((cell) => !touched.has(`${cell.grid_x},${cell.grid_y}`));
+                if (cellType) painted.forEach((cell) => lobby.mapCells.push({ id: `pending-cell-${cell.gridX}-${cell.gridY}`, room_id: roomId, map_id: currentMapForDrag.id, grid_x: cell.gridX, grid_y: cell.gridY, cell_type: cellType }));
+              } catch (error) { createToast(formatError(error), 'error'); }
+              dragState.active = false;
+              dragState.pending = false;
+              paint();
+            };
+            mapCanvas.addEventListener('pointerup', () => { void commit(); });
+            mapCanvas.addEventListener('pointercancel', () => { void commit(); });
           }
           const ownRoomMember = lobby.members.find((member) => String(member.user_id) === String(state.user.id));
           const currentPresenceName = ownRoomMember?.display_name || (String(lobby.room.master_user_id) === String(state.user.id) ? 'Dungeon Master' : 'Giocatore');
@@ -491,6 +725,7 @@ export async function renderGameRooms(container, options = {}) {
               event.preventDefault();
               event.stopPropagation();
               hasMoved = false;
+              dragState.active = true;
               dragPosition = mapGridPosition(event, mapCanvas, currentMapForDrag);
               if (dragPosition.valid) {
                 updateDropTarget(dragPosition);
@@ -513,19 +748,20 @@ export async function renderGameRooms(container, options = {}) {
               tokenElement.style.top = `${((offsetY + next.gridY * next.cell) / next.nativeHeight) * 100}%`;
             });
             tokenElement.addEventListener('pointerup', async (event) => {
-              if (!tokenElement.hasPointerCapture(event.pointerId)) return;
+              if (!tokenElement.hasPointerCapture(event.pointerId)) { finishDrag(); return; }
               tokenElement.releasePointerCapture(event.pointerId);
               tokenElement.classList.remove('is-dragging');
               dropTarget.remove();
               if (hasMoved) tokenElement.dataset.suppressClick = 'true';
-              if (!hasMoved || !dragPosition?.valid) return;
+              if (!hasMoved || !dragPosition?.valid) { finishDrag(); return; }
               const token = lobby.tokens.find((entry) => String(entry.id) === String(tokenElement.dataset.mapTokenId));
-              if (!token || (Number(token.grid_x) === dragPosition.gridX && Number(token.grid_y) === dragPosition.gridY)) return;
+              if (!token || (Number(token.grid_x) === dragPosition.gridX && Number(token.grid_y) === dragPosition.gridY)) { finishDrag(); return; }
               const previous = { gridX: token.grid_x, gridY: token.grid_y };
               token.grid_x = dragPosition.gridX;
               token.grid_y = dragPosition.gridY;
               try {
                 await moveGameMapToken(roomId, currentMapForDrag.id, token.id, dragPosition.gridX, dragPosition.gridY);
+                if (String(lobby.room.master_user_id) === String(state.user.id)) { pushHistory({ type: 'move', mapId: currentMapForDrag.id, tokenId: token.id, from: previous }); publishFooterTools(); }
               } catch (error) {
                 token.grid_x = previous.gridX;
                 token.grid_y = previous.gridY;
@@ -533,8 +769,10 @@ export async function renderGameRooms(container, options = {}) {
                 tokenElement.style.top = originalTop;
                 createToast(formatError(error), 'error');
               }
+              finishDrag();
             });
             tokenElement.addEventListener('pointercancel', () => {
+              finishDrag();
               tokenElement.classList.remove('is-dragging');
               dropTarget.remove();
               tokenElement.style.left = originalLeft;
@@ -543,6 +781,8 @@ export async function renderGameRooms(container, options = {}) {
           });
         }
         syncMapZoom();
+        publishFooterTools();
+        bindPaletteDrag();
         if (previousScroll || focusTokenId) requestAnimationFrame(() => {
           const nextViewport = container.querySelector('[data-map-viewport]');
           const focusedToken = focusTokenId ? container.querySelector(`[data-map-token-id="${CSS.escape(focusTokenId)}"]`) : null;
@@ -563,13 +803,23 @@ export async function renderGameRooms(container, options = {}) {
         });
         container.querySelector('[data-leave-room]')?.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Uscire dalla stanza?', message: 'Potrai rientrare soltanto usando nuovamente il codice.', confirmLabel: 'Esci' })) return; await leaveGameRoom(roomId); await leaveLobby(); });
         container.querySelectorAll('[data-kick-member]').forEach((button) => button.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Espelli giocatore?', message: 'Il giocatore non potrà rientrare con lo stesso codice.', confirmLabel: 'Espelli' })) return; await kickGameRoomMember(roomId, button.dataset.kickMember); lobby = await fetchGameRoom(roomId); paint(); }));
-        container.querySelector('[data-position-token]')?.addEventListener('click', () => {
-          creaturePaletteOpen = !creaturePaletteOpen;
-          selectedCreatureId = null;
-          selectedDmCharacterId = null;
-          if (!creaturePaletteOpen && pendingToken?.paletteSource) pendingToken = null;
+        container.querySelector('[data-position-token]')?.addEventListener('click', () => { void openTokenPicker(); });
+        container.querySelector('[data-open-token-picker]')?.addEventListener('click', () => { void openTokenPicker(); });
+        container.querySelectorAll('[data-staged-id]').forEach((button) => button.addEventListener('click', () => {
+          if (button.dataset.suppressCreatureClick === 'true') { delete button.dataset.suppressCreatureClick; return; }
+          const token = stagedTokens.find((entry) => String(entry.stageId) === String(button.dataset.stagedId));
+          if (!token) return;
+          const same = String(selectedStagedId) === String(token.stageId);
+          selectedStagedId = same ? null : token.stageId;
+          pendingToken = same ? null : token;
           paint();
-        });
+          if (!same) createToast(`Tocca una casella per posizionare ${token.name}`);
+        }));
+        container.querySelectorAll('[data-remove-staged]').forEach((button) => button.addEventListener('click', () => {
+          stagedTokens = stagedTokens.filter((entry) => String(entry.stageId) !== String(button.dataset.removeStaged));
+          if (pendingToken?.stageId === button.dataset.removeStaged) { pendingToken = null; selectedStagedId = null; }
+          paint();
+        }));
         container.querySelector('[data-close-creature-palette]')?.addEventListener('click', () => {
           creaturePaletteOpen = false;
           selectedCreatureId = null;
@@ -671,7 +921,8 @@ export async function renderGameRooms(container, options = {}) {
         container.querySelector('[data-map-settings]')?.addEventListener('click', async () => {
           try {
             const currentMap = lobby.maps.find((map) => map.is_active);
-            const result = currentMap && await openMapSettings(roomId, currentMap);
+            const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(currentMap?.id)).length, terrain: (lobby.mapCells || []).filter((cell) => cell.cell_type !== 'fog').length, fog: (lobby.mapCells || []).filter((cell) => cell.cell_type === 'fog').length };
+            const result = currentMap && await openMapSettings(roomId, currentMap, [], overview);
             if (!result) return;
             pendingToken = result.participant;
             if (result.mapChanged) {
@@ -746,10 +997,11 @@ export async function renderGameRooms(container, options = {}) {
   if (embedded) await showLobby(options.roomId);
   else await showList();
   const dispose = () => {
+    setFooterRoomTools([]);
     clearTimeout(realtimeRefreshTimer);
     cleanupRealtime?.();
     cleanupRealtime = null;
   };
-  window.addEventListener('hashchange', dispose, { once: true });
+  if (!embedded) window.addEventListener('hashchange', dispose, { once: true });
   return dispose;
 }

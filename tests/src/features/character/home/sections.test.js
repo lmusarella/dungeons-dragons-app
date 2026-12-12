@@ -236,10 +236,8 @@ describe('src/app/features/home/displayCharacter/conceptHome.view.js', () => {
     const rest = readFileSync('src/app/features/home/footerShortcuts/rest/rest.controller.js', 'utf8');
     const footer = readFileSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js', 'utf8');
     expect(FOOTER_ACTIONS.map(({ key, label }) => [key, label])).toEqual([
-      ['dice', 'Dadi'], ['rest', 'Riposo'], ['find-item', 'Trova oggetto'], ['compendium', 'Compendio'], ['dungeon-search', 'Cerca Dungeon'], ['dungeon-enter', 'Entra nel dungeon']
+      ['dice', 'Dadi'], ['rest', 'Riposo'], ['pay', 'Paga'], ['receive', 'Ricevi'], ['find-item', 'Loot rapido']
     ]);
-    expect(FOOTER_ACTIONS.find(({ key }) => key === 'compendium').dataset).toEqual({ openShortcut: 'Compendio' });
-    expect(FOOTER_ACTIONS.find(({ key }) => key === 'dungeon-search').dataset).toEqual({ openShortcut: 'Cerca Dungeon' });
     expect(footer).toContain('runPendingFooterAction');
     expect(rest).toContain('export async function handleRestChoiceShortcut');
     expect(rest).toContain('export function getRestRecoveryPreview');
