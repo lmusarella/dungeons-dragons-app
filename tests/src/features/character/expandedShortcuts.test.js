@@ -78,7 +78,7 @@ describe('expanded shortcut reference',()=>{
     const styles=readHomeThemeStyles();
     expect(cards).toContain('if (dice && !options)');
     expect(cards).toContain("options ? 'Scegli opzione'");
-    ['Dadi','Riposo','Paga','Ricevi','Loot rapido'].forEach(label=>expect(footer).toContain(`'${label}'`));
+    ['Dadi','Riposo','Diario','Paga','Ricevi','Loot rapido'].forEach(label=>expect(footer).toContain(`'${label}'`));
     expect(layout).not.toContain("['−', 'Danno'");
     expect(layout).not.toContain("['+', 'Cura'");
     expect(readFileSync('src/app/core/shell/footer.view.js','utf8')).toContain('data-game-action');

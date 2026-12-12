@@ -156,7 +156,7 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer__icon--glyph { display: grid; place-items: center; background: rgb(var(--white-rgb) / .18); color: var(--white); font: 900 .95rem/1 var(--font-family-ui); }
 
 @media (max-width: 720px) {
-  .app-footer { height: 56px; min-height: 56px; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; padding-inline: 6px; }
+  .app-footer { height: 56px; min-height: 56px; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding-inline: 6px; }
   .app-footer__button,
   .app-footer__button--dice, .app-footer__button--rest, .app-footer__button--find-item,
   .app-footer__button--compendium { height: 100%; grid-column: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: 26px minmax(0, 1fr); justify-items: center; gap: 1px; padding: 2px 3px; }
@@ -290,7 +290,7 @@ body .app-shell > .app-header .app-brand { display: none; }
 
 /* Compendium pane: slides in like the dungeon. */
 .app-shell:is([data-view='dungeon'], [data-view='compendium']) > .app-main { transform: translateX(-100%); }
-.app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s; }
+.app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s; }
 .app-shell[data-view='compendium'] > .app-compendium { transform: translateX(0); visibility: visible; transition-delay: 0s; }
 .app-compendium__host { min-height: 100%; }
 @media (prefers-reduced-motion: reduce) { .app-compendium { transition-duration: .01ms; } }
@@ -316,13 +316,13 @@ body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
 .app-footer__button--find-item { grid-column: 5; }
 
 /* Home on the shared artwork, softened like the character builder. */
-body .app-shell[data-route='home'] > .app-main { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
+body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background: var(--ui-beige); }
 
 /* Header and footer share the same artwork. */
 /* Header cards: the artwork is zoomed in. */
 .header-avatar--dungeon img { transform: scale(1.7); }
 /* Compendium pane artwork. */
-.app-compendium { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
+.app-compendium { background: var(--ui-beige); }
 /* Room tools: a selected tool is unmistakable; unavailable ones stay visible but disabled. */
 .app-footer__button--tool { position: relative; }
 .app-footer__tools.has-active .app-footer__button--tool:not(.is-active):not(:disabled):not([data-tool='tokens']):not([data-tool='undo']) { opacity: .7; filter: saturate(.65); }
@@ -347,4 +347,4 @@ body .app-shell[data-route='home'] > .app-main { background: linear-gradient(rgb
 /* Login: the story copy sits at the bottom of its panel. */
 .login-story { justify-content: flex-end; }
 
-.app-dungeon { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
+.app-dungeon { padding-bottom: 5px; background: var(--ui-beige); }

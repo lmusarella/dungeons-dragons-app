@@ -66,7 +66,7 @@ describe('home shortcut architecture', () => {
   });
 
   it('registers the global footer actions and their operational domains', () => {
-    expect(FOOTER_ACTIONS.map(({ key }) => key)).toEqual(['dice', 'rest', 'pay', 'receive', 'find-item']);
+    expect(FOOTER_ACTIONS.map(({ key }) => key)).toEqual(['dice', 'rest', 'journal', 'pay', 'receive', 'find-item']);
     ['dice', 'rest', 'loot'].forEach((domain) => {
       expect(existsSync(`src/app/features/home/footerShortcuts/${domain}/${domain}.controller.js`)).toBe(true);
     });

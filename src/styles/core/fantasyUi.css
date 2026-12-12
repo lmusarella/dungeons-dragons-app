@@ -121,3 +121,15 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 
 /* Footer artwork zoomed in. */
 .app-footer .app-footer__icon > img { transform: scale(1.7); }
+
+/* Footer with the journal: dice + journal on the left, money/loot in the middle, rest on the right. */
+@media (min-width: 821px) {
+  .app-footer[data-mode='game'] { grid-template-columns: minmax(0, 125px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 125px); }
+  .app-footer .app-footer__button--dice { grid-column: 1; }
+  .app-footer .app-footer__button--journal { grid-column: 2; --btn: var(--act-leather); }
+  .app-footer .app-footer__button--pay { grid-column: 4; }
+  .app-footer .app-footer__button--receive { grid-column: 5; }
+  .app-footer .app-footer__button--find-item { grid-column: 6; }
+  .app-footer .app-footer__button--rest { grid-column: 8; }
+}
+.app-footer .app-footer__button--journal { --btn: var(--act-leather); }

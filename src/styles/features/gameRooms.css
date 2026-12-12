@@ -315,7 +315,7 @@
 .game-room-creature-palette > section > div { min-height: 0; flex: 1; overflow-y: auto; }
 
 /* Room artwork and a calmer pedine sidebar. */
-.game-room-workspace { background: linear-gradient(rgb(var(--paper-50-rgb) / .3), rgb(var(--paper-50-rgb) / .3)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
+.game-room-workspace { background: var(--ui-beige); }
 .game-room-creature-palette > section, .game-room-creature-palette > details { border: 0; border-top: 0; box-shadow: none; }
 .game-room-staged-tokens > summary, .game-room-placed-creatures > header { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px 12px 6px; list-style: none; cursor: default; }
 .game-room-staged-tokens > summary { cursor: pointer; }
