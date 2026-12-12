@@ -1,0 +1,123 @@
+/*
+ * Fantasy UI for the global bars: textured header / footer plus a sober, desaturated
+ * palette for the navigation cards and the action buttons. Every colour comes from the
+ * --ui-* (structure) and --act-* (actions) variables declared in tokens.css.
+ */
+
+/* ---- Bars: layered artwork (left / right / centre / repeating tile) ---- */
+.fantasy-header, .fantasy-footer {
+  box-sizing: border-box;
+  border-radius: 0;
+  background-color: var(--ui-wood);
+  background-size: auto 100%, auto 100%, auto 100%, auto 100%;
+  background-position: left center, right center, center center, left center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-x;
+}
+body .app-shell > .fantasy-header {
+  border: 0;
+  background-color: var(--ui-wood);
+  background-size: auto 100%, auto 100%, auto 100%, auto 100%;
+  background-position: left center, right center, center center, left center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-x;
+  background-image: url('/img/header-left.png'), url('/img/header-right.png'), url('/img/header-center.png'), url('/img/header-tile.png');
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body .app-shell > .fantasy-footer {
+  border: 0;
+  background-color: var(--ui-wood);
+  background-size: auto 100%, auto 100%, auto 100%, auto 100%;
+  background-position: left center, right center, center center, left center;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat-x;
+  background-image: url('/img/footer-left.png'), url('/img/footer-right.png'), url('/img/footer-center.png'), url('/img/footer-tile.png');
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* ---- Header cards and navigation ---- */
+body .app-shell > .app-header .header-meta {
+  border: 1px solid color-mix(in srgb, var(--ui-brown-dark) 55%, transparent);
+  background: color-mix(in srgb, var(--ui-parchment) 52%, var(--white));
+  box-shadow: none;
+}
+body .app-shell > .app-header .header-meta-item { min-height: 33px; padding-block: 2px; background: transparent; color: var(--ui-ink); }
+body .app-shell > .app-header .header-meta-item:hover { background: var(--ui-parchment); }
+body .app-shell > .app-header .header-meta-item:active { background: var(--ui-taupe); }
+body .app-shell > .app-header .header-meta-item:focus-visible, body .app-shell > .app-header .menu-button--logout:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: -3px; background: var(--ui-beige); }
+body .app-shell > .app-header .header-meta-item--character,
+body .app-shell > .app-header .header-meta-item--dungeon,
+body .app-shell > .app-header .header-meta-item--compendium { border-left-color: color-mix(in srgb, var(--ui-brown-dark) 40%, transparent); }
+body .app-shell > .app-header .header-meta-label { color: color-mix(in srgb, var(--ui-ink) 72%, transparent); }
+body .app-shell > .app-header .header-meta-text strong { color: var(--ui-ink); }
+body .app-shell > .app-header .header-avatar { width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--ui-brown-dark) 55%, transparent); background: var(--ui-beige); color: var(--ui-ink); }
+body .app-shell > .app-header .header-character-chevron { background: var(--ui-beige); color: var(--ui-ink); }
+body .app-shell > .app-header .menu-button--logout { border: 1px solid color-mix(in srgb, var(--act-terracotta) 62%, var(--ui-shadow)); background: var(--act-terracotta); color: var(--act-text); box-shadow: 0 1px 2px rgb(var(--ui-shadow-rgb) / .3); }
+body .app-shell > .app-header .menu-button--logout:hover { background: color-mix(in srgb, var(--act-terracotta) 86%, var(--white)); color: var(--act-text); }
+body .app-shell > .app-header .menu-button--logout:active { background: color-mix(in srgb, var(--act-terracotta) 84%, var(--black)); }
+
+/* ---- Footer buttons: one solid colour per meaning, shared states ---- */
+.app-footer .app-footer__button {
+  --btn: var(--act-leather);
+  --btn-text: var(--act-text);
+  border: 1px solid color-mix(in srgb, var(--btn) 62%, var(--ui-shadow));
+  background: var(--btn);
+  color: var(--btn-text);
+  box-shadow: 0 1px 2px rgb(var(--ui-shadow-rgb) / .3);
+  filter: none;
+  transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.app-footer .app-footer__button { grid-template-columns: 36px minmax(0, 1fr); --btn-text: var(--act-text); }
+.app-footer .app-footer__button strong { color: var(--act-text); font: 700 12.5px/1.15 var(--font-family-ui); letter-spacing: .01em; text-shadow: 0 1px 1px rgb(var(--ui-shadow-rgb) / .4); }
+.app-footer .app-footer__icon { width: 34px; height: 34px; justify-self: center; border-radius: 8px; }
+.app-footer .app-footer__icon--glyph { font-size: 1.25rem; }
+.app-footer .app-footer__button:hover:not(:disabled) { background: color-mix(in srgb, var(--btn) 86%, var(--white)); transform: none; filter: none; }
+.app-footer .app-footer__button:active:not(:disabled) { background: color-mix(in srgb, var(--btn) 84%, var(--black)); }
+.app-footer .app-footer__button:focus-visible { outline: 2px solid var(--ui-ink); outline-offset: 2px; }
+.app-footer .app-footer__icon { background: rgb(var(--white-rgb) / .16); }
+.app-footer .app-footer__icon--glyph { display: grid; place-items: center; color: inherit; }
+.app-footer .app-footer__button:disabled {
+  --btn: var(--act-disabled);
+  --btn-text: var(--act-text-disabled);
+  cursor: not-allowed;
+  opacity: 1;
+  box-shadow: none;
+  transform: none;
+  filter: none;
+}
+
+.app-footer .app-footer__button--dice { --btn: var(--act-amethyst); }
+.app-footer .app-footer__button--rest { --btn: var(--act-slate); }
+.app-footer .app-footer__button--pay { --btn: var(--act-terracotta); }
+.app-footer .app-footer__button--receive { --btn: var(--act-forest); }
+.app-footer .app-footer__button--find-item { --btn: var(--act-ochre); }
+.app-footer .app-footer__button--custom { --btn: var(--act-leather); }
+.app-footer .app-footer__button--select { --btn: var(--act-forest); }
+.app-footer .app-footer__button--guided { --btn: var(--act-amethyst); }
+.app-footer .app-footer__button--wizard-back { --btn: var(--act-leather); }
+.app-footer .app-footer__button--wizard-choose { --btn: var(--act-forest); }
+.app-footer .app-footer__button--wizard-next { --btn: var(--act-slate); }
+
+/* Room tools */
+.app-footer .app-footer__button--tool[data-tool='tokens'] { --btn: var(--act-leather); }
+.app-footer .app-footer__button--tool[data-tool='difficult'] { --btn: var(--act-ochre); }
+.app-footer .app-footer__button--tool[data-tool='obstacle'] { --btn: var(--act-slate); }
+.app-footer .app-footer__button--tool[data-tool='fog'] { --btn: var(--act-amethyst); }
+.app-footer .app-footer__button--tool[data-tool='erase'] { --btn: var(--act-terracotta); }
+.app-footer .app-footer__button--tool[data-tool='attack'] { --btn: var(--act-terracotta); }
+.app-footer .app-footer__button--tool[data-tool='movement'] { --btn: var(--act-forest); }
+.app-footer .app-footer__button--tool[data-tool='undo'] { --btn: var(--act-leather); }
+.app-footer .app-footer__button--tool.is-active { z-index: 1; filter: none; box-shadow: 0 0 0 2px var(--ui-parchment), 0 0 0 4px var(--ui-ink); transform: translateY(-3px); }
+.app-footer .app-footer__button--tool.is-active::after { border: 1px solid var(--ui-ink); background: var(--ui-parchment); color: var(--ui-ink); box-shadow: none; }
+.app-footer .app-footer__button--tool:disabled { transform: none; box-shadow: none; }
+
+/* Guided creation: "Avanti" has the arrow on the right. */
+.app-footer .app-footer__button--wizard-next { grid-template-columns: minmax(0, 1fr) 36px; }
+.app-footer .app-footer__button--wizard-next .app-footer__icon { order: 2; }
+/* Catalog management lives in the footer of the compendium view, right aligned. */
+.app-footer[data-mode='compendium'] [data-footer-group]:not([data-footer-group='compendium']) { display: none; }
+.app-footer[data-mode='compendium'] { grid-template-columns: minmax(0, 1fr) minmax(0, 190px); }
+.app-footer__button--catalog { grid-column: 2; --btn: var(--act-leather); text-decoration: none; }
+.app-footer__button--catalog[hidden] { display: none; }
+
+/* Footer artwork zoomed in. */
+.app-footer .app-footer__icon > img { transform: scale(1.7); }

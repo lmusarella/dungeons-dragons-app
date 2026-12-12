@@ -413,3 +413,14 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
 /* Slimmer conditions / weakness / death-save column. */
 .concept-health__body { grid-template-columns: minmax(0, 72fr) minmax(176px, 28fr); }
 .concept-status-grid .concept-status-card { padding-inline: 8px; }
+
+/* Without spells the money / equipment row moves up and takes the freed space. */
+.concept-dashboard--no-spells {
+  grid-template-rows: minmax(149px, 1.22fr) 60px minmax(80px, .6fr) minmax(84px, .7fr) 112px;
+  grid-template-areas:
+    'side portrait health'
+    'side characteristics characteristics'
+    'side attacks attacks'
+    'side resources resources'
+    'side wallet equipment';
+}

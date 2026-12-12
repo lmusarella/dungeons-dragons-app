@@ -153,4 +153,26 @@
   --shadow-sm-value: 0 2px 8px rgb(var(--black-rgb) / 0.05);
   --shadow-focus-value: 0 0 0 3px rgb(var(--wine-700-rgb) / 0.15);
   --shadow-dashboard-value: 0 10px 28px rgb(var(--wine-900-rgb) / 0.1);
+
+  /* Fantasy UI. Structure: cards, navigation, text and frames. */
+  --ui-parchment: #E8DDCC;
+  --ui-beige: #D8C6AE;
+  --ui-taupe: #B79E84;
+  --ui-stone: #BFB7AC;
+  --ui-ink: #5B4638;
+  --ui-brown-dark: #6B5848;
+  --ui-wood: #5B402A;
+  --ui-shadow: #1C120B;
+  --ui-shadow-rgb: 28 18 11;
+  /* Fantasy UI. Actions: one hue per meaning (primary, confirm, danger, attention, info, magic, disabled). */
+  --act-leather: #8A6F57;
+  --act-forest: #5F7D5A;
+  --act-terracotta: #A06158;
+  --act-ochre: #B08B4F;
+  --act-slate: #6E8194;
+  --act-amethyst: #7C6D90;
+  --act-disabled: #A79D91;
+  --act-text: #FBF7EE;
+  --act-text-dark: #3B2C22;
+  --act-text-disabled: #F4EFE7;
 }

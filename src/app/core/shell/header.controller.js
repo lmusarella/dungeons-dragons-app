@@ -16,6 +16,8 @@ export function updateHeaderInfo() {
   const userNameElement = headerMeta.querySelector('[data-user-name]');
   const characterNameElement = headerMeta.querySelector('[data-character-name]');
   const dungeonRow = headerMeta.querySelector('[data-dungeon-row]');
+  const compendiumRow = headerMeta.querySelector('[data-compendium-row]');
+  if (compendiumRow) compendiumRow.hidden = !user || !activeCharacter;
   if (dungeonRow) {
     dungeonRow.hidden = !user || !activeCharacterId;
     if (activeDungeon) {
@@ -32,7 +34,7 @@ export function updateHeaderInfo() {
   if (characterNameElement) characterNameElement.textContent = activeCharacter?.name ?? '';
   renderAvatar(headerMeta.querySelector('[data-user-avatar]'), userName, user?.user_metadata?.avatar_url);
   renderAvatar(headerMeta.querySelector('[data-character-avatar]'), activeCharacter?.name, activeCharacter?.data?.avatar_url);
-  headerMeta.hidden = !user;
+  headerMeta.hidden = !user || !activeCharacter;
   if (menuButton) menuButton.hidden = !user;
 }
 

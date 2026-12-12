@@ -16,10 +16,11 @@ const button = (baseUrl, action, group, extra = '') => `
 
 export function buildAppFooter(baseUrl) {
   return `
-    <footer class="app-footer" data-app-footer data-mode="loading" data-loading="true" data-has-character="false" data-has-dungeon="false" aria-label="Azioni rapide">
+    <footer class="app-footer fantasy-footer" data-app-footer data-mode="loading" data-loading="true" data-has-character="false" data-has-dungeon="false" aria-label="Azioni rapide">
       ${FOOTER_ACTIONS.map((action) => button(baseUrl, action, 'game', `data-game-action ${action.requiresCharacter ? 'data-requires-character' : ''}`)).join('')}
       ${FOOTER_SELECTION_ACTIONS.map((action) => button(baseUrl, action, 'selection', `data-footer-selection="${action.selection}"`)).join('')}
       ${FOOTER_WIZARD_ACTIONS.map((action) => button(baseUrl, action, 'wizard', `data-footer-wizard="${action.wizard}"`)).join('')}
+      <a class="app-footer__button app-footer__button--catalog" href="#/dnd-catalog" data-footer-group="compendium" data-footer-catalog hidden><span class="app-footer__icon app-footer__icon--glyph" aria-hidden="true">⚙</span><strong>Gestione catalogo</strong></a>
       <div class="app-footer__tools" data-footer-group="dungeon" data-footer-room-tools></div>
     </footer>`;
 }

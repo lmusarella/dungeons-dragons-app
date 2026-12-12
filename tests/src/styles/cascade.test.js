@@ -46,6 +46,7 @@ describe('stylesheet cascade', () => {
       'src/styles/shared/diceRoller.css',
       'src/styles/core/shellExperience.css',
       'src/styles/core/appChrome.css',
+      'src/styles/core/fantasyUi.css',
       'src/styles/shared/ui/textField.css',
       'src/styles/shared/ui/formControls.css',
       'src/styles/shared/ui/searchField.css',
@@ -190,7 +191,7 @@ describe('stylesheet cascade', () => {
   it('keeps the tablet game header and footer in explicit shell rows', () => {
     const fantasyStyles = readHomeThemeStyles();
     const chrome = readFileSync('src/styles/core/appChrome.css', 'utf8');
-    expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--app-footer-height: 44px');
+    expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--app-footer-height: 46px');
     expect(chrome).toContain('height: var(--app-header-height)');
     expect(chrome).toContain('height: var(--app-footer-height)');
     expect(readFileSync('src/styles/features/home/conceptHome.css', 'utf8')).toContain("grid-template-rows: minmax(0,1fr); overflow: hidden;");

@@ -30,7 +30,7 @@ describe('src/app/features/characterSelection/characterSelection.controller.js',
     expect(source).toContain('character-select-empty');
     expect(source).toContain("[data-footer-selection]");
     expect(footer).toContain("selection: 'custom'");
-    expect(footer).toContain("selection: 'select'");
+    expect(footer).not.toContain("selection: 'select'");
     expect(footer).toContain("selection: 'guided'");
   });
 });

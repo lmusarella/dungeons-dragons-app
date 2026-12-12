@@ -1,6 +1,6 @@
 export function buildAppHeader(baseUrl) {
   return `
-    <header class="app-header" data-app-header>
+    <header class="app-header fantasy-header" data-app-header>
       <div class="app-header-left">
         <div class="app-logo"><img src="${baseUrl}icons/logo_dd.png" alt="Dungeons & Dragons" class="app-logo-image" /></div>
         <div class="app-brand">

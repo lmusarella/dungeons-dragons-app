@@ -37,6 +37,7 @@
 @import './shared/diceRoller.css';
 @import './core/shellExperience.css';
 @import './core/appChrome.css';
+@import './core/fantasyUi.css';
 @import './shared/ui/textField.css';
 @import './shared/ui/formControls.css';
 @import './shared/ui/searchField.css';

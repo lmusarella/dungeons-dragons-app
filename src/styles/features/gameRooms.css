@@ -315,7 +315,7 @@
 .game-room-creature-palette > section > div { min-height: 0; flex: 1; overflow-y: auto; }
 
 /* Room artwork and a calmer pedine sidebar. */
-.game-room-workspace { background: linear-gradient(rgb(var(--paper-50-rgb) / .3), rgb(var(--paper-50-rgb) / .3)), url('/img/sfondo_login.jpg') center / cover no-repeat; }
+.game-room-workspace { background: linear-gradient(rgb(var(--paper-50-rgb) / .3), rgb(var(--paper-50-rgb) / .3)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
 .game-room-creature-palette > section, .game-room-creature-palette > details { border: 0; border-top: 0; box-shadow: none; }
 .game-room-staged-tokens > summary, .game-room-placed-creatures > header { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px 12px 6px; list-style: none; cursor: default; }
 .game-room-staged-tokens > summary { cursor: pointer; }
@@ -332,3 +332,21 @@
 /* Add-tokens picker: the lists use the available height (no modal scroll). */
 .token-picker__grid { max-height: max(240px, calc(100dvh - 310px)); }
 .token-picker__body > .beast-cr-list { max-height: max(240px, calc(100dvh - 310px)); }
+
+/* Sidebar titles share the legend style, each with a separator. */
+.game-room-sidebar .game-room-members > header,
+.game-room-creature-palette > header,
+.game-room-staged-tokens > summary,
+.game-room-placed-creatures > header { padding: 10px 12px 7px; border-bottom: 1px solid var(--gold-350); }
+.game-room-sidebar .game-room-members > header > h2,
+.game-room-creature-palette > header strong,
+.game-room-staged-tokens > summary > strong,
+.game-room-placed-creatures > header > strong,
+.game-room-sidebar .game-room-members > header > strong:first-child { color: var(--wine-800); font: 900 .72rem/1.2 var(--font-family-ui); letter-spacing: .08em; text-transform: uppercase; }
+.game-room-legend .eyebrow { display: block; padding-bottom: 7px; border-bottom: 1px solid var(--gold-350); }
+.game-room-members > div { padding: 8px 10px 10px; }
+
+.token-picker__grid, .token-picker__body > .beast-cr-list { max-height: max(260px, calc(100dvh - 270px)); }
+
+/* Every pedine section shares the surface of the other sidebar panels. */
+.game-room-creature-palette, .game-room-creature-palette > section, .game-room-creature-palette > details { background: var(--color-surface); }

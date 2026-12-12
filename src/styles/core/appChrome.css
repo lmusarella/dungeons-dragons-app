@@ -275,7 +275,7 @@ body .app-shell > .app-header .menu-button--logout:hover { background: var(--col
 
 /* Header: no brand label, bolder logout border. */
 body .app-shell > .app-header .app-brand { display: none; }
-body .app-shell > .app-header .menu-button--logout { border: 1px solid rgb(var(--accent-rgb) / .45); }
+
 
 /* Footer tools: one colour per tool. */
 .app-footer__button--tool[data-tool='tokens'] { background: #4a6fa5; }
@@ -300,8 +300,7 @@ body .app-shell > .app-header .menu-button--logout { border: 1px solid rgb(var(-
 
 /* Header cards: wider, easier to read, all with the character card background. */
 body .app-shell > .app-header .header-meta { grid-auto-columns: minmax(190px, 1fr); background: var(--color-surface); }
-body .app-shell > .app-header .header-meta-item { min-height: 40px; padding: 4px 12px; background: transparent !important; }
-body .app-shell > .app-header .header-meta-item:hover, body .app-shell > .app-header .header-meta-item:focus-visible { background: rgb(var(--gold-200-rgb) / .34) !important; }
+body .app-shell > .app-header .header-meta-item { min-height: 40px; padding: 4px 12px; }
 body .app-shell > .app-header .header-meta-label { font-size: .6rem; }
 body .app-shell > .app-header .header-meta-text strong { font-size: .84rem; }
 body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
@@ -317,17 +316,16 @@ body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
 .app-footer__button--find-item { grid-column: 5; }
 
 /* Home on the shared artwork, softened like the character builder. */
-body .app-shell[data-route='home'] > .app-main { background: linear-gradient(rgb(var(--paper-50-rgb) / .5), rgb(var(--paper-50-rgb) / .5)), url('/img/sfondo_nuova_home.png') center / cover no-repeat; }
+body .app-shell[data-route='home'] > .app-main { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
 
 /* Header and footer share the same artwork. */
-body .app-shell > .app-header, body .app-shell > .app-footer { background: url('/img/sfondo_header_footer.png') center / 100% 100% no-repeat; }
 /* Header cards: the artwork is zoomed in. */
 .header-avatar--dungeon img { transform: scale(1.7); }
 /* Compendium pane artwork. */
 .app-compendium { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }
 /* Room tools: a selected tool is unmistakable; unavailable ones stay visible but disabled. */
 .app-footer__button--tool { position: relative; }
-.app-footer__tools.has-active .app-footer__button--tool:not(.is-active):not(:disabled) { opacity: .7; filter: saturate(.65); }
+.app-footer__tools.has-active .app-footer__button--tool:not(.is-active):not(:disabled):not([data-tool='tokens']):not([data-tool='undo']) { opacity: .7; filter: saturate(.65); }
 .app-footer__button--tool.is-active { z-index: 1; filter: brightness(1.12); box-shadow: 0 0 0 3px var(--gold-350), 0 8px 18px rgb(0 0 0 / .35); transform: translateY(-4px); }
 .app-footer__button--tool.is-active::after { content: '✓'; position: absolute; top: -9px; right: -7px; display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--gold-350); color: var(--wine-900); font: 900 .72rem/1 var(--font-family-ui); box-shadow: 0 2px 6px rgb(0 0 0 / .35); }
 .app-footer__button--tool:disabled { cursor: not-allowed; opacity: .42; filter: grayscale(.6); box-shadow: none; }
@@ -345,3 +343,8 @@ body .app-shell > .app-header, body .app-shell > .app-footer { background: url('
 .login-card--refined .ui-control { min-height: 50px; font-size: 1rem; }
 .login-card--refined .login-form__actions .cb__primary { min-height: 54px; font-size: 1.05rem; }
 .login-card--refined .login-form { gap: 16px; }
+
+/* Login: the story copy sits at the bottom of its panel. */
+.login-story { justify-content: flex-end; }
+
+.app-dungeon { background: linear-gradient(rgb(var(--paper-50-rgb) / .55), rgb(var(--paper-50-rgb) / .55)), url('/img/sfondo_compendio.png') center / cover no-repeat; }

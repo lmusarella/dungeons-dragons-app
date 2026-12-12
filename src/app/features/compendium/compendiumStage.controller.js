@@ -19,14 +19,7 @@ export async function showCompendiumView() {
       pane.replaceChildren(host);
       renderCompendium(host);
       rendered = true;
-      if (await canManageSharedCatalog().catch(() => false)) {
-        const manage = document.createElement('a');
-        manage.className = 'cb__ghost compendium-manage-link';
-        manage.href = '#/dnd-catalog';
-        manage.textContent = 'Gestione catalogo';
-        host.prepend(manage);
-        pane.classList.add('has-manage');
-      }
+      if (await canManageSharedCatalog().catch(() => false)) document.querySelector('[data-footer-catalog]')?.removeAttribute('hidden');
     } catch (error) {
       console.error('Errore apertura compendio', error);
       pane.textContent = 'Impossibile aprire il compendio. Riprova.';

@@ -8,7 +8,6 @@ export const FOOTER_ACTIONS = Object.freeze([
 
 export const FOOTER_SELECTION_ACTIONS = Object.freeze([
   { key: 'custom', label: 'Creazione personalizzata', glyph: '✎', selection: 'custom' },
-  { key: 'select', label: 'Seleziona personaggio', glyph: '✔', selection: 'select' },
   { key: 'guided', label: 'Creazione guidata', glyph: '✦', selection: 'guided' }
 ]);
 

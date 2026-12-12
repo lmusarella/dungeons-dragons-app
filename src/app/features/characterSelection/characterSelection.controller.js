@@ -43,7 +43,7 @@ function bindSlider(container, onFocusChange) {
     window.clearTimeout(settleTimer);
     settleTimer = window.setTimeout(settle, 120);
   }, { passive: true });
-  slides.forEach((slide, index) => slide.addEventListener('click', () => goTo(index)));
+  slides.forEach((slide) => slide.addEventListener('click', () => onFocusChange(slide, true)));
   dots.forEach((dot, index) => dot.addEventListener('click', () => goTo(index)));
   container.querySelector('[data-slider-prev]')?.addEventListener('click', () => goTo(focusedIndex - 1));
   container.querySelector('[data-slider-next]')?.addEventListener('click', () => goTo(focusedIndex + 1));
@@ -91,13 +91,10 @@ export async function renderCharacterSelect(container) {
     footer.custom.onclick = () => openCharacterEditor(user, () => renderCharacterSelect(container));
     footer.guided.disabled = !canCreate;
     footer.guided.onclick = () => navigate('character-builder');
-    footer.select.onclick = confirmSelection;
 
     const status = container.querySelector('[data-slider-status]');
     const onFocusChange = (slide, confirmNow = false) => {
       focusedSlide = slide;
-      footer.select.disabled = !slide;
-      footer.select.title = slide ? `Seleziona ${slide.dataset.characterName}` : 'Scorri e fermati su un personaggio';
       if (status) status.textContent = slide ? slide.dataset.characterName : '';
       if (slide && confirmNow) confirmSelection();
     };
