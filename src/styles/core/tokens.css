@@ -8,6 +8,8 @@
 :root {
   --app-header-height: 46px;
   --app-footer-height: 46px;
+  /* Border of the main sections on home, room and compendium. */
+  --section-border: color-mix(in srgb, var(--ui-brown-dark) 80%, transparent);
 
   /* Brand accent (wine). Translucent variant: rgb(var(--accent-rgb) / 0.3). */
   --accent: var(--wine-700);

@@ -28,7 +28,7 @@ export function buildAppHeader(baseUrl) {
           </button>
         </div>
         <div class="header-action-wrap">
-          <button class="menu-button menu-button--logout" type="button" data-logout aria-label="Esci" title="Esci"><span aria-hidden="true">⏻</span></button>
+          <button class="menu-button menu-button--logout" type="button" data-logout aria-label="Esci" title="Esci"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
         </div>
       </div>
     </header>`;

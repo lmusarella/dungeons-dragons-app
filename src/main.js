@@ -7,9 +7,11 @@ import { renderRoute } from './app/core/shell/navigation/routeRenderer.js';
 import { initSession, ensureProfile, signOut } from './app/core/session/session.js';
 import { getState, setState, subscribe } from './app/core/state/state.js';
 import { registerSW } from 'virtual:pwa-register';
+import { initImmersiveMode } from './app/core/shell/immersive.js';
 
 const app = document.querySelector('#app');
 renderLayout(app);
+initImmersiveMode();
 
 const ensureFabHandlers = async () => {
   const { bindGlobalFabHandlers } = await import('./app/features/home/home.controller.js');

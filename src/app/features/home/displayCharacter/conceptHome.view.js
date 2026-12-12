@@ -394,6 +394,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
       <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Difese - Condizioni Extra</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
     </div>
 
+    <div class="concept-scroll" data-concept-scroll>
     <section class="concept-panel concept-strip concept-attacks" aria-labelledby="concept-attacks-title">
       <header><h2 id="concept-attacks-title">Attacchi</h2></header>
       <div class="concept-attacks__body">
@@ -435,6 +436,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
         <button class="concept-wallet-open" type="button" data-concept-panel="Monete" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
       </div>
     </section>
+    </div>
 
     <aside class="concept-side-rail" aria-label="Statistiche del personaggio">
       <section class="concept-panel concept-saves" aria-labelledby="concept-saves-title">

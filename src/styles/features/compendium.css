@@ -70,20 +70,3 @@
 .sheet-detail .ui-modal-host .modal-header__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-detail .ui-modal-host .modal-title { margin: 0; text-align: left; }
 .sheet-detail .ui-modal-host .modal-subtitle { color: var(--paper-100); opacity: .9; }
-
-/* Room cards in the dungeon picker are selectable. */
-.game-room-card[data-select-room] { cursor: pointer; border: 2px solid transparent; transition: border-color .15s ease, box-shadow .15s ease; }
-.game-room-card[data-select-room]:hover { border-color: var(--gold-350); }
-.game-room-card.is-selected { border-color: var(--wine-650); box-shadow: 0 0 0 3px rgb(var(--wine-650-rgb) / .18); }
-.game-room-card__pick { display: block; margin-top: 4px; color: var(--wine-700); font: 800 .7rem/1 var(--font-family-ui); text-align: center; text-transform: uppercase; letter-spacing: .06em; }
-.game-room-card.is-selected .game-room-card__pick { color: var(--green-650); }
-.game-room-card.is-selected .game-room-card__pick::before { content: '✓ '; }
-.dungeon-enter-action { margin-left: auto; }
-
-/* A selected room must be unmistakable. */
-.game-room-card[data-select-room] { position: relative; }
-.game-room-card.is-selected { border-color: var(--wine-650); background: linear-gradient(145deg, rgb(var(--gold-200-rgb) / .7), var(--paper-50)); box-shadow: 0 0 0 4px rgb(var(--wine-650-rgb) / .25), 0 10px 24px rgb(var(--wine-900-rgb) / .2); transform: translateY(-2px); }
-.game-room-card.is-selected::after { content: '✓'; position: absolute; top: -10px; right: -10px; display: grid; width: 30px; height: 30px; place-items: center; border: 2px solid var(--paper-50); border-radius: 50%; background: var(--wine-650); color: var(--paper-50); font: 900 .95rem/1 var(--font-family-ui); box-shadow: 0 4px 10px rgb(var(--wine-900-rgb) / .35); }
-.game-room-card.is-selected .game-room-card__pick { font-size: 0; }
-.game-room-card.is-selected .game-room-card__pick::before { content: none; }
-.game-room-card.is-selected .game-room-card__pick::after { content: 'Stanza selezionata'; color: var(--wine-700); font: 850 .72rem/1 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
