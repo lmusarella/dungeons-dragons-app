@@ -11,6 +11,8 @@ import {
   isInitiativeSpecialSkill,
   normalizeNumber
 } from '../../../shared/utils/character.js';
+import { calcSelectionCarriedWeight } from '../shortcuts/inventory/weight.js';
+import { formatWeight } from '../shortcuts/inventory/utils.js';
 import { coinIcons } from '../shortcuts/inventory/wallet/coinAssets.constants.js';
 import { calculateUnarmedAttackBonuses, getWeaponDamageModes } from '../shortcuts/attacks/index.js';
 import { SPELL_CAST_TIME_OPTIONS } from '../shortcuts/spells/drawer/constants.js';
@@ -38,6 +40,10 @@ function buildDamageAction({ id, notation, damageType = '', kind }) {
   if (!notation) return '';
   return `<button class="play-card__button play-card__button--damage" type="button" data-roll-damage="${kind}:${escapeHtml(id)}" ${kind === 'spell' ? `data-damage-notation="${escapeHtml(notation)}"` : ''} aria-label="Tira ${escapeHtml(notation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(notation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>`;
 }
+function editLink(title, label) {
+  return `<button class="concept-section-link concept-health-edit" type="button" data-concept-panel="${escapeHtml(title)}" aria-label="${escapeHtml(label)}"><span>${escapeHtml(label)}</span><b aria-hidden="true">›</b></button>`;
+}
+
 function panelButton(title, label = 'Dettaglio', placement = 'header') {
   const edgeClass = placement === 'edge' ? ' concept-section-link--edge' : '';
   const button = `<button class="concept-section-link${edgeClass}" type="button" data-concept-panel="${escapeHtml(title)}" aria-label="${escapeHtml(label)} ${escapeHtml(title)}"><i class="concept-section-link__media" aria-hidden="true"></i><span>${escapeHtml(label)}</span><b aria-hidden="true">›</b></button>`;
@@ -122,6 +128,7 @@ function buildAttackCards(character, items = []) {
     return {
       key: `weapon:${weapon.id ?? weapon.name}`,
       damageKey: `weapon:${weapon.id ?? weapon.name}:${mode.id || 'default'}`,
+      range: range === 'ranged' ? 'ranged' : 'melee',
       name: weapon.name || 'Arma',
       meta: [rangeLabel, mode.label].filter(Boolean).join(' · '),
       hit: formatSigned(hit),
@@ -136,6 +143,7 @@ function buildAttackCards(character, items = []) {
     cards.push({
       key: `unarmed:${index}`,
       damageKey: `unarmed:${index}`,
+      range: 'melee',
       name: attack.name || `Colpo senz’armi ${index + 1}`,
       meta: 'Mischia · Attacco naturale',
       hit: formatSigned(stats.attackTotal),
@@ -146,7 +154,7 @@ function buildAttackCards(character, items = []) {
     });
   });
   if (!cards.length) return '<p class="concept-empty">Nessun attacco configurato.</p>';
-  return cards.map((attack) => `<article class="concept-mini-card concept-attack-card concept-card--clickable">
+  return cards.map((attack) => `<article class="concept-mini-card concept-attack-card concept-card--clickable" data-concept-filter-card="attacks" data-concept-filter-range="${attack.range}">
     <button class="concept-card-detail-surface" type="button" ${attack.detailType === 'item'
     ? `data-item-preview="${escapeHtml(attack.detailId)}" data-concept-attack-detail`
     : `data-concept-custom-attack="${escapeHtml(attack.detailId)}"`} aria-label="Apri dettaglio ${escapeHtml(attack.name)}"></button>
@@ -321,6 +329,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const visibleResources = resources.filter((resource) => !resource.parent_resource_id);
   const visibleSpells = (Array.isArray(data.spells) ? data.spells : []).filter((spell) => spell.prep_state !== 'unprepared');
   const resourceCastFilters = buildFilterGroup('resources', 'cast', 'Filtra risorse per tempo di lancio', getCastTimeOptions(visibleResources));
+  const attackRangeFilters = buildFilterGroup('attacks', 'range', 'Filtra attacchi per portata', [{ value: 'melee', label: 'Mischia' }, { value: 'ranged', label: 'Distanza' }]);
   const resourceKindFilters = buildFilterGroup('resources', 'kind', 'Filtra risorse consumabili o passive', [{ value: 'consumable', label: 'Consumabili' }, { value: 'passive', label: 'Passive' }]);
   const spellLevelFilters = buildFilterGroup('spells', 'level', 'Filtra incantesimi per livello', [...new Set(visibleSpells.map((spell) => Number(spell.level) || 0))]
     .sort((left, right) => left - right)
@@ -344,16 +353,15 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
       <div class="concept-identity-strip__metrics">
         <span><small>Livello</small><b>${escapeHtml(data.level ?? '—')}</b></span>
         <span><small>Competenza</small><b>${formatSigned(proficiency)}</b></span>
-        <button class="concept-character-info" type="button" data-show-background aria-label="Info su ${escapeHtml(character.name)}">Info <b aria-hidden="true">›</b></button>
       </div>
     </div>
     <aside class="concept-portrait-slot" aria-label="Ritratto del personaggio">
       <button class="concept-avatar" type="button" ${canEditCharacter ? 'data-upload-avatar' : ''} aria-label="Ritratto di ${escapeHtml(character.name)}">${avatar ? `<img src="${avatar}" alt="">` : '<span aria-hidden="true">♙</span>'}</button>
+      <button class="concept-portrait-info" type="button" data-show-background aria-label="Informazioni su ${escapeHtml(character.name)}">Informazioni su ${escapeHtml(character.name)}</button>
     </aside>
 
-    ${canEditCharacter ? '<button class="concept-section-link concept-health-edit concept-health-edit--floating" type="button" data-edit-character aria-label="Modifica personaggio"><span>Modifica personaggio</span><b aria-hidden="true">›</b></button>' : ''}
     <section class="concept-panel concept-health" aria-labelledby="concept-health-title">
-      <header><h2 id="concept-health-title">Salute e Combattimento</h2></header>
+      <header><h2 id="concept-health-title">Salute e Combattimento</h2>${canEditCharacter ? '<button class="concept-section-link concept-health-edit concept-health-edit--floating" type="button" data-edit-character aria-label="Modifica personaggio"><span>Modifica personaggio</span><b aria-hidden="true">›</b></button>' : ''}</header>
       <div class="concept-health__body concept-health-grid">
         <div class="concept-health-main">
           <div class="concept-health-vitals">
@@ -393,49 +401,46 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
 
     <div class="concept-profile-row" aria-label="Caratteristiche, difese e competenze">
       <section class="concept-panel concept-characteristics" aria-labelledby="concept-abilities-title"><header><h2 id="concept-abilities-title">Caratteristiche</h2></header><div class="concept-inline-abilities" aria-label="Caratteristiche">${abilityCards}</div></section>
-      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Condizioni extra</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
+      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Condizioni extra</h2>${canEditCharacter ? '<button class="concept-section-link concept-health-edit" type="button" data-edit-extra-conditions aria-label="Modifica condizioni extra"><span>Modifica</span><b aria-hidden="true">›</b></button>' : ''}</header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
     </div>
 
     <div class="concept-scroll" data-concept-scroll>
     <section class="concept-panel concept-strip concept-attacks" aria-labelledby="concept-attacks-title">
-      <header><h2 id="concept-attacks-title">Attacchi</h2></header>
+      <header><h2 id="concept-attacks-title">Attacchi</h2><div class="concept-resource-filters">${attackRangeFilters}</div>${editLink('Attacchi', 'Gestione attacchi')}</header>
       <div class="concept-attacks__body">
         <div class="concept-card-row">${buildAttackCards(character, items, canEditCharacter)}</div>
       </div>
-      ${panelButton('Attacchi', 'Gestione Attacchi', 'edge')}
     </section>
 
     <section class="concept-panel concept-strip concept-resources" aria-labelledby="concept-resources-title">
-      <header><h2 id="concept-resources-title">Abilità</h2><div class="concept-resource-filters">${resourceKindFilters}${resourceCastFilters}</div></header>
+      <header><h2 id="concept-resources-title">Abilità</h2><div class="concept-resource-filters">${resourceKindFilters}${resourceCastFilters}</div>${editLink('Abilità & Poteri', 'Gestione abilità')}</header>
       <div class="concept-card-row">${buildResourceCards(resources)}</div>
-      ${panelButton('Abilità & Poteri', 'Gestione Abilità', 'edge')}
     </section>
 
     ${data.is_spellcaster ? `<section class="concept-panel concept-strip concept-spells" aria-labelledby="concept-spells-title">
-      <header><h2 id="concept-spells-title">Incantesimi</h2><div class="concept-spell-filters">${spellLevelFilters}${spellCastFilters}</div></header>
+      <header><h2 id="concept-spells-title">Incantesimi</h2><div class="concept-spell-filters">${spellLevelFilters}${spellCastFilters}</div>${editLink('Lancia incantesimi', 'Gestione incantesimi')}</header>
       <div class="concept-spells__body">
         <div class="concept-spell-summary" aria-label="Riepilogo incantesimi"><span class="concept-spell-stat"><small>CD</small><strong>${spellSaveDc}</strong></span><span class="concept-spell-stat"><small>TC</small><strong>${spellAttackBonus}</strong></span>${spellSlotEntries.map((entry) => `<span class="concept-spell-slot"><small>Slot ${entry.level}°</small><span class="concept-spell-slot__dots" aria-hidden="true">${Array.from({ length: entry.maximum }, (_, index) => `<i class="${index < entry.remaining ? 'is-full' : ''}"></i>`).join('')}</span><strong>${entry.remaining}/${entry.maximum}</strong></span>`).join('')}</div>
         <div class="concept-card-row">${buildSpellCards(character, spellAttackBonus)}</div>
       </div>
-      ${panelButton('Lancia incantesimi', 'Gestione incantesimi', 'edge')}
     </section>` : ''}
 
     <section class="concept-panel concept-equipment" aria-labelledby="concept-equipment-title">
       <header>
         <h2 id="concept-equipment-title">Equipaggiamento</h2>
         <div class="concept-equipment-filters">${equipmentFilters}</div>
+        ${editLink('Inventario', 'Inventario')}
       </header>
       <div class="concept-equipment-body">
+        <div class="concept-spell-summary concept-equipment-summary" aria-label="Riepilogo equipaggiamento"><span class="concept-spell-stat"><small>Peso equipaggiato:</small><strong>${formatWeight(calcSelectionCarriedWeight(equipped, items), 'kg')}</strong></span></div>
         <div class="concept-equipment-row">${buildEquipment(equipped, canEditCharacter)}</div>
       </div>
-      ${panelButton('Inventario', 'Inventario', 'edge')}
     </section>
 
     <section class="concept-panel concept-wallet" aria-labelledby="concept-wallet-title">
-      <header><h2 id="concept-wallet-title">Monete</h2></header>
+      <header><h2 id="concept-wallet-title">Sacchetto monete</h2>${editLink('Monete', 'Apri')}</header>
       <div class="concept-wallet-layout" aria-label="Monete possedute">
         ${[['pp', 'gp'], ['sp', 'cp']].map((keys) => `<div class="concept-wallet-column">${keys.map((key) => `<span class="concept-wallet-coin"><i class="concept-coin-avatar concept-coin-avatar--${key}"><img src="${coinIcons[key]}" alt=""></i><em>${coinLabels[key]}</em><strong>${Math.max(0, Number(wallet?.[key]) || 0)}</strong></span>`).join('')}</div>`).join('')}
-        <button class="concept-wallet-open" type="button" data-concept-panel="Monete" aria-label="Apri gestione monete"><i class="concept-section-link__media concept-section-link__media--wallet" aria-hidden="true"></i><b aria-hidden="true">›</b></button>
       </div>
     </section>
     </div>

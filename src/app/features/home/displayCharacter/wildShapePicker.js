@@ -1,4 +1,4 @@
-import { createToast, openFormModal, setGlobalLoading } from '../../../shared/ui/components.js';
+import { createToast, openFormModal } from '../../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { catalogName } from '../../../shared/domain/catalog.js';
 import { searchCatalog } from '../../dndCatalog/services/catalog.repository.js';
@@ -196,7 +196,7 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
     const crKeys = [...crCounts.keys()].sort((x, y) => crValue(x === '—' ? null : x) - crValue(y === '—' ? null : y));
     content.querySelector('[data-wild-cr-list]').innerHTML = [['', 'Tutti', crBase.length], ...crKeys.map((key) => [key, key === '—' ? '?' : key, crCounts.get(key)])]
       .map(([value, label, count]) => `<button type="button" class="beast-cr ${state.cr === value ? 'is-selected' : ''}" data-wild-cr="${escapeHtml(value)}" aria-pressed="${state.cr === value}"><span><small>Grado sfida</small><strong>${escapeHtml(label)}</strong></span><em>${count}</em></button>`).join('');
-    if (state.loading && !entries.length) track.innerHTML = '<p class="beast-slider__status">Caricamento bestie…</p>';
+    if (state.loading && !entries.length) track.innerHTML = '<div class="beast-slider__loader" role="status"><span class="beast-slider__spinner" aria-hidden="true"></span><p>Caricamento delle bestie…</p></div>';
     else if (state.error && !entries.length) track.innerHTML = '<p class="beast-slider__status">Catalogo dei mostri non disponibile.</p>';
     else if (!entries.length) track.innerHTML = '<p class="beast-slider__status">Nessuna bestia disponibile con questi filtri.</p>';
     else track.innerHTML = entries.map(slideMarkup).join('');
@@ -245,17 +245,8 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
   });
   content.querySelector('[data-wild-search]').addEventListener('input', (event) => { state.query = event.target.value; render(); });
   content.querySelector('[data-wild-cap]')?.addEventListener('change', (event) => { state.capOnly = event.target.checked; render(); });
-  setGlobalLoading(true);
-  try {
-    state.beasts = await loadBeasts(state.version);
-  } catch (error) {
-    console.error('Caricamento bestie non riuscito', error);
-    state.error = true;
-  } finally {
-    setGlobalLoading(false);
-  }
-  state.loading = false;
   render();
+  void load();
 
   const formData = await openFormModal({
     title: 'Trasformazione',

@@ -34,16 +34,15 @@ function buildSpellStatsRow(data) {
   const chips = [
     { label: 'CAR. INC.', value: stats.ability, tone: 'ability' },
     { label: 'CD', value: stats.saveDc, tone: 'save' },
-    { label: 'TC', value: stats.attackBonus, tone: 'attack' },
-    { label: 'Mod. CD', value: formatSigned(stats.dcBonus), tone: 'mod', editable: true },
-    { label: 'Mod. TC', value: formatSigned(stats.attackExtra), tone: 'mod', editable: true }
+    { label: 'TC', value: stats.attackBonus, tone: 'attack' }
   ];
+  const modifier = (label, value) => `<div class="roll-general-modifier spell-general-modifier" aria-label="${label}"><span><small>${label}</small><strong>${value}</strong></span><button type="button" data-spell-global-mods data-edit-general-modifier="spells" aria-label="Modifica ${label}" title="Modifica bonus generale">✎</button></div>`;
   return `<div class="spell-stats" aria-label="Statistiche da incantatore">${chips.map((chip) => `
-    <${chip.editable ? 'button type="button" data-spell-global-mods data-edit-general-modifier="spells" title="Modifica i modificatori globali"' : 'span'} class="spell-stat spell-stat--${chip.tone}">
+    <span class="spell-stat spell-stat--${chip.tone}">
       <small>${chip.label}</small>
       <strong>${chip.value}</strong>
-    </${chip.editable ? 'button' : 'span'}>
-  `).join('')}</div>`;
+    </span>
+  `).join('')}${modifier('Mod. CD', formatSigned(stats.dcBonus))}${modifier('Mod. TC', formatSigned(stats.attackExtra))}</div>`;
 }
 
 function renderSpellQuickItem(spell, spellAttackBonus = '—') {

@@ -1,3 +1,12 @@
+const isScrollable = (element, root) => {
+  for (let node = element; node && node !== root; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) return true;
+    if (/(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth + 1) return true;
+  }
+  return false;
+};
+
 export function bindPullToRefresh(target, { threshold, isAtStart, canStart, onPull, onRefresh }) {
   let startY = null;
   let distance = 0;
@@ -10,7 +19,7 @@ export function bindPullToRefresh(target, { threshold, isAtStart, canStart, onPu
   };
 
   target.addEventListener('touchstart', (event) => {
-    if (event.touches.length !== 1 || !isAtStart() || !canStart()) {
+    if (event.touches.length !== 1 || !isAtStart() || !canStart() || isScrollable(event.target, target)) {
       reset();
       return;
     }

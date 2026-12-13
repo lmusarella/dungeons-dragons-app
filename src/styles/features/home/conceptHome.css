@@ -437,7 +437,7 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
     min-height: 0;
     grid-template-columns: 206px minmax(0, 1fr);
     grid-template-areas: 'attacks attacks' 'resources resources' 'spells spells' 'wallet equipment';
-    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(169px, auto) minmax(127px, auto);
+    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(169px, auto) minmax(158px, auto);
     gap: 9px 7px;
     padding: 2px 4px 4px 2px;
     overflow-y: auto;
@@ -446,7 +446,7 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
   }
   .concept-dashboard--no-spells .concept-scroll {
     grid-template-areas: 'attacks attacks' 'resources resources' 'wallet equipment';
-    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(127px, auto);
+    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(158px, auto);
   }
 }
 @media (max-width: 820px) { .concept-scroll { display: contents; } }
@@ -665,3 +665,46 @@ body .concept-card-meta { flex-wrap: wrap; row-gap: 1px; min-width: 0; }
 body .concept-card-meta em { max-width: none; overflow: visible; text-overflow: clip; white-space: nowrap; font-size: 11px; }
 /* Class / archetype / race: smaller */
 body .concept-dashboard .concept-identity-strip .concept-identity-strip__details b { font: 600 10px/1.2 var(--font-family-ui); }
+
+/* ---- Home refinements, round 5 ---- */
+body .concept-portrait-slot { position: relative; }
+body .concept-portrait-info { position: absolute; right: 8px; bottom: 8px; left: 8px; min-height: 28px; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: var(--white); font: 600 11px/1.2 var(--font-family-ui); text-align: center; cursor: pointer; }
+body .concept-portrait-info:hover { background: var(--accent-strong); }
+body .concept-equipment-body { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
+body .concept-equipment-summary { display: flex; margin: 0; padding: 0 4px; }
+body .concept-equipment-summary .concept-spell-stat { display: inline-flex; align-items: baseline; gap: 8px; }
+body .concept-panel > header > .concept-equipment-filters { margin-right: 130px; }
+
+/* ---- Home refinements, round 6 ---- */
+/* Level and proficiency: half of the row each */
+body .concept-identity-strip__metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+body .concept-identity-strip__metrics > span { width: auto; min-width: 0; justify-content: center; }
+/* Money pouch: bigger, readable coins */
+body .concept-wallet-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 4px 8px 6px; }
+body .concept-wallet-column { display: grid; gap: 6px; }
+body .concept-wallet-coin { grid-template-columns: 30px minmax(0, 1fr); column-gap: 6px; }
+body .concept-wallet .concept-coin-avatar { width: 30px; height: 30px; }
+body .concept-wallet-coin em { color: var(--color-ink-muted); font: 600 11px/1.1 var(--font-family-ui); font-style: normal; }
+body .concept-wallet-coin strong { color: var(--color-ink); font: 700 15px/1.1 var(--font-family-ui); font-variant-numeric: tabular-nums; }
+body .concept-equipment-summary .concept-spell-stat { flex: none; width: auto; min-width: max-content; max-width: none; overflow: visible; white-space: nowrap; }
+body .concept-equipment-summary .concept-spell-stat small, body .concept-equipment-summary .concept-spell-stat strong { display: inline; overflow: visible; text-overflow: clip; }
+
+/* ---- Home refinements, round 7 ---- */
+body .concept-health { margin-top: 0; }
+body .concept-equipment-summary .concept-spell-stat small { font-size: 10px; letter-spacing: .02em; }
+body .concept-equipment-summary .concept-spell-stat strong { font-size: 12px; }
+/* Saving-throw chip takes the colour of its card */
+body .concept-spell-card { --card-accent: var(--op-magic); }
+body .concept-resource-card { --card-accent: var(--op-success); }
+body .concept-mini-card .concept-card-saving-throw { height: 27px; border-color: color-mix(in srgb, var(--card-accent, var(--op-info)) 45%, var(--section-border)); background: color-mix(in srgb, var(--card-accent, var(--op-info)) 12%, var(--color-surface)); color: var(--card-accent, var(--op-info)); }
+body .concept-mini-card .concept-card-saving-throw small { color: inherit; font: 700 9px/1 var(--font-family-ui); }
+body .concept-mini-card .concept-card-saving-throw strong { color: inherit; font: 700 11px/1 var(--font-family-ui); }
+/* Extra conditions: flat cards with a coloured edge and a round marker */
+body .concept-profile-card--resistances { --profile-accent: var(--op-info); }
+body .concept-profile-card--immunities { --profile-accent: var(--op-magic); }
+body .concept-profile-card--advantages { --profile-accent: var(--op-success); }
+body .concept-profile-card--disadvantages { --profile-accent: var(--op-danger); }
+body .concept-profile-defenses .concept-profile-card { width: 132px; min-width: 132px; height: 46px; flex-basis: 132px; padding: 5px 8px 5px 10px; border: 1px solid var(--section-border); border-left: 4px solid var(--profile-accent, var(--section-border)); border-radius: 10px; background: var(--color-surface); background-image: none; box-shadow: none; color: var(--color-ink); }
+body .concept-profile-card small { color: var(--profile-accent, var(--color-ink-muted)); font: 700 10px/1 var(--font-family-ui); letter-spacing: .02em; text-transform: uppercase; }
+body .concept-profile-card > strong { color: var(--color-ink); font: 700 12px/1.1 var(--font-family-ui); }
+body .concept-profile-card .concept-profile-card__avatar { width: 22px; height: 22px; border: 0; background: var(--profile-accent, var(--color-selected)); color: var(--white); font-weight: 700; }

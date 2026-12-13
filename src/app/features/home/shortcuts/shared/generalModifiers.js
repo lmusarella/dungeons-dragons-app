@@ -46,6 +46,8 @@ export function bindGeneralModifierEditors({
   onRefresh
 }) {
   container?.querySelectorAll('[data-edit-general-modifier]').forEach((button) => {
+    if (button.dataset.generalModifierBound) return;
+    button.dataset.generalModifierBound = 'true';
     button.addEventListener('click', async (event) => {
       event.preventDefault();
       event.stopPropagation();

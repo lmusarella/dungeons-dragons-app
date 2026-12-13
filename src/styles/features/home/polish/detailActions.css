@@ -218,3 +218,10 @@ body .sheet-detail .inventory-content .shortcut-table tfoot th small { margin-le
 
 /* Wider challenge-rating column */
 .beast-picker__body, .token-picker__body { grid-template-columns: 200px minmax(0, 1fr); }
+
+/* Contextual loader inside the transformation shortcut */
+.beast-slider__loader { display: grid; width: 100%; justify-items: center; gap: 12px; margin: auto; color: var(--color-ink-muted); font: 600 14px/1.3 var(--font-family-ui); }
+.beast-slider__loader p { margin: 0; }
+.beast-slider__spinner { width: 34px; height: 34px; border: 3px solid var(--color-selected); border-top-color: var(--accent-bronze); border-radius: 50%; animation: beast-spin .8s linear infinite; }
+@keyframes beast-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .beast-slider__spinner { animation-duration: 2.4s; } }

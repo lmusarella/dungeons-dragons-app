@@ -174,3 +174,17 @@ body .app-shell > .app-header .menu-button::after { content: ''; position: absol
 .ui-modal-host .modal-card--logout .modal-body p { font: 400 14px/1.5 var(--font-family-ui); }
 .ui-modal-host .modal-card--logout [data-confirm-ok] { border-color: var(--act-terracotta); background: var(--act-terracotta); color: var(--act-text); font: 600 13px/1 var(--font-family-ui); }
 .ui-modal-host .modal-card--logout [data-confirm-cancel] { border: 1px solid rgb(var(--white-rgb) / .5); background: rgb(var(--white-rgb) / .12); color: var(--act-text); font: 600 13px/1 var(--font-family-ui); }
+
+/* Modal and shortcut footers: artwork tiled over the whole bar */
+body .modal-footer.ui-modal__footer, body .sheet-view-footer { background-color: var(--color-surface-alt); background-image: url('/img/sfondo_footer_modale.webp'); background-size: auto; background-repeat: repeat; background-position: left center; }
+body dialog.sheet-detail > .modal-footer.sheet-view-footer.ui-modal__footer, body .ui-modal-host .modal-card .modal-footer.ui-modal__footer { background-color: var(--color-surface-alt); background-image: url('/img/sfondo_footer_modale.webp'); background-size: auto; background-repeat: repeat; background-position: left center; }
+
+/* Primary footer action: light outline and a deeper fill so it stands out from the artwork */
+body .modal-footer.ui-modal__footer .cb__primary, body .modal-footer.ui-modal__footer button[type='submit'], body .modal-footer.ui-modal__footer .ui-button--primary { border: 2px solid var(--paper-50); background: var(--accent-strong); color: var(--white); box-shadow: 0 1px 4px rgb(var(--black-rgb) / .45); }
+body .modal-footer.ui-modal__footer .cb__primary:hover, body .modal-footer.ui-modal__footer button[type='submit']:hover { background: var(--wine-850); }
+/* Logout confirmation: only the dark dice artwork, no footer image */
+body .ui-modal-host .modal-card.modal-card--logout .modal-footer.ui-modal__footer { background-image: none; background-color: transparent; }
+body .ui-modal-host .modal-card.modal-card--logout .modal-footer.ui-modal__footer [data-confirm-ok] { border: 2px solid var(--paper-50); background: var(--act-terracotta); }
+
+.ui-modal-host .modal-card--logout .modal-body.ui-modal__body { display: none; }
+.ui-modal-host .modal-card--logout .modal-title { font: 600 18px/1.35 var(--font-family-display); text-align: center; }

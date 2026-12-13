@@ -34,7 +34,7 @@ document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-logout]');
   if (target) {
     event.preventDefault();
-    const confirmed = await openConfirmModal({ title: 'Uscire?', message: 'Sei sicuro di voler uscire dall’applicazione?', confirmLabel: 'Esci', cancelLabel: 'Resta', cardClass: 'modal-card--logout' });
+    const confirmed = await openConfirmModal({ title: 'Sei sicuro di voler uscire dall’applicazione?', message: '', confirmLabel: 'Esci', cancelLabel: 'Resta', cardClass: 'modal-card--logout' });
     if (!confirmed) return;
     try {
       await signOut();

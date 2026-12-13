@@ -375,6 +375,10 @@ export async function renderHome(container) {
     });
   }
 
+  container.querySelector('[data-edit-extra-conditions]')?.addEventListener('click', () => {
+    openCharacterEditor(user, () => renderHome(container), activeCharacter);
+  });
+
   const backgroundButton = container.querySelector('[data-show-background]');
   if (backgroundButton) {
     backgroundButton.addEventListener('click', () => {
