@@ -1,7 +1,10 @@
 /* Definitive application chrome: compact header and action footer shared by every route. */
 .app-shell {
-  min-height: 100dvh;
-  background-color: var(--paper-100);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  background-color: var(--color-bg);
 }
 
 .app-shell > .app-main {
@@ -186,7 +189,7 @@ body .app-shell > .app-header .header-meta-item--dungeon:focus-visible { backgro
 .header-avatar--dungeon { background: #35676a; color: var(--white); font-size: 1rem; }
 
 /* The dungeon pane sits to the right of the sheet; the stage slides between them. */
-.app-shell > .app-main { transition: transform .45s cubic-bezier(.22, 1, .36, 1); }
+.app-shell > .app-main { transition: transform var(--motion-slow) ease; }
 .app-shell[data-view='dungeon'] > .app-main { transform: translateX(-100%); }
 .app-dungeon {
   position: fixed;
@@ -199,7 +202,7 @@ body .app-shell > .app-header .header-meta-item--dungeon:focus-visible { backgro
   background: var(--paper-100);
   transform: translateX(100%);
   visibility: hidden;
-  transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s;
+  transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow);
 }
 .app-shell[data-view='dungeon'] > .app-dungeon { transform: translateX(0); visibility: visible; transition-delay: 0s; }
 .app-dungeon__host { height: 100%; min-height: 0; }
@@ -316,7 +319,7 @@ body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
 .app-footer__button--find-item { grid-column: 5; }
 
 /* Home on the shared artwork, softened like the character builder. */
-body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background: var(--ui-beige); }
+body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background: var(--color-backdrop); }
 
 /* Header and footer share the same artwork. */
 /* Header cards: the artwork is zoomed in. */
@@ -347,4 +350,7 @@ body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background
 /* Login: the story copy sits at the bottom of its panel. */
 .login-story { justify-content: flex-end; }
 
-.app-dungeon { padding-bottom: 5px; background: var(--ui-beige); }
+.app-dungeon { padding-bottom: 5px; background: var(--color-backdrop); }
+
+/* Only the route area scrolls (never the whole app), so header and footer stay put. */
+.app-shell > .app-main { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }

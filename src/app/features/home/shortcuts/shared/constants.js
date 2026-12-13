@@ -17,6 +17,15 @@ export const modifierConfigurations = {
     successMessage: 'Modificatore tiri salvezza aggiornato',
     fields: [{ key: 'saving_throw_bonus', label: 'Bonus generale tiri salvezza' }]
   },
+  spells: {
+    title: 'Modificatori incantesimi',
+    description: 'I due valori vengono sommati alla CD salvezza degli incantesimi e al tiro per colpire degli incantesimi (TC).',
+    successMessage: 'Modificatori incantesimi aggiornati',
+    fields: [
+      { key: 'spell_dc_bonus', label: 'Modificatore alla CD incantesimi' },
+      { key: 'spell_attack_bonus', label: 'Modificatore al TC incantesimi' }
+    ]
+  },
   damage: {
     title: 'Bonus generali ai danni',
     description: 'I due valori vengono applicati automaticamente ai danni degli attacchi in mischia o a distanza.',

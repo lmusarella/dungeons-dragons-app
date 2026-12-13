@@ -215,3 +215,6 @@ body .sheet-detail .inventory-content .shortcut-table tfoot th small { margin-le
 .beast-slide__facts { grid-template-columns: minmax(0, 1fr); }
 .beast-slide__abilities { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .beast-slide { grid-template-rows: minmax(40px, 1fr) auto; }
+
+/* Wider challenge-rating column */
+.beast-picker__body, .token-picker__body { grid-template-columns: 200px minmax(0, 1fr); }

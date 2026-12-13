@@ -105,7 +105,12 @@ export async function fetchGameRoom(roomId) {
     if (!cellsResult.error) mapCells = cellsResult.data || [];
     else if (!['42P01', 'PGRST205'].includes(cellsResult.error.code)) throw cellsResult.error;
   }
-  return { room, members: enrichedMembers, maps, tokens, mapCells };
+  let mapLights = [];
+  if (activeMap) {
+    const lightsResult = await supabase.from('game_map_lights').select('*').eq('room_id', roomId).eq('map_id', activeMap.id);
+    if (!lightsResult.error) mapLights = lightsResult.data || [];
+  }
+  return { room, members: enrichedMembers, maps, tokens, mapCells, mapLights };
 }
 
 export async function fetchSharedGameCreatures() {
@@ -263,6 +268,21 @@ export async function paintGameMapCells({ roomId, mapId, cells, cellType }) {
 function unwrapDelete(result) {
   if (result.error) throw result.error;
   return result.data;
+}
+
+/** Light points of the map: intensity is 'dim' (fioca), 'normal' (luce) or 'bright' (intensa); the radius is in metres. */
+export async function addGameMapLight({ roomId, mapId, gridX, gridY, intensity, radiusMeters }) {
+  return unwrap(await supabase.from('game_map_lights').insert({
+    room_id: roomId, map_id: mapId, grid_x: gridX, grid_y: gridY, intensity, radius_m: radiusMeters
+  }).select().single());
+}
+
+export async function updateGameMapLight(roomId, lightId, { intensity, radiusMeters }) {
+  return unwrap(await supabase.from('game_map_lights').update({ intensity, radius_m: radiusMeters }).eq('id', lightId).eq('room_id', roomId).select().single());
+}
+
+export async function deleteGameMapLight(roomId, lightId) {
+  return unwrap(await supabase.from('game_map_lights').delete().eq('id', lightId).eq('room_id', roomId));
 }
 
 export async function deleteGameMapToken(roomId, mapId, tokenId) {

@@ -11,32 +11,38 @@ function getSpellcastingStats(data) {
   const abilityKey = spellcasting.ability;
   const abilityScore = abilityKey ? data.abilities?.[abilityKey] : null;
   const abilityMod = getAbilityModifier(abilityScore);
+  const dcBonus = Number(data.spell_dc_bonus ?? spellcasting.dc_bonus) || 0;
+  const attackExtra = Number(data.spell_attack_bonus ?? spellcasting.attack_bonus) || 0;
   const spellSaveDc = abilityMod === null || proficiencyBonus === null
     ? null
-    : 8 + abilityMod + proficiencyBonus;
+    : 8 + abilityMod + proficiencyBonus + dcBonus;
   const spellAttackBonus = abilityMod === null || proficiencyBonus === null
     ? null
-    : abilityMod + proficiencyBonus;
+    : abilityMod + proficiencyBonus + attackExtra;
   const spellAbilityLabel = abilityKey ? abilityShortLabel[abilityKey] : null;
   return {
     ability: spellAbilityLabel ?? '-',
     saveDc: spellSaveDc === null ? '-' : spellSaveDc,
-    attackBonus: spellAttackBonus === null ? '-' : formatSigned(spellAttackBonus)
+    attackBonus: spellAttackBonus === null ? '-' : formatSigned(spellAttackBonus),
+    dcBonus,
+    attackExtra
   };
 }
 
-function buildSpellStatsRow(data, { includeAttack = true } = {}) {
+function buildSpellStatsRow(data) {
   const stats = getSpellcastingStats(data);
-  const summaryChips = [
-    { label: 'Caratteristica incantatore', value: stats.ability, tone: 'ability' },
-    { label: 'CD salvezza', value: stats.saveDc, tone: 'save' },
-    ...(includeAttack ? [{ label: 'Tiro incantesimo', value: stats.attackBonus, tone: 'attack' }] : [])
+  const chips = [
+    { label: 'CAR. INC.', value: stats.ability, tone: 'ability' },
+    { label: 'CD', value: stats.saveDc, tone: 'save' },
+    { label: 'TC', value: stats.attackBonus, tone: 'attack' },
+    { label: 'Mod. CD', value: formatSigned(stats.dcBonus), tone: 'mod', editable: true },
+    { label: 'Mod. TC', value: formatSigned(stats.attackExtra), tone: 'mod', editable: true }
   ];
-  return `<div class="spell-stats" aria-label="Statistiche da incantatore">${summaryChips.map((chip) => `
-    <span class="spell-stat spell-stat--${chip.tone}">
+  return `<div class="spell-stats" aria-label="Statistiche da incantatore">${chips.map((chip) => `
+    <${chip.editable ? 'button type="button" data-spell-global-mods data-edit-general-modifier="spells" title="Modifica i modificatori globali"' : 'span'} class="spell-stat spell-stat--${chip.tone}">
       <small>${chip.label}</small>
       <strong>${chip.value}</strong>
-    </span>
+    </${chip.editable ? 'button' : 'span'}>
   `).join('')}</div>`;
 }
 
@@ -119,7 +125,7 @@ export function buildSpellSection(character, canManageSpells = false) {
     });
   const launchSpells = [...cantrips, ...preparedSpells];
   return `
-    ${buildSpellStatsRow(data, { includeAttack: false })}
+    ${buildSpellStatsRow(data)}
     <div class="detail-section">
       <div class="detail-card detail-card--text spell-summary-card">
         <div class="spell-slots">       

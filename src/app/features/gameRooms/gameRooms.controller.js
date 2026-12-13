@@ -13,6 +13,9 @@ import {
   createGameRoom,
   deleteGameMap,
   deleteGameMapToken,
+  addGameMapLight,
+  updateGameMapLight,
+  deleteGameMapLight,
   deleteGameRoom,
   findCharacterRoom,
   paintGameMapCells,
@@ -360,7 +363,45 @@ export async function renderGameRooms(container, options = {}) {
       let tacticalMode = null;
       let selectedWeaponId = null;
       let terrainMode = null;
+      let lightMode = false;
       const dragState = { active: false, pending: false };
+      const LIGHT_DEFAULT_RADIUS = { dim: 9, normal: 6, bright: 3 };
+      const openLightForm = async (light = null) => {
+        const intensity = light?.intensity || 'normal';
+        const radius = light ? Number(light.radius_m) : LIGHT_DEFAULT_RADIUS.normal;
+        const option = (value, label, hint) => `<label class="ui-choice-card"><input class="ui-choice-card__input" type="radio" name="intensity" value="${value}" ${intensity === value ? 'checked' : ''}><span class="ui-choice-card__check" aria-hidden="true">✓</span><span class="ui-choice-card__text"><strong>${label}</strong><small>${hint}</small></span></label>`;
+        const data = await openFormModal({
+          title: light ? 'Modifica punto luce' : 'Nuovo punto luce',
+          submitLabel: light ? 'Salva' : 'Aggiungi luce',
+          content: `<div class="game-light-form"><fieldset class="game-light-form__types"><legend>Intensità</legend>${option('dim', 'Fioca', 'Penombra')}${option('normal', 'Luce', 'Illuminazione normale')}${option('bright', 'Intensa', 'Luce piena')}</fieldset><label class="field"><span>Raggio (metri)</span><input name="radius" type="number" min="1.5" max="150" step="1.5" value="${radius}" required></label>${light ? '<label class="game-map-grid-toggle"><input name="remove" type="checkbox" value="1"><span><strong>Rimuovi questo punto luce</strong></span></label>' : ''}</div>`,
+          onOpen: ({ fieldsEl }) => {
+            const size = fieldsEl.querySelector('[name="radius"]');
+            if (!light) fieldsEl.querySelectorAll('[name="intensity"]').forEach((input) => input.addEventListener('change', () => { size.value = LIGHT_DEFAULT_RADIUS[input.value]; }));
+          }
+        });
+        if (!data) return null;
+        return { remove: data.get('remove') === '1', intensity: data.get('intensity') || 'normal', radiusMeters: Math.min(150, Math.max(1.5, Number(data.get('radius')) || LIGHT_DEFAULT_RADIUS.normal)) };
+      };
+      const editLight = async (lightId) => {
+        const light = (lobby.mapLights || []).find((entry) => String(entry.id) === String(lightId));
+        if (!light) return;
+        try {
+          const result = await openLightForm(light);
+          if (!result) return;
+          if (result.remove) {
+            await deleteGameMapLight(roomId, light.id);
+            lobby.mapLights = lobby.mapLights.filter((entry) => entry !== light);
+            pushHistory({ type: 'light-remove', mapId: light.map_id, light });
+          } else {
+            const previous = { intensity: light.intensity, radiusMeters: Number(light.radius_m) };
+            await updateGameMapLight(roomId, light.id, result);
+            light.intensity = result.intensity;
+            light.radius_m = result.radiusMeters;
+            pushHistory({ type: 'light-edit', mapId: light.map_id, lightId: light.id, previous });
+          }
+          paint();
+        } catch (error) { createToast(formatError(error), 'error'); }
+      };
       const placeParticipant = async (participant, currentMap, gridX, gridY) => {
         const tokenIdsBefore = new Set(lobby.tokens.map((token) => String(token.id)));
         const previousToken = participant.tokenType === 'creature' ? null : lobby.tokens.find((token) => String(token.character_id) === String(participant.characterId));
@@ -479,6 +520,16 @@ export async function renderGameRooms(container, options = {}) {
             const touched = new Set(entry.cells.map((cell) => `${cell.gridX},${cell.gridY}`));
             lobby.mapCells = (lobby.mapCells || []).filter((cell) => !touched.has(`${cell.grid_x},${cell.grid_y}`));
             entry.cells.filter((cell) => cell.previousType).forEach((cell) => lobby.mapCells.push({ id: `pending-cell-${cell.gridX}-${cell.gridY}`, room_id: roomId, map_id: entry.mapId, grid_x: cell.gridX, grid_y: cell.gridY, cell_type: cell.previousType }));
+          } else if (entry.type === 'light-add') {
+            await deleteGameMapLight(roomId, entry.lightId);
+            lobby.mapLights = (lobby.mapLights || []).filter((light) => String(light.id) !== String(entry.lightId));
+          } else if (entry.type === 'light-remove') {
+            const restored = await addGameMapLight({ roomId, mapId: entry.mapId, gridX: entry.light.grid_x, gridY: entry.light.grid_y, intensity: entry.light.intensity, radiusMeters: Number(entry.light.radius_m) });
+            lobby.mapLights = [...(lobby.mapLights || []), restored];
+          } else if (entry.type === 'light-edit') {
+            await updateGameMapLight(roomId, entry.lightId, entry.previous);
+            const light = (lobby.mapLights || []).find((candidate) => String(candidate.id) === String(entry.lightId));
+            if (light) { light.intensity = entry.previous.intensity; light.radius_m = entry.previous.radiusMeters; }
           } else if (entry.type === 'place') {
             await deleteGameMapToken(roomId, entry.mapId, entry.tokenId);
             lobby.tokens = lobby.tokens.filter((token) => String(token.id) !== String(entry.tokenId));
@@ -501,12 +552,12 @@ export async function renderGameRooms(container, options = {}) {
       const publishFooterTools = () => {
         const seen = new Set();
         const tools = [];
-        container.querySelectorAll('[data-position-token], [data-terrain-mode], [data-tactical-mode]').forEach((button) => {
+        container.querySelectorAll('[data-position-token], [data-terrain-mode], [data-light-mode], [data-tactical-mode]').forEach((button) => {
           const glyph = button.querySelector('span')?.textContent.trim() || '';
           const label = button.matches('[data-delete-map]') ? 'Elimina mappa' : (button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '');
           if (!label || seen.has(label)) return;
           seen.add(label);
-          tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-position-token]') ? 'tokens' : ''), side: button.matches('[data-position-token]') ? 'start' : '', label, glyph: glyph || (button.matches('[data-delete-map]') ? '×' : button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), danger: button.matches('[data-delete-map]'), onClick: () => button.click() });
+          tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-light-mode]') ? 'light' : '') || (button.matches('[data-position-token]') ? 'tokens' : ''), side: button.matches('[data-position-token]') ? 'start' : '', label, glyph: glyph || (button.matches('[data-delete-map]') ? '×' : button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), danger: button.matches('[data-delete-map]'), onClick: () => button.click() });
         });
         if (String(lobby.room.master_user_id) === String(state.user.id)) tools.push({ key: 'undo', side: 'end', disabled: !history.length, label: history.length ? `Annulla (${history.length})` : 'Annulla', glyph: '↶', onClick: () => { void undoLast(); } });
         setFooterRoomTools(tools);
@@ -520,7 +571,7 @@ export async function renderGameRooms(container, options = {}) {
         const dmCharacters = String(lobby.room.master_user_id) === String(state.user.id) ? state.characters.map((character) => ({ userId: state.user.id, characterId: character.id, id: character.id, name: character.name || 'Personaggio', imageUrl: sanitizeImageUrl(character.data?.avatar_url || ''), hpCurrent: character.data?.hp?.current, hpMax: character.data?.hp?.max, speed: character.data?.speed, isMaster: true, tokenType: 'character' })) : [];
         const equippedWeapons = (state.cache?.items || []).filter((item) => item.category === 'weapon' && item.equipable && ((Array.isArray(item.equip_slots) && item.equip_slots.length) || item.equip_slot));
         if (!selectedWeaponId && equippedWeapons.length) selectedWeaponId = String(equippedWeapons[0].id);
-        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode });
+        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode });
         const syncMapZoom = () => {
           const canvas = container.querySelector('[data-map-canvas]');
           const viewport = container.querySelector('[data-map-viewport]');
@@ -587,6 +638,22 @@ export async function renderGameRooms(container, options = {}) {
               const cells = tacticalRangeCells(currentMapForDrag, selectedMapToken, Math.max(1, Math.ceil(rangeMeters / 1.5)), lobby.mapCells || [], false);
               renderTacticalRange(mapCanvas, currentMapForDrag, selectedMapToken, cells, 'attack');
             }
+          }
+          if (String(lobby.room.master_user_id) === String(state.user.id) && lightMode) {
+            mapCanvas.classList.add('is-placing-light');
+            mapCanvas.addEventListener('click', async (event) => {
+              if (event.target.closest('.game-map-token, [data-light-id]')) return;
+              const position = mapGridPosition(event, mapCanvas, currentMapForDrag);
+              if (!position.valid) return;
+              try {
+                const result = await openLightForm();
+                if (!result) return;
+                const created = await addGameMapLight({ roomId, mapId: currentMapForDrag.id, gridX: position.gridX, gridY: position.gridY, intensity: result.intensity, radiusMeters: result.radiusMeters });
+                lobby.mapLights = [...(lobby.mapLights || []), created];
+                pushHistory({ type: 'light-add', mapId: currentMapForDrag.id, lightId: created.id });
+                paint();
+              } catch (error) { createToast(formatError(error), 'error'); }
+            });
           }
           if (String(lobby.room.master_user_id) === String(state.user.id) && terrainMode) {
             mapCanvas.classList.add('is-editing-terrain');
@@ -880,9 +947,22 @@ export async function renderGameRooms(container, options = {}) {
           tacticalMode = 'attack';
           paint();
         });
+        container.querySelectorAll('[data-light-mode]').forEach((button) => button.addEventListener('click', () => {
+          lightMode = !lightMode;
+          terrainMode = null;
+          tacticalMode = null;
+          pendingToken = null;
+          paint();
+          if (lightMode) createToast('Tocca una casella per aggiungere un punto luce');
+        }));
+        container.querySelectorAll('[data-light-id]').forEach((marker) => marker.addEventListener('click', async (event) => {
+          event.preventDefault(); event.stopPropagation();
+          await editLight(marker.dataset.lightId);
+        }));
         container.querySelectorAll('[data-terrain-mode]').forEach((button) => button.addEventListener('click', () => {
           const nextMode = button.dataset.terrainMode;
           terrainMode = terrainMode === nextMode ? null : nextMode;
+          lightMode = false;
           tacticalMode = null;
           pendingToken = null;
           paint();

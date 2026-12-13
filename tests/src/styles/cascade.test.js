@@ -182,16 +182,17 @@ describe('stylesheet cascade', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('loads Inter for UI copy and Fraunces as the fantasy display accent from the entry', () => {
-    expect(entry).toContain('family=Fraunces');
-    expect(entry).toContain('family=Inter');
+  it('serves Inter for UI copy and Cinzel as the fantasy display accent from local assets', () => {
+    const typography = readFileSync('src/styles/shared/typography.css', 'utf8');
+    expect(typography).toContain("font-family: 'Cinzel'");
+    expect(typography).toContain('/fonts/inter-latin.woff2');
     expect(readFileSync('src/styles/core/base.css', 'utf8')).not.toContain('@import');
   });
 
   it('keeps the tablet game header and footer in explicit shell rows', () => {
     const fantasyStyles = readHomeThemeStyles();
     const chrome = readFileSync('src/styles/core/appChrome.css', 'utf8');
-    expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--app-footer-height: 46px');
+    expect(readFileSync('src/styles/core/tokens.css', 'utf8')).toContain('--app-footer-height: 52px');
     expect(chrome).toContain('height: var(--app-header-height)');
     expect(chrome).toContain('height: var(--app-footer-height)');
     expect(readFileSync('src/styles/features/home/conceptHome.css', 'utf8')).toContain("grid-template-rows: minmax(0,1fr); overflow: hidden;");

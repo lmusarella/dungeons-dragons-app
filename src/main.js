@@ -8,6 +8,7 @@ import { initSession, ensureProfile, signOut } from './app/core/session/session.
 import { getState, setState, subscribe } from './app/core/state/state.js';
 import { registerSW } from 'virtual:pwa-register';
 import { initImmersiveMode } from './app/core/shell/immersive.js';
+import { openConfirmModal } from './app/shared/ui/components.js';
 
 const app = document.querySelector('#app');
 renderLayout(app);
@@ -33,6 +34,8 @@ document.addEventListener('click', async (event) => {
   const target = event.target.closest('[data-logout]');
   if (target) {
     event.preventDefault();
+    const confirmed = await openConfirmModal({ title: 'Uscire?', message: 'Sei sicuro di voler uscire dall’applicazione?', confirmLabel: 'Esci', cancelLabel: 'Resta', cardClass: 'modal-card--logout' });
+    if (!confirmed) return;
     try {
       await signOut();
     } finally {

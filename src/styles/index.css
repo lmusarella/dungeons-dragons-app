@@ -16,7 +16,6 @@
  * game rooms, catalog, builder, aliases, starting equipment) stay next to their
  * feature and are imported by its entry module; they always load after this file.
  */
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
 @import './core/palette.css';
 @import './core/tokens.css';
 @import './shared/typography.css';

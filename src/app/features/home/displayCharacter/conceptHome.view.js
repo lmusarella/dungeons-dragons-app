@@ -87,10 +87,10 @@ function buildResourceCards(resources = []) {
       <header class="concept-compact-card__title"><strong>${escapeHtml(resource.name || 'Risorsa')}</strong><span class="concept-compact-card__timing">${escapeHtml(resource.cast_time || 'Azione')}</span></header>
       <footer class="concept-compact-card__footer">
         <span class="concept-card-meta">${dots}<b ${isPassive ? '' : `aria-label="${remaining} utilizzi su ${maximum}"`}>${isPassive ? 'Passiva' : `${remaining}/${maximum}`}</b><em>${escapeHtml(recoveryLabel)}</em></span>
-        <span class="concept-card-actions">
-          ${hasDice ? `<button type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(damageNotation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>` : ''}
+        <span class="concept-card-play-actions">
+          ${hasDice ? `<button class="play-card__button play-card__button--damage" type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(damageNotation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>` : ''}
           ${savingThrow}
-          ${isPassive ? '' : `<button type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}><small>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</small></button>`}
+          ${isPassive ? '' : `<button class="play-card__button play-card__button--launch" type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</button>`}
         </span>
       </footer>
     </article>`;
@@ -306,8 +306,10 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     .join('');
   const spellcasting = data.spellcasting || {};
   const spellAbilityModifier = spellcasting.ability ? getAbilityModifier(abilities[spellcasting.ability]) : null;
-  const spellSaveDc = spellAbilityModifier === null ? '—' : 8 + proficiency + spellAbilityModifier;
-  const spellAttackBonus = spellAbilityModifier === null ? '—' : formatSigned(proficiency + spellAbilityModifier);
+  const spellDcBonus = Number(data.spell_dc_bonus ?? spellcasting.dc_bonus) || 0;
+  const spellExtraAttackBonus = Number(data.spell_attack_bonus ?? spellcasting.attack_bonus) || 0;
+  const spellSaveDc = spellAbilityModifier === null ? '—' : 8 + proficiency + spellAbilityModifier + spellDcBonus;
+  const spellAttackBonus = spellAbilityModifier === null ? '—' : formatSigned(proficiency + spellAbilityModifier + spellExtraAttackBonus);
   const spellSlots = spellcasting.slots || {};
   const spellSlotsMax = spellcasting.slots_max || {};
   const spellSlotEntries = Array.from({ length: 9 }, (_, index) => {
@@ -368,7 +370,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
           </div>
           <div class="concept-health-stats">
             <div class="concept-health-stat-cluster">
-              <div class="concept-combat-stat concept-combat-stat--armor"><small>CA</small><strong>${armorClass ?? '—'}</strong></div>
+              <div class="concept-combat-stat concept-combat-stat--armor"><small>Classe Armatura</small><strong>${armorClass ?? '—'}</strong></div>
               <div class="concept-combat-stat concept-combat-stat--speed"><small>Velocità</small><strong>${escapeHtml(data.speed ?? '—')}<i> m</i></strong></div>
               <div class="concept-combat-stat concept-combat-stat--sense"><small>Scurovisione</small><strong>${hasDarkvision ? `${darkvisionRange ?? 18}<i> m</i>` : 'No'}</strong></div>
               <div class="concept-combat-stat concept-combat-stat--sense"><small>Percezione passiva</small><strong>${passivePerception ?? '—'}</strong></div>
@@ -382,16 +384,16 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
           </div>
         </div>
         <div class="concept-status-grid">
-          <button class="concept-status-card" type="button" data-edit-conditions><span class="concept-status-avatar concept-status-avatar--conditions" data-state-avatar="conditions" aria-hidden="true">◆</span><span><small>Condizioni</small><strong>${conditions.length ? conditions.join(', ') : 'Nessuna'}</strong></span></button>
-          <button class="concept-status-card" type="button" data-edit-weakness><span class="concept-status-avatar concept-status-avatar--weakness" data-state-avatar="weakness" aria-hidden="true">${weakPoints || '—'}</span><span><small>Punti indebolimento</small><strong>${weakPoints}/6</strong></span></button>
-          <button class="concept-status-card" type="button" data-manage-death-saves><span class="concept-status-avatar concept-status-avatar--death" aria-hidden="true">†</span><span><small>TS contro morte</small><strong>${deathSaveSuccesses} ✓ · ${deathSaveFailures} ✕</strong></span></button>
+          <button class="concept-status-card ${conditions.length ? 'is-active' : ''}" type="button" data-edit-conditions><span class="concept-status-avatar concept-status-avatar--conditions" data-state-avatar="conditions" aria-hidden="true">◆</span><span><small>Condizioni</small><strong>${conditions.length ? conditions.join(', ') : 'Nessuna'}</strong></span></button>
+          <button class="concept-status-card ${weakPoints > 0 ? 'is-active' : ''}" type="button" data-edit-weakness><span class="concept-status-avatar concept-status-avatar--weakness" data-state-avatar="weakness" aria-hidden="true">${weakPoints || '—'}</span><span><small>Punti indebolimento</small><strong>${weakPoints}/6</strong></span></button>
+          <button class="concept-status-card ${deathSaveSuccesses + deathSaveFailures > 0 ? 'is-active' : ''}" type="button" data-manage-death-saves><span class="concept-status-avatar concept-status-avatar--death" aria-hidden="true">†</span><span><small>TS contro morte</small><strong>${deathSaveSuccesses} ✓ · ${deathSaveFailures} ✕</strong></span></button>
         </div>
       </div>
     </section>
 
     <div class="concept-profile-row" aria-label="Caratteristiche, difese e competenze">
       <section class="concept-panel concept-characteristics" aria-labelledby="concept-abilities-title"><header><h2 id="concept-abilities-title">Caratteristiche</h2></header><div class="concept-inline-abilities" aria-label="Caratteristiche">${abilityCards}</div></section>
-      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Difese - Condizioni Extra</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
+      <section class="concept-panel concept-profile concept-profile-defenses" aria-labelledby="concept-profile-title"><header><h2 id="concept-profile-title">Condizioni extra</h2></header>${profileCards ? `<div class="concept-profile-strip">${profileCards}</div>` : ''}</section>
     </div>
 
     <div class="concept-scroll" data-concept-scroll>
@@ -440,7 +442,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
 
     <aside class="concept-side-rail" aria-label="Statistiche del personaggio">
       <section class="concept-panel concept-saves" aria-labelledby="concept-saves-title">
-        <header><h2 id="concept-saves-title">Tiri salvezza</h2></header>
+        <header><h2 id="concept-saves-title">Tiri salvezza</h2><button class="concept-section-link concept-health-edit" type="button" data-concept-panel="Tiri salvezza" aria-label="Modifica Tiri salvezza"><span>Modifica</span><b aria-hidden="true">›</b></button></header>
         <div class="concept-roll-list concept-save-list">${savingThrowList.map((save) => {
     const isTrained = Boolean(savingStates[save.key]);
     const total = (calculateSkillModifier(abilities[save.key], proficiency, isTrained ? 1 : 0) ?? 0) + saveBonus;
@@ -449,7 +451,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   }).join('')}</div>
       </section>
       <section class="concept-panel concept-skills" aria-labelledby="concept-skills-title">
-        <header><h2 id="concept-skills-title">Tiri abilità</h2></header>
+        <header><h2 id="concept-skills-title">Tiri abilità</h2><button class="concept-section-link concept-health-edit" type="button" data-concept-panel="Tiri Abilità" aria-label="Modifica Tiri Abilità"><span>Modifica</span><b aria-hidden="true">›</b></button></header>
         <div class="concept-roll-list">${selectedSkills.map((skill) => {
     const rank = masteryStates[skill.key] ? 2 : skillStates[skill.key] ? 1 : 0;
     const total = (calculateSkillModifier(abilities[skill.ability], proficiency, rank) ?? 0) + skillBonus;

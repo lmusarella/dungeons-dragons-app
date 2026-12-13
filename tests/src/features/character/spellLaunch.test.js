@@ -27,7 +27,8 @@ describe('compact spell launch reference', () => {
     expect(spells).toContain('Luce');
     expect(spells).toContain('Individuazione');
     expect(spells).toContain('data-spell-slot-filter="0"');
-    expect(spells).not.toContain('spell-stat--attack');
+    expect(spells).toContain('spell-stat--attack');
+    expect(spells).toContain('data-spell-global-mods');
     expect(spells).toContain('>Trucchetti e incantesimi<');
     expect(spells).not.toContain('Sempre conosciuti');
     expect(spells).not.toContain('>Preparati<');

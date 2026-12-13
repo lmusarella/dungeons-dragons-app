@@ -7,9 +7,9 @@
  */
 :root {
   --app-header-height: 46px;
-  --app-footer-height: 46px;
+  --app-footer-height: 52px;
   /* Border of the main sections on home, room and compendium. */
-  --section-border: color-mix(in srgb, var(--ui-brown-dark) 80%, transparent);
+  --section-border: var(--sand-350);
 
   /* Brand accent (wine). Translucent variant: rgb(var(--accent-rgb) / 0.3). */
   --accent: var(--wine-700);
@@ -17,23 +17,53 @@
   --accent-rgb: var(--wine-700-rgb);
 
   /* Roles: prefer these over palette primitives. */
-  --color-ink: var(--wine-750);
+  --color-ink: var(--umber-800);
   --color-ink-muted: var(--umber-550);
   --color-surface: var(--paper-50);
   --color-surface-alt: var(--paper-100);
   --color-surface-accent: var(--wine-100);
+  --color-bg: var(--paper-200);
+  --color-backdrop: var(--umber-950);
+  --color-section: var(--paper-120);
+  --color-title: var(--red-700);
+  --color-selected: var(--paper-150);
+  --accent-bronze: var(--gold-400);
+
+  /* Operational colours: they state what an element does, never colour whole sections. */
+  --op-danger: var(--red-600);
+  --op-success: var(--green-550);
+  --op-magic: var(--purple-650);
+  --op-info: var(--blue-600);
+  --op-loot: var(--gold-250);
+  --op-neutral: var(--act-leather);
+  /* Darker tints of the light operational colours, so white button labels keep a readable contrast. */
+  --act-ochre-solid: color-mix(in srgb, var(--act-ochre) 70%, var(--black));
+  --act-leather-solid: color-mix(in srgb, var(--act-leather) 88%, var(--black));
   --color-border: var(--sand-200);
   --color-danger: var(--red-600);
 
   /* Typography scale. */
   --font-family-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --font-family-display: 'Fraunces', Georgia, serif;
+  --font-family-display: 'Cinzel', Georgia, serif;
   --font-family-serif: Georgia, 'Times New Roman', serif;
   --font-size-md: 0.92rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.15rem;
   --font-size-xl: 1.3rem;
   --font-size-2xl: 1.75rem;
+  /* Reference scale (px): character name 24/600, HP 28/700, ability value 20/600, section title 15/600,
+     entry names 14/500, body 13/400, secondary 12/400, buttons 13/600. */
+  --text-name: 24px;
+  --text-hp: 28px;
+  --text-value: 20px;
+  --text-title: 15px;
+  --text-entry: 14px;
+  --text-body: 13px;
+  --text-meta: 12px;
+  --text-button: 13px;
+  --motion-fast: 140ms;
+  --motion-base: 180ms;
+  --motion-slow: 200ms;
 
   /* Shared spacing, shape and elevation scales. */
   --space-2: 4px;
@@ -57,7 +87,7 @@
   --dashboard-border: var(--sand-200);
   --dashboard-accent: var(--wine-700);
   --dashboard-gold: var(--gold-400);
-  --transition-interactive: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  --transition-interactive: transform var(--motion-fast) ease, box-shadow var(--motion-base) ease, background-color var(--motion-base) ease;
   --modal-width-sm: 420px;
   --modal-width-md: 640px;
   --modal-width-lg: 920px;

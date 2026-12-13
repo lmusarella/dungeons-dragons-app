@@ -1256,3 +1256,9 @@
     font-size: 0.9rem;
   }
 }
+
+.spell-stat--mod { cursor: pointer; font: inherit; text-align: inherit; }
+.spell-stat--mod::before { background: var(--op-loot); }
+.spell-stat--mod:hover { background: var(--color-selected); }
+.spell-global-mods { display: grid; gap: 12px; }
+.spell-global-mods p { margin: 0; color: var(--color-ink-muted); font: 400 13px/1.4 var(--font-family-ui); }

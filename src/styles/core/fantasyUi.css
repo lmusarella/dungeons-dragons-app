@@ -62,7 +62,7 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
   border: 1px solid color-mix(in srgb, var(--btn) 62%, var(--ui-shadow));
   background: var(--btn);
   color: var(--btn-text);
-  box-shadow: 0 1px 2px rgb(var(--ui-shadow-rgb) / .3);
+  box-shadow: none;
   filter: none;
   transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
 }
@@ -89,23 +89,23 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 .app-footer .app-footer__button--rest { --btn: var(--act-slate); }
 .app-footer .app-footer__button--pay { --btn: var(--act-terracotta); }
 .app-footer .app-footer__button--receive { --btn: var(--act-forest); }
-.app-footer .app-footer__button--find-item { --btn: var(--act-ochre); }
-.app-footer .app-footer__button--custom { --btn: var(--act-leather); }
+.app-footer .app-footer__button--find-item { --btn: var(--act-ochre-solid); }
+.app-footer .app-footer__button--custom { --btn: var(--act-leather-solid); }
 .app-footer .app-footer__button--select { --btn: var(--act-forest); }
 .app-footer .app-footer__button--guided { --btn: var(--act-amethyst); }
-.app-footer .app-footer__button--wizard-back { --btn: var(--act-leather); }
+.app-footer .app-footer__button--wizard-back { --btn: var(--act-leather-solid); }
 .app-footer .app-footer__button--wizard-choose { --btn: var(--act-forest); }
 .app-footer .app-footer__button--wizard-next { --btn: var(--act-slate); }
 
 /* Room tools */
-.app-footer .app-footer__button--tool[data-tool='tokens'] { --btn: var(--act-leather); }
-.app-footer .app-footer__button--tool[data-tool='difficult'] { --btn: var(--act-ochre); }
+.app-footer .app-footer__button--tool[data-tool='tokens'] { --btn: var(--act-leather-solid); }
+.app-footer .app-footer__button--tool[data-tool='difficult'] { --btn: var(--act-ochre-solid); }
 .app-footer .app-footer__button--tool[data-tool='obstacle'] { --btn: var(--act-slate); }
 .app-footer .app-footer__button--tool[data-tool='fog'] { --btn: var(--act-amethyst); }
 .app-footer .app-footer__button--tool[data-tool='erase'] { --btn: var(--act-terracotta); }
 .app-footer .app-footer__button--tool[data-tool='attack'] { --btn: var(--act-terracotta); }
 .app-footer .app-footer__button--tool[data-tool='movement'] { --btn: var(--act-forest); }
-.app-footer .app-footer__button--tool[data-tool='undo'] { --btn: var(--act-leather); }
+.app-footer .app-footer__button--tool[data-tool='undo'] { --btn: var(--act-leather-solid); }
 .app-footer .app-footer__button--tool.is-active { z-index: 1; filter: none; box-shadow: 0 0 0 2px var(--ui-parchment), 0 0 0 4px var(--ui-ink); transform: translateY(-3px); }
 .app-footer .app-footer__button--tool.is-active::after { border: 1px solid var(--ui-ink); background: var(--ui-parchment); color: var(--ui-ink); box-shadow: none; }
 .app-footer .app-footer__button--tool:disabled { transform: none; box-shadow: none; }
@@ -126,13 +126,13 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 @media (min-width: 821px) {
   .app-footer[data-mode='game'] { grid-template-columns: minmax(0, 125px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 125px); }
   .app-footer .app-footer__button--dice { grid-column: 1; }
-  .app-footer .app-footer__button--journal { grid-column: 2; --btn: var(--act-leather); }
+  .app-footer .app-footer__button--journal { grid-column: 2; --btn: var(--act-leather-solid); }
   .app-footer .app-footer__button--pay { grid-column: 4; }
   .app-footer .app-footer__button--receive { grid-column: 5; }
   .app-footer .app-footer__button--find-item { grid-column: 6; }
   .app-footer .app-footer__button--rest { grid-column: 8; }
 }
-.app-footer .app-footer__button--journal { --btn: var(--act-leather); }
+.app-footer .app-footer__button--journal { --btn: var(--act-leather-solid); }
 
 /* ---- Stronger section borders on home, room and compendium (lighter reading of the layout) ---- */
 body .concept-panel { border: 1px solid var(--section-border); }
@@ -148,3 +148,29 @@ body .app-shell > .app-header .header-avatar--dungeon { border: 0; background: t
 body .app-shell > .app-header .app-header-left { grid-column: 1; }
 body .app-shell > .app-header .header-meta { grid-column: 2; }
 body .app-shell > .app-header .header-action-wrap { grid-column: 3; }
+
+/* Immersive-mode toggle sits next to the logout button, same quiet style. */
+body .app-shell > .app-header .header-action-wrap { display: flex; align-items: center; gap: 6px; }
+body .app-shell > .app-header .menu-button--immersive { display: grid; place-items: center; border: 1px solid var(--section-border); background: var(--color-surface); color: var(--color-ink); box-shadow: none; }
+body .app-shell > .app-header .menu-button--immersive[hidden] { display: none; }
+body .app-shell > .app-header .menu-button--immersive:hover { background: var(--color-selected); }
+body .app-shell > .app-header .menu-button--immersive[aria-pressed='true'] { background: var(--color-selected); border-color: var(--accent-bronze); }
+
+/* ---- Touch targets and calm motion ---- */
+.app-footer .app-footer__button { height: 44px; border-radius: 8px; font-size: 13px; }
+.app-footer .app-footer__button strong { font-size: 13px; text-shadow: none; }
+body .app-shell > .app-header .menu-button { position: relative; }
+body .app-shell > .app-header .menu-button::after { content: ''; position: absolute; inset: -4px; }
+.app-shell > .app-main { transition-duration: var(--motion-slow); }
+@media (prefers-reduced-motion: reduce) {
+  .app-shell > .app-main, .app-dungeon, .app-compendium, .app-footer__button, .character-slide { transition-duration: .01ms; }
+}
+
+/* Logout confirmation: same dark artwork as the login card. */
+.ui-modal-host .modal-card.ui-modal.modal-card--logout { border: 1px solid var(--section-border); background: linear-gradient(rgb(var(--wine-950-rgb) / .5), rgb(var(--wine-950-rgb) / .62)), url('/img/sfondo_menu.jpg') center / cover; color: var(--act-text); }
+.ui-modal-host .modal-card--logout .modal-header.ui-modal__header, .ui-modal-host .modal-card--logout .modal-body.ui-modal__body, .ui-modal-host .modal-card--logout .modal-footer.ui-modal__footer { background: transparent; border-color: rgb(var(--white-rgb) / .18); box-shadow: none; }
+.ui-modal-host .modal-card--logout .modal-title, .ui-modal-host .modal-card--logout .modal-body p { color: var(--act-text); }
+.ui-modal-host .modal-card--logout .modal-title { font: 600 20px/1.2 var(--font-family-display); }
+.ui-modal-host .modal-card--logout .modal-body p { font: 400 14px/1.5 var(--font-family-ui); }
+.ui-modal-host .modal-card--logout [data-confirm-ok] { border-color: var(--act-terracotta); background: var(--act-terracotta); color: var(--act-text); font: 600 13px/1 var(--font-family-ui); }
+.ui-modal-host .modal-card--logout [data-confirm-cancel] { border: 1px solid rgb(var(--white-rgb) / .5); background: rgb(var(--white-rgb) / .12); color: var(--act-text); font: 600 13px/1 var(--font-family-ui); }

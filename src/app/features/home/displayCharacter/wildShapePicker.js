@@ -1,4 +1,4 @@
-import { createToast, openFormModal } from '../../../shared/ui/components.js';
+import { createToast, openFormModal, setGlobalLoading } from '../../../shared/ui/components.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { catalogName } from '../../../shared/domain/catalog.js';
 import { searchCatalog } from '../../dndCatalog/services/catalog.repository.js';
@@ -245,8 +245,17 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
   });
   content.querySelector('[data-wild-search]').addEventListener('input', (event) => { state.query = event.target.value; render(); });
   content.querySelector('[data-wild-cap]')?.addEventListener('change', (event) => { state.capOnly = event.target.checked; render(); });
+  setGlobalLoading(true);
+  try {
+    state.beasts = await loadBeasts(state.version);
+  } catch (error) {
+    console.error('Caricamento bestie non riuscito', error);
+    state.error = true;
+  } finally {
+    setGlobalLoading(false);
+  }
+  state.loading = false;
   render();
-  void load();
 
   const formData = await openFormModal({
     title: 'Trasformazione',

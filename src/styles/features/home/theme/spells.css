@@ -818,3 +818,9 @@ body .sheet-detail .sheet-modal-actions .sheet-spell-action--prepare {
   }
   body .shared-spell-picker__assignment-submit { width: 100%; }
 }
+
+/* Spell shortcut: CAR. INC., CD, TC and the two global modifiers sit on one line under the filters */
+body .spell-launch-sticky-filters .resource-action-filters { flex-wrap: wrap; }
+body .spell-launch-sticky-filters .catalog-filter-stats { flex: 1 1 100%; order: 2; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+body .spell-launch-sticky-filters .catalog-filter-stats .spell-stat { padding: 8px 10px 8px 12px; }
+body .sheet-detail .spell-launch-sticky-filters .resource-action-filters .catalog-filter-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); }

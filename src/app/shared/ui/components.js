@@ -263,7 +263,8 @@ export function openConfirmModal({
   title = 'Conferma',
   message,
   confirmLabel = 'Conferma',
-  cancelLabel = 'Annulla'
+  cancelLabel = 'Annulla',
+  cardClass = ''
 } = {}) {
   const sheetHost = document.querySelector('dialog.sheet-detail[open]');
   if (sheetHost?.presentForm) {
@@ -289,10 +290,14 @@ export function openConfirmModal({
     if (confirmButton) confirmButton.textContent = confirmLabel;
     if (cancelButton) cancelButton.textContent = cancelLabel;
 
+    const card = modal.querySelector('.modal-card');
+    const extraClasses = String(cardClass).split(' ').filter(Boolean);
+    card?.classList.add(...extraClasses);
     modal.hidden = false;
     modal.classList.add('open', 'modal--foreground');
 
     const cleanup = (result) => {
+      card?.classList.remove(...extraClasses);
       modal.classList.remove('open', 'modal--foreground');
       modal.hidden = true;
       confirmButton?.removeEventListener('click', onConfirm);

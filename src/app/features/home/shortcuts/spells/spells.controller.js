@@ -1,5 +1,6 @@
 import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
 import { createToast, openConfirmModal } from '../../../../shared/ui/components.js';
+import { bindGeneralModifierEditors } from '../shared/generalModifiers.js';
 import { saveCharacterData } from '../../displayCharacter/characterPersistence.controller.js';
 import { openSpellDrawer } from './drawer/drawer.controller.js';
 import { openSpellQuickDetailModal } from './quickDetail/quickDetail.controller.js';
@@ -97,6 +98,7 @@ async function castSpell(character, spell, onRefresh) {
 export function bindSpellShortcut({ container, character, canEditCharacter, openPicker, onRefresh }) {
   const getSpell = (id) => (Array.isArray(character?.data?.spells) ? character.data.spells : [])
     .find((spell) => String(spell.id) === String(id));
+  bindGeneralModifierEditors({ container, character, canEditCharacter, onRefresh });
   container.querySelector('[data-add-spell]')?.addEventListener('click', (event) => {
     if (character) void addSpells({ character, button: event.currentTarget, openPicker, onRefresh });
   });

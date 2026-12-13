@@ -315,7 +315,7 @@
 .game-room-creature-palette > section > div { min-height: 0; flex: 1; overflow-y: auto; }
 
 /* Room artwork and a calmer pedine sidebar. */
-.game-room-workspace { background: var(--ui-beige); }
+.game-room-workspace { background: var(--color-backdrop); }
 .game-room-creature-palette > section, .game-room-creature-palette > details { border: 0; border-top: 0; box-shadow: none; }
 .game-room-staged-tokens > summary, .game-room-placed-creatures > header { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 10px 12px 6px; list-style: none; cursor: default; }
 .game-room-staged-tokens > summary { cursor: pointer; }
@@ -367,3 +367,32 @@
 .game-room-card.is-selected .game-room-card__pick { font-size: 0; }
 .game-room-card.is-selected .game-room-card__pick::before { content: none; }
 .game-room-card.is-selected .game-room-card__pick::after { content: 'Stanza selezionata'; color: var(--wine-700); font: 850 .72rem/1 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---- Calmer map and side panels ---- */
+.game-map-grid { opacity: min(var(--grid-opacity), .3); }
+.game-map-cell--fog { background: var(--wine-950); }
+.game-map-cell--fog.is-dm-view { background: rgb(var(--wine-950-rgb) / .5); box-shadow: none; }
+.game-map-token { border: 2px solid var(--paper-50); box-shadow: 0 1px 4px rgb(var(--black-rgb) / .3); }
+.game-map-token--character { border-color: var(--paper-50); background: var(--op-success); }
+.game-map-token--creature { border-color: var(--paper-50); background: var(--op-danger); }
+.game-map-token--custom { border-color: var(--paper-50); background: var(--op-magic); }
+body .game-room-sidebar .game-room-panel, body .game-room-workspace .game-room-creature-palette { box-shadow: none; background: var(--color-surface-alt); }
+.game-room-legend { padding: 8px 12px; }
+.game-room-legend__details > summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
+.game-room-legend__details > summary::-webkit-details-marker { display: none; }
+.game-room-legend__details > summary::after { content: '+'; color: var(--color-ink-muted); font: 500 16px/1 var(--font-family-ui); }
+.game-room-legend__details[open] > summary::after { content: '–'; }
+.game-room-legend__details:not([open]) > summary { padding-bottom: 0; border-bottom: 0; }
+
+/* ---- Light points: dim / normal / bright with a radius ---- */
+.game-map-light-layer { position: absolute; inset: 0; pointer-events: none; }
+.game-map-light { position: absolute; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.game-map-light--dim { background: radial-gradient(circle, rgb(var(--gold-100-rgb) / .2) 0, rgb(var(--gold-100-rgb) / .1) 55%, transparent 72%); }
+.game-map-light--normal { background: radial-gradient(circle, rgb(var(--gold-100-rgb) / .38) 0, rgb(var(--gold-100-rgb) / .2) 55%, transparent 72%); }
+.game-map-light--bright { background: radial-gradient(circle, rgb(var(--gold-100-rgb) / .62) 0, rgb(var(--gold-100-rgb) / .36) 55%, transparent 72%); }
+.game-map-light__core { position: absolute; z-index: 3; width: 18px; height: 18px; padding: 0; border: 2px solid var(--paper-50); border-radius: 50%; background: var(--op-loot); box-shadow: 0 1px 4px rgb(var(--black-rgb) / .4); pointer-events: auto; cursor: pointer; transform: translate(-50%, -50%); }
+.game-map-canvas.is-placing-light { cursor: crosshair; }
+.game-light-form { display: grid; gap: 12px; }
+.game-light-form__types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+.game-light-form__types legend { margin-bottom: 6px; color: var(--color-ink-muted); font: 600 12px/1.2 var(--font-family-ui); }
+.app-footer .app-footer__button--tool[data-tool='light'] { --btn: var(--act-ochre-solid); }
