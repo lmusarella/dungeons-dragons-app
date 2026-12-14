@@ -73,4 +73,13 @@ describe('home shortcut architecture', () => {
     expect(existsSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js')).toBe(true);
     ['compendium', 'dungeon'].forEach((domain) => expect(existsSync(`src/app/features/home/shortcuts/${domain}/index.js`)).toBe(true));
   });
+
+  it('loads the journal before sliding its stage into view and reuses the loaded content', () => {
+    const journalStage = readFileSync('src/app/features/home/shortcuts/journal/journalStage.controller.js', 'utf8');
+    const firstSlide = journalStage.indexOf("setStageView('journal')", journalStage.indexOf('try {'));
+    const renderDone = journalStage.indexOf('await pendingRender', journalStage.indexOf('try {'));
+    expect(journalStage).toContain("setGlobalLoading(true, { page: true })");
+    expect(journalStage).toContain("dataset.journalLoaded === 'true'");
+    expect(firstSlide).toBeGreaterThan(renderDone);
+  });
 });

@@ -26,6 +26,7 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(api).toContain("rpc('rotate_game_room_invite'");
     expect(api).toContain('export async function deleteGameRoom');
     expect(api).toContain('export async function createGameMap');
+    expect(api).toContain('export async function activateGameMap');
     expect(api).toContain("storage.from('game-maps').upload");
     expect(api).toContain("rpc('activate_game_map'");
     expect(api).toContain("rpc('get_game_room_participants'");
@@ -70,6 +71,14 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).not.toContain('Editor mappe: prossimo passaggio');
     expect(view).toContain('game-map-color-picker');
     expect(view).toContain('game-map-editor');
+    expect(view).toContain('game-room-form__primary');
+    expect(view).toContain('attachNumberStepper');
+    expect(view).toContain('game-room-create-wizard__nav ui-wizard-nav');
+    expect(view).toContain('data-room-create-panel="2"');
+    expect(view).toContain('buildMapTemplatePicker');
+    expect(view).toContain('createMapsFromTemplate');
+    expect(view).toContain('data-active-map');
+    expect(view).toContain('activateGameMap(roomId, mapId)');
     expect(view).toContain('data-delete-map');
     expect(view).toContain('game-room-member-avatar');
     expect(view).toContain('game-map-drop-target');
@@ -112,6 +121,20 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain("container.querySelector('[data-map-range-layer]')?.replaceChildren()");
     expect(view).toContain("container.querySelector('[data-tactical-actions]')?.remove()");
     expect(styles).not.toContain('transition: width .16s ease,height .16s ease');
+    expect(styles).toContain('.game-map-template-grid');
+  });
+
+  it('offre template locali per mappe singole e dungeon modulari', () => {
+    const templates = readFileSync('src/app/features/gameRooms/mapTemplates.js', 'utf8');
+    expect(templates).toContain("kind: 'single'");
+    expect(templates).toContain("kind: 'dungeon'");
+    expect(templates).toContain('dungeon-crossroads.svg');
+    expect(templates).toContain('selectedTemplateMaps');
+    expect(templates).toContain("cache: 'force-cache'");
+    expect(templates).toContain('data-map-template-track');
+    expect(templates).toContain("canvas.toBlob");
+    expect(templates).toContain("'image/png'");
+    expect(templates).toContain("replace(/\\.svg$/i, '.png')");
   });
 
   it('calcola il movimento con diagonali alternate, terreno difficile e ostacoli', () => {

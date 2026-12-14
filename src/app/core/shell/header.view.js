@@ -3,6 +3,7 @@ export function buildAppHeader(baseUrl) {
     <header class="app-header fantasy-header" data-app-header>
       <div class="app-header-left">
         <div class="app-logo"><img src="${baseUrl}icons/logo_dd.png" alt="Dungeons & Dragons" class="app-logo-image" /></div>
+        <button class="app-header-refresh" type="button" data-force-app-refresh aria-label="Ricarica completamente l’applicazione" title="Ricarica applicazione"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v5h-5"/><path d="M4 18v-5h5"/><path d="M6.1 9a7 7 0 0 1 11.6-2.6L20 9"/><path d="M17.9 15a7 7 0 0 1-11.6 2.6L4 15"/></svg></button>
         <div class="app-brand">
           <span class="app-brand__eyebrow">Dungeons &amp; Dragons</span>
           <strong>Gestionale schede personaggi</strong>

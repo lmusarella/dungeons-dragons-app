@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1024" viewBox="0 0 1600 1024">
+  <defs><pattern id="stone" width="128" height="128" patternUnits="userSpaceOnUse"><rect width="128" height="128" fill="#777168"/><path d="M0 0h128v128H0zM0 64h128M64 0v64M32 64v64M96 64v64" fill="none" stroke="#4f4b47" stroke-width="5"/><path d="M4 4h120v120H4z" fill="none" stroke="#999188" stroke-width="3" opacity=".5"/></pattern><filter id="shadow"><feDropShadow dx="0" dy="9" stdDeviation="11" flood-opacity=".55"/></filter></defs>
+  <rect width="1600" height="1024" fill="#17191a"/><path d="M190 160h970v170h250v364h-250v170H190z" fill="url(#stone)" filter="url(#shadow)"/>
+  <path d="M190 160h970v170h250v364h-250v170H190z" fill="none" stroke="#2b2928" stroke-width="38"/>
+  <path d="M1390 440h210v144h-210" fill="url(#stone)" stroke="#2b2928" stroke-width="34"/>
+  <g fill="#be8c43"><circle cx="300" cy="275" r="15"/><circle cx="300" cy="750" r="15"/><circle cx="1050" cy="275" r="15"/><circle cx="1050" cy="750" r="15"/></g>
+  <path d="M310 470h220v84H310z" fill="#4d3427" stroke="#2a211c" stroke-width="12"/><path d="M345 470v84m55-84v84m55-84v84" stroke="#a87b4b" stroke-width="9"/>
+</svg>

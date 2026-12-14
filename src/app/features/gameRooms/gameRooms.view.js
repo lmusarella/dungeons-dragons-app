@@ -191,8 +191,9 @@ export function renderLobby(container, data, userId, onlineUsers = new Set(), ma
   });
   const mapActions = container.querySelector('.game-room-map-actions');
   if (isMaster && mapActions) {
+    const mapSwitcher = maps.length > 1 ? `<label class="game-map-switcher"><span>Mappa</span><select data-active-map>${maps.map((map) => `<option value="${escapeHtml(map.id)}" ${map.is_active ? 'selected' : ''}>${escapeHtml(map.title)}</option>`).join('')}</select></label>` : '';
     mapActions.innerHTML = activeMap
-      ? `<button class="game-map-action game-map-action--token" type="button" data-position-token><span aria-hidden="true">♟</span> Pedine</button><button class="game-map-action game-map-action--settings" type="button" data-map-settings><span aria-hidden="true">✎</span> Modifica</button><button class="game-map-action game-map-action--danger" type="button" data-delete-map aria-label="Elimina ${escapeHtml(activeMap.title)}" title="Elimina mappa">×</button>`
+      ? `${mapSwitcher}<button class="game-map-action game-map-action--token" type="button" data-position-token><span aria-hidden="true">♟</span> Pedine</button><button class="game-map-action game-map-action--settings" type="button" data-map-settings><span aria-hidden="true">✎</span> Modifica</button><button class="game-map-action game-map-action--danger" type="button" data-delete-map aria-label="Elimina ${escapeHtml(activeMap.title)}" title="Elimina mappa">×</button>`
       : '<button class="game-map-action game-map-action--primary" type="button" data-manage-maps>Carica mappa</button>';
   }
 }

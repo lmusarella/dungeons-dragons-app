@@ -44,6 +44,9 @@ describe('src/app/core/shell', () => {
     const shellStyles = readFileSync('src/styles/core/shell.css', 'utf8');
 
     expect(source).toContain('class="app-brand"');
+    expect(source).toContain('data-force-app-refresh');
+    expect(source).toContain('window.location.reload()');
+    expect(source).not.toContain("footer.dataset.mode = 'loading'");
     expect(source).toContain('app-brand__eyebrow');
     expect(source).toContain('Gestionale schede personaggi');
     expect(source).toContain('href="#/home" data-character-row');

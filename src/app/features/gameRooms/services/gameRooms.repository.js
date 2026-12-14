@@ -178,6 +178,10 @@ export async function createGameMap({ roomId, title, file, width, height, gridCe
   }
 }
 
+export async function activateGameMap(roomId, mapId) {
+  return unwrap(await supabase.rpc('activate_game_map', { p_room_id: roomId, p_map_id: mapId }));
+}
+
 export async function updateGameMapSettings(roomId, mapId, settings) {
   const patch = {
     grid_cell_size_px: Number(settings.gridCellSize),

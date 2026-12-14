@@ -1,6 +1,7 @@
 import { setStageView } from '../../../../core/shell/stage.controller.js';
 import { setFooterLoading } from '../../../../core/shell/footer.controller.js';
 import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
+import { setGlobalLoading } from '../../../../shared/ui/components.js';
 
 let pendingRender = null;
 let pendingCharacterId = null;
@@ -11,11 +12,18 @@ export async function showJournalView() {
   if (!pane) return;
   const characterId = normalizeCharacterId(getState().activeCharacterId);
   const cachedHost = pane.querySelector('.app-journal__host');
-  setStageView('journal');
-  if (cachedHost?.dataset.journalCharacterId === characterId && cachedHost.dataset.journalLoaded === 'true') return;
-  if (pendingRender && pendingCharacterId === characterId) return pendingRender;
+  if (cachedHost?.dataset.journalCharacterId === characterId && cachedHost.dataset.journalLoaded === 'true') {
+    setStageView('journal');
+    return;
+  }
+  if (pendingRender && pendingCharacterId === characterId) {
+    await pendingRender;
+    if (pane.querySelector('.app-journal__host')?.dataset.journalLoaded === 'true') setStageView('journal');
+    return;
+  }
 
   setFooterLoading(true);
+  setGlobalLoading(true, { page: true });
   pendingCharacterId = characterId;
   pendingRender = (async () => {
     const { renderJournal } = await import('./index.js');
@@ -29,12 +37,14 @@ export async function showJournalView() {
   })();
   try {
     await pendingRender;
+    setStageView('journal');
   } catch (error) {
     console.error('Errore apertura diario', error);
     pane.textContent = 'Impossibile aprire il diario. Riprova.';
   } finally {
     pendingRender = null;
     pendingCharacterId = null;
+    setGlobalLoading(false, { page: true });
     setFooterLoading(false);
   }
 }
