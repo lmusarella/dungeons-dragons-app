@@ -320,7 +320,7 @@ body .app-shell > .app-header .header-avatar { width: 33px; height: 33px; }
 .app-footer__button--find-item { grid-column: 5; }
 
 /* Home on the shared artwork, softened like the character builder. */
-body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background: var(--color-backdrop); }
+body .app-shell[data-route='home'] > .app-main { background: var(--color-backdrop); }
 
 /* Header and footer share the same artwork. */
 /* Header cards: the artwork is zoomed in. */
@@ -355,7 +355,7 @@ body .app-shell > .app-header .header-meta-item.is-selected :is(.header-meta-lab
 /* Login: the story copy sits at the bottom of its panel. */
 .login-story { justify-content: flex-end; }
 
-.app-dungeon { padding-bottom: 5px; background: var(--color-backdrop); }
+.app-dungeon { background: var(--color-backdrop); }
 
 /* Only the route area scrolls (never the whole app), so header and footer stay put. */
 .app-shell > .app-main { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
