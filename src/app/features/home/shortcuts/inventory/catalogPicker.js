@@ -391,6 +391,7 @@ export async function openSharedItemPicker({
   const formData = await openFormModal({
     title, submitLabel: multiple ? 'Aggiungi selezionati' : 'Aggiungi oggetto', cancelLabel: 'Annulla', content,
     cardClass: ['modal-card--wide', 'modal-card--scrollable', 'modal-card--shared-item-picker', shortcutSize ? 'modal-card--shortcut-size' : ''],
+    showCloseButton: true,
     onOpen: ({ modal, fieldsEl }) => {
       let mounted = true;
       let headerActionButton = null;

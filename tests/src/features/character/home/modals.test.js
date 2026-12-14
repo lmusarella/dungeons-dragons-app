@@ -287,7 +287,8 @@ describe('home character modals', () => {
       source.indexOf('export function openBackgroundModal'),
       source.indexOf('export async function openConditionsModal')
     );
-    expect(backgroundModal).toContain('background-modal-hero__background');
+    expect(backgroundModal).not.toContain('background-modal-hero__background');
+    expect(backgroundModal).not.toContain('<h3>');
     expect(backgroundModal).toContain("document.createElement('dialog')");
     expect(backgroundModal).toContain('modal-card--wide modal-card--scrollable modal-card--shortcut-size');
     expect(backgroundModal).toContain('class="sheet-detail-x"');

@@ -433,3 +433,20 @@ body [data-form-modal] .modal-card--extra-conditions .sheet-detail-x {
 }
 body [data-form-modal] .modal-card--extra-conditions .sheet-detail-x:hover,
 body [data-form-modal] .modal-card--extra-conditions .sheet-detail-x:focus-visible { background: rgb(var(--white-rgb) / .3); }
+
+/* Regular quick-action forms can opt into the same top-right close affordance as shortcuts. */
+body [data-form-modal] .modal-header__actions .sheet-detail-x {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(var(--white-rgb) / .55);
+  border-radius: 50%;
+  background: rgb(var(--white-rgb) / .14);
+  color: var(--white);
+  font: 400 22px/1 var(--font-family-ui);
+  cursor: pointer;
+}
+body [data-form-modal] .modal-header__actions .sheet-detail-x:hover,
+body [data-form-modal] .modal-header__actions .sheet-detail-x:focus-visible { background: rgb(var(--white-rgb) / .3); }

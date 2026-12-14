@@ -186,9 +186,9 @@ describe('expanded shortcut reference',()=>{
     expect(styles).toContain(".sheet-detail--preparing .sheet-modal-actions > [data-add-spell] { display: none; }");
     expect(styles).toContain('.sheet-detail--preparing .prepared-spells-modal__catalog');
     expect(styles).toContain('touch-action: pan-y; -webkit-overflow-scrolling: touch;');
-    expect(layout).toContain('function installSheetPullToRefresh(scroller)');
+    expect(layout).toContain('function installSheetPullToRefresh(scroller, onRefresh)');
     expect(layout).toContain('threshold: SHEET_PULL_THRESHOLD');
-    expect(layout).toContain('window.location.reload()');
+    expect(layout).toContain('onRefresh: () => onRefresh?.()');
     expect(layout).toContain("document.querySelector('#dice-overlay:not([hidden])')");
     expect(diceStyles).toMatch(/#dice-overlay #diceRoller,[\s\S]*#dice-overlay #canvas \{[\s\S]*touch-action: none;/);
   });

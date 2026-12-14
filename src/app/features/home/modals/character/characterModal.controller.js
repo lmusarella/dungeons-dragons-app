@@ -25,14 +25,6 @@ export function openBackgroundModal(character) {
   const content = document.createElement('div');
   content.className = 'background-modal';
 
-  const hero = document.createElement('div');
-  hero.className = 'background-modal-hero';
-  hero.innerHTML = `
-    <span class="background-modal-hero__eyebrow">Storia del personaggio</span>
-    <strong>${escapeHtml(character.name || 'Background')}</strong>
-    <span class="background-modal-hero__background">${escapeHtml(backgroundName)}</span>
-  `;
-
   const chips = (items, empty) => items.length
     ? `<div class="background-shortcut__chips">${items.map((item) => `<span>${escapeHtml(item)}</span>`).join('')}</div>`
     : `<p class="background-shortcut__empty">${escapeHtml(empty)}</p>`;
@@ -40,17 +32,16 @@ export function openBackgroundModal(character) {
   details.className = 'background-shortcut';
   details.innerHTML = `
     <section class="background-shortcut__story">
-      <header><span aria-hidden="true">❦</span><div><small>Storia</small><h3>Origini di ${escapeHtml(character.name || 'personaggio')}</h3></div></header>
+      <header><span aria-hidden="true">❦</span><div><small>Storia</small></div></header>
       <p>${escapeHtml(description)}</p>
     </section>
     <div class="background-shortcut__grid">
-      <section><header><span aria-hidden="true">◆</span><div><small>Background</small><h3>${escapeHtml(backgroundName)}</h3></div></header>${chips(textItems(data.background_traits), 'Nessun tratto del background indicato.')}</section>
-      <section><header><span aria-hidden="true">✓</span><div><small>Competenze e lingue</small><h3>Preparazione</h3></div></header>${chips(proficiencyItems, 'Nessuna competenza extra indicata.')}</section>
-      <section><header><span aria-hidden="true">✦</span><div><small>Talenti</small><h3>Capacità distintive</h3></div></header>${chips(talentItems, 'Nessun talento indicato.')}</section>
-      ${fightingStyleItems.length ? `<section><header><span aria-hidden="true">⚔</span><div><small>Stili di combattimento</small><h3>Specializzazione marziale</h3></div></header>${chips(fightingStyleItems, '')}</section>` : ''}
+      <section><header><span aria-hidden="true">◆</span><div><small>Background · ${escapeHtml(backgroundName)}</small></div></header>${chips(textItems(data.background_traits), 'Nessun tratto del background indicato.')}</section>
+      <section><header><span aria-hidden="true">✓</span><div><small>Competenze e lingue</small></div></header>${chips(proficiencyItems, 'Nessuna competenza extra indicata.')}</section>
+      <section><header><span aria-hidden="true">✦</span><div><small>Talenti</small></div></header>${chips(talentItems, 'Nessun talento indicato.')}</section>
+      ${fightingStyleItems.length ? `<section><header><span aria-hidden="true">⚔</span><div><small>Stili di combattimento</small></div></header>${chips(fightingStyleItems, '')}</section>` : ''}
     </div>`;
 
-  content.appendChild(hero);
   content.appendChild(details);
 
   const dialog = document.createElement('dialog');
@@ -110,7 +101,8 @@ export async function openConditionsModal(character) {
     submitLabel: 'Applica',
     cancelLabel: 'Annulla',
     content,
-    cardClass: ['modal-card--wide', 'modal-card--status-editor']
+    cardClass: ['modal-card--wide', 'modal-card--status-editor'],
+    showCloseButton: true
   });
 }
 
@@ -144,7 +136,8 @@ export async function openWeaknessModal(character) {
     submitLabel: 'Applica',
     cancelLabel: 'Annulla',
     content,
-    cardClass: ['modal-card--wide', 'modal-card--status-editor']
+    cardClass: ['modal-card--wide', 'modal-card--status-editor'],
+    showCloseButton: true
   });
 }
 

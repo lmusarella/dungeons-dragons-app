@@ -275,7 +275,8 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock, 
     title,
     submitLabel,
     content,
-    cardClass: ['modal-card--form', 'modal-card--wild-shape', 'modal-card--shortcut-size']
+    cardClass: ['modal-card--form', 'modal-card--wild-shape', 'modal-card--shortcut-size'],
+    showCloseButton: true
   });
   const [kind, id] = String(formData?.get('wild_shape_choice') || '').split(':');
   if (kind === 'companion') return forms.find((form) => String(form.id) === id) || null;

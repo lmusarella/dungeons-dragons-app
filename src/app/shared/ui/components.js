@@ -321,6 +321,7 @@ export function openFormModal({
   cancelLabel = 'Annulla',
   cardClass = '',
   showFooter = true,
+  showCloseButton = false,
   onOpen,
   closeOnOverlay
 } = {}) {
@@ -330,7 +331,7 @@ export function openFormModal({
   };
   const sheetHost = document.querySelector('dialog.sheet-detail[open]');
   if (sheetHost?.presentForm) {
-    return sheetHost.presentForm({ title, content, submitLabel, cancelLabel, cardClass, showFooter, onOpen: normalizedOnOpen, closeOnOverlay });
+    return sheetHost.presentForm({ title, content, submitLabel, cancelLabel, cardClass, showFooter, showCloseButton, onOpen: normalizedOnOpen, closeOnOverlay });
   }
   return new Promise((resolve) => {
     const modal = document.querySelector('[data-form-modal]');
@@ -345,6 +346,7 @@ export function openFormModal({
     const submitButton = modal.querySelector('[data-form-submit]');
     const cancelButton = modal.querySelector('[data-form-cancel]');
     const footerEl = modal.querySelector('.modal-footer');
+    const headerActions = modal.querySelector('[data-form-header-actions]');
     const overlay = modal.querySelector('[data-form-overlay]');
     const previousClasses = modal.dataset.formCardClasses?.split(' ').filter(Boolean) ?? [];
     if (modalCard && previousClasses.length) {
@@ -357,6 +359,17 @@ export function openFormModal({
       nextClasses.forEach((cls) => modalCard.classList.add(cls));
     }
     modal.dataset.formCardClasses = nextClasses.join(' ');
+    headerActions?.querySelector('[data-form-close-button]')?.remove();
+    const closeButton = showCloseButton && headerActions ? document.createElement('button') : null;
+    if (closeButton) {
+      closeButton.type = 'button';
+      closeButton.className = 'sheet-detail-x';
+      closeButton.dataset.formCloseButton = '';
+      closeButton.setAttribute('aria-label', 'Chiudi');
+      closeButton.title = 'Chiudi';
+      closeButton.textContent = '×';
+      headerActions.append(closeButton);
+    }
 
     if (titleEl) titleEl.textContent = title;
     if (submitButton) {
@@ -412,6 +425,8 @@ export function openFormModal({
       }
       formEl?.removeEventListener('submit', onSubmit);
       cancelButton?.removeEventListener('click', onCancel);
+      closeButton?.removeEventListener('click', onCancel);
+      closeButton?.remove();
       if (shouldCloseOnOverlay) overlay?.removeEventListener('click', onCancel);
       resolve(result);
     };
@@ -437,6 +452,7 @@ export function openFormModal({
 
     formEl?.addEventListener('submit', onSubmit);
     cancelButton?.addEventListener('click', onCancel);
+    closeButton?.addEventListener('click', onCancel);
     if (shouldCloseOnOverlay) overlay?.addEventListener('click', onCancel);
   });
 }

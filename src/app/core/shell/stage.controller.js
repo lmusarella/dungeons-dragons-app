@@ -23,7 +23,8 @@ export function setStageView(view) {
   const selectedCards = {
     sheet: '[data-character-row]', dungeon: '[data-dungeon-row]', compendium: '[data-compendium-row]', journal: '[data-journal-row]'
   };
-  const selectedView = next === 'sheet' && shell.dataset.route === 'dnd-catalog' ? 'compendium' : next;
+  const compendiumRoutes = new Set(['dnd-catalog', 'item-aliases', 'spell-aliases']);
+  const selectedView = next === 'sheet' && compendiumRoutes.has(shell.dataset.route) ? 'compendium' : next;
   Object.entries(selectedCards).forEach(([name, selector]) => {
     const card = shell.querySelector(selector);
     if (!card) return;

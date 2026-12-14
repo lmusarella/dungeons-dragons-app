@@ -63,7 +63,7 @@ export function relocateSheetNode(parent, node) {
   }
 }
 
-function installSheetPullToRefresh(scroller) {
+function installSheetPullToRefresh(scroller, onRefresh) {
   if (!scroller) return;
   const indicator = document.createElement('div');
   indicator.className = 'sheet-pull-refresh';
@@ -80,7 +80,7 @@ function installSheetPullToRefresh(scroller) {
       indicator.classList.toggle('is-visible', distance > 12);
       indicator.classList.toggle('is-ready', distance >= SHEET_PULL_THRESHOLD);
     },
-    onRefresh: () => window.location.reload()
+    onRefresh: () => onRefresh?.()
   });
 }
 
@@ -264,7 +264,7 @@ export function mountTabletLayout(container, configuration = {}) {
   leftRail.setAttribute('aria-label', 'Scorciatoie della scheda');
   leftRail.append(shortcutButtons);
   layout.prepend(leftRail);
-  installSheetPullToRefresh(layout);
+  installSheetPullToRefresh(layout, configuration.onRefresh);
 }
 
 export function openSheetPanel(container, panelName) {

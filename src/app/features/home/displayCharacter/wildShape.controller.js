@@ -86,7 +86,8 @@ export async function openWildShapePicker({ character, companions = [], onRefres
       title: 'Forma selvatica attiva',
       submitLabel: 'Termina trasformazione',
       content,
-      cardClass: ['modal-card--form', 'modal-card--wild-shape']
+      cardClass: ['modal-card--form', 'modal-card--wild-shape'],
+      showCloseButton: true
     });
     if (confirmed) await endWildShape(character, onRefresh);
     return;

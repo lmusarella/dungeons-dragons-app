@@ -302,8 +302,8 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   })).concat(Object.entries(data.roll_adjustments?.saving_throw_situations || {}).flatMap(([ability, entries]) =>
     (Array.isArray(entries) ? entries : []).map((entry) => ({
       mode: entry.mode,
-      target: `${abilityNames[ability] || ability}: ${entry.label}`,
-      detail: entry.label
+      target: `Tiro salvezza: ${abilityNames[ability] || ability}`,
+      detail: `${entry.mode === 'advantage' ? 'Vantaggio' : 'Svantaggio'} al tiro salvezza su ${abilityNames[ability] || ability}${entry.label ? ` · ${entry.label}` : ''}${entry.source && entry.source !== 'situational' ? ` · ${entry.source}` : ''}`
     }))));
   const strategicValues = (mode) => [...strategicEffects
     .filter((effect) => effect.mode === mode)

@@ -92,6 +92,7 @@ export async function handleRestChoiceShortcut({ activeCharacter, container, onR
     content,
     submitLabel: 'Conferma riposo',
     cardClass: ['modal-card--wide', 'modal-card--scrollable', 'modal-card--rest-choice'],
+    showCloseButton: true,
     onOpen: ({ fieldsEl }) => {
       const updateSelection = () => fieldsEl?.querySelectorAll('.rest-choice__option').forEach((option) => {
         option.classList.toggle('is-selected', Boolean(option.querySelector('input')?.checked));
@@ -131,7 +132,8 @@ async function configureLongRestWeaponMasteries(character, items, onRefresh) {
     title: 'Maestrie armi dopo riposo lungo',
     submitLabel: 'Salva maestrie',
     content,
-    cardClass: ['modal-card--wide', 'modal-card--scrollable']
+    cardClass: ['modal-card--wide', 'modal-card--scrollable'],
+    showCloseButton: true
   });
   if (!formData) return;
   await saveCharacterData(character, {
