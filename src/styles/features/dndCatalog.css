@@ -1,5 +1,5 @@
-.dnd-catalog-view { min-height: 100dvh; padding: clamp(14px,2vw,28px); color: var(--color-ink); background: radial-gradient(circle at 12% 8%,rgb(var(--white-rgb) / .72),transparent 34%),linear-gradient(135deg,rgb(var(--paper-50-rgb) / .94),rgb(var(--paper-100-rgb) / .94)); }
-.dnd-catalog-shell { display: grid; height: calc(100dvh - clamp(28px,4vw,56px)); grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
+.dnd-catalog-view { width: 100%; height: 100%; min-height: 0; padding: clamp(14px,2vw,28px); overflow: auto; pointer-events: auto; color: var(--color-ink); background: radial-gradient(circle at 12% 8%,rgb(var(--white-rgb) / .72),transparent 34%),linear-gradient(135deg,rgb(var(--paper-50-rgb) / .94),rgb(var(--paper-100-rgb) / .94)); }
+.dnd-catalog-shell { display: grid; height: 100%; min-height: 0; grid-template-rows: auto minmax(0,1fr); overflow: hidden; }
 .dnd-catalog-hero { max-width: none; margin: 0; align-items: center; }
 .dnd-catalog-hero h1 { margin: 1px 0 2px; }
 .dnd-catalog-hero p { color: rgb(var(--paper-100-rgb) / .76); }

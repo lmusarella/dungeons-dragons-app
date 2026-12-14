@@ -376,7 +376,7 @@ export async function renderHome(container) {
   }
 
   container.querySelector('[data-edit-extra-conditions]')?.addEventListener('click', () => {
-    openCharacterEditor(user, () => renderHome(container), activeCharacter);
+    void handleExtraConditionsAction(container);
   });
 
   const backgroundButton = container.querySelector('[data-show-background]');
@@ -470,5 +470,6 @@ export const {
   handleWeaknessAction,
   handleRollAdjustmentsAction,
   handleResistancesAction,
+  handleExtraConditionsAction,
   handleHpAction
 } = createSheetActions({ renderHome, getHomeContext, openDiceRollerModal });

@@ -151,7 +151,7 @@ describe('home character modals', () => {
     expect(source).toContain("title: 'Scheda abilità'");
     expect(source).toContain('resource-detail-option__branch');
     expect(source).toContain('resource-detail-option__badges');
-    expect(source).toContain("cardClass: 'modal-card--resource-detail'");
+    expect(source).toContain("cardClass: ['modal-card--resource-detail', shortcutSize ? 'modal-card--shortcut-size' : '']");
     expect(styles).toContain('.resource-parent-overview');
     expect(styles).toContain('.power-manual .resource-parent-overview');
     expect(styles).toContain('.modal-card--resource-detail) .power-manual .resource-parent-overview .detail-rich-text { width: 100%; max-width: none;');
@@ -281,15 +281,18 @@ describe('home character modals', () => {
     expect(source).toContain("source: normalizeSpellSource(formData.get('spell_source')) || null");
   });
 
-  it('opens the character story as a wide background document', () => {
+  it('opens the character story as a complete shortcut dialog', () => {
     const source = readModalSources();
     const backgroundModal = source.slice(
       source.indexOf('export function openBackgroundModal'),
       source.indexOf('export async function openConditionsModal')
     );
     expect(backgroundModal).toContain('background-modal-hero__background');
-    expect(backgroundModal).toContain("'modal-card--wide'");
-    expect(backgroundModal).toContain("title: `Storia di ${character.name || 'personaggio'}`");
+    expect(backgroundModal).toContain("document.createElement('dialog')");
+    expect(backgroundModal).toContain('modal-card--wide modal-card--scrollable modal-card--shortcut-size');
+    expect(backgroundModal).toContain('class="sheet-detail-x"');
+    expect(backgroundModal).toContain('class="modal-footer sheet-view-footer ui-modal__footer"');
+    expect(backgroundModal).toContain('Stili di combattimento');
   });
 
   it('renders an accessible preparation workflow with live selection feedback', () => {

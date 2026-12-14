@@ -17,7 +17,7 @@ export function updateFooter() {
   const route = shell?.dataset.route || '';
   const { activeCharacterId, characters, activeDungeon } = getState();
   const characterKnown = !characters.length || characters.some((character) => String(character.id) === String(activeCharacterId));
-  footer.dataset.mode = footer.dataset.loading !== 'false' ? 'loading' : EMPTY_FOOTER_ROUTES.has(route) ? 'empty' : route === 'character-builder' ? 'wizard' : route === 'characters' ? 'selection' : (route === 'home' && shell?.dataset.view === 'dungeon' ? 'dungeon' : route === 'home' && shell?.dataset.view === 'compendium' ? 'compendium' : 'game');
+  footer.dataset.mode = footer.dataset.loading !== 'false' ? 'loading' : EMPTY_FOOTER_ROUTES.has(route) ? 'empty' : route === 'character-builder' ? 'wizard' : route === 'characters' ? 'selection' : (route === 'home' && shell?.dataset.view === 'dungeon' ? 'dungeon' : route === 'home' && shell?.dataset.view === 'compendium' ? 'compendium' : route === 'home' && shell?.dataset.view === 'journal' ? 'empty' : 'game');
   if (footer.dataset.mode === 'dungeon' && !footer.querySelector('[data-footer-room-tools]')?.childElementCount) renderRoomTools();
   footer.dataset.hasCharacter = String(Boolean(activeCharacterId) && characterKnown);
   footer.dataset.hasDungeon = String(Boolean(activeDungeon && activeCharacterId));

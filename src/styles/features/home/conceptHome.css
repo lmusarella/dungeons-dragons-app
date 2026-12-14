@@ -437,7 +437,7 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
     min-height: 0;
     grid-template-columns: 206px minmax(0, 1fr);
     grid-template-areas: 'attacks attacks' 'resources resources' 'spells spells' 'wallet equipment';
-    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(169px, auto) minmax(158px, auto);
+    grid-template-rows: minmax(150px, auto) minmax(121px, auto) minmax(169px, auto) minmax(132px, auto);
     gap: 9px 7px;
     padding: 2px 4px 4px 2px;
     overflow-y: auto;
@@ -446,7 +446,7 @@ body:has(.app-shell[data-route='home']) { height: 100dvh; overflow: hidden; back
   }
   .concept-dashboard--no-spells .concept-scroll {
     grid-template-areas: 'attacks attacks' 'resources resources' 'wallet equipment';
-    grid-template-rows: minmax(129px, auto) minmax(121px, auto) minmax(158px, auto);
+    grid-template-rows: minmax(150px, auto) minmax(121px, auto) minmax(132px, auto);
   }
 }
 @media (max-width: 820px) { .concept-scroll { display: contents; } }
@@ -689,6 +689,16 @@ body .concept-wallet-coin strong { color: var(--color-ink); font: 700 15px/1.1 v
 body .concept-equipment-summary .concept-spell-stat { flex: none; width: auto; min-width: max-content; max-width: none; overflow: visible; white-space: nowrap; }
 body .concept-equipment-summary .concept-spell-stat small, body .concept-equipment-summary .concept-spell-stat strong { display: inline; overflow: visible; text-overflow: clip; }
 
+/* Requested home refinements: readable identity labels, compact extra conditions and uniform filters. */
+.concept-identity-strip__metrics small { font-size: .68rem; line-height: 1.1; letter-spacing: .03em; }
+.concept-profile-strip { gap: 4px; padding: 1px 6px 4px; }
+.concept-profile-card { min-width: 142px; grid-template-columns: 25px minmax(0,1fr); grid-template-rows: auto auto; column-gap: 6px; padding: 3px 6px; }
+.concept-profile-card small { grid-column: 1 / -1; font-size: .64rem; }
+.concept-profile-card__avatar { width: 23px; height: 23px; padding: 0; place-self: center; }
+.concept-profile-card > strong { align-self: center; overflow: hidden; font-size: .68rem; text-overflow: ellipsis; white-space: nowrap; }
+.concept-equipment-filters { position: absolute; left: 50%; display: flex; max-width: min(58vw,620px); transform: translateX(-50%); }
+.concept-spell-summary > .concept-spell-stat { flex-basis: auto; min-width: 92px; }
+
 /* ---- Home refinements, round 7 ---- */
 body .concept-health { margin-top: 0; }
 body .concept-equipment-summary .concept-spell-stat small { font-size: 10px; letter-spacing: .02em; }
@@ -708,3 +718,130 @@ body .concept-profile-defenses .concept-profile-card { width: 132px; min-width: 
 body .concept-profile-card small { color: var(--profile-accent, var(--color-ink-muted)); font: 700 10px/1 var(--font-family-ui); letter-spacing: .02em; text-transform: uppercase; }
 body .concept-profile-card > strong { color: var(--color-ink); font: 700 12px/1.1 var(--font-family-ui); }
 body .concept-profile-card .concept-profile-card__avatar { width: 22px; height: 22px; border: 0; background: var(--profile-accent, var(--color-selected)); color: var(--white); font-weight: 700; }
+
+/* ---- Requested home refinements, round 8 ---- */
+body .concept-spell-summary small,
+body .concept-spell-stat small,
+body .concept-spell-slot small { font-size: 8.5px; }
+body .concept-spell-summary strong,
+body .concept-spell-stat strong,
+body .concept-spell-slot strong { font-size: 11px; }
+body .concept-identity-strip :is(.concept-identity-strip__metrics, .concept-identity-strip__primary-metrics) small { font-size: 13px; }
+body .concept-identity-strip :is(.concept-identity-strip__metrics, .concept-identity-strip__primary-metrics) b { font-size: 19px; }
+body .concept-profile-defenses .concept-profile-card { width: 88px; min-width: 88px; max-width: 94px; flex-basis: 88px; }
+body .concept-profile-defenses :is(.concept-profile-card--advantages, .concept-profile-card--disadvantages) { width: 102px; min-width: 102px; max-width: 108px; flex-basis: 102px; }
+body .concept-profile-defenses .concept-profile-card > small { font-size: 10px; line-height: 1; }
+body .concept-profile-defenses .concept-profile-card > strong { font-size: 10px; }
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group { gap: 2px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group button { min-height: 18px; padding: 2px 7px; border: 0; border-radius: 5px; background: transparent; box-shadow: none; color: var(--color-ink-muted); font: 500 11px/1 var(--font-family-ui); }
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group button:hover,
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group button:focus-visible,
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group button[aria-pressed='true'] { background: var(--color-surface); color: var(--color-ink); }
+body :is(.concept-spell-filters, .concept-equipment-filters) .concept-filter-group button[aria-pressed='true'] { font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent-bronze); }
+
+/* ---- Requested home refinements, round 9 ---- */
+body .concept-identity-strip :is(.concept-identity-strip__metrics, .concept-identity-strip__primary-metrics) small {
+  color: var(--color-ink-muted);
+  font: 600 10px/1.05 var(--font-family-ui);
+  letter-spacing: 0;
+  text-transform: none;
+}
+body .concept-identity-strip :is(.concept-identity-strip__metrics, .concept-identity-strip__primary-metrics) b {
+  color: var(--color-ink);
+  font: 700 18px/1 var(--font-family-ui);
+  font-variant-numeric: tabular-nums;
+}
+body .concept-equipment-summary .concept-spell-stat small { text-transform: none; }
+body .concept-spells__body { grid-template-rows: 36px minmax(60px, 1fr); }
+body .concept-spell-summary > .concept-spell-casting-stats {
+  display: grid;
+  min-width: 154px;
+  height: 32px;
+  flex: 0 0 154px;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px 5px;
+  overflow: hidden;
+  border-right: 1px solid var(--section-border);
+  border-radius: 0;
+  background: transparent;
+}
+body .concept-spell-casting-stats > .concept-spell-stat {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+}
+body .concept-spell-casting-stats > .concept-spell-stat small { overflow: visible; text-overflow: clip; white-space: nowrap; }
+body .concept-spell-casting-stats > .concept-spell-stat strong { font-size: 11px; }
+body .concept-attacks__body { display: grid; grid-template-rows: 29px minmax(0, 1fr); gap: 2px; }
+body .concept-attacks__body > .concept-card-row { min-height: 0; }
+body .concept-attack-summary {
+  margin-inline: 5px;
+  padding-block: 1px;
+}
+body .concept-attack-summary::-webkit-scrollbar { display: none; }
+body .concept-attack-summary > span { min-width: max-content; flex: 0 0 auto; justify-content: flex-start; }
+body .concept-attack-summary small { color: var(--color-ink-muted); font: 600 9px/1 var(--font-family-ui); }
+body .concept-attack-summary strong { color: var(--color-ink); font: 700 11px/1 var(--font-family-ui); }
+body .concept-card-play-actions .play-card__button--launch:disabled {
+  border-color: var(--color-border);
+  background: var(--color-surface-alt);
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+  opacity: .48;
+  filter: grayscale(1);
+}
+
+/* ---- Requested home refinements, round 10 ---- */
+body .concept-profile-defenses .concept-profile-card {
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: 3px;
+  padding: 4px 5px 4px 6px;
+}
+body .concept-profile-defenses .concept-profile-card .concept-profile-card__avatar { width: 18px; height: 18px; font-size: 8px !important; }
+body .concept-profile-defenses .concept-profile-card > strong {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: unset;
+}
+@media (max-width: 820px) { body .concept-attacks { min-height: 120px; } }
+
+/* ---- Requested home refinements, round 11 ---- */
+body .concept-equipment-body {
+  grid-template-rows: 22px minmax(0, 1fr);
+  gap: 2px;
+  padding: 0 5px 3px;
+}
+body .concept-equipment-summary {
+  min-height: 20px;
+  padding-inline: 2px;
+}
+body .concept-equipment-summary .concept-spell-stat {
+  min-height: 20px;
+  padding-block: 1px;
+}
+body .concept-equipment-row { gap: 4px; }
+body .concept-equipment-card {
+  height: 52px;
+  max-height: 52px;
+}
+body .concept-equipment-card__media { height: 42px; }
+body .concept-wallet-layout {
+  gap: 3px;
+  padding: 2px 6px 4px;
+}
+body .concept-wallet-column { gap: 2px; }
+body .concept-wallet-coin {
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 4px;
+}
+body .concept-wallet .concept-coin-avatar { width: 24px; height: 24px; }
+body .concept-wallet-coin em { font-size: 9px; }
+body .concept-wallet-coin strong { font-size: 12px; }

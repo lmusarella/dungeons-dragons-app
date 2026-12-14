@@ -197,3 +197,20 @@ body dialog.sheet-detail > .modal-header .sheet-detail-x:hover, body dialog.shee
 
 /* Primary footer action: deep ink fill, white outline, so it stays clear of the footer artwork */
 body .ui-modal-host .modal-card .modal-footer.ui-modal__footer :is(.cb__primary, [data-confirm-ok], button[type='submit']), body dialog.sheet-detail > .modal-footer.ui-modal__footer :is(.cb__primary, button[type='submit']) { border: 2px solid var(--white); background: var(--wine-900); color: var(--white); box-shadow: 0 2px 6px rgb(var(--black-rgb) / .5); }
+
+/* Selected navigation cards keep their contrast through hover, focus and repeated clicks. */
+body .app-shell > .app-header .header-meta-item.is-selected,
+body .app-shell > .app-header .header-meta-item.is-selected:hover,
+body .app-shell > .app-header .header-meta-item.is-selected:active,
+body .app-shell > .app-header .header-meta-item.is-selected.is-pressed,
+body .app-shell > .app-header .header-meta-item.is-selected:focus-visible {
+  background: var(--wine-650);
+  color: var(--paper-50);
+  box-shadow: inset 0 0 0 2px var(--gold-350);
+}
+body .app-shell > .app-header .header-meta-item.is-selected :is(.header-meta-label, .header-meta-text strong) { color: var(--paper-50); }
+body .app-shell > .app-header .header-meta-item.is-selected :is(.header-avatar, .header-character-chevron) {
+  border-color: var(--gold-350);
+  background: var(--paper-50);
+  color: var(--wine-800);
+}

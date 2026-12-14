@@ -148,6 +148,7 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer__button--select:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .55; transform: none; }
 .app-footer__button--guided { grid-column: 5; background: #3f527a; }
 .app-footer[data-mode='dungeon'] { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.app-footer[data-mode='empty'] { border-top-color: var(--paper-100); background: var(--white); box-shadow: none; }
 .app-footer__tools { display: flex; min-width: 0; grid-column: 1; height: 100%; align-items: stretch; gap: 6px; }
 .app-footer__tools-main { display: flex; min-width: 0; flex: 1; align-items: stretch; justify-content: center; gap: 6px; }
 .app-footer__tools-end { display: flex; flex: none; align-items: stretch; gap: 6px; }
@@ -323,9 +324,13 @@ body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background
 
 /* Header and footer share the same artwork. */
 /* Header cards: the artwork is zoomed in. */
-.header-avatar--dungeon img { transform: scale(1.7); }
+.header-avatar--dungeon img { transform: scale(1.45); }
+body .app-shell > .app-header .header-avatar { width: 36px; height: 36px; }
+body .app-shell > .app-header .header-meta-item { min-height: 42px; }
+body .app-shell > .app-header .header-meta-item.is-selected { background: var(--wine-650); color: var(--paper-50); box-shadow: inset 0 0 0 2px var(--gold-350); }
+body .app-shell > .app-header .header-meta-item.is-selected :is(.header-meta-label,strong,.header-character-chevron) { color: var(--paper-50); }
 /* Compendium pane artwork. */
-.app-compendium { background: var(--ui-beige); }
+.app-compendium { background: linear-gradient(rgb(var(--paper-50-rgb) / .72),rgb(var(--paper-50-rgb) / .72)),url('/img/sfondo_compendio.png') center/cover fixed; }
 /* Room tools: a selected tool is unmistakable; unavailable ones stay visible but disabled. */
 .app-footer__button--tool { position: relative; }
 .app-footer__tools.has-active .app-footer__button--tool:not(.is-active):not(:disabled):not([data-tool='tokens']):not([data-tool='undo']) { opacity: .7; filter: saturate(.65); }
@@ -356,7 +361,7 @@ body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background
 .app-shell > .app-main { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 
 /* Journal pane slides in like the compendium */
-.app-journal { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: var(--color-backdrop); transform: translateX(100%); visibility: hidden; transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow); }
+.app-journal { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: linear-gradient(rgb(var(--paper-50-rgb) / .72),rgb(var(--paper-50-rgb) / .72)),url('/img/sfondo_compendio.png') center/cover fixed; transform: translateX(100%); visibility: hidden; transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow); }
 .app-shell[data-view='journal'] > .app-journal { transform: translateX(0); visibility: visible; transition-delay: 0s; }
 .app-journal__host { min-height: 100%; padding: 12px; border: 1px solid var(--section-border); border-radius: 10px; background: var(--color-section); }
 @media (prefers-reduced-motion: reduce) { .app-journal { transition-duration: .01ms; } }

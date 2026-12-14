@@ -829,3 +829,10 @@ body .sheet-detail .spell-launch-sticky-filters .resource-action-filters .catalo
 body .sheet-detail .spell-stats .roll-general-modifier { min-height: 0; margin: 0; padding: 6px 8px 6px 10px; border-radius: 12px; }
 body .sheet-detail .spell-stats .roll-general-modifier > span { grid-template-columns: 1fr; gap: 2px; }
 body .sheet-detail .modal-body > .spell-stats, body .sheet-detail .sheet-modal-content > .spell-stats { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+
+/* Denser, self-explanatory spell shortcut summary. */
+body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .spell-stats { gap: 5px; }
+body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .spell-stat,
+body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .roll-general-modifier { min-height: 46px; padding: 5px 8px; }
+body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .spell-stat small,
+body dialog.sheet-detail[data-sheet-panel='Lancia incantesimi'] .roll-general-modifier small { font-size: 8px; white-space: normal; }

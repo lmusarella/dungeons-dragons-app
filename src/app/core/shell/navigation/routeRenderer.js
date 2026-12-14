@@ -53,9 +53,9 @@ export async function renderRoute({ route, view }) {
     normalizeTextFields(routeBuffer);
     if (navigationId !== navigationSequence) return;
     applyRouteShellState(route);
-    setStageView('sheet');
     setShellVisibility(route);
     outlet.replaceWith(routeBuffer);
+    setStageView('sheet');
   } finally {
     setGlobalLoading(false, { page: true });
     if (navigationId === navigationSequence) setFooterLoading(false);

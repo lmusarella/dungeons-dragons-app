@@ -1,24 +1,40 @@
 import { setStageView } from '../../../../core/shell/stage.controller.js';
 import { setFooterLoading } from '../../../../core/shell/footer.controller.js';
+import { getState, normalizeCharacterId } from '../../../../core/state/state.js';
 
-/** Renders the journal into its sliding pane (fresh each time, so it follows the active character) and slides to it. */
+let pendingRender = null;
+let pendingCharacterId = null;
+
+/** Renders once per active character; revisiting the pane reuses the already loaded journal. */
 export async function showJournalView() {
   const pane = document.querySelector('[data-journal-stage]');
   if (!pane) return;
+  const characterId = normalizeCharacterId(getState().activeCharacterId);
+  const cachedHost = pane.querySelector('.app-journal__host');
+  setStageView('journal');
+  if (cachedHost?.dataset.journalCharacterId === characterId && cachedHost.dataset.journalLoaded === 'true') return;
+  if (pendingRender && pendingCharacterId === characterId) return pendingRender;
+
   setFooterLoading(true);
-  try {
+  pendingCharacterId = characterId;
+  pendingRender = (async () => {
     const { renderJournal } = await import('./index.js');
     const host = document.createElement('section');
     host.className = 'app-journal__host sheet-journal-host';
     host.dataset.shortcutKind = 'journal';
+    host.dataset.journalCharacterId = characterId || '';
     pane.replaceChildren(host);
     await renderJournal(host);
+    host.dataset.journalLoaded = 'true';
+  })();
+  try {
+    await pendingRender;
   } catch (error) {
     console.error('Errore apertura diario', error);
     pane.textContent = 'Impossibile aprire il diario. Riprova.';
-    return;
   } finally {
+    pendingRender = null;
+    pendingCharacterId = null;
     setFooterLoading(false);
   }
-  setStageView('journal');
 }

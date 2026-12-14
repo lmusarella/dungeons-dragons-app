@@ -377,6 +377,14 @@
 .game-map-token--creature { border-color: var(--paper-50); background: var(--op-danger); }
 .game-map-token--custom { border-color: var(--paper-50); background: var(--op-magic); }
 body .game-room-sidebar .game-room-panel, body .game-room-workspace .game-room-creature-palette { box-shadow: none; background: var(--color-surface-alt); }
+
+/* Flat workspace and matching Participants/Pedine headers. */
+.game-room-workspace, .game-room-workspace.has-creature-palette { border: 0; box-shadow: none; }
+.game-room-members > header, .game-room-creature-palette > header { display: flex; min-height: 39px; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 8px 10px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); }
+.game-room-members > header h2, .game-room-creature-palette > header strong { margin: 0; color: var(--wine-800); font: 800 14px/1 var(--font-family-ui); }
+.game-room-members > header > strong, .game-room-creature-palette > header small { color: var(--color-ink-muted); font-size: 11px; }
+.game-room-creature-palette > header .concept-health-edit { display: inline-flex; min-width: 0; flex-wrap: nowrap; white-space: nowrap; }
+.game-room-creature-palette > header .concept-health-edit b { flex: none; white-space: nowrap; }
 .game-room-legend { padding: 8px 12px; }
 .game-room-legend__details > summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
 .game-room-legend__details > summary::-webkit-details-marker { display: none; }
@@ -402,3 +410,15 @@ body .game-room-sidebar .game-room-panel, body .game-room-workspace .game-room-c
 .game-room-creature-palette > header .concept-health-edit { width: auto; min-width: max-content; white-space: nowrap; }
 .game-room-creature-palette > header .concept-health-edit > span { max-width: none; overflow: visible; white-space: nowrap; }
 .game-room-creature-palette > header .concept-health-edit { flex-wrap: nowrap; }
+
+/* Participants reuses the compact Pedine heading structure. */
+.game-room-creature-palette > header strong,
+.game-room-members > header > span > strong { margin: 0; color: var(--wine-800); font: 800 12px/1 var(--font-family-ui); }
+.game-room-creature-palette > header small,
+.game-room-members > header > small { color: var(--color-ink-muted); font: 800 9px/1 var(--font-family-ui); }
+.game-room-creature-palette > header .concept-health-edit { min-height: 22px; padding: 2px 7px; font-size: 9px; }
+
+/* The Participants panel uses the same edge-to-edge header surface as Pedine. */
+body .game-room-sidebar .game-room-members { padding: 0; overflow: hidden; }
+body .game-room-sidebar .game-room-members > header { margin: 0; border-radius: 0; }
+body .game-room-sidebar .game-room-members > div { padding: 8px 10px 10px; }

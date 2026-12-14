@@ -3,6 +3,8 @@ import { saveCharacterData } from '../../displayCharacter/characterPersistence.c
 import { applyDeathSaveRoll } from '../../../../shared/utils/character.js';
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
 import { buildSavingThrowRollOptions } from './savingThrows.model.js';
+import { getSituationalSavingThrowAdjustments } from '../../displayCharacter/rollAdjustments.controller.js';
+import { escapeHtml } from '../../../../shared/utils/html.js';
 
 function buildDeathSaveManagerContent(deathSaves = {}) {
   const successes = Math.max(0, Math.min(3, Number(deathSaves.successes) || 0));
@@ -35,13 +37,31 @@ function buildDeathSaveManagerContent(deathSaves = {}) {
 
 export function bindSavingThrowsShortcut({ container, character, canEditCharacter, openRoller, onRefresh }) {
   container.querySelectorAll('[data-saving-throw-card]')
-  .forEach((card) => card.addEventListener('click', () => {
+  .forEach((card) => card.addEventListener('click', async () => {
   if (!character) return;
   const saveKey = card.dataset.savingThrowCard;
   if (!saveKey) return;
   const options = buildSavingThrowRollOptions(character);
   const selected = options.find((entry) => entry.value === saveKey);
   if (!selected) return;
+  const situations = getSituationalSavingThrowAdjustments(character, saveKey);
+  let selectedSituation = null;
+  if (situations.length) {
+    const content = document.createElement('div');
+    content.className = 'saving-throw-context-picker';
+    content.innerHTML = `<p>Questo tiro ha modificatori situazionali. Scegli il contesto applicabile.</p><div>
+      <label><input type="radio" name="saving_throw_context" value="" checked><span><strong>Tiro normale</strong><small>Nessuna restrizione specifica</small></span></label>
+      ${situations.map((entry, index) => `<label><input type="radio" name="saving_throw_context" value="${index}"><span><strong>${entry.mode === 'advantage' ? 'Vantaggio' : 'Svantaggio'}</strong><small>${escapeHtml(entry.label)}</small></span></label>`).join('')}
+    </div>`;
+    const contextData = await openFormModal({ title: `Contesto del TS • ${selected.shortLabel}`, submitLabel: 'Continua al tiro', content, cardClass: 'modal-card--saving-throw-context' });
+    if (!contextData) return;
+    const contextIndex = contextData.get('saving_throw_context');
+    if (contextIndex !== '') selectedSituation = situations[Number(contextIndex)] || null;
+  }
+  if (selectedSituation) {
+    selected.rollMode = selectedSituation.mode;
+    selected.rollModeReason = `${selectedSituation.mode === 'advantage' ? 'Vantaggio' : 'Svantaggio'}: ${selectedSituation.label}.`;
+  }
   openRoller({
   title: `Tiro salvezza • ${selected.shortLabel || selected.label}`,
   mode: 'd20',

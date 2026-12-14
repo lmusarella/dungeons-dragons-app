@@ -1,5 +1,5 @@
 import { buildSelect } from '../../../../shared/ui/components.js';
-import { damageTypeList } from '../../../../shared/constants/character.js';
+import { damageTypeList, savingThrowList } from '../../../../shared/constants/character.js';
 import { getAutomaticRollAdjustment, getRollAdjustmentGroups } from '../../displayCharacter/rollAdjustments.controller.js';
 import { ROLL_ADJUSTMENT_MODE_OPTIONS, rollAdjustmentSourceOptions } from '../../home.constants.js';
 
@@ -50,6 +50,37 @@ export function buildRollAdjustmentFields(character, items = []) {
     form.appendChild(section);
   };
   getRollAdjustmentGroups(character, items).forEach(({ title, scope, entries }) => buildRows(title, scope, entries));
+  const situational = stored.saving_throw_situations || {};
+  const section = document.createElement('section');
+  section.className = 'character-edit-section compact-settings-section saving-throw-situations';
+  section.innerHTML = `<h4>Restrizioni situazionali sui tiri salvezza</h4><p class="muted compact-settings-help">Aggiungi i casi specifici che modificano un tiro, per esempio “Costituzione · mantenere concentrazione” o “Carisma · evitare di essere affascinato”.</p>`;
+  const list = document.createElement('div');
+  list.className = 'saving-throw-situations__list';
+  const rowMarkup = (save, entry = {}) => `<div class="saving-throw-situation-row">
+    <label class="field compact-setting-field"><span>Tiro salvezza</span><select name="save_situation_ability" disabled><option>${save.label}</option></select></label>
+    <label class="field compact-setting-field saving-throw-situation-row__context"><span>Quando / restrizione</span><input class="ui-control" type="text" name="save_situation_${save.key}_label" value="${String(entry.label || '').replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" placeholder="Es. per non perdere concentrazione" /></label>
+    <label class="field compact-setting-field"><span>Effetto</span><select name="save_situation_${save.key}_mode"><option value="advantage" ${entry.mode === 'advantage' ? 'selected' : ''}>Vantaggio</option><option value="disadvantage" ${entry.mode === 'disadvantage' ? 'selected' : ''}>Svantaggio</option></select></label>
+    <input type="hidden" name="save_situation_${save.key}_source" value="${String(entry.source || 'situational').replaceAll('&', '&amp;').replaceAll('"', '&quot;')}" />
+    <button class="icon-button saving-throw-situation-row__remove" type="button" data-remove-save-situation aria-label="Rimuovi restrizione">×</button>
+  </div>`;
+  const appendRow = (save, entry = {}) => {
+    const holder = document.createElement('div');
+    holder.innerHTML = rowMarkup(save, entry);
+    const row = holder.firstElementChild;
+    row.querySelector('[data-remove-save-situation]')?.addEventListener('click', () => row.remove());
+    list.appendChild(row);
+  };
+  savingThrowList.forEach((save) => (situational[save.key] || []).forEach((entry) => appendRow(save, entry)));
+  const addBar = document.createElement('div');
+  addBar.className = 'saving-throw-situations__add';
+  addBar.innerHTML = `<label class="field"><span>Tipo di tiro salvezza</span><select data-save-situation-ability>${savingThrowList.map((save) => `<option value="${save.key}">${save.label}</option>`).join('')}</select></label><button type="button" class="cb__ghost" data-add-save-situation>+ Aggiungi caso</button>`;
+  addBar.querySelector('[data-add-save-situation]')?.addEventListener('click', () => {
+    const key = addBar.querySelector('[data-save-situation-ability]')?.value;
+    const save = savingThrowList.find((entry) => entry.key === key);
+    if (save) appendRow(save);
+  });
+  section.append(list, addBar);
+  form.appendChild(section);
   return form;
 }
 

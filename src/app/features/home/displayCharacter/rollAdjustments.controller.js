@@ -113,6 +113,18 @@ export function getManualRollAdjustment(character, scope, key, label) {
   return { mode: entry.mode, reason: `${modeLabel}: ${label} (${sourceLabel}).` };
 }
 
+export function getSituationalSavingThrowAdjustments(character, saveKey) {
+  const entries = character?.data?.roll_adjustments?.saving_throw_situations?.[saveKey];
+  if (!Array.isArray(entries)) return [];
+  return entries.filter((entry) => entry && ['advantage', 'disadvantage'].includes(entry.mode) && String(entry.label || '').trim())
+    .map((entry, index) => ({
+      id: entry.id || `${saveKey}-${index}`,
+      label: String(entry.label).trim(),
+      mode: entry.mode,
+      source: String(entry.source || 'situational').trim() || 'situational'
+    }));
+}
+
 export function resolveRollModeEffects(effects) {
   const validEffects = effects.filter(Boolean);
   const advantage = validEffects.filter((effect) => effect.mode === 'advantage').map((effect) => effect.reason).filter(Boolean);
@@ -146,7 +158,7 @@ export function getAutomaticRollAdjustment(character, items, scope, entry) {
 }
 
 export function parseRollAdjustmentsForm(formData, character, items = []) {
-  const next = { attack_rolls: {}, saving_throws: {}, skills: {} };
+  const next = { attack_rolls: {}, saving_throws: {}, skills: {}, saving_throw_situations: {} };
   getRollAdjustmentGroups(character, items).forEach(({ scope, entries }) => {
     entries.forEach((entry) => {
       const mode = formData.get(`roll_${scope}_${entry.key}_mode`)?.toString() || '';
@@ -158,5 +170,18 @@ export function parseRollAdjustmentsForm(formData, character, items = []) {
       }
     });
   });
+  savingThrowList.forEach((save) => {
+    const labels = formData.getAll(`save_situation_${save.key}_label`);
+    const modes = formData.getAll(`save_situation_${save.key}_mode`);
+    const sources = formData.getAll(`save_situation_${save.key}_source`);
+    const situations = labels.map((label, index) => ({
+      id: `${save.key}-${index}-${Date.now()}`,
+      label: String(label || '').trim(),
+      mode: String(modes[index] || ''),
+      source: String(sources[index] || 'situational').trim() || 'situational'
+    })).filter((entry) => entry.label && ['advantage', 'disadvantage'].includes(entry.mode));
+    if (situations.length) next.saving_throw_situations[save.key] = situations;
+  });
+  if (!Object.keys(next.saving_throw_situations).length) delete next.saving_throw_situations;
   return next;
 }

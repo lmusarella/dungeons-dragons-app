@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { buildConceptHomeLayout } from '../../../../../src/app/features/home/displayCharacter/conceptHome.view.js';
+import { buildConceptHomeLayout, buildConceptHomeOverview } from '../../../../../src/app/features/home/displayCharacter/conceptHome.view.js';
 import { FOOTER_ACTIONS } from '../../../../../src/app/core/shell/footer.constants.js';
 import { buildHomeShortcutSources } from '../../../../../src/app/features/home/shortcuts/shortcuts.view.js';
 import { readDisplayCharacterStyles, readHomeThemeStyles, readInventoryStyles, readJournalStyles, readResourceStyles, readRollShortcutStyles, readSpellStyles } from '../../../../helpers/styles.js';
@@ -27,6 +27,17 @@ function readShortcutViews() {
 }
 
 describe('src/app/features/home/displayCharacter/conceptHome.view.js', () => {
+  it('renders the attack summary with values derived in the overview scope', () => {
+    const html = buildConceptHomeOverview({
+      name: 'Test',
+      data: { abilities: {}, hp: {}, extra_attacks: 1, weapon_mastery_enabled: true, weapon_masteries: ['cleave'] }
+    }, false, [], [], null);
+    expect(html).toContain('<small>Numero attacchi</small><strong>2</strong>');
+    expect(html).toContain('<small>Maestrie</small>');
+    expect(html).not.toContain('Bonus mischia colpire/danni');
+    expect(html).not.toContain('Bonus distanza colpire/danni');
+  });
+
   it('keeps the concept home isolated while reusing the existing home infrastructure', () => {
     const main = readFileSync('src/main.js', 'utf8');
     const controller = readFileSync('src/app/features/home/displayCharacter/displayCharacter.controller.js', 'utf8');
@@ -97,7 +108,7 @@ describe('src/app/features/home/displayCharacter/conceptHome.view.js', () => {
     expect(concept).toContain('id="concept-attacks-title">Attacchi</h2>');
     expect(concept).toContain('id="concept-resources-title">Abilità</h2>');
     expect(concept).not.toContain("item.category !== 'weapon'");
-    expect(concept).not.toContain('class="concept-spell-summary concept-attack-summary"');
+    expect(concept).toContain('class="concept-spell-summary concept-attack-summary"');
     expect(concept).not.toContain('getWeaponMasteryLabel(mastery)');
     expect(concept).not.toContain('selectedWeaponMasteries');
     expect(concept).toContain('class="concept-spell-card__heading"');

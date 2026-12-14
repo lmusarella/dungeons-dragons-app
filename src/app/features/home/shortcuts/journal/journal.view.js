@@ -2,12 +2,12 @@
 
 export function buildJournalView({ entries, pinnedCount, tags, sessionFiles, offline }) {
   return `
-    <div class="journal-layout">
-      <section class="card journal-hero-card journal-hero-card--refined">
+    <div class="journal-layout journal-layout--workspace">
+      <section class="card journal-hero-card journal-hero-card--refined journal-workspace-header">
         <div class="journal-hero-card__copy">
-          <p class="eyebrow">Diario</p>
-          <h2>Appunti di avventura</h2>
-          <p class="muted">Organizza sessioni, PNG, indizi e file del personaggio.</p>
+          <p class="eyebrow">Diario di campagna</p>
+          <h2>Cronaca dell’avventura</h2>
+          <p class="muted">Appunti, indizi e documenti sempre nello stesso spazio.</p>
         </div>
         <div class="journal-hero-card__stats" aria-label="Statistiche diario">
           <span><strong>${entries.length}</strong> voci</span>
@@ -19,8 +19,8 @@ export function buildJournalView({ entries, pinnedCount, tags, sessionFiles, off
       <section class="card journal-section-card journal-section-card--entries journal-section-card--refined">
         <header class="card-header journal-card-header">
           <div>
-            <p class="eyebrow">Voci diario</p>
-            <p class="muted">Cerca, espandi e aggiorna rapidamente gli appunti.</p>
+            <p class="eyebrow">Cronache e appunti</p>
+            <p class="muted">Cerca, consulta e aggiorna le voci dell’avventura.</p>
           </div>
           <button class="icon-button icon-button--add" data-add-entry aria-label="Nuova voce" title="Nuova voce">
             <span aria-hidden="true">+</span>
@@ -41,8 +41,8 @@ export function buildJournalView({ entries, pinnedCount, tags, sessionFiles, off
       <section class="card journal-section-card journal-section-card--files journal-section-card--refined">
         <header class="card-header journal-card-header">
           <div>
-            <p class="eyebrow">File sessioni</p>
-            <p class="muted">PDF, mappe e handout consultabili al volo.</p>
+            <p class="eyebrow">Archivio sessioni</p>
+            <p class="muted">PDF, mappe e handout pronti da consultare.</p>
           </div>
           <button class="icon-button" type="button" data-upload-session-file aria-label="Carica file sessione" title="Carica file sessione (PDF)">
             <span aria-hidden="true">📎</span>

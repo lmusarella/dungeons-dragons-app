@@ -72,6 +72,54 @@ export function createSheetActions({ renderHome, getHomeContext, openDiceRollerM
     });
   }
 
+  async function handleExtraConditionsAction(container) {
+    const { activeCharacter, canEditCharacter } = getHomeContext();
+    if (!activeCharacter || !canEditCharacter) return;
+    const content = document.createElement('div');
+    content.className = 'extra-conditions-shortcut';
+    const defenses = buildDamageDefenseFields(activeCharacter);
+    const adjustments = buildRollAdjustmentFields(activeCharacter, getState().cache.items || []);
+    const tabs = document.createElement('nav');
+    tabs.className = 'extra-conditions-shortcut__tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.innerHTML = '<button type="button" role="tab" data-extra-tab="defenses" aria-selected="true">Resistenze e immunità</button><button type="button" role="tab" data-extra-tab="adjustments" aria-selected="false">Vantaggi e svantaggi</button>';
+    defenses.dataset.extraPanel = 'defenses';
+    adjustments.dataset.extraPanel = 'adjustments';
+    adjustments.hidden = true;
+    tabs.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-extra-tab]');
+      if (!button) return;
+      tabs.querySelectorAll('[data-extra-tab]').forEach((tab) => tab.setAttribute('aria-selected', String(tab === button)));
+      [defenses, adjustments].forEach((panel) => { panel.hidden = panel.dataset.extraPanel !== button.dataset.extraTab; });
+    });
+    content.append(tabs, defenses, adjustments);
+    const formData = await openFormModal({
+      title: 'Condizioni extra', submitLabel: 'Salva', content,
+      cardClass: ['modal-card--wide', 'modal-card--scrollable', 'modal-card--shortcut-size', 'modal-card--extra-conditions'],
+      onOpen: ({ modal }) => {
+        const actions = modal.querySelector('[data-form-header-actions]');
+        const cancel = modal.querySelector('[data-form-cancel]');
+        if (!actions || !cancel) return null;
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'sheet-detail-x';
+        close.setAttribute('aria-label', 'Chiudi la shortcut');
+        close.title = 'Chiudi';
+        close.textContent = '×';
+        const onClose = () => cancel.click();
+        close.addEventListener('click', onClose);
+        actions.append(close);
+        return () => { close.removeEventListener('click', onClose); close.remove(); };
+      }
+    });
+    if (!formData) return;
+    await saveCharacterData(activeCharacter, {
+      ...activeCharacter.data,
+      damage_defenses: parseDamageDefensesForm(formData),
+      roll_adjustments: parseRollAdjustmentsForm(formData, activeCharacter, getState().cache.items || [])
+    }, 'Condizioni extra aggiornate', () => { if (container) renderHome(container); });
+  }
+
   async function handleHpAction(action, container) {
     const { activeCharacter, companions, canEditCharacter } = getHomeContext();
     if (!activeCharacter) return;
@@ -229,5 +277,5 @@ export function createSheetActions({ renderHome, getHomeContext, openDiceRollerM
     }, message, saveOnComplete);
   }
 
-  return { handleConditionsAction, handleWeaknessAction, handleRollAdjustmentsAction, handleResistancesAction, handleHpAction };
+  return { handleConditionsAction, handleWeaknessAction, handleRollAdjustmentsAction, handleResistancesAction, handleExtraConditionsAction, handleHpAction };
 }

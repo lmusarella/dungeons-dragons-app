@@ -20,6 +20,9 @@ export function readCharacterEditorPayload(formData, { name, characterData, char
     nextProficiencies[prof.key] = formData.has(`prof_${prof.key}`);
   });
   const nextRollAdjustments = { attack_rolls: {}, saving_throws: {}, skills: {} };
+  if (characterData.roll_adjustments?.saving_throw_situations) {
+    nextRollAdjustments.saving_throw_situations = characterData.roll_adjustments.saving_throw_situations;
+  }
   Object.entries(adjustmentEntriesByScope).forEach(([scope, entries]) => {
     entries.forEach((entry) => {
       const mode = String(formData.get(`roll_${scope}_${entry.key}_mode`) || '');

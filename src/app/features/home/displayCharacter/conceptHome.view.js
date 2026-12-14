@@ -13,6 +13,7 @@ import {
 } from '../../../shared/utils/character.js';
 import { calcSelectionCarriedWeight } from '../shortcuts/inventory/weight.js';
 import { formatWeight } from '../shortcuts/inventory/utils.js';
+import { getWeaponMasteryLabel } from '../shortcuts/inventory/weaponProperties.js';
 import { coinIcons } from '../shortcuts/inventory/wallet/coinAssets.constants.js';
 import { calculateUnarmedAttackBonuses, getWeaponDamageModes } from '../shortcuts/attacks/index.js';
 import { SPELL_CAST_TIME_OPTIONS } from '../shortcuts/spells/drawer/constants.js';
@@ -26,6 +27,9 @@ import {
 const abilityNames = Object.freeze({ str: 'Forza', dex: 'Destrezza', con: 'Costituzione', int: 'Intelligenza', wis: 'Saggezza', cha: 'Carisma' });
 const abilityOrder = Object.freeze(['str', 'dex', 'con', 'int', 'wis', 'cha']);
 const coinLabels = Object.freeze({ pp: 'Platino', gp: 'Oro', sp: 'Argento', cp: 'Rame' });
+const toTextItems = (value) => Array.isArray(value)
+  ? value.map((entry) => typeof entry === 'string' ? entry : (entry?.name || entry?.label || '')).filter(Boolean)
+  : String(value || '').split(/[,;\n]+/).map((entry) => entry.trim()).filter(Boolean);
 function getDamageTypeLabel(value) {
   const key = String(value || '').trim();
   return key ? (damageTypeList.find((entry) => entry.key === key)?.label || key) : '';
@@ -96,7 +100,7 @@ function buildResourceCards(resources = []) {
         <span class="concept-card-play-actions">
           ${hasDice ? `<button class="play-card__button play-card__button--damage" type="button" data-roll-resource="${escapeHtml(resource.id)}" aria-label="Tira ${escapeHtml(damageNotation)}${damageType ? `, danno ${escapeHtml(damageType)}` : ''}"><strong>${escapeHtml(damageNotation)}</strong>${damageType ? `<small class="play-card__button-damage-type">${escapeHtml(damageType)}</small>` : ''}</button>` : ''}
           ${savingThrow}
-          ${isPassive ? '' : `<button class="play-card__button play-card__button--launch" type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled' : ''}>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</button>`}
+          ${isPassive ? '' : `<button class="play-card__button play-card__button--launch" type="button" data-use-resource="${escapeHtml(resource.id)}" ${remaining < 1 ? 'disabled aria-disabled="true" title="Cariche esaurite"' : ''}>${resource.resource_type === 'pool' ? 'Consuma' : 'Usa'}</button>`}
         </span>
       </footer>
     </article>`;
@@ -257,6 +261,11 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
   const initiativeRoll = configuredSpecialSkills.find(isInitiativeSpecialSkill);
   const initiativeRollKey = String(initiativeRoll?.id ?? 'default_initiative');
   const equipped = items.filter((item) => item.equipped || getEquipSlots(item).length);
+  const attacksPerAction = 1 + Math.max(0, Number(data.extra_attacks) || 0);
+  const fightingStyles = toTextItems(data.fighting_styles);
+  const weaponMasteries = data.weapon_mastery_enabled
+    ? [...new Set((Array.isArray(data.weapon_masteries) ? data.weapon_masteries : []).map(getWeaponMasteryLabel).filter(Boolean))]
+    : [];
   const conditions = Array.isArray(data.conditions) ? data.conditions : [];
   const weakPoints = Math.max(0, Math.min(6, Number(hp.weak_points) || 0));
   const deathSaveSuccesses = Math.max(0, Math.min(3, Number(data.death_saves?.successes) || 0));
@@ -290,7 +299,12 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
       target: entry.label || entry.key || scope,
       detail: String(effect.reason || '').replace(/^(Vantaggio|Svantaggio):\s*/i, '')
     }));
-  }));
+  })).concat(Object.entries(data.roll_adjustments?.saving_throw_situations || {}).flatMap(([ability, entries]) =>
+    (Array.isArray(entries) ? entries : []).map((entry) => ({
+      mode: entry.mode,
+      target: `${abilityNames[ability] || ability}: ${entry.label}`,
+      detail: entry.label
+    }))));
   const strategicValues = (mode) => [...strategicEffects
     .filter((effect) => effect.mode === mode)
     .reduce((values, effect) => {
@@ -408,6 +422,11 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     <section class="concept-panel concept-strip concept-attacks" aria-labelledby="concept-attacks-title">
       <header><h2 id="concept-attacks-title">Attacchi</h2><div class="concept-resource-filters">${attackRangeFilters}</div>${editLink('Attacchi', 'Gestione attacchi')}</header>
       <div class="concept-attacks__body">
+        <div class="concept-spell-summary concept-attack-summary" aria-label="Riepilogo attacchi">
+          <span><small>Numero attacchi</small><strong>${attacksPerAction}</strong></span>
+          ${fightingStyles.length ? `<span><small>Stile combattimento</small><strong>${escapeHtml(fightingStyles.join(', '))}</strong></span>` : ''}
+          ${weaponMasteries.length ? `<span><small>Maestrie</small><strong>${escapeHtml(weaponMasteries.join(', '))}</strong></span>` : ''}
+        </div>
         <div class="concept-card-row">${buildAttackCards(character, items, canEditCharacter)}</div>
       </div>
     </section>
@@ -420,7 +439,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     ${data.is_spellcaster ? `<section class="concept-panel concept-strip concept-spells" aria-labelledby="concept-spells-title">
       <header><h2 id="concept-spells-title">Incantesimi</h2><div class="concept-spell-filters">${spellLevelFilters}${spellCastFilters}</div>${editLink('Lancia incantesimi', 'Gestione incantesimi')}</header>
       <div class="concept-spells__body">
-        <div class="concept-spell-summary" aria-label="Riepilogo incantesimi"><span class="concept-spell-stat"><small>CD</small><strong>${spellSaveDc}</strong></span><span class="concept-spell-stat"><small>TC</small><strong>${spellAttackBonus}</strong></span>${spellSlotEntries.map((entry) => `<span class="concept-spell-slot"><small>Slot ${entry.level}°</small><span class="concept-spell-slot__dots" aria-hidden="true">${Array.from({ length: entry.maximum }, (_, index) => `<i class="${index < entry.remaining ? 'is-full' : ''}"></i>`).join('')}</span><strong>${entry.remaining}/${entry.maximum}</strong></span>`).join('')}</div>
+        <div class="concept-spell-summary" aria-label="Riepilogo incantesimi"><span class="concept-spell-casting-stats"><span class="concept-spell-stat"><small>Classe difficoltà</small><strong>${spellSaveDc}</strong></span><span class="concept-spell-stat"><small>Tiro per colpire</small><strong>${spellAttackBonus}</strong></span></span>${spellSlotEntries.map((entry) => `<span class="concept-spell-slot"><small>Slot di ${entry.level}°</small><span class="concept-spell-slot__dots" aria-hidden="true">${Array.from({ length: entry.maximum }, (_, index) => `<i class="${index < entry.remaining ? 'is-full' : ''}"></i>`).join('')}</span><strong>${entry.remaining}/${entry.maximum}</strong></span>`).join('')}</div>
         <div class="concept-card-row">${buildSpellCards(character, spellAttackBonus)}</div>
       </div>
     </section>` : ''}
@@ -428,7 +447,7 @@ export function buildConceptHomeOverview(character, canEditCharacter, items = []
     <section class="concept-panel concept-equipment" aria-labelledby="concept-equipment-title">
       <header>
         <h2 id="concept-equipment-title">Equipaggiamento</h2>
-        <div class="concept-equipment-filters">${equipmentFilters}</div>
+        <div class="concept-spell-filters concept-equipment-filters">${equipmentFilters}</div>
         ${editLink('Inventario', 'Inventario')}
       </header>
       <div class="concept-equipment-body">

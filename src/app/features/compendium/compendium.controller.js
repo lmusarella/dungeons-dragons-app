@@ -147,6 +147,53 @@ const TAB_CONFIG = {
       return { rows: result.items, total: result.total };
     },
     open: async (row) => (await import('../dndCatalog/dndCatalog.controller.js')).openCatalogRecord('species', row)
+  },
+  backgrounds: {
+    initial: () => ({ query: '', version: '', page: 1 }),
+    filters: [
+      { type: 'search', label: 'Cerca', placeholder: 'Cerca un background…' },
+      { type: 'select', key: 'version', label: 'Regole', options: VERSION_OPTIONS }
+    ],
+    columns: [
+      { label: 'Nome', render: (row) => nameCell(row, row.image_url) },
+      { label: 'Competenze', render: (row) => listText(row.skill_proficiencies || row.proficiencies) },
+      { label: 'Talento di origine', render: (row) => dash(row.origin_feat?.name_it || row.origin_feat?.name || row.origin_feat) },
+      { label: 'Fonte', render: (row) => dash(catalogSourceLabel(row.source)) },
+      { label: 'Regole', className: 'ui-table__number', render: (row) => dash(row.rules_version) }
+    ],
+    fetch: async (state) => { const result = await searchCatalog(getCatalog('backgrounds'), { query: state.query, rulesVersion: state.version, page: state.page, pageSize: COMPENDIUM_PAGE_SIZE }); return { rows: result.items, total: result.total }; },
+    open: async (row) => (await import('../dndCatalog/dndCatalog.controller.js')).openCatalogRecord('backgrounds', row)
+  },
+  feats: {
+    initial: () => ({ query: '', version: '', page: 1 }),
+    filters: [
+      { type: 'search', label: 'Cerca', placeholder: 'Cerca un talento…' },
+      { type: 'select', key: 'version', label: 'Regole', options: VERSION_OPTIONS }
+    ],
+    columns: [
+      { label: 'Nome', render: (row) => nameCell(row, row.image_url) },
+      { label: 'Categoria', render: (row) => dash(row.category || row.feat_type) },
+      { label: 'Prerequisiti', render: (row) => listText(row.prerequisites) },
+      { label: 'Fonte', render: (row) => dash(catalogSourceLabel(row.source)) },
+      { label: 'Regole', className: 'ui-table__number', render: (row) => dash(row.rules_version) }
+    ],
+    fetch: async (state) => { const result = await searchCatalog(getCatalog('feats'), { query: state.query, rulesVersion: state.version, page: state.page, pageSize: COMPENDIUM_PAGE_SIZE }); return { rows: result.items, total: result.total }; },
+    open: async (row) => (await import('../dndCatalog/dndCatalog.controller.js')).openCatalogRecord('feats', row)
+  },
+  'fighting-styles': {
+    initial: () => ({ query: '', version: '', page: 1 }),
+    filters: [
+      { type: 'search', label: 'Cerca', placeholder: 'Cerca uno stile…' },
+      { type: 'select', key: 'version', label: 'Regole', options: VERSION_OPTIONS }
+    ],
+    columns: [
+      { label: 'Nome', render: (row) => nameCell(row, row.image_url) },
+      { label: 'Descrizione', render: (row) => dash(row.description_it || row.description) },
+      { label: 'Fonte', render: (row) => dash(catalogSourceLabel(row.source)) },
+      { label: 'Regole', className: 'ui-table__number', render: (row) => dash(row.rules_version) }
+    ],
+    fetch: async (state) => { const result = await searchCatalog(getCatalog('fighting-styles'), { query: state.query, rulesVersion: state.version, page: state.page, pageSize: COMPENDIUM_PAGE_SIZE }); return { rows: result.items, total: result.total }; },
+    open: async (row) => (await import('../dndCatalog/dndCatalog.controller.js')).openCatalogRecord('fighting-styles', row)
   }
 };
 

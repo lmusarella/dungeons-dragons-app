@@ -32,9 +32,9 @@ function getSpellcastingStats(data) {
 function buildSpellStatsRow(data) {
   const stats = getSpellcastingStats(data);
   const chips = [
-    { label: 'CAR. INC.', value: stats.ability, tone: 'ability' },
-    { label: 'CD', value: stats.saveDc, tone: 'save' },
-    { label: 'TC', value: stats.attackBonus, tone: 'attack' }
+    { label: 'Caratteristica magica', value: stats.ability, tone: 'ability' },
+    { label: 'Classe difficoltà', value: stats.saveDc, tone: 'save' },
+    { label: 'Tiro per colpire', value: stats.attackBonus, tone: 'attack' }
   ];
   const modifier = (label, value) => `<div class="roll-general-modifier spell-general-modifier" aria-label="${label}"><span><small>${label}</small><strong>${value}</strong></span><button type="button" data-spell-global-mods data-edit-general-modifier="spells" aria-label="Modifica ${label}" title="Modifica bonus generale">✎</button></div>`;
   return `<div class="spell-stats" aria-label="Statistiche da incantatore">${chips.map((chip) => `
@@ -42,7 +42,7 @@ function buildSpellStatsRow(data) {
       <small>${chip.label}</small>
       <strong>${chip.value}</strong>
     </span>
-  `).join('')}${modifier('Mod. CD', formatSigned(stats.dcBonus))}${modifier('Mod. TC', formatSigned(stats.attackExtra))}</div>`;
+  `).join('')}${modifier('Bonus difficoltà', formatSigned(stats.dcBonus))}${modifier('Bonus per colpire', formatSigned(stats.attackExtra))}</div>`;
 }
 
 function renderSpellQuickItem(spell, spellAttackBonus = '—') {

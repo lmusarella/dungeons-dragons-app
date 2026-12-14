@@ -6,8 +6,22 @@ import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 export function openBackgroundModal(character) {
   if (!character) return;
   const data = character.data || {};
-  const description = data.description || 'Aggiungi una descrizione del background.';
+  const description = data.description || 'Nessuna storia del personaggio ancora disponibile.';
   const backgroundName = data.background || 'Background non specificato';
+  const textItems = (value) => Array.isArray(value)
+    ? value.map((entry) => typeof entry === 'string' ? entry : (entry?.name || entry?.label || '')).filter(Boolean)
+    : String(value || '').split(/[,;\n]+/).map((entry) => entry.trim()).filter(Boolean);
+  const skillLabels = Object.entries(data.skills || {}).filter(([, enabled]) => enabled).map(([key]) => key.replaceAll('_', ' '));
+  const proficiencyItems = [...new Set([
+    ...skillLabels,
+    ...textItems(data.proficiency_notes),
+    ...textItems(data.language_proficiencies)
+  ])];
+  const talentItems = [...new Set([
+    ...textItems(data.feats),
+    ...textItems(data.talents)
+  ])];
+  const fightingStyleItems = [...new Set(textItems(data.fighting_styles))];
   const content = document.createElement('div');
   content.className = 'background-modal';
 
@@ -19,31 +33,47 @@ export function openBackgroundModal(character) {
     <span class="background-modal-hero__background">${escapeHtml(backgroundName)}</span>
   `;
 
-  const descriptionCard = document.createElement('div');
-  descriptionCard.className = 'detail-card detail-card--text background-modal-card';
-  const descriptionBlock = document.createElement('div');
-  descriptionBlock.className = 'background-modal-block';
-  const quoteMark = document.createElement('span');
-  quoteMark.className = 'background-modal-quote-mark';
-  quoteMark.setAttribute('aria-hidden', 'true');
-  quoteMark.textContent = '“';
-  const descriptionText = document.createElement('p');
-  descriptionText.className = 'background-modal-description';
-  descriptionText.textContent = description;
-  descriptionBlock.appendChild(quoteMark);
-  descriptionBlock.appendChild(descriptionText);
-  descriptionCard.appendChild(descriptionBlock);
+  const chips = (items, empty) => items.length
+    ? `<div class="background-shortcut__chips">${items.map((item) => `<span>${escapeHtml(item)}</span>`).join('')}</div>`
+    : `<p class="background-shortcut__empty">${escapeHtml(empty)}</p>`;
+  const details = document.createElement('div');
+  details.className = 'background-shortcut';
+  details.innerHTML = `
+    <section class="background-shortcut__story">
+      <header><span aria-hidden="true">❦</span><div><small>Storia</small><h3>Origini di ${escapeHtml(character.name || 'personaggio')}</h3></div></header>
+      <p>${escapeHtml(description)}</p>
+    </section>
+    <div class="background-shortcut__grid">
+      <section><header><span aria-hidden="true">◆</span><div><small>Background</small><h3>${escapeHtml(backgroundName)}</h3></div></header>${chips(textItems(data.background_traits), 'Nessun tratto del background indicato.')}</section>
+      <section><header><span aria-hidden="true">✓</span><div><small>Competenze e lingue</small><h3>Preparazione</h3></div></header>${chips(proficiencyItems, 'Nessuna competenza extra indicata.')}</section>
+      <section><header><span aria-hidden="true">✦</span><div><small>Talenti</small><h3>Capacità distintive</h3></div></header>${chips(talentItems, 'Nessun talento indicato.')}</section>
+      ${fightingStyleItems.length ? `<section><header><span aria-hidden="true">⚔</span><div><small>Stili di combattimento</small><h3>Specializzazione marziale</h3></div></header>${chips(fightingStyleItems, '')}</section>` : ''}
+    </div>`;
 
   content.appendChild(hero);
-  content.appendChild(descriptionCard);
+  content.appendChild(details);
 
-  openFormModal({
-    title: `Storia di ${character.name || 'personaggio'}`,
-    cancelLabel: null,
-    content,
-    cardClass: ['modal-card--wide', 'modal-card--scrollable', 'modal-card--background'],
-    showFooter: false
-  });
+  const dialog = document.createElement('dialog');
+  dialog.className = 'modal-card modal-card--wide modal-card--scrollable modal-card--shortcut-size modal-card--background sheet-detail ui-modal ui-modal--lg';
+  dialog.setAttribute('aria-label', `Storia di ${character.name || 'personaggio'}`);
+  dialog.innerHTML = `
+    <header class="modal-header ui-modal__header">
+      <div class="sheet-modal-navigation"></div>
+      <h2 class="modal-title ui-modal__title">${escapeHtml(`Storia di ${character.name || 'personaggio'}`)}</h2>
+      <div class="sheet-modal-actions"></div>
+      <button class="sheet-detail-x" type="button" data-close-background-shortcut aria-label="Chiudi la shortcut" title="Chiudi tutto">×</button>
+    </header>
+    <div class="modal-body ui-modal__body"></div>
+    <footer class="modal-footer sheet-view-footer ui-modal__footer">
+      <button class="cb__ghost sheet-detail-close ui-button" type="button" data-close-background-shortcut>Chiudi</button>
+    </footer>`;
+  dialog.querySelector('.modal-body')?.append(content);
+  const close = () => dialog.open && dialog.close();
+  dialog.querySelectorAll('[data-close-background-shortcut]').forEach((button) => button.addEventListener('click', close));
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
+  dialog.addEventListener('close', () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
 }
 
 export async function openConditionsModal(character) {

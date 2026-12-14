@@ -5,6 +5,9 @@ export const COMPENDIUM_TABS = Object.freeze([
   { key: 'spells', label: 'Incantesimi', icon: '✦', hint: 'Grimorio 2014 e 2024' },
   { key: 'classes', label: 'Classi', icon: '⚔', hint: 'Dadi vita e competenze' },
   { key: 'species', label: 'Razze', icon: '♞', hint: 'Specie e tratti' }
+  ,{ key: 'backgrounds', label: 'Background', icon: '⌂', hint: 'Origini e competenze' }
+  ,{ key: 'feats', label: 'Talenti', icon: '✧', hint: 'Doti e prerequisiti' }
+  ,{ key: 'fighting-styles', label: 'Stili di combattimento', icon: '⚔', hint: 'Specializzazioni marziali' }
 ]);
 
 export const COMPENDIUM_VERSIONS = Object.freeze([

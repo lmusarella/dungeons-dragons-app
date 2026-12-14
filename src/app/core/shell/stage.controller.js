@@ -20,5 +20,15 @@ export function setStageView(view) {
     pane.toggleAttribute('inert', next !== name);
   });
   shell.querySelector('[data-route-outlet]')?.toggleAttribute('inert', next !== 'sheet');
+  const selectedCards = {
+    sheet: '[data-character-row]', dungeon: '[data-dungeon-row]', compendium: '[data-compendium-row]', journal: '[data-journal-row]'
+  };
+  const selectedView = next === 'sheet' && shell.dataset.route === 'dnd-catalog' ? 'compendium' : next;
+  Object.entries(selectedCards).forEach(([name, selector]) => {
+    const card = shell.querySelector(selector);
+    if (!card) return;
+    card.classList.toggle('is-selected', selectedView === name);
+    card.setAttribute('aria-current', selectedView === name ? 'page' : 'false');
+  });
   updateFooter();
 }
