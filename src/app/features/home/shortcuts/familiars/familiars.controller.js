@@ -7,6 +7,7 @@ import { attachNumberSteppers, buildInput, buildTextarea, createToast, openConfi
 import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js';
 import { getAbilityModifier } from '../../../../shared/utils/character.js';
 import { buildHpActionFields } from '../../modals/hp/hpModal.view.js';
+import { pickWildShapeForm } from '../../displayCharacter/wildShapePicker.js';
 import { openAvatarModal } from '../../modals/character/characterModal.controller.js';
 import { ABILITY_KEYS, abilityShortLabel } from '../../../../shared/constants/character.js';
 
@@ -452,7 +453,45 @@ export async function renderFamiliars(container) {
     await refreshAfterMutation();
   };
 
-  container.querySelectorAll('[data-add-companion]').forEach((button) => button.addEventListener('click', () => { void openCompanionForm(); }));
+  const chooseAddMode = async () => {
+    const choice = (value, label, hint, checked = false) => `<label class="ui-choice-card"><input class="ui-choice-card__input" type="radio" name="mode" value="${value}" ${checked ? 'checked' : ''}><span class="ui-choice-card__check" aria-hidden="true">✓</span><span class="ui-choice-card__text"><strong>${label}</strong><small>${hint}</small></span></label>`;
+    const form = await openFormModal({
+      title: 'Aggiungi famiglio o evocazione',
+      submitLabel: 'Continua',
+      content: `<div class="familiar-add-choice">${choice('manual', 'Manualmente', 'Compila la scheda a mano', true)}${choice('bestiary', 'Dal bestiario condiviso', 'Scegli una creatura e importa le sue statistiche')}</div>`
+    });
+    if (!form) return;
+    if (form.get('mode') !== 'bestiary') { await openCompanionForm(); return; }
+    const created = await pickWildShapeForm({ character: activeCharacter, forms: [], normalizeStatBlock, source: 'all', title: 'Bestiario condiviso', submitLabel: 'Aggiungi', kind: 'familiar' });
+    if (created) await refreshAfterMutation();
+  };
+  container.openAddCompanion = chooseAddMode;
+  container.querySelectorAll('[data-add-companion]').forEach((button) => button.addEventListener('click', () => { void chooseAddMode(); }));
+  const track = container.querySelector('[data-familiar-track]');
+  if (track) {
+    const cards = [...track.querySelectorAll('.familiar-quick-card')];
+    const focusNearest = () => {
+      const bounds = track.getBoundingClientRect();
+      if (!bounds.width) return;
+      const centre = bounds.left + bounds.width / 2;
+      let best = null;
+      let distance = Infinity;
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        const gap = Math.abs(rect.left + rect.width / 2 - centre);
+        if (gap < distance) { distance = gap; best = card; }
+      });
+      cards.forEach((card) => card.classList.toggle('is-focused', card === best));
+    };
+    track.addEventListener('scroll', () => requestAnimationFrame(focusNearest), { passive: true });
+    new ResizeObserver(focusNearest).observe(track);
+    requestAnimationFrame(focusNearest);
+    container.querySelectorAll('[data-familiar-slide]').forEach((arrow) => arrow.addEventListener('click', () => {
+      const current = Math.max(0, cards.findIndex((card) => card.classList.contains('is-focused')));
+      const target = cards[Math.min(cards.length - 1, Math.max(0, current + Number(arrow.dataset.familiarSlide)))];
+      target?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }));
+  }
   container.querySelectorAll('[data-select-companion]').forEach((btn) => btn.addEventListener('click', () => {
     const companionId = btn.dataset.selectCompanion;
     container.dataset.selectedCompanion = companionId;

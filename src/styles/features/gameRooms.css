@@ -396,3 +396,9 @@ body .game-room-sidebar .game-room-panel, body .game-room-workspace .game-room-c
 .game-light-form__types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
 .game-light-form__types legend { margin-bottom: 6px; color: var(--color-ink-muted); font: 600 12px/1.2 var(--font-family-ui); }
 .app-footer .app-footer__button--tool[data-tool='light'] { --btn: var(--act-ochre-solid); }
+
+.game-room-creature-palette > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.game-room-creature-palette > header .concept-health-edit { flex: none; }
+.game-room-creature-palette > header .concept-health-edit { width: auto; min-width: max-content; white-space: nowrap; }
+.game-room-creature-palette > header .concept-health-edit > span { max-width: none; overflow: visible; white-space: nowrap; }
+.game-room-creature-palette > header .concept-health-edit { flex-wrap: nowrap; }

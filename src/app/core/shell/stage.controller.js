@@ -1,7 +1,7 @@
 import { updateFooter } from './footer.controller.js';
 
 // The stage hosts the route (character sheet) plus slide-in panes: the active dungeon and the compendium.
-const PANES = { dungeon: '[data-dungeon-stage]', compendium: '[data-compendium-stage]' };
+const PANES = { dungeon: '[data-dungeon-stage]', compendium: '[data-compendium-stage]', journal: '[data-journal-stage]' };
 
 export function getStageView() {
   const view = document.querySelector('.app-shell')?.dataset.view;

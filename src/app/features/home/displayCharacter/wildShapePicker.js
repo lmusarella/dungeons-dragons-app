@@ -1,4 +1,5 @@
 import { createToast, openFormModal } from '../../../shared/ui/components.js';
+import { showShortcutLoader } from '../shortcuts/shared/shortcutUi.js';
 import { escapeHtml, sanitizeImageUrl } from '../../../shared/utils/html.js';
 import { catalogName } from '../../../shared/domain/catalog.js';
 import { searchCatalog } from '../../dndCatalog/services/catalog.repository.js';
@@ -48,7 +49,27 @@ export function maxWildShapeCr(character) {
   return level >= 8 ? 1 : level >= 4 ? 0.5 : 0.25;
 }
 
-async function loadBeasts(version) {
+async function loadAllCreatures(version) {
+  const key = `all:${version}`;
+  if (!beastCache.has(key)) {
+    beastCache.set(key, (async () => {
+      const catalog = getCatalog('creatures');
+      const rows = new Map();
+      let collected = 0;
+      for (let page = 1; page <= 10; page += 1) {
+        const result = await searchCatalog(catalog, { rulesVersion: version, page, pageSize: 100 });
+        result.items.forEach((row) => rows.set(row.id, row));
+        collected += result.items.length;
+        if (!result.items.length || collected >= result.total) break;
+      }
+      return [...rows.values()];
+    })().catch((error) => { beastCache.delete(key); throw error; }));
+  }
+  return beastCache.get(key);
+}
+
+async function loadBeasts(version, source = 'beasts') {
+  if (source === 'all') return loadAllCreatures(version);
   if (!beastCache.has(version)) {
     beastCache.set(version, (async () => {
       const catalog = getCatalog('creatures');
@@ -135,9 +156,9 @@ function slideMarkup({ value, name, image, cr, size, hp, ac, speed, speeds, abil
 }
 
 /** Lets the player pick a saved form or a beast of the monster catalog, by rules version and challenge rating. */
-export async function pickWildShapeForm({ character, forms, normalizeStatBlock }) {
+export async function pickWildShapeForm({ character, forms, normalizeStatBlock, source = 'beasts', title = 'Trasformazione', submitLabel = 'Trasformati', kind: companionKind = 'animal' }) {
   const rulesVersion = String(character.data?.rules_version || character.system || '2014').includes('2024') ? '2024' : '2014';
-  const cap = maxWildShapeCr(character);
+  const cap = source === 'all' ? null : maxWildShapeCr(character);
   const MAX_SLIDES = 60;
   const state = { version: rulesVersion, query: '', cr: '', capOnly: cap !== null, beasts: [], loading: true, error: false, selected: '' };
   const content = document.createElement('div');
@@ -196,7 +217,7 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
     const crKeys = [...crCounts.keys()].sort((x, y) => crValue(x === '—' ? null : x) - crValue(y === '—' ? null : y));
     content.querySelector('[data-wild-cr-list]').innerHTML = [['', 'Tutti', crBase.length], ...crKeys.map((key) => [key, key === '—' ? '?' : key, crCounts.get(key)])]
       .map(([value, label, count]) => `<button type="button" class="beast-cr ${state.cr === value ? 'is-selected' : ''}" data-wild-cr="${escapeHtml(value)}" aria-pressed="${state.cr === value}"><span><small>Grado sfida</small><strong>${escapeHtml(label)}</strong></span><em>${count}</em></button>`).join('');
-    if (state.loading && !entries.length) track.innerHTML = '<div class="beast-slider__loader" role="status"><span class="beast-slider__spinner" aria-hidden="true"></span><p>Caricamento delle bestie…</p></div>';
+    if (state.loading && !entries.length) track.innerHTML = '';
     else if (state.error && !entries.length) track.innerHTML = '<p class="beast-slider__status">Catalogo dei mostri non disponibile.</p>';
     else if (!entries.length) track.innerHTML = '<p class="beast-slider__status">Nessuna bestia disponibile con questi filtri.</p>';
     else track.innerHTML = entries.map(slideMarkup).join('');
@@ -211,14 +232,16 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
     state.loading = true;
     state.error = false;
     render();
+    const hideLoader = showShortcutLoader(content, 'Caricamento delle bestie');
     try {
-      state.beasts = await loadBeasts(state.version);
+      state.beasts = await loadBeasts(state.version, source);
     } catch (error) {
       console.error('Caricamento bestie non riuscito', error);
       state.error = true;
     }
     state.loading = false;
     render();
+    hideLoader();
   };
 
   let scrollTimer = null;
@@ -246,11 +269,11 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
   content.querySelector('[data-wild-search]').addEventListener('input', (event) => { state.query = event.target.value; render(); });
   content.querySelector('[data-wild-cap]')?.addEventListener('change', (event) => { state.capOnly = event.target.checked; render(); });
   render();
-  void load();
+  window.setTimeout(() => { void load(); }, 0);
 
   const formData = await openFormModal({
-    title: 'Trasformazione',
-    submitLabel: 'Trasformati',
+    title,
+    submitLabel,
     content,
     cardClass: ['modal-card--form', 'modal-card--wild-shape', 'modal-card--shortcut-size']
   });
@@ -266,7 +289,7 @@ export async function pickWildShapeForm({ character, forms, normalizeStatBlock }
       user_id: character.user_id,
       character_id: character.id,
       name: catalogName(row, 'Bestia'),
-      kind: 'animal',
+      kind: companionKind,
       rules_version: row.rules_version || state.version,
       stat_block: creatureToStatBlock(row)
     });

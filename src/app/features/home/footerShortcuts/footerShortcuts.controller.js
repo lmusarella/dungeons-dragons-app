@@ -1,5 +1,7 @@
 import { getState, normalizeCharacterId } from '../../../core/state/state.js';
 import { navigate } from '../../../core/router/router.js';
+import { setFooterLoading } from '../../../core/shell/footer.controller.js';
+import { setGlobalLoading } from '../../../shared/ui/components.js';
 import { openDiceOverlay } from '../../../shared/dice-roller/overlay/dice.js';
 import { saveCharacterData } from '../displayCharacter/characterPersistence.controller.js';
 import { buildWildShapeAdjustedCharacter } from '../displayCharacter/wildShape.controller.js';
@@ -55,13 +57,25 @@ async function runFooterAction(action) {
     }
   } else if (action.openShortcut) {
     openSheetPanel(container, action.openShortcut);
-  } else if (action.compendiumView) {
-    const { showCompendiumView } = await import('../../compendium/compendiumStage.controller.js');
-    await showCompendiumView();
+  } else if (action.compendiumView || action.journalView || action.dungeonView === 'show') {
+    setFooterLoading(true);
+    try { await runStageAction(action); } finally { setFooterLoading(false); }
   } else if (action.dungeonView) {
     const stage = await import('../shortcuts/dungeon/dungeonStage.controller.js');
-    if (action.dungeonView === 'show') await stage.showDungeonView();
-    else stage.showSheetView();
+    stage.showSheetView();
+  }
+}
+
+async function runStageAction(action) {
+  if (action.compendiumView) {
+    const { showCompendiumView } = await import('../../compendium/compendiumStage.controller.js');
+    await showCompendiumView();
+  } else if (action.journalView) {
+    const { showJournalView } = await import('../shortcuts/journal/journalStage.controller.js');
+    await showJournalView();
+  } else {
+    const stage = await import('../shortcuts/dungeon/dungeonStage.controller.js');
+    await stage.showDungeonView();
   }
 }
 
@@ -74,7 +88,11 @@ export async function runPendingFooterAction() {
   for (let attempt = 0; attempt < 60 && !lastHomeContainer?.isConnected; attempt += 1) {
     await new Promise((resolve) => window.setTimeout(resolve, 50));
   }
-  if (lastHomeContainer?.isConnected) await runFooterAction(action);
+  try {
+    if (lastHomeContainer?.isConnected) await runFooterAction(action);
+  } finally {
+    setGlobalLoading(false);
+  }
 }
 
 function bindFabHandlers() {
@@ -86,6 +104,7 @@ function bindFabHandlers() {
     const action = { ...control.dataset };
     if (!('openDice' in action) && action.dungeonView !== 'hide' && !isHomeRoute()) {
       pendingFooterAction = action;
+      setGlobalLoading(true);
       navigate('home');
       return;
     }

@@ -552,7 +552,7 @@ export async function renderGameRooms(container, options = {}) {
       const publishFooterTools = () => {
         const seen = new Set();
         const tools = [];
-        container.querySelectorAll('[data-position-token], [data-terrain-mode], [data-light-mode], [data-tactical-mode]').forEach((button) => {
+        container.querySelectorAll('[data-terrain-mode], [data-light-mode], [data-tactical-mode]').forEach((button) => {
           const glyph = button.querySelector('span')?.textContent.trim() || '';
           const label = button.matches('[data-delete-map]') ? 'Elimina mappa' : (button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '');
           if (!label || seen.has(label)) return;

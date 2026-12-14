@@ -236,7 +236,7 @@ describe('src/app/features/home/displayCharacter/conceptHome.view.js', () => {
     const rest = readFileSync('src/app/features/home/footerShortcuts/rest/rest.controller.js', 'utf8');
     const footer = readFileSync('src/app/features/home/footerShortcuts/footerShortcuts.controller.js', 'utf8');
     expect(FOOTER_ACTIONS.map(({ key, label }) => [key, label])).toEqual([
-      ['dice', 'Dadi'], ['rest', 'Riposo'], ['journal', 'Diario'], ['pay', 'Paga'], ['receive', 'Ricevi'], ['find-item', 'Loot rapido']
+      ['dice', 'Dadi'], ['rest', 'Riposo'], ['pay', 'Paga'], ['receive', 'Ricevi'], ['find-item', 'Loot rapido']
     ]);
     expect(footer).toContain('runPendingFooterAction');
     expect(rest).toContain('export async function handleRestChoiceShortcut');

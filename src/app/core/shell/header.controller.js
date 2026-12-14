@@ -18,6 +18,8 @@ export function updateHeaderInfo() {
   const dungeonRow = headerMeta.querySelector('[data-dungeon-row]');
   const compendiumRow = headerMeta.querySelector('[data-compendium-row]');
   if (compendiumRow) compendiumRow.hidden = !user || !activeCharacter;
+  const journalRow = headerMeta.querySelector('[data-journal-row]');
+  if (journalRow) journalRow.hidden = !user || !activeCharacter;
   if (dungeonRow) {
     dungeonRow.hidden = !user || !activeCharacterId;
     if (activeDungeon) {

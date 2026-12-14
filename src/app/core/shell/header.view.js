@@ -26,6 +26,11 @@ export function buildAppHeader(baseUrl) {
             <div class="header-meta-text"><span class="header-meta-label">Compendio</span><strong>Consulta</strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </button>
+          <button class="header-meta-item header-meta-item--compendium header-meta-item--journal" type="button" data-journal-row data-game-action data-journal-view="show" aria-label="Apri il diario">
+            <div class="header-avatar header-avatar--dungeon header-avatar--journal" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M8 4v13"/><path d="M11 8h5"/></svg></div>
+            <div class="header-meta-text"><span class="header-meta-label">Diario</span><strong>Appunti</strong></div>
+            <span class="header-character-chevron" aria-hidden="true">›</span>
+          </button>
         </div>
         <div class="header-action-wrap">
           <button class="menu-button menu-button--immersive" type="button" data-immersive-toggle aria-pressed="false" aria-label="Modalità immersiva" title="Modalità immersiva" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>

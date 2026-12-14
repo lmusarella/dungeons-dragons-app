@@ -277,19 +277,19 @@ body .sheet-detail .inventory-container-card--equipped {
 }
 body .sheet-detail .inventory-container-card--equipped .container-card-symbol { background: var(--color-surface-accent); color: var(--accent); }
 body .sheet-detail .modal-body.is-context-loading,
-body :is(.modal-card--prepared-spells,.modal-card--shared-item-picker) .modal-body.is-context-loading { position: relative; overflow: hidden; }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader {
+body :is(.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .modal-body.is-context-loading { position: relative; overflow: hidden; }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader {
   position: absolute; inset: 0; z-index: 45; display: grid; width: 100%; height: 100%;
   grid-auto-flow: row; place-items: center; align-content: center; justify-content: center; gap: 12px;
   min-height: 100%; padding: 28px; border: 0; border-radius: 0; box-sizing: border-box;
   background: rgb(var(--paper-50-rgb) / .94); color: var(--wine-800); text-align: center; opacity: 1;
   backdrop-filter: blur(7px); transition: opacity .14s ease;
 }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader.is-leaving { opacity: 0; pointer-events: none; }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader > span:last-child { display: grid; justify-items: center; gap: 4px; text-align: center; }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader strong { font: 700 17px/1.2 var(--font-family-display); }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader small { color: var(--umber-600); font-size: 11px; }
-body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker) .shortcut-context-loader__spinner {
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader.is-leaving { opacity: 0; pointer-events: none; }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader > span:last-child { display: grid; justify-items: center; gap: 4px; text-align: center; }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader strong { font: 700 17px/1.2 var(--font-family-display); }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader small { color: var(--umber-600); font-size: 11px; }
+body :is(.sheet-detail,.modal-card--prepared-spells,.modal-card--shared-item-picker,.modal-card--wild-shape) .shortcut-context-loader__spinner {
   width: 34px; height: 34px; border: 3px solid var(--color-border); border-top-color: var(--accent); border-radius: 50%;
   animation: shortcut-context-spin .75s linear infinite;
 }

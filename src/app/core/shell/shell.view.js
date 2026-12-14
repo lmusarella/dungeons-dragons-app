@@ -9,6 +9,7 @@ export function buildAppShell(baseUrl) {
       <main class="app-main" data-route-outlet></main>
       <section class="app-dungeon" data-dungeon-stage aria-label="Dungeon" aria-hidden="true" inert></section>
       <section class="app-compendium" data-compendium-stage aria-label="Compendio" aria-hidden="true" inert></section>
+      <section class="app-journal" data-journal-stage aria-label="Diario" aria-hidden="true" inert></section>
       ${buildAppFooter(baseUrl)}
       <div class="drawer" data-drawer><div class="drawer-overlay" data-drawer-close></div><div class="drawer-panel"><div data-drawer-body></div></div></div>
       <div class="modal ui-modal-host" data-confirm-modal hidden>

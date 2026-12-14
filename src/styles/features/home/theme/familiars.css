@@ -94,3 +94,29 @@ body .familiar-sheet--refined .familiar-panel-title { margin-bottom: 6px; }
 @media (max-width: 620px) {
   body .familiar-sheet--refined .familiar-sheet__header { grid-template-columns: auto minmax(0,1fr); }
   body .familiar-sheet--refined .familiar-avatar { width: 50px; height: 50px; } }
+
+/* Companions slider and add choice */
+.familiars-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+.familiars-slider__arrow { width: 40px; height: 40px; border: 1px solid var(--section-border); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); font: 600 20px/1 var(--font-family-ui); cursor: pointer; }
+.familiars-slider__track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.familiars-slider__track::-webkit-scrollbar { display: none; }
+.familiars-slider__track > .familiar-quick-card { flex: 0 0 min(280px, 78%); scroll-snap-align: start; }
+.familiar-add-choice { display: grid; gap: 10px; }
+
+/* Companions carousel: same feel as the character selection, using the whole shortcut */
+.familiars-quick-panel .familiars-slider { position: relative; display: flex; min-height: min(500px, 64vh); align-items: center; }
+.familiars-quick-panel .familiars-slider__track { display: flex; width: 100%; align-items: center; gap: 22px; padding: 18px calc(50% - 140px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.familiars-slider__track > .familiar-quick-card { display: grid; width: 280px; height: min(440px, 56vh); flex: 0 0 280px; grid-template-rows: minmax(0, 1fr) auto; gap: 12px; padding: 12px 12px 16px; border: 1px solid var(--section-border); border-radius: 22px; background: var(--color-surface); box-shadow: none; opacity: .55; scroll-snap-align: center; transform: scale(.88); transition: transform var(--motion-base) ease, opacity var(--motion-base) ease, border-color var(--motion-base) ease; cursor: pointer; }
+.familiars-slider__track > .familiar-quick-card.is-focused { border-color: var(--accent-bronze); opacity: 1; transform: scale(1); box-shadow: 0 6px 18px rgb(var(--wine-900-rgb) / .12); }
+.familiars-slider__track .familiar-quick-card__avatar { display: grid; width: 100%; height: 100%; min-height: 0; place-items: center; overflow: hidden; border: 0; border-radius: 15px; background: var(--color-selected); font-size: 56px; }
+.familiars-slider__track .familiar-quick-card__avatar img { width: 100%; height: 100%; object-fit: cover; }
+.familiars-slider__track .familiar-quick-card__body { display: grid; gap: 6px; text-align: center; }
+.familiars-slider__track .familiar-quick-card__body strong { font: 600 22px/1.15 var(--font-family-display); }
+.familiars-quick-panel .familiars-slider__arrow { position: absolute; top: 50%; z-index: 2; width: 46px; height: 46px; transform: translateY(-50%); }
+.familiars-quick-panel .familiars-slider__arrow:first-child { left: 8px; }
+.familiars-quick-panel .familiars-slider__arrow:last-child { right: 8px; }
+body dialog.sheet-detail--familiars .familiars-slider__track > .familiar-quick-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-auto-flow: row; width: 280px; min-width: 280px; max-width: none; flex: 0 0 280px; }
+body dialog.sheet-detail--familiars .familiars-slider__track .familiar-quick-card__avatar { grid-column: 1; grid-row: 1; width: 100%; height: 100%; }
+body dialog.sheet-detail--familiars .familiars-slider__track .familiar-quick-card__body { grid-column: 1; grid-row: 2; }
+body dialog.sheet-detail--familiars .familiars-slider__track .familiar-quick-card__avatar { border: 0; border-radius: 15px; aspect-ratio: auto; }
+body dialog.sheet-detail--familiars .familiars-quick-panel .familiars-slider__track { padding-inline: calc(50% - 140px); }

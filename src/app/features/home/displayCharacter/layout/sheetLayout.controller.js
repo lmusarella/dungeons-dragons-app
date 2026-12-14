@@ -173,6 +173,15 @@ export function mountTabletLayout(container, configuration = {}) {
     close.textContent = 'Chiudi';
     footer.append(close);
     header.append(navigation, heading, headerActions);
+    // Top-right "X": closes the whole shortcut, including every view stacked under the current one.
+    const closeAll = document.createElement('button');
+    closeAll.type = 'button';
+    closeAll.className = 'sheet-detail-x';
+    closeAll.setAttribute('aria-label', 'Chiudi la shortcut');
+    closeAll.title = 'Chiudi tutto';
+    closeAll.textContent = '×';
+    closeAll.addEventListener('click', () => { delete dialog.dataset.resumePanel; delete dialog.dataset.resourceId; dialog.close(); }, { signal: events.signal });
+    header.append(closeAll);
     node.classList.add('sheet-modal-content');
     const body = document.createElement('div');
     body.className = 'modal-body ui-modal__body';

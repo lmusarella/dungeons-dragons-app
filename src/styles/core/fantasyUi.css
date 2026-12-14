@@ -124,13 +124,13 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 
 /* Footer with the journal: dice + journal on the left, money/loot in the middle, rest on the right. */
 @media (min-width: 821px) {
-  .app-footer[data-mode='game'] { grid-template-columns: minmax(0, 125px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 125px); }
+  .app-footer[data-mode='game'] { grid-template-columns: minmax(0, 125px) minmax(8px, 1fr) minmax(0, 110px) minmax(0, 110px) minmax(0, 125px) minmax(8px, 1fr) minmax(0, 125px); }
   .app-footer .app-footer__button--dice { grid-column: 1; }
   .app-footer .app-footer__button--journal { grid-column: 2; --btn: var(--act-leather-solid); }
-  .app-footer .app-footer__button--pay { grid-column: 4; }
-  .app-footer .app-footer__button--receive { grid-column: 5; }
-  .app-footer .app-footer__button--find-item { grid-column: 6; }
-  .app-footer .app-footer__button--rest { grid-column: 8; }
+  .app-footer .app-footer__button--pay { grid-column: 3; }
+  .app-footer .app-footer__button--receive { grid-column: 4; }
+  .app-footer .app-footer__button--find-item { grid-column: 5; }
+  .app-footer .app-footer__button--rest { grid-column: 7; }
 }
 .app-footer .app-footer__button--journal { --btn: var(--act-leather-solid); }
 
@@ -180,11 +180,20 @@ body .modal-footer.ui-modal__footer, body .sheet-view-footer { background-color:
 body dialog.sheet-detail > .modal-footer.sheet-view-footer.ui-modal__footer, body .ui-modal-host .modal-card .modal-footer.ui-modal__footer { background-color: var(--color-surface-alt); background-image: url('/img/sfondo_footer_modale.webp'); background-size: auto; background-repeat: repeat; background-position: left center; }
 
 /* Primary footer action: light outline and a deeper fill so it stands out from the artwork */
-body .modal-footer.ui-modal__footer .cb__primary, body .modal-footer.ui-modal__footer button[type='submit'], body .modal-footer.ui-modal__footer .ui-button--primary { border: 2px solid var(--paper-50); background: var(--accent-strong); color: var(--white); box-shadow: 0 1px 4px rgb(var(--black-rgb) / .45); }
-body .modal-footer.ui-modal__footer .cb__primary:hover, body .modal-footer.ui-modal__footer button[type='submit']:hover { background: var(--wine-850); }
+body .modal-footer.ui-modal__footer .cb__primary, body .modal-footer.ui-modal__footer button[type='submit'], body .modal-footer.ui-modal__footer .ui-button--primary, body .modal-footer.ui-modal__footer [data-confirm-ok] { border: 2px solid var(--paper-50); background: var(--accent-strong); color: var(--white); box-shadow: 0 1px 4px rgb(var(--black-rgb) / .45); }
+body .modal-footer.ui-modal__footer .cb__primary:hover, body .modal-footer.ui-modal__footer button[type='submit']:hover, body .modal-footer.ui-modal__footer [data-confirm-ok]:hover { background: var(--wine-850); }
 /* Logout confirmation: only the dark dice artwork, no footer image */
 body .ui-modal-host .modal-card.modal-card--logout .modal-footer.ui-modal__footer { background-image: none; background-color: transparent; }
 body .ui-modal-host .modal-card.modal-card--logout .modal-footer.ui-modal__footer [data-confirm-ok] { border: 2px solid var(--paper-50); background: var(--act-terracotta); }
 
 .ui-modal-host .modal-card--logout .modal-body.ui-modal__body { display: none; }
 .ui-modal-host .modal-card--logout .modal-title { font: 600 18px/1.35 var(--font-family-display); text-align: center; }
+
+/* Shortcut dialogs: "X" in the top-right corner closes everything */
+body dialog.sheet-detail > .modal-header { position: relative; }
+body dialog.sheet-detail > .modal-header .sheet-modal-actions { margin-right: 48px; }
+body dialog.sheet-detail > .modal-header .sheet-detail-x { position: absolute; top: 50%; right: 12px; display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 1px solid rgb(var(--white-rgb) / .55); border-radius: 50%; background: rgb(var(--white-rgb) / .14); color: var(--white); font: 400 24px/1 var(--font-family-ui); cursor: pointer; transform: translateY(-50%); }
+body dialog.sheet-detail > .modal-header .sheet-detail-x:hover, body dialog.sheet-detail > .modal-header .sheet-detail-x:focus-visible { background: rgb(var(--white-rgb) / .3); }
+
+/* Primary footer action: deep ink fill, white outline, so it stays clear of the footer artwork */
+body .ui-modal-host .modal-card .modal-footer.ui-modal__footer :is(.cb__primary, [data-confirm-ok], button[type='submit']), body dialog.sheet-detail > .modal-footer.ui-modal__footer :is(.cb__primary, button[type='submit']) { border: 2px solid var(--white); background: var(--wine-900); color: var(--white); box-shadow: 0 2px 6px rgb(var(--black-rgb) / .5); }

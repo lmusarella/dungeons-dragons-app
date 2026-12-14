@@ -67,11 +67,10 @@ export function mountFamiliarsShortcut(addPanel, configuration = {}) {
   dialog.classList.add('sheet-detail--catalog', 'sheet-detail--familiars');
   const add = document.createElement('button');
   add.type = 'button';
-  add.className = 'icon-button';
-  add.textContent = '+';
-  add.hidden = true;
-  add.disabled = true;
-  add.setAttribute('aria-label', 'Nuovo famiglio o evocazione');
+  add.className = 'cb__ghost familiars-shortcut-add-action';
+  add.textContent = '+ Aggiungi famiglio';
+  add.setAttribute('aria-label', 'Aggiungi famiglio o evocazione');
+  add.addEventListener('click', () => { void host.openAddCompanion?.(); });
   dialog.querySelector('.sheet-modal-actions').append(add);
   host.polishShortcut = () => polishFamiliarsShortcut(host);
   let loading = false;

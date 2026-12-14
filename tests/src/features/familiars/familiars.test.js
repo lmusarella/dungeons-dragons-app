@@ -69,8 +69,8 @@ describe('src/app/features/home/shortcuts/familiars/familiars.controller.js', ()
     expect(source).toContain('<small><b>${hpCurrent}/${hpMax}</b> PF · <b>${armorClass}</b> CA</small>');
     expect(source).toContain('class="familiar-quick-card__health" role="meter"');
     expect(source).toContain('class="familiar-sheet__kicker"');
-    expect(source).toContain('class="familiar-add-button"');
-    expect(source).toContain('<span aria-hidden="true">+</span><strong>Nuovo</strong>');
+    expect(source).toContain('familiar-add-button familiar-empty-state__action');
+    expect(source).toContain('data-familiar-slide');
     expect(source).toContain('familiar-quick-card__selected');
     expect(source).not.toContain('familiar-sheet__chevron');
     expect(source).not.toContain('familiar-sheet__hp-summary');

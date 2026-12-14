@@ -13,10 +13,13 @@ export function buildFamiliarsView({ companions, showsShortcutDetail, selectedCo
             <p class="eyebrow">Compagni</p>
             <span class="muted">${companions.length} ${companions.length === 1 ? 'scheda' : 'schede'}</span>
           </div>
-          <button class="familiar-add-button" type="button" data-add-companion aria-label="Aggiungi famiglio o evocazione"><span aria-hidden="true">+</span><strong>Nuovo</strong></button>
         </div>
-        <div class="familiars-quick-list">
-          ${companions.map((companion) => buildCompanionQuickButton(companion, showsShortcutDetail && companion.id === selectedCompanionId)).join('')}
+        <div class="familiars-slider">
+          <button class="familiars-slider__arrow" type="button" data-familiar-slide="-1" aria-label="Precedente">‹</button>
+          <div class="familiars-quick-list familiars-slider__track" data-familiar-track>
+            ${companions.map((companion) => buildCompanionQuickButton(companion, showsShortcutDetail && companion.id === selectedCompanionId)).join('')}
+          </div>
+          <button class="familiars-slider__arrow" type="button" data-familiar-slide="1" aria-label="Successivo">›</button>
         </div>
       </aside>` : ''}
       <main class="familiars-detail-area">

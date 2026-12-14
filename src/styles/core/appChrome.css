@@ -292,7 +292,7 @@ body .app-shell > .app-header .app-brand { display: none; }
 .app-footer__button--tool.is-active { box-shadow: 0 0 0 3px rgb(var(--gold-350-rgb) / .9); filter: brightness(1.12); }
 
 /* Compendium pane: slides in like the dungeon. */
-.app-shell:is([data-view='dungeon'], [data-view='compendium']) > .app-main { transform: translateX(-100%); }
+.app-shell:is([data-view='dungeon'], [data-view='compendium'], [data-view='journal']) > .app-main { transform: translateX(-100%); }
 .app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s; }
 .app-shell[data-view='compendium'] > .app-compendium { transform: translateX(0); visibility: visible; transition-delay: 0s; }
 .app-compendium__host { min-height: 100%; }
@@ -354,3 +354,9 @@ body .app-shell[data-route='home'] > .app-main { padding-bottom: 5px; background
 
 /* Only the route area scrolls (never the whole app), so header and footer stay put. */
 .app-shell > .app-main { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+
+/* Journal pane slides in like the compendium */
+.app-journal { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: var(--color-backdrop); transform: translateX(100%); visibility: hidden; transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow); }
+.app-shell[data-view='journal'] > .app-journal { transform: translateX(0); visibility: visible; transition-delay: 0s; }
+.app-journal__host { min-height: 100%; padding: 12px; border: 1px solid var(--section-border); border-radius: 10px; background: var(--color-section); }
+@media (prefers-reduced-motion: reduce) { .app-journal { transition-duration: .01ms; } }
