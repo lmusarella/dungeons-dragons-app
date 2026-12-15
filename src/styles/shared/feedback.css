@@ -129,6 +129,31 @@
 .app-shell:has(> [data-app-header][hidden]) > .app-loading-overlay[data-app-loader] { top: 0; }
 .app-shell:has(> [data-app-footer][hidden]) > .app-loading-overlay[data-app-loader] { bottom: 0; }
 
+/* A global refresh is intentionally atomic: hide the whole shell until the
+   first route has committed, including across the browser reload boundary. */
+html.app-is-force-refreshing,
+html.app-is-force-refreshing body { overflow: hidden; background: var(--wine-950, #08050c); }
+html.app-is-force-refreshing body::before {
+  content: '';
+  position: fixed;
+  z-index: 9998;
+  inset: 0;
+  background-image:
+    linear-gradient(120deg, rgb(var(--wine-900-rgb) / .48), rgb(var(--wine-850-rgb) / .22)),
+    url('/img/sfondo_login.jpg');
+  background-position: center;
+  background-size: cover;
+}
+html.app-is-force-refreshing .app-loading-overlay[data-app-loader] {
+  z-index: 9999;
+  inset: 0;
+  background-image:
+    linear-gradient(120deg, rgb(var(--wine-900-rgb) / .48), rgb(var(--wine-850-rgb) / .22)),
+    url('/img/sfondo_login.jpg');
+  background-position: center;
+  background-size: cover;
+}
+
 .app-loading-spinner {
   width: 100px;
   height: 100px;

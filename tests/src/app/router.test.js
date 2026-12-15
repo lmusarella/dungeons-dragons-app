@@ -32,6 +32,8 @@ describe('src/app/core/router/router.js', () => {
     expect(renderer).toContain('const navigationId = ++navigationSequence');
     expect(renderer).toContain('if (navigationId !== navigationSequence) return');
     expect(renderer).toContain('outlet.replaceWith(routeBuffer)');
+    expect(renderer).toContain("new CustomEvent('app:route-ready'");
+    expect(renderer).toContain('if (routeCommitted)');
     expect(renderer.indexOf('await view?.(routeBuffer)'))
       .toBeLessThan(renderer.indexOf('applyRouteShellState(route);'));
   });

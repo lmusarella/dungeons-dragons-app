@@ -9,6 +9,25 @@ import { getState, setState, subscribe } from './app/core/state/state.js';
 import { registerSW } from 'virtual:pwa-register';
 import { initImmersiveMode } from './app/core/shell/immersive.js';
 import { openConfirmModal } from './app/shared/ui/components.js';
+import { clearForceRefreshPending, isForceRefreshPending } from './app/core/shell/forceRefresh.js';
+
+const forceRefreshPending = isForceRefreshPending();
+if (forceRefreshPending) document.documentElement.classList.add('app-is-force-refreshing');
+
+let forceRefreshFallback = null;
+const completeForceRefresh = () => {
+  document.documentElement.classList.remove('app-is-force-refreshing');
+  clearForceRefreshPending();
+  if (forceRefreshFallback) window.clearTimeout(forceRefreshFallback);
+  forceRefreshFallback = null;
+};
+
+if (forceRefreshPending) {
+  window.addEventListener('app:route-ready', completeForceRefresh, { once: true });
+  // Never leave the application inaccessible if startup fails before a route
+  // can commit. Normal successful boot removes the curtain much sooner.
+  forceRefreshFallback = window.setTimeout(completeForceRefresh, 30000);
+}
 
 const app = document.querySelector('#app');
 renderLayout(app);

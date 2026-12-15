@@ -27,7 +27,6 @@ export default defineConfig(({ command }) => {
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',
-          display_override: ['standalone', 'minimal-ui'],
           orientation: 'landscape',
           start_url: './#/',
           icons: [

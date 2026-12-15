@@ -29,6 +29,7 @@ function applyRouteShellState(route) {
 
 export async function renderRoute({ route, view }) {
   const navigationId = ++navigationSequence;
+  let routeCommitted = false;
   const outlet = document.querySelector('[data-route-outlet]');
   if (!outlet) return;
   const { user } = getState();
@@ -56,8 +57,12 @@ export async function renderRoute({ route, view }) {
     setShellVisibility(route);
     outlet.replaceWith(routeBuffer);
     setStageView('sheet');
+    routeCommitted = true;
   } finally {
     setGlobalLoading(false, { page: true });
-    if (navigationId === navigationSequence) setFooterLoading(false);
+    if (navigationId === navigationSequence) {
+      setFooterLoading(false);
+      if (routeCommitted) window.dispatchEvent(new CustomEvent('app:route-ready', { detail: { route } }));
+    }
   }
 }

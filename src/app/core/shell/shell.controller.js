@@ -4,17 +4,32 @@ import { closeDrawer, openConfirmModal, openDrawer, setGlobalLoading } from '../
 import { getState } from '../state/state.js';
 import { buildAppMenu } from './header.controller.js';
 import { buildAppShell } from './shell.view.js';
+import { markForceRefreshPending } from './forceRefresh.js';
+
+const afterNextPaint = () => new Promise((resolve) => {
+  window.requestAnimationFrame(() => window.requestAnimationFrame(resolve));
+});
 
 export function renderLayout(container) {
   container.innerHTML = buildAppShell(import.meta.env.BASE_URL);
   container.querySelectorAll('[data-drawer-close]').forEach(button => button.addEventListener('click', closeDrawer));
   const menuButton = container.querySelector('[data-menu-button]');
   const refreshButton = container.querySelector('[data-force-app-refresh]');
-  refreshButton?.addEventListener('click', () => {
+  refreshButton?.addEventListener('click', async () => {
     refreshButton.disabled = true;
     refreshButton.setAttribute('aria-busy', 'true');
+    markForceRefreshPending();
     document.documentElement.classList.add('app-is-force-refreshing');
     setGlobalLoading(true, { page: true });
+    if (document.fullscreenElement && document.exitFullscreen) {
+      try {
+        await document.exitFullscreen();
+      } catch (error) {
+        // Reloading still resets the document even if the browser refuses the
+        // explicit fullscreen exit during its viewport transition.
+      }
+    }
+    await afterNextPaint();
     window.location.reload();
   });
   menuButton?.addEventListener('click', () => {

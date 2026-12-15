@@ -94,11 +94,27 @@ describe('src/app/core/shell', () => {
     const immersive = readFileSync('src/app/core/shell/immersive.js', 'utf8');
 
     expect(viteConfig).toContain("display: 'standalone'");
-    expect(viteConfig).toContain("display_override: ['standalone', 'minimal-ui']");
+    expect(viteConfig).not.toContain('display_override');
+    expect(viteConfig).not.toContain("display: 'fullscreen'");
     expect(publicManifest).toContain('"display": "standalone"');
+    expect(publicManifest).not.toContain('"display_override"');
     expect(immersive).not.toContain("localStorage.getItem('dnd.immersive')");
     expect(immersive).not.toContain("document.addEventListener('pointerup'");
     expect(immersive).toContain("event.target.closest('[data-immersive-toggle]')");
+  });
+
+  it('exits fullscreen and hands a global refresh to the atomic boot curtain', () => {
+    const controller = readFileSync('src/app/core/shell/shell.controller.js', 'utf8');
+    const refreshState = readFileSync('src/app/core/shell/forceRefresh.js', 'utf8');
+    const feedback = readFileSync('src/styles/shared/feedback.css', 'utf8');
+    const html = readFileSync('index.html', 'utf8');
+
+    expect(controller).toContain('markForceRefreshPending()');
+    expect(controller).toContain('await document.exitFullscreen()');
+    expect(controller).toContain('await afterNextPaint()');
+    expect(refreshState).toContain("FORCE_REFRESH_SESSION_KEY = 'dnd.forceRefreshPending'");
+    expect(feedback).toContain('html.app-is-force-refreshing .app-loading-overlay[data-app-loader]');
+    expect(html).toContain("sessionStorage.getItem('dnd.forceRefreshPending')");
   });
 
 });

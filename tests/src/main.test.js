@@ -16,6 +16,8 @@ describe('main bootstrap flow', () => {
     expect(source).toContain("navigator.serviceWorker.addEventListener('controllerchange'");
     expect(source).toContain('window.location.reload()');
     expect(source).toContain('onNeedRefresh()');
+    expect(source).toContain("window.addEventListener('app:route-ready', completeForceRefresh");
+    expect(source).toContain("document.documentElement.classList.remove('app-is-force-refreshing')");
     expect(source).toContain('bootstrapApp()');
   });
 });
