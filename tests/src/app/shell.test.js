@@ -44,6 +44,7 @@ describe('src/app/core/shell', () => {
   it('keeps the branded header and menu without redundant navigation launchers', () => {
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     const shellStyles = readFileSync('src/styles/core/shell.css', 'utf8');
+    const chromeStyles = readFileSync('src/styles/core/appChrome.css', 'utf8');
 
     expect(source).toContain('class="app-brand"');
     expect(source).toContain('data-force-app-refresh');
@@ -51,6 +52,7 @@ describe('src/app/core/shell', () => {
     expect(source).not.toContain("footer.dataset.mode = 'loading'");
     expect(source).toContain('if (!isLoading) updateFooter()');
     expect(source).toContain('data-mode="game" data-loading="true"');
+    expect(chromeStyles).toContain(".app-footer[data-loading='true'] [data-footer-group] { visibility: hidden;");
     expect(source).toContain('app-brand__eyebrow');
     expect(source).toContain('Gestionale schede personaggi');
     expect(source).toContain('href="#/home" data-character-row');
