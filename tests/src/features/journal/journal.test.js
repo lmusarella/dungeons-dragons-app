@@ -24,20 +24,20 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     });
   });
 
-  it('renders the refined journal hierarchy without replacing its backgrounds', () => {
+  it('renders the journal as home-style notes and document panels', () => {
     const source = readFileSync('src/app/features/home/shortcuts/journal/journal.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/journal/journal.view.js', 'utf8');
     const styles = readJournalStyles();
-    const refinement = [
-      styles.match(/\.journal-hero-card--refined\s*\{[^}]*\}/s)?.[0] || '',
-      styles.match(/\.journal-section-card--refined\s*\{[^}]*\}/s)?.[0] || ''
-    ].join('\n');
 
-    expect(source).toContain('journal-hero-card--refined');
-    expect(source).toContain('journal-section-card--refined');
+    expect(source).not.toContain('journal-workspace-header');
+    expect(source).not.toContain('journal-hero-card--refined');
+    expect(source).toContain('concept-panel journal-section-card journal-section-card--entries');
+    expect(source).toContain('<h2>Appunti</h2>');
+    expect(source).toContain('<h2>Documentale</h2>');
+    expect(source).not.toContain('formatFileSize');
+    expect(source).not.toContain('data-preview-file="${file.id}">Apri');
     expect(source).toContain('journal-entry-card__marker');
     expect(styles).toContain('.journal-entry-card--entry:hover');
-    expect(refinement).toContain('.journal-hero-card--refined');
-    expect(refinement).toContain('.journal-section-card--refined');
-    expect(refinement).not.toMatch(/background(?:-image|-color)?\s*:/);
+    expect(styles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
   });
 });

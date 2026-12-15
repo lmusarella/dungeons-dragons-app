@@ -17,6 +17,11 @@ export function buildAppHeader(baseUrl) {
             <div class="header-meta-text"><span class="header-meta-label">Personaggio</span><strong data-character-name></strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </a>
+          <button class="header-meta-item header-meta-item--compendium header-meta-item--journal" type="button" data-journal-row data-game-action data-journal-view="show" aria-label="Apri il diario">
+            <div class="header-avatar header-avatar--dungeon header-avatar--journal" aria-hidden="true"><img src="${baseUrl}img/compendio_button.png" alt="" /></div>
+            <div class="header-meta-text"><span class="header-meta-label">Diario</span><strong>Appunti</strong></div>
+            <span class="header-character-chevron" aria-hidden="true">›</span>
+          </button>
           <button class="header-meta-item header-meta-item--dungeon" type="button" data-dungeon-row data-game-action data-open-shortcut="Cerca Dungeon" aria-label="Dungeon" hidden>
             <div class="header-avatar header-avatar--dungeon" aria-hidden="true"><img src="${baseUrl}img/cerca_dungeon.png" alt="" /></div>
             <div class="header-meta-text"><span class="header-meta-label">Dungeon</span><strong data-dungeon-name></strong></div>
@@ -25,11 +30,6 @@ export function buildAppHeader(baseUrl) {
           <button class="header-meta-item header-meta-item--compendium" type="button" data-compendium-row data-game-action data-compendium-view="show" aria-label="Apri il compendio">
             <div class="header-avatar header-avatar--dungeon" aria-hidden="true"><img src="${baseUrl}img/incantesimi_button.png" alt="" /></div>
             <div class="header-meta-text"><span class="header-meta-label">Compendio</span><strong>Consulta</strong></div>
-            <span class="header-character-chevron" aria-hidden="true">›</span>
-          </button>
-          <button class="header-meta-item header-meta-item--compendium header-meta-item--journal" type="button" data-journal-row data-game-action data-journal-view="show" aria-label="Apri il diario">
-            <div class="header-avatar header-avatar--dungeon header-avatar--journal" aria-hidden="true"><img src="${baseUrl}img/compendio_button.png" alt="" /></div>
-            <div class="header-meta-text"><span class="header-meta-label">Diario</span><strong>Appunti</strong></div>
             <span class="header-character-chevron" aria-hidden="true">›</span>
           </button>
         </div>

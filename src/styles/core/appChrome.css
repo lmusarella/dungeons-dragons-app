@@ -57,8 +57,8 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 
 /* Footer */
 .app-footer {
-  position: sticky;
-  bottom: 0;
+  position: relative;
+  bottom: auto;
   z-index: 35;
   display: grid;
   width: 100%;
@@ -78,7 +78,10 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
   background-size: auto, contain;
   box-shadow: 0 -7px 20px rgb(var(--wine-900-rgb) / .16);
   backdrop-filter: blur(14px);
+  isolation: isolate;
 }
+.app-footer__backdrop { position: absolute; z-index: 0; inset: 0; display: block; background-color: var(--ui-wood, #5b402a); background-image: url('/img/footer-left.png'), url('/img/footer-right.png'), url('/img/footer-center.png'), url('/img/footer-tile.png'); background-position: left center, right center, center center, left center; background-size: auto 100%, auto 100%, auto 100%, auto 100%; background-repeat: no-repeat, no-repeat, no-repeat, repeat-x; pointer-events: none; }
+.app-footer > :not(.app-footer__backdrop) { position: relative; z-index: 1; }
 .app-footer[hidden] { display: none; }
 
 .app-footer__button {
@@ -366,7 +369,7 @@ body .app-shell > .app-header .header-meta-item.is-selected :is(.header-meta-lab
 .app-shell > .app-main { overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 
 /* Journal pane slides in like the compendium */
-.app-journal { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: linear-gradient(rgb(var(--paper-50-rgb) / .72),rgb(var(--paper-50-rgb) / .72)),url('/img/sfondo_compendio.png') center/cover fixed; transform: translateX(100%); visibility: hidden; transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow); }
+.app-journal { position: fixed; top: var(--app-header-height); right: 0; bottom: var(--app-footer-height); left: 0; z-index: 20; overflow: auto; background: var(--color-backdrop); transform: translateX(100%); visibility: hidden; transition: transform var(--motion-slow) ease, visibility 0s linear var(--motion-slow); }
 .app-shell[data-view='journal'] > .app-journal { transform: translateX(0); visibility: visible; transition-delay: 0s; }
-.app-journal__host { min-height: 100%; padding: 12px; border: 1px solid var(--section-border); border-radius: 10px; background: var(--color-section); }
+.app-journal__host { min-height: 100%; padding: 12px; border: 0; border-radius: 0; background: transparent; }
 @media (prefers-reduced-motion: reduce) { .app-journal { transition-duration: .01ms; } }

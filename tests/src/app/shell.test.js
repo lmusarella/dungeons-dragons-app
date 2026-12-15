@@ -45,6 +45,7 @@ describe('src/app/core/shell', () => {
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     const shellStyles = readFileSync('src/styles/core/shell.css', 'utf8');
     const chromeStyles = readFileSync('src/styles/core/appChrome.css', 'utf8');
+    const headerView = readFileSync('src/app/core/shell/header.view.js', 'utf8');
 
     expect(source).toContain('class="app-brand"');
     expect(source).toContain('data-force-app-refresh');
@@ -52,10 +53,15 @@ describe('src/app/core/shell', () => {
     expect(source).not.toContain("footer.dataset.mode = 'loading'");
     expect(source).toContain('if (!isLoading) updateFooter()');
     expect(source).toContain('data-mode="game" data-loading="true"');
+    expect(source).toContain('class="app-footer__backdrop"');
     expect(chromeStyles).toContain(".app-footer[data-loading='true'] [data-footer-group] { visibility: hidden;");
+    expect(chromeStyles).toContain('.app-footer__backdrop { position: absolute;');
+    expect(chromeStyles).toContain('position: relative;');
     expect(source).toContain('app-brand__eyebrow');
     expect(source).toContain('Gestionale schede personaggi');
     expect(source).toContain('href="#/home" data-character-row');
+    expect(headerView.indexOf('data-journal-row')).toBeGreaterThan(headerView.indexOf('data-character-row'));
+    expect(headerView.indexOf('data-journal-row')).toBeLessThan(headerView.indexOf('data-dungeon-row'));
     expect(source).not.toContain('<nav class="bottom-nav"');
     expect(source).not.toContain('data-actions-toggle');
     expect(source).not.toContain('data-actions-fab');

@@ -347,32 +347,23 @@ function buildFileList(files) {
     <ul class="journal-entry-list">
       ${files.map((file) => `
         <li class="journal-entry-card journal-entry-card--file">
-          <div class="journal-file-card__icon" aria-hidden="true">PDF</div>
+          <button type="button" class="journal-file-card__icon" data-preview-file="${escapeHtml(file.id)}" aria-label="Apri ${escapeHtml(file.file_name || 'documento PDF')}">PDF</button>
           <div class="journal-file-card__body">
-            <strong>${file.file_name}</strong>
-            <p class="muted">${formatFileSize(file.size_bytes)} · ${file.mime_type || 'application/pdf'}</p>
+            <strong>${escapeHtml(file.file_name || 'Documento PDF')}</strong>
             <div class="journal-file-card__meta">
               ${file.session_no !== null && file.session_no !== undefined ? `<span>Sessione ${file.session_no}</span>` : ''}
               <span>${formatDate(file.created_at)}</span>
             </div>
-            ${file.notes ? `<p class="journal-file-card__notes">${file.notes}</p>` : ''}
+            ${file.notes ? `<p class="journal-file-card__notes">${escapeHtml(file.notes)}</p>` : ''}
           </div>
           <div class="journal-file-card__actions">
-            <button type="button" class="journal-file-card__cta" data-preview-file="${file.id}">Apri</button>
-            <button type="button" class="journal-file-card__cta" data-download-file="${file.id}">Scarica</button>
-            <button type="button" class="journal-file-card__cta journal-file-card__cta--danger" data-delete-file="${file.id}">Elimina</button>
+            <button type="button" class="journal-file-card__cta" data-download-file="${escapeHtml(file.id)}">Scarica</button>
+            <button type="button" class="journal-file-card__cta journal-file-card__cta--danger" data-delete-file="${escapeHtml(file.id)}">Elimina</button>
           </div>
         </li>
       `).join('')}
     </ul>
   `;
-}
-
-function formatFileSize(sizeBytes = 0) {
-  const bytes = Number(sizeBytes) || 0;
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
 function formatDate(value) {

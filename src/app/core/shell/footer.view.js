@@ -17,6 +17,7 @@ const button = (baseUrl, action, group, extra = '') => `
 export function buildAppFooter(baseUrl) {
   return `
     <footer class="app-footer fantasy-footer" data-app-footer data-mode="game" data-loading="true" data-has-character="true" data-has-dungeon="false" aria-label="Azioni rapide" aria-busy="true" inert>
+      <span class="app-footer__backdrop" aria-hidden="true"></span>
       ${FOOTER_ACTIONS.map((action) => button(baseUrl, action, 'game', `data-game-action ${action.requiresCharacter ? 'data-requires-character' : ''}`)).join('')}
       ${FOOTER_SELECTION_ACTIONS.map((action) => button(baseUrl, action, 'selection', `data-footer-selection="${action.selection}"`)).join('')}
       ${FOOTER_WIZARD_ACTIONS.map((action) => button(baseUrl, action, 'wizard', `data-footer-wizard="${action.wizard}"`)).join('')}
