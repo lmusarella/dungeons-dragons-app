@@ -139,7 +139,6 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 }
 
 /* Footer modes: game actions, character selection and dungeon view. */
-.app-footer[data-mode='loading'] [data-footer-group],
 .app-footer[data-mode='empty'] [data-footer-group],
 .app-footer[data-mode='game'] [data-footer-group]:not([data-footer-group='game']),
 .app-footer[data-mode='selection'] [data-footer-group]:not([data-footer-group='selection']),

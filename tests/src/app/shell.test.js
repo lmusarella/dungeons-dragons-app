@@ -15,6 +15,8 @@ describe('src/app/core/shell', () => {
   const source = [
     'shell.controller.js',
     'shell.view.js',
+    'footer.controller.js',
+    'footer.view.js',
     'header.controller.js',
     'header.view.js',
     'header.constants.js'
@@ -47,6 +49,8 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('data-force-app-refresh');
     expect(source).toContain('window.location.reload()');
     expect(source).not.toContain("footer.dataset.mode = 'loading'");
+    expect(source).toContain('if (!isLoading) updateFooter()');
+    expect(source).toContain('data-mode="game" data-loading="true"');
     expect(source).toContain('app-brand__eyebrow');
     expect(source).toContain('Gestionale schede personaggi');
     expect(source).toContain('href="#/home" data-character-row');
