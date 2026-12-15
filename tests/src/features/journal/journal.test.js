@@ -25,19 +25,31 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
   });
 
   it('renders the journal as home-style notes and document panels', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/journal/journal.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/journal/journal.view.js', 'utf8');
+    const source = readFileSync('src/app/features/home/shortcuts/journal/journalTimeline.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/journal/journalTimeline.view.js', 'utf8');
     const styles = readJournalStyles();
 
     expect(source).not.toContain('journal-workspace-header');
     expect(source).not.toContain('journal-hero-card--refined');
     expect(source).toContain('concept-panel journal-section-card journal-section-card--entries');
-    expect(source).toContain('<h2>Appunti</h2>');
+    expect(source).toContain('Sessione corrente');
     expect(source).toContain('<h2>Documentale</h2>');
-    expect(source).not.toContain('formatFileSize');
-    expect(source).not.toContain('data-preview-file="${file.id}">Apri');
-    expect(source).toContain('journal-entry-card__marker');
-    expect(styles).toContain('.journal-entry-card--entry:hover');
-    expect(styles).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(source).toContain('journal-quick-categories');
+    expect(source).toContain('data-save-quick-event');
+    expect(source).toContain('journal-timeline-event__icon');
+    expect(source).toContain('concept-section-link concept-health-edit');
+    expect(source).not.toContain('journal-header-action');
+    expect(source).toContain('journal-timeline-event__session');
+    expect(source).toContain('data-memory-event');
+    expect(source).toContain('Nessuna descrizione');
+    expect(source).toContain('data-edit-file');
+    expect(source).toContain('data-delete-file');
+    expect(source).toContain('updateSessionFile');
+    expect(source).toContain('deleteSessionFile');
+    expect(styles).toContain('.journal-campaign-workspace');
+    expect(styles).toContain('.journal-event-action');
+    expect(styles).toContain('.journal-memory-chip');
+    expect(styles).toContain('.journal-file-card__actions');
+    expect(styles).toContain('grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr)');
     expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
   });
 });

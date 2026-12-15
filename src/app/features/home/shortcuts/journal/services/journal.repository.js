@@ -17,6 +17,8 @@ export function createJournalRepository(client = supabase, { now = () => Date.no
   };
   return {
     fetchEntries: (id) => selectBy('journal_entries', 'character_id', id, { column: 'entry_date', ascending: false }),
+    fetchSessions: (id) => selectBy('journal_sessions', 'character_id', id, { column: 'started_at', ascending: false }),
+    fetchTemplates: (id) => selectBy('journal_templates', 'user_id', id, { column: 'usage_count', ascending: false }),
     fetchTags: (id) => selectBy('journal_tags', 'user_id', id, { column: 'name', ascending: true }),
     async fetchEntryTags(ids) {
       if (!ids.length) return [];
@@ -42,6 +44,11 @@ export function createJournalRepository(client = supabase, { now = () => Date.no
       return data?.signedUrl ?? null;
     },
     createSessionFile: (payload) => insertOne('journal_session_files', payload),
+    async updateSessionFile(id, payload) {
+      const { data, error } = await client.from('journal_session_files').update(payload).eq('id', id).select('*').single();
+      if (error) throw error;
+      return data;
+    },
     async deleteSessionFile(record) {
       const { error: rowError } = await client.from('journal_session_files').delete().eq('id', record.id);
       if (rowError) throw rowError;
@@ -49,14 +56,26 @@ export function createJournalRepository(client = supabase, { now = () => Date.no
       if (objectError) throw objectError;
     },
     createEntry: (payload) => insertOne('journal_entries', payload),
+    createSession: (payload) => insertOne('journal_sessions', payload),
+    createTemplate: (payload) => insertOne('journal_templates', payload),
     async updateEntry(id, payload) {
       const { data, error } = await client.from('journal_entries').update(payload).eq('id', id).select('*').single();
+      if (error) throw error;
+      return data;
+    },
+    async updateSession(id, payload) {
+      const { data, error } = await client.from('journal_sessions').update(payload).eq('id', id).select('*').single();
       if (error) throw error;
       return data;
     },
     async deleteEntry(id) {
       const { error } = await client.from('journal_entries').delete().eq('id', id);
       if (error) throw error;
+    },
+    async updateTemplate(id, payload) {
+      const { data, error } = await client.from('journal_templates').update(payload).eq('id', id).select('*').single();
+      if (error) throw error;
+      return data;
     },
     createTag: (payload) => insertOne('journal_tags', payload),
     async attachTag(entryId, tagId) {
@@ -81,15 +100,22 @@ export function createJournalRepository(client = supabase, { now = () => Date.no
 export const journalRepository = createJournalRepository();
 
 export const fetchEntries = id => journalRepository.fetchEntries(id);
+export const fetchSessions = id => journalRepository.fetchSessions(id);
+export const fetchTemplates = id => journalRepository.fetchTemplates(id);
 export const fetchTags = id => journalRepository.fetchTags(id);
 export const fetchEntryTags = ids => journalRepository.fetchEntryTags(ids);
 export const fetchSessionFiles = id => journalRepository.fetchSessionFiles(id);
 export const uploadSessionFile = input => journalRepository.uploadSessionFile(input);
 export const getSessionFileSignedUrl = (path, seconds) => journalRepository.getSessionFileSignedUrl(path, seconds);
 export const createSessionFile = payload => journalRepository.createSessionFile(payload);
+export const updateSessionFile = (id, payload) => journalRepository.updateSessionFile(id, payload);
 export const deleteSessionFile = record => journalRepository.deleteSessionFile(record);
 export const createEntry = payload => journalRepository.createEntry(payload);
+export const createSession = payload => journalRepository.createSession(payload);
+export const createTemplate = payload => journalRepository.createTemplate(payload);
 export const updateEntry = (id, payload) => journalRepository.updateEntry(id, payload);
+export const updateSession = (id, payload) => journalRepository.updateSession(id, payload);
+export const updateTemplate = (id, payload) => journalRepository.updateTemplate(id, payload);
 export const deleteEntry = id => journalRepository.deleteEntry(id);
 export const createTag = payload => journalRepository.createTag(payload);
 export const attachTag = (entryId, tagId) => journalRepository.attachTag(entryId, tagId);

@@ -5,11 +5,12 @@ export const journalShortcut = {
 };
 
 export async function renderJournal(...args) {
-  const controller = await import('./journal.controller.js');
-  return controller.renderJournal(...args);
+  const controller = await import('./journalTimeline.controller.js');
+  return controller.renderJournalTimeline(...args);
 }
 
 function polishJournalShortcut(host) {
+  if (host.querySelector('.journal-campaign-workspace')) return;
   const entries = host.querySelector('.journal-section-card--entries');
   const files = host.querySelector('.journal-section-card--files');
   if (!entries || !files) return;
