@@ -37,13 +37,15 @@ export async function fetchGameRooms(userId) {
   }));
 }
 
-export async function createGameRoom({ title, description, maxPlayers, rulesVersion = '2014' }) {
-  const room = unwrap(await supabase.rpc('create_game_room', {
+export async function createGameRoom({ title, description, maxPlayers, rulesVersion = '2014', signal = null }) {
+  let request = supabase.rpc('create_game_room', {
     p_title: String(title || '').trim(),
     p_description: String(description || '').trim() || null,
     p_max_players: Number(maxPlayers) || 8,
     p_rules_version: String(rulesVersion).includes('2024') ? '2024' : '2014'
-  }));
+  });
+  if (signal) request = request.abortSignal(signal);
+  const room = unwrap(await request);
   return Array.isArray(room) ? room[0] : room;
 }
 
@@ -92,6 +94,7 @@ export async function fetchGameRoom(roomId) {
   }));
   const rawMaps = unwrap(await supabase.from('game_maps').select('*').eq('room_id', roomId).order('created_at')) || [];
   const maps = await Promise.all(rawMaps.map(async (map) => {
+    if (map.image_asset_path) return { ...map, imageUrl: `${import.meta.env.BASE_URL}${map.image_asset_path}` };
     if (!map.image_storage_path) return { ...map, imageUrl: '' };
     return { ...map, imageUrl: await getSignedMapUrl(map.image_storage_path) };
   }));
@@ -147,32 +150,42 @@ export async function rotateGameRoomInvite(roomId) {
   return unwrap(await supabase.rpc('rotate_game_room_invite', { p_room_id: roomId }));
 }
 
-export async function createGameMap({ roomId, title, file, width, height, gridCellSize, gridVisible }) {
+export async function createGameMap({ roomId, title, file = null, assetPath = null, width = null, height = null, gridCellSize = 64, gridVisible = true, activate = true, playerVisible = false, initialFog = true, puzzleX = 0, puzzleY = 0, puzzleRotation = 0 }) {
   const mapId = crypto.randomUUID();
   const extension = String(file?.name || '').split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
   const storagePath = `${roomId}/${mapId}/map.${extension}`;
+  const gridColumns = Math.max(1, Math.ceil(Number(width) / Number(gridCellSize || 64)));
+  const gridRows = Math.max(1, Math.ceil(Number(height) / Number(gridCellSize || 64)));
   const map = unwrap(await supabase.from('game_maps').insert({
     id: mapId,
     room_id: roomId,
     title: String(title || '').trim(),
-    image_width_px: width,
-    image_height_px: height,
+    image_width_px: width || null,
+    image_height_px: height || null,
+    image_asset_path: assetPath || null,
     grid_cell_size_px: gridCellSize,
-    grid_columns: Math.max(1, Math.ceil(Number(width) / Number(gridCellSize || 64))),
-    grid_rows: Math.max(1, Math.ceil(Number(height) / Number(gridCellSize || 64))),
-    grid_visible: Boolean(gridVisible)
+    grid_columns: gridColumns,
+    grid_rows: gridRows,
+    grid_visible: Boolean(gridVisible),
+    is_player_visible: Boolean(playerVisible),
+    puzzle_x: Number(puzzleX) || 0,
+    puzzle_y: Number(puzzleY) || 0,
+    puzzle_rotation: Number(puzzleRotation) || 0,
+    fog_initialized: false,
+    initial_fog_enabled: Boolean(initialFog)
   }).select().single());
   try {
-    unwrap(await supabase.storage.from('game-maps').upload(storagePath, file, {
-      cacheControl: '3600',
-      contentType: file.type,
-      upsert: false
-    }));
-    unwrap(await supabase.from('game_maps').update({ image_storage_path: storagePath }).eq('id', mapId).eq('room_id', roomId));
-    unwrap(await supabase.rpc('activate_game_map', { p_room_id: roomId, p_map_id: mapId }));
+    if (file) {
+      unwrap(await supabase.storage.from('game-maps').upload(storagePath, file, { cacheControl: '3600', contentType: file.type, upsert: false }));
+      unwrap(await supabase.from('game_maps').update({ image_storage_path: storagePath }).eq('id', mapId).eq('room_id', roomId));
+    }
+    if (initialFog) {
+      unwrap(await supabase.rpc('initialize_game_map_fog', { p_room_id: roomId, p_map_id: mapId }));
+    }
+    if (activate) unwrap(await supabase.rpc('activate_game_map', { p_room_id: roomId, p_map_id: mapId }));
     return map;
   } catch (error) {
-    await supabase.storage.from('game-maps').remove([storagePath]);
+    if (file) await supabase.storage.from('game-maps').remove([storagePath]);
     await supabase.from('game_maps').delete().eq('id', mapId).eq('room_id', roomId);
     throw error;
   }
@@ -180,6 +193,17 @@ export async function createGameMap({ roomId, title, file, width, height, gridCe
 
 export async function activateGameMap(roomId, mapId) {
   return unwrap(await supabase.rpc('activate_game_map', { p_room_id: roomId, p_map_id: mapId }));
+}
+
+export async function configureGameMapPiece(roomId, mapId, { visible, puzzleX, puzzleY, rotation }) {
+  return unwrap(await supabase.rpc('configure_game_map_piece', {
+    p_room_id: roomId,
+    p_map_id: mapId,
+    p_visible: Boolean(visible),
+    p_puzzle_x: Number(puzzleX) || 0,
+    p_puzzle_y: Number(puzzleY) || 0,
+    p_rotation: Number(rotation) || 0
+  }));
 }
 
 export async function updateGameMapSettings(roomId, mapId, settings) {
@@ -193,6 +217,24 @@ export async function updateGameMapSettings(roomId, mapId, settings) {
     patch.grid_rows = Math.max(1, Math.ceil(Number(settings.imageHeight) / Number(settings.gridCellSize)));
   }
   return unwrap(await supabase.from('game_maps').update(patch).eq('id', mapId).eq('room_id', roomId).select().single());
+}
+
+export async function setGameMapImage({ roomId, mapId, file, width, height, gridCellSize = 64 }) {
+  const extension = String(file.name).split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
+  const storagePath = `${roomId}/${mapId}/map.${extension}`;
+  unwrap(await supabase.storage.from('game-maps').upload(storagePath, file, { cacheControl: '3600', contentType: file.type, upsert: true }));
+  const gridColumns = Math.max(1, Math.ceil(width / gridCellSize));
+  const gridRows = Math.max(1, Math.ceil(height / gridCellSize));
+  unwrap(await supabase.from('game_maps').update({ image_storage_path: storagePath, image_asset_path: null, image_width_px: width, image_height_px: height, grid_cell_size_px: gridCellSize, grid_columns: gridColumns, grid_rows: gridRows }).eq('id', mapId).eq('room_id', roomId));
+  const preference = unwrap(await supabase.from('game_maps').select('initial_fog_enabled').eq('id', mapId).eq('room_id', roomId).single());
+  if (preference.initial_fog_enabled) {
+    unwrap(await supabase.rpc('initialize_game_map_fog', { p_room_id: roomId, p_map_id: mapId }));
+  }
+  return unwrap(await supabase.from('game_maps').update({ fog_initialized: Boolean(preference.initial_fog_enabled) }).eq('id', mapId).eq('room_id', roomId).select().single());
+}
+
+export async function transferGameMapToken(roomId, tokenId, targetMapId, gridX = 0, gridY = 0) {
+  return unwrap(await supabase.from('game_map_tokens').update({ map_id: targetMapId, grid_x: Number(gridX) || 0, grid_y: Number(gridY) || 0 }).eq('room_id', roomId).eq('id', tokenId).select().single());
 }
 
 export async function deleteGameMap(roomId, mapId) {

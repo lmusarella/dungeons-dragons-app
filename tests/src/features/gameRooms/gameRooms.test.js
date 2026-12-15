@@ -74,11 +74,17 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('game-room-form__primary');
     expect(view).toContain('attachNumberStepper');
     expect(view).toContain('game-room-create-wizard__nav ui-wizard-nav');
+    expect(view).toContain('data-room-create-panel="1"');
     expect(view).toContain('data-room-create-panel="2"');
     expect(view).toContain('buildMapTemplatePicker');
     expect(view).toContain('createMapsFromTemplate');
-    expect(view).toContain('data-active-map');
+    expect(view).toContain('data-map-slide');
+    expect(view).toContain('game-room-map-switchbar');
+    expect(view).toContain('Gestisci tutte le mappe');
     expect(view).toContain('activateGameMap(roomId, mapId)');
+    expect(view).toContain('openMapBoard');
+    expect(view).toContain('configureGameMapPiece');
+    expect(view).toContain('data-map-board');
     expect(view).toContain('data-delete-map');
     expect(view).toContain('game-room-member-avatar');
     expect(view).toContain('game-map-drop-target');
@@ -100,6 +106,8 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('game-room-member-self');
     expect(view).not.toContain('game-map-token-hp');
     expect(view).toContain('focusTokenId');
+    expect(view).toContain("type: 'transfer'");
+    expect(view).toContain("showStep(activeStep)");
     expect(view).toContain('setGlobalLoading(true)');
     expect(view).toContain('data-token-details');
     expect(view).toContain('data-tactical-mode="attack"');
@@ -130,11 +138,22 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(templates).toContain("kind: 'dungeon'");
     expect(templates).toContain('dungeon-crossroads.svg');
     expect(templates).toContain('selectedTemplateMaps');
-    expect(templates).toContain("cache: 'force-cache'");
     expect(templates).toContain('data-map-template-track');
-    expect(templates).toContain("canvas.toBlob");
-    expect(templates).toContain("'image/png'");
-    expect(templates).toContain("replace(/\\.svg$/i, '.png')");
+    expect(templates).toContain("assetPath: 'img/map-templates/");
+    expect(templates).not.toContain('canvas.toBlob');
+    expect(templates).toContain('playerVisible: false');
+    expect(templates).toContain('initialFog, puzzleX');
+  });
+
+  it('protegge e dispone i pezzi del dungeon con una migrazione additiva', () => {
+    const migration = readFileSync('db/add_game_map_puzzle_visibility.sql', 'utf8');
+    expect(migration).toContain('is_player_visible boolean not null default false');
+    expect(migration).toContain('image_asset_path text');
+    expect(migration).toContain('puzzle_rotation');
+    expect(migration).toContain('configure_game_map_piece');
+    expect(migration).toContain('initialize_game_map_fog');
+    expect(migration).toContain("NEW.map_id <> OLD.map_id and not dnd_game_private.is_game_master");
+    expect(migration).toContain('or (is_player_visible and dnd_game_private.is_game_participant(room_id))');
   });
 
   it('calcola il movimento con diagonali alternate, terreno difficile e ostacoli', () => {

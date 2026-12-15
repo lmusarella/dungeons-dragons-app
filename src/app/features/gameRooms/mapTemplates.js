@@ -6,7 +6,7 @@ export const GAME_MAP_TEMPLATES = Object.freeze([
     kind: 'single',
     title: 'Foresta',
     description: 'Una radura boscosa pronta per incontri, esplorazione e accampamenti.',
-    maps: [{ id: 'clearing', title: 'Radura nella foresta', imageUrl: asset('forest-clearing.svg'), fileName: 'foresta-radura.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: [] }]
+    maps: [{ id: 'clearing', title: 'Radura nella foresta', imageUrl: asset('forest-clearing.svg'), assetPath: 'img/map-templates/forest-clearing.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: [], puzzleX: 0, puzzleY: 0 }]
   },
   {
     id: 'ancient-dungeon',
@@ -14,9 +14,9 @@ export const GAME_MAP_TEMPLATES = Object.freeze([
     title: 'Dungeon antico modulare',
     description: 'Tre ambienti indipendenti da usare insieme o singolarmente. Altri pezzi possono essere caricati in seguito.',
     maps: [
-      { id: 'entrance', title: 'Ingresso del dungeon', imageUrl: asset('dungeon-entrance.svg'), fileName: 'dungeon-ingresso.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Est'] },
-      { id: 'crossroads', title: 'Corridoio degli incroci', imageUrl: asset('dungeon-crossroads.svg'), fileName: 'dungeon-incroci.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Nord', 'Est', 'Sud', 'Ovest'] },
-      { id: 'crypt', title: 'Cripta terminale', imageUrl: asset('dungeon-crypt.svg'), fileName: 'dungeon-cripta.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Ovest'] }
+      { id: 'entrance', title: 'Ingresso del dungeon', imageUrl: asset('dungeon-entrance.svg'), assetPath: 'img/map-templates/dungeon-entrance.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Est'], puzzleX: 0, puzzleY: 0 },
+      { id: 'crossroads', title: 'Corridoio degli incroci', imageUrl: asset('dungeon-crossroads.svg'), assetPath: 'img/map-templates/dungeon-crossroads.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Nord', 'Est', 'Sud', 'Ovest'], puzzleX: 1, puzzleY: 0 },
+      { id: 'crypt', title: 'Cripta terminale', imageUrl: asset('dungeon-crypt.svg'), assetPath: 'img/map-templates/dungeon-crypt.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Ovest'], puzzleX: 2, puzzleY: 0 }
     ]
   }
 ]);
@@ -100,33 +100,8 @@ export function selectedTemplateMaps(formData, { templateField = 'map_template',
   return template.maps.filter((map) => selected.has(`${template.id}:${map.id}`));
 }
 
-export async function createMapsFromTemplate(roomId, maps, createMap) {
-  const created = [];
-  for (const map of maps) {
-    const response = await fetch(map.imageUrl, { cache: 'force-cache' });
-    if (!response.ok) throw new Error(`Template non disponibile: ${map.title}`);
-    const sourceBlob = await response.blob();
-    const objectUrl = URL.createObjectURL(sourceBlob);
-    const image = new Image();
-    try {
-      await new Promise((resolve, reject) => {
-        image.addEventListener('load', resolve, { once: true });
-        image.addEventListener('error', () => reject(new Error(`Anteprima non valida: ${map.title}`)), { once: true });
-        image.src = objectUrl;
-      });
-      const canvas = document.createElement('canvas');
-      canvas.width = map.width;
-      canvas.height = map.height;
-      const context = canvas.getContext('2d');
-      if (!context) throw new Error(`Impossibile preparare il template: ${map.title}`);
-      context.drawImage(image, 0, 0, map.width, map.height);
-      const pngBlob = await new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error(`Conversione non riuscita: ${map.title}`)), 'image/png'));
-      const fileName = map.fileName.replace(/\.svg$/i, '.png');
-      const file = new File([pngBlob], fileName, { type: 'image/png' });
-      created.push(await createMap({ roomId, title: map.title, file, width: map.width, height: map.height, gridCellSize: map.gridCellSize, gridVisible: true }));
-    } finally {
-      URL.revokeObjectURL(objectUrl);
-    }
-  }
-  return created;
+export async function createMapsFromTemplate(roomId, maps, createMap, { initialFog = true } = {}) {
+  return Promise.all(maps.map(async (map, mapIndex) => {
+    return createMap({ roomId, title: map.title, assetPath: map.assetPath, width: map.width, height: map.height, gridCellSize: map.gridCellSize, gridVisible: true, activate: mapIndex === 0, playerVisible: false, initialFog, puzzleX: map.puzzleX || 0, puzzleY: map.puzzleY || 0, puzzleRotation: 0 });
+  }));
 }

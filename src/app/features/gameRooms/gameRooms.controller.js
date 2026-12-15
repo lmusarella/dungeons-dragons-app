@@ -12,6 +12,7 @@ import {
   createGameMap,
   createGameRoom,
   activateGameMap,
+  configureGameMapPiece,
   deleteGameMap,
   deleteGameMapToken,
   addGameMapLight,
@@ -31,6 +32,8 @@ import {
   rotateGameRoomInvite,
   setGameMapCell,
   subscribeToGameRoom,
+  setGameMapImage,
+  transferGameMapToken,
   updateGameMapSettings
 } from './gameRoomsApi.js';
 import { bindMapTemplatePicker, buildMapTemplatePicker, createMapsFromTemplate, getMapTemplate, selectedTemplateMaps } from './mapTemplates.js';
@@ -38,6 +41,7 @@ import { bindMapTemplatePicker, buildMapTemplatePicker, createMapsFromTemplate, 
 function formatError(error) {
   const message = String(error?.message || error || 'Operazione non riuscita');
   if (/create_game_room/i.test(message)) return 'La funzione sicura di creazione stanza non è ancora installata. Applica la migrazione db/add_create_game_room_rpc.sql su Supabase.';
+  if (/configure_game_map_piece|initialize_game_map_fog|is_player_visible|image_asset_path|puzzle_(?:x|y|rotation)|fog_initialized/i.test(message)) return 'La gestione puzzle delle mappe non è ancora installata. Applica la migrazione db/add_game_map_puzzle_visibility.sql su Supabase.';
   if (/game_rooms|schema cache|does not exist/i.test(message)) return 'Il modulo multiplayer non è ancora configurato su Supabase. Applica la migrazione db/dnd_stanze_battaglia.sql.';
   return message;
 }
@@ -48,18 +52,23 @@ async function openCreateRoom() {
   content.innerHTML = `<nav class="game-room-create-wizard__nav ui-wizard-nav" aria-label="Passaggi creazione stanza">
     <button type="button" class="ui-wizard-step" data-room-create-step="0"><span class="ui-wizard-step__index">1</span><span class="ui-wizard-step__copy"><strong class="ui-wizard-step__title">Dettagli</strong><small class="ui-wizard-step__description">Nome, giocatori e regole</small></span></button>
     <button type="button" class="ui-wizard-step" data-room-create-step="1"><span class="ui-wizard-step__index">2</span><span class="ui-wizard-step__copy"><strong class="ui-wizard-step__title">Template</strong><small class="ui-wizard-step__description">Mappa iniziale o dungeon</small></span></button>
-    <button type="button" class="ui-wizard-step" data-room-create-step="2"><span class="ui-wizard-step__index">3</span><span class="ui-wizard-step__copy"><strong class="ui-wizard-step__title">Riepilogo</strong><small class="ui-wizard-step__description">Controlla e crea</small></span></button>
+    <button type="button" class="ui-wizard-step" data-room-create-step="2" hidden><span class="ui-wizard-step__index">3</span><span class="ui-wizard-step__copy"><strong class="ui-wizard-step__title">Dungeon</strong><small class="ui-wizard-step__description">Configura i pezzi modulari</small></span></button>
   </nav><div class="game-room-create-wizard__body">
     <section class="game-room-create-wizard__panel" data-room-create-panel="0"><div class="game-room-form__primary"><label class="ui-field"><span class="ui-field__label">Nome della stanza</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Sessione del venerdì"></label><label class="field game-room-form__players"><span>Numero giocatori</span><input name="max_players" type="number" min="1" max="20" value="8" required></label></div><label class="field game-room-form__description"><span>Descrizione <small>facoltativa</small></span><textarea name="description" rows="2" maxlength="1000" placeholder="Tema, appuntamento o indicazioni per i giocatori"></textarea></label><fieldset class="game-room-rules-picker"><legend>Regole della sessione</legend><div><label><input type="radio" name="rules_version" value="2014" checked><span><strong>2014</strong><small>Regole classiche</small></span></label><label><input type="radio" name="rules_version" value="2024"><span><strong>2024</strong><small>Regole aggiornate</small></span></label></div></fieldset></section>
-    <section class="game-room-create-wizard__panel" data-room-create-panel="1" hidden>${buildMapTemplatePicker({ emptyLabel: 'Stanza vuota' })}</section>
-    <section class="game-room-create-wizard__panel" data-room-create-panel="2" hidden><div class="game-room-create-summary" data-room-create-summary></div></section>
+    <section class="game-room-create-wizard__panel" data-room-create-panel="1" hidden>${buildMapTemplatePicker({ emptyLabel: 'Stanza vuota' })}<label class="game-map-grid-toggle game-room-custom-dungeon"><input name="custom_modular" type="checkbox" value="true"><span><strong>Crea un dungeon modulare vuoto</strong><small>Prepara slot vuoti e carica le singole mappe in seguito.</small></span></label></section>
+    <section class="game-room-create-wizard__panel" data-room-create-panel="2" hidden><div class="game-room-modular-config"><header><strong>Configurazione dungeon modulare</strong><small>I pezzi nasceranno nascosti e potranno essere disposti dal master nel tavolo Puzzle.</small></header><label class="field" data-custom-map-slots><span>Numero di mappe vuote</span><input name="empty_map_slots" type="number" min="2" max="12" step="1" value="3"></label><label class="game-map-grid-toggle"><input name="initial_fog_all" type="checkbox" value="true" checked><span><strong>Nebbia di guerra totale</strong><small>Copri interamente ogni mappa ai giocatori; potrai rivelarla cella per cella.</small></span></label><div class="game-room-modular-pieces" data-modular-piece-summary></div></div></section>
   </div><div class="game-room-create-wizard__actions ui-wizard-actions"><button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-room-create-back>Indietro</button><span class="ui-wizard-actions__progress" data-room-create-progress aria-live="polite"></span><button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-room-create-next>Continua</button></div>`;
   const data = await openFormModal({
     title: 'Crea stanza di gioco', submitLabel: 'Crea stanza', cardClass: 'modal-card--game-room',
     content,
     onOpen: ({ modal, formEl, fieldsEl }) => {
       attachNumberStepper(fieldsEl.querySelector('[name="max_players"]'), { min: 1, max: 20, decrementLabel: 'Riduci numero giocatori', incrementLabel: 'Aumenta numero giocatori' });
-      bindMapTemplatePicker(fieldsEl);
+      const customModular = fieldsEl.querySelector('[name="custom_modular"]');
+      bindMapTemplatePicker(fieldsEl, { onChange: (template) => {
+        customModular.disabled = Boolean(template);
+        if (template) customModular.checked = false;
+      } });
+      attachNumberStepper(fieldsEl.querySelector('[name="empty_map_slots"]'), { min: 2, max: 12, decrementLabel: 'Riduci mappe', incrementLabel: 'Aumenta mappe' });
       const stepButtons = [...fieldsEl.querySelectorAll('[data-room-create-step]')];
       const panels = [...fieldsEl.querySelectorAll('[data-room-create-panel]')];
       const back = fieldsEl.querySelector('[data-room-create-back]');
@@ -78,12 +87,21 @@ async function openCreateRoom() {
       let activeStep = 0;
       let maxReachedStep = 0;
       const stepValid = (index) => [...panels[index].querySelectorAll('input,select,textarea')].filter((field) => field.required).every((field) => field.checkValidity());
-      const updateSummary = () => {
-        const selectedTemplate = getMapTemplate(fieldsEl.querySelector('[name="map_template"]:checked')?.value);
-        const pieces = fieldsEl.querySelectorAll('[name="map_template_piece"]:checked:not(:disabled)').length;
-        const summary = fieldsEl.querySelector('[data-room-create-summary]');
-        if (!summary) return;
-        summary.innerHTML = `<header><small>La tua stanza</small><strong>${escapeHtml(fieldsEl.querySelector('[name="title"]')?.value.trim() || 'Senza nome')}</strong></header><dl><div><dt>Giocatori</dt><dd>${escapeHtml(fieldsEl.querySelector('[name="max_players"]')?.value || '8')}</dd></div><div><dt>Regole</dt><dd>D&D ${escapeHtml(fieldsEl.querySelector('[name="rules_version"]:checked')?.value || '2014')}</dd></div><div><dt>Configurazione</dt><dd>${selectedTemplate ? escapeHtml(selectedTemplate.title) : 'Stanza vuota'}</dd></div><div><dt>Mappe iniziali</dt><dd>${selectedTemplate?.kind === 'dungeon' ? pieces : selectedTemplate ? 1 : 0}</dd></div></dl><p>${escapeHtml(fieldsEl.querySelector('[name="description"]')?.value.trim() || 'Nessuna descrizione.')}</p>`;
+      const modularMode = () => {
+        const template = getMapTemplate(fieldsEl.querySelector('[name="map_template"]:checked')?.value);
+        return template?.kind === 'dungeon' || (!template && customModular.checked);
+      };
+      const syncModularStep = () => {
+        const enabled = modularMode();
+        stepButtons[2].hidden = !enabled;
+        fieldsEl.querySelector('[data-custom-map-slots]').hidden = Boolean(getMapTemplate(fieldsEl.querySelector('[name="map_template"]:checked')?.value));
+        const template = getMapTemplate(fieldsEl.querySelector('[name="map_template"]:checked')?.value);
+        const selectedIds = new Set([...fieldsEl.querySelectorAll('[name="map_template_piece"]:checked:not(:disabled)')].map((input) => String(input.value).split(':').pop()));
+        const selected = template?.maps.filter((map) => selectedIds.has(map.id)) || [];
+        const slots = Math.max(2, Math.min(12, Number(fieldsEl.querySelector('[name="empty_map_slots"]')?.value) || 3));
+        fieldsEl.querySelector('[data-modular-piece-summary]').innerHTML = selected.length
+          ? selected.map((map) => `<article><img src="${map.imageUrl}" alt=""><span><strong>${escapeHtml(map.title)}</strong><small>${escapeHtml(map.connectors.join(' · ') || 'Pezzo indipendente')}</small></span></article>`).join('')
+          : Array.from({ length: slots }, (_, index) => `<article class="is-empty"><i aria-hidden="true">▧</i><span><strong>Mappa vuota ${index + 1}</strong><small>Immagine caricabile in seguito</small></span></article>`).join('');
       };
       const showStep = (index, validateForward = false) => {
         const nextStep = Math.max(0, Math.min(panels.length - 1, index));
@@ -102,7 +120,6 @@ async function openCreateRoom() {
         }
         activeStep = nextStep;
         maxReachedStep = Math.max(maxReachedStep, activeStep);
-        if (activeStep === panels.length - 1) updateSummary();
         panels.forEach((panel, panelIndex) => { panel.hidden = panelIndex !== activeStep; });
         stepButtons.forEach((button, buttonIndex) => {
           button.classList.toggle('is-active', buttonIndex === activeStep);
@@ -111,24 +128,38 @@ async function openCreateRoom() {
           button.setAttribute('aria-current', buttonIndex === activeStep ? 'step' : 'false');
         });
         back.disabled = activeStep === 0;
-        next.disabled = activeStep === panels.length - 1;
-        next.hidden = activeStep === panels.length - 1;
-        if (submit) submit.hidden = activeStep !== panels.length - 1;
-        progress.textContent = `Passaggio ${activeStep + 1} di ${panels.length}`;
+        syncModularStep();
+        const finalStep = activeStep === 2 || (activeStep === 1 && !modularMode());
+        next.disabled = finalStep;
+        next.hidden = finalStep;
+        if (submit) submit.hidden = !finalStep;
+        progress.textContent = `Passaggio ${activeStep + 1} di ${modularMode() ? 3 : 2}`;
       };
       const move = (direction) => showStep(activeStep + direction, direction > 0);
       back.addEventListener('click', () => move(-1));
       next.addEventListener('click', () => move(1));
       stepButtons.forEach((button, index) => button.addEventListener('click', () => showStep(index, index > activeStep)));
       const guardSubmit = (event) => {
-        if (activeStep === panels.length - 1) return;
+        const finalStep = activeStep === 2 || (activeStep === 1 && !modularMode());
+        if (finalStep) {
+          const selectedTemplate = getMapTemplate(fieldsEl.querySelector('[name="map_template"]:checked')?.value);
+          const selectedPieces = fieldsEl.querySelectorAll('[name="map_template_piece"]:checked:not(:disabled)').length;
+          if (selectedTemplate?.kind !== 'dungeon' || selectedPieces) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          createToast('Seleziona almeno un pezzo del dungeon.', 'error');
+          return;
+        }
         event.preventDefault();
         event.stopImmediatePropagation();
         move(1);
       };
       formEl?.addEventListener('submit', guardSubmit, true);
-      formEl?.addEventListener('input', updateSummary);
-      formEl?.addEventListener('change', updateSummary);
+      fieldsEl.addEventListener('change', (event) => {
+        syncModularStep();
+        if (event.target.matches('[name="map_template"], [name="custom_modular"], [name="map_template_piece"]')) showStep(activeStep);
+      });
+      fieldsEl.querySelector('[name="empty_map_slots"]')?.addEventListener('input', syncModularStep);
       showStep(0);
       return () => {
         formEl?.removeEventListener('submit', guardSubmit, true);
@@ -142,13 +173,36 @@ async function openCreateRoom() {
   if (!data) return null;
   const template = getMapTemplate(data.get('map_template'));
   const templateMaps = selectedTemplateMaps(data);
+  const customDungeon = !template && data.get('custom_modular') === 'true';
+  const initialFog = data.get('initial_fog_all') === 'true';
   if (template?.kind === 'dungeon' && !templateMaps.length) throw new Error('Seleziona almeno un pezzo del dungeon.');
-  const room = await createGameRoom({ title: data.get('title'), description: data.get('description'), maxPlayers: data.get('max_players'), rulesVersion: data.get('rules_version') });
-  if (templateMaps.length) {
-    try { await createMapsFromTemplate(room.id, templateMaps, createGameMap); }
-    catch (error) { console.error('Creazione template mappe non riuscita', error); createToast('Stanza creata, ma non è stato possibile applicare il template delle mappe.', 'error'); }
+  const createModal = document.querySelector('[data-form-modal]');
+  createModal?.classList.remove('open');
+  if (createModal) createModal.hidden = true;
+  setGlobalLoading(true, { page: true });
+  const createController = new AbortController();
+  const createTimeout = window.setTimeout(() => createController.abort(), 30000);
+  try {
+    let room;
+    try {
+      room = await createGameRoom({ title: data.get('title'), description: data.get('description'), maxPlayers: data.get('max_players'), rulesVersion: data.get('rules_version'), signal: createController.signal });
+    } catch (error) {
+      if (createController.signal.aborted) throw new Error('La creazione della stanza sta impiegando troppo tempo. Controlla la connessione e riprova.');
+      throw error;
+    }
+    if (templateMaps.length) {
+      try { await createMapsFromTemplate(room.id, templateMaps, createGameMap, { initialFog }); }
+      catch (error) { console.error('Creazione template mappe non riuscita', error); createToast(`Stanza creata, ma il template non è stato completato: ${formatError(error)}`, 'error'); }
+    }
+    if (customDungeon) {
+      const slots = Math.max(2, Math.min(12, Number(data.get('empty_map_slots')) || 3));
+      await Promise.all(Array.from({ length: slots }, (_, index) => createGameMap({ roomId: room.id, title: `Mappa vuota ${index + 1}`, activate: index === 0, playerVisible: false, initialFog, puzzleX: index % 4, puzzleY: Math.floor(index / 4) })));
+    }
+    return room;
+  } finally {
+    window.clearTimeout(createTimeout);
+    setGlobalLoading(false, { page: true });
   }
-  return room;
 }
 
 async function openJoinRoom(state) {
@@ -198,7 +252,7 @@ function readMapDimensions(file) {
 async function openMapUpload(roomId) {
   const content = document.createElement('div');
   content.className = 'game-map-upload-form';
-  content.innerHTML = `${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', emptyLabel: 'Carica una nuova immagine' })}<div class="game-map-upload-custom" data-map-upload-custom><label class="game-map-dropzone"><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp" required></label><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label></div></div>`;
+  content.innerHTML = `${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', emptyLabel: 'Carica una nuova immagine' })}<div class="game-map-upload-custom" data-map-upload-custom><label class="game-map-dropzone"><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp" required></label><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true"><span><strong>Visibile ai giocatori</strong><small>Puoi rivelarla in seguito dal puzzle</small></span></label><label class="game-map-grid-toggle"><input name="initial_fog" type="checkbox" value="true" checked><span><strong>Nebbia totale</strong><small>Copre tutte le caselle inizialmente</small></span></label></div></div>`;
   const data = await openFormModal({
     title: 'Aggiungi mappe',
     submitLabel: 'Aggiungi e usa',
@@ -241,9 +295,62 @@ async function openMapUpload(roomId) {
     width,
     height,
     gridCellSize: Number(data.get('grid_cell_size')) || 64,
-    gridVisible: data.get('grid_visible') === 'true'
+    gridVisible: data.get('grid_visible') === 'true',
+    playerVisible: data.get('player_visible') === 'true',
+    initialFog: data.get('initial_fog') === 'true'
   });
   return true;
+}
+
+async function openMapBoard(roomId, maps) {
+  if (!maps.length) return false;
+  const content = document.createElement('div');
+  content.className = 'game-map-board-editor';
+  content.innerHTML = `<section class="game-map-board-preview"><header><strong>Tavolo puzzle</strong><small>La posizione serve a ricomporre il dungeon. Solo i pezzi visibili vengono mostrati ai giocatori.</small><button class="cb__ghost game-map-board-add" type="submit" name="map_board_action" value="add">＋ Aggiungi mappa</button></header><div data-map-board-preview>${maps.map((map) => `<article data-puzzle-preview="${escapeHtml(map.id)}" style="left:${(Number(map.puzzle_x) || 0) * 16.666}%;top:${(Number(map.puzzle_y) || 0) * 25}%;--puzzle-rotation:${Number(map.puzzle_rotation) || 0}deg"><img src="${escapeHtml(map.imageUrl || '')}" alt=""><span>${escapeHtml(map.title)}</span></article>`).join('')}</div></section><section class="game-map-board-list">${maps.map((map) => `<article class="game-map-board-card"><img src="${escapeHtml(map.imageUrl || '')}" alt=""><div class="game-map-board-card__body"><div class="game-map-board-card__heading"><strong>${escapeHtml(map.title)}</strong><button type="submit" name="map_board_action" value="edit:${escapeHtml(map.id)}">Modifica</button></div><label class="game-map-board-visible"><input type="checkbox" name="map_visible_${escapeHtml(map.id)}" ${map.is_player_visible ? 'checked' : ''}><span><strong>Visibile ai giocatori</strong><small>${map.is_player_visible ? 'Il pezzo è rivelato' : 'Il pezzo resta segreto'}</small></span></label><label class="game-map-board-active"><input type="radio" name="active_map" value="${escapeHtml(map.id)}" ${map.is_active ? 'checked' : ''}><span>Apri sul tavolo DM</span></label><div class="game-map-board-position"><label class="field"><span>Colonna</span><input type="number" min="0" max="5" step="1" name="map_x_${escapeHtml(map.id)}" value="${Number(map.puzzle_x) || 0}" data-map-position="x" data-map-id="${escapeHtml(map.id)}"></label><label class="field"><span>Riga</span><input type="number" min="0" max="5" step="1" name="map_y_${escapeHtml(map.id)}" value="${Number(map.puzzle_y) || 0}" data-map-position="y" data-map-id="${escapeHtml(map.id)}"></label><label class="field"><span>Rotazione</span><select name="map_rotation_${escapeHtml(map.id)}" data-map-position="rotation" data-map-id="${escapeHtml(map.id)}"><option value="0" ${Number(map.puzzle_rotation) === 0 ? 'selected' : ''}>0°</option><option value="90" ${Number(map.puzzle_rotation) === 90 ? 'selected' : ''}>90°</option><option value="180" ${Number(map.puzzle_rotation) === 180 ? 'selected' : ''}>180°</option><option value="270" ${Number(map.puzzle_rotation) === 270 ? 'selected' : ''}>270°</option></select></label></div><small class="game-map-board-card__fog">☁ Nebbia totale iniziale ${map.fog_initialized ? 'applicata' : 'non inizializzata'}</small></div></article>`).join('')}</section>`;
+  const data = await openFormModal({
+    title: 'Gestisci mappe e visibilità',
+    submitLabel: 'Salva disposizione',
+    cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
+    showCloseButton: true,
+    content,
+    onOpen: ({ fieldsEl }) => {
+      fieldsEl.querySelectorAll('input[type="number"]').forEach((input) => attachNumberStepper(input, { min: 0, max: 5, decrementLabel: 'Sposta indietro', incrementLabel: 'Sposta avanti' }));
+      const refreshPreview = (control) => {
+        const preview = fieldsEl.querySelector(`[data-puzzle-preview="${control.dataset.mapId}"]`);
+        if (!preview) return;
+        const value = Number(control.value) || 0;
+        if (control.dataset.mapPosition === 'rotation') preview.style.setProperty('--puzzle-rotation', `${value}deg`);
+        else if (control.dataset.mapPosition === 'x') preview.style.left = `${value * 16.666}%`;
+        else preview.style.top = `${value * 25}%`;
+      };
+      fieldsEl.querySelectorAll('[data-map-position]').forEach((control) => {
+        control.addEventListener('input', () => refreshPreview(control));
+        control.addEventListener('change', () => refreshPreview(control));
+      });
+      fieldsEl.querySelectorAll('.game-map-board-visible input').forEach((input) => input.addEventListener('change', () => {
+        const copy = input.nextElementSibling?.querySelector('small');
+        if (copy) copy.textContent = input.checked ? 'Il pezzo è rivelato' : 'Il pezzo resta segreto';
+      }));
+    }
+  });
+  if (!data) return null;
+  const requestedAction = String(data.get('map_board_action') || 'save');
+  if (requestedAction === 'add') return { action: 'add' };
+  if (requestedAction.startsWith('edit:')) return { action: 'edit', mapId: requestedAction.slice(5) };
+  setGlobalLoading(true);
+  try {
+    await Promise.all(maps.map((map) => configureGameMapPiece(roomId, map.id, {
+      visible: data.get(`map_visible_${map.id}`) === 'on',
+      puzzleX: data.get(`map_x_${map.id}`),
+      puzzleY: data.get(`map_y_${map.id}`),
+      rotation: data.get(`map_rotation_${map.id}`)
+    })));
+    const activeMapId = data.get('active_map');
+    if (activeMapId) await activateGameMap(roomId, activeMapId);
+    return { action: 'saved' };
+  } finally {
+    setGlobalLoading(false);
+  }
 }
 
 
@@ -324,7 +431,8 @@ async function openMapSettings(roomId, map, participants = [], overview = {}) {
     if (!title) throw new Error('Inserisci il nome della nuova mappa.');
     const { width, height } = await readMapDimensions(newFile);
     if (!width || !height || width > 12000 || height > 12000) throw new Error('La mappa deve avere dimensioni comprese tra 1 e 12.000 pixel.');
-    await createGameMap({ roomId, title, file: newFile, width, height, gridCellSize: Number(data.get('new_grid_cell_size')) || 64, gridVisible: true });
+    if (!map.image_storage_path && !map.image_asset_path) await setGameMapImage({ roomId, mapId: map.id, file: newFile, width, height, gridCellSize: Number(data.get('new_grid_cell_size')) || 64 });
+    else await createGameMap({ roomId, title, file: newFile, width, height, gridCellSize: Number(data.get('new_grid_cell_size')) || 64, gridVisible: true });
     return { mapChanged: true, participant: null };
   }
   const settings = {
@@ -670,6 +778,15 @@ export async function renderGameRooms(container, options = {}) {
             await deleteGameMapToken(roomId, entry.mapId, entry.tokenId);
             lobby.tokens = lobby.tokens.filter((token) => String(token.id) !== String(entry.tokenId));
             if (entry.staged) stagedTokens.push(entry.staged);
+          } else if (entry.type === 'transfer') {
+            await transferGameMapToken(roomId, entry.tokenId, entry.fromMapId, entry.from.gridX, entry.from.gridY);
+            await activateGameMap(roomId, entry.fromMapId);
+            lobby = await fetchGameRoom(roomId);
+            mapZoom = 1;
+            localSelectedTokenId = String(entry.tokenId);
+            tokenSelections.clear();
+            tokenSelections.set(String(entry.tokenId), ['Dungeon Master']);
+            focusTokenId = String(entry.tokenId);
           } else {
             await moveGameMapToken(roomId, entry.mapId, entry.tokenId, entry.from.gridX, entry.from.gridY);
             const token = lobby.tokens.find((candidate) => String(candidate.id) === String(entry.tokenId));
@@ -902,11 +1019,30 @@ export async function renderGameRooms(container, options = {}) {
               createToast('Pedina rimossa dalla griglia');
             } catch (error) { createToast(formatError(error), 'error'); }
           }));
-          container.querySelectorAll('[data-token-details]').forEach((button) => button.addEventListener('click', (event) => {
+          container.querySelectorAll('[data-token-details]').forEach((button) => button.addEventListener('click', async (event) => {
             event.preventDefault(); event.stopPropagation();
             const tokenElement = button.closest('[data-map-token-id]');
             const token = lobby.tokens.find((entry) => String(entry.id) === String(tokenElement?.dataset.mapTokenId));
-            if (token) openTokenQuickDetail(token);
+            if (!token) return;
+            if (String(lobby.room.master_user_id) !== String(state.user.id) || lobby.maps.length < 2) { openTokenQuickDetail(token); return; }
+            const data = await openFormModal({ title: `Gestisci ${token.name}`, submitLabel: 'Sposta pedina', showCloseButton: true, content: `<div class="game-token-map-transfer">${token.image_url ? `<img src="${escapeHtml(sanitizeImageUrl(token.image_url))}" alt="">` : '<i>♟</i>'}<label class="field"><span>Mappa di destinazione</span><select name="target_map">${lobby.maps.map((map) => `<option value="${escapeHtml(map.id)}" ${String(map.id) === String(token.map_id) ? 'selected' : ''}>${escapeHtml(map.title)}</option>`).join('')}</select></label><small>La pedina verrà posizionata nella prima casella della nuova mappa.</small></div>` });
+            const targetMapId = data?.get('target_map');
+            if (!targetMapId || String(targetMapId) === String(token.map_id)) return;
+            const transferOrigin = { mapId: token.map_id, gridX: token.grid_x, gridY: token.grid_y };
+            try {
+              await transferGameMapToken(roomId, token.id, targetMapId);
+              await activateGameMap(roomId, targetMapId);
+              pushHistory({ type: 'transfer', tokenId: token.id, fromMapId: transferOrigin.mapId, toMapId: targetMapId, from: { gridX: transferOrigin.gridX, gridY: transferOrigin.gridY } });
+              lobby = await fetchGameRoom(roomId);
+              mapZoom = 1;
+              localSelectedTokenId = String(token.id);
+              tokenSelections.clear();
+              tokenSelections.set(String(token.id), ['Dungeon Master']);
+              focusTokenId = String(token.id);
+              paint();
+              createToast('Pedina spostata: ora stai visualizzando la mappa di destinazione');
+            }
+            catch (error) { createToast(formatError(error), 'error'); }
           }));
           container.querySelectorAll('.game-map-token.is-draggable').forEach((tokenElement) => {
             let dragPosition = null;
@@ -1152,10 +1288,12 @@ export async function renderGameRooms(container, options = {}) {
             createToast(result.mapChanged ? 'Nuova mappa attivata' : pendingToken ? 'Tocca una casella per posizionare la pedina' : 'Mappa aggiornata');
           } catch (error) { createToast(formatError(error), 'error'); }
         });
-        container.querySelector('[data-active-map]')?.addEventListener('change', async (event) => {
-          const mapId = event.currentTarget.value;
+        container.querySelectorAll('[data-map-slide]').forEach((button) => button.addEventListener('click', async () => {
+          const currentIndex = Math.max(0, lobby.maps.findIndex((map) => map.is_active));
+          const nextIndex = (currentIndex + Number(button.dataset.mapSlide) + lobby.maps.length) % lobby.maps.length;
+          const mapId = lobby.maps[nextIndex]?.id;
           if (!mapId || lobby.maps.find((map) => String(map.id) === String(mapId))?.is_active) return;
-          event.currentTarget.disabled = true;
+          button.disabled = true;
           try {
             await activateGameMap(roomId, mapId);
             lobby = await fetchGameRoom(roomId);
@@ -1167,10 +1305,10 @@ export async function renderGameRooms(container, options = {}) {
             paint();
             createToast('Mappa attivata');
           } catch (error) {
-            event.currentTarget.disabled = false;
+            button.disabled = false;
             createToast(formatError(error), 'error');
           }
-        });
+        }));
         container.querySelector('[data-delete-map]')?.addEventListener('click', async () => {
           const currentMap = lobby.maps.find((map) => map.is_active);
           if (!currentMap || !await openConfirmModal({
@@ -1185,6 +1323,31 @@ export async function renderGameRooms(container, options = {}) {
             paint();
             createToast('Mappa eliminata');
           } catch (error) { createToast(formatError(error), 'error'); }
+        });
+        container.querySelector('[data-map-board]')?.addEventListener('click', async () => {
+          let refreshing = false;
+          try {
+            const boardResult = await openMapBoard(roomId, lobby.maps);
+            if (!boardResult) return;
+            if (boardResult.action === 'add') {
+              if (!await openMapUpload(roomId)) return;
+            } else if (boardResult.action === 'edit') {
+              const selectedMap = lobby.maps.find((map) => String(map.id) === String(boardResult.mapId));
+              if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
+              const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(selectedMap.id)).length, terrain: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type !== 'fog').length, fog: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type === 'fog').length };
+              if (!await openMapSettings(roomId, selectedMap, [], overview)) return;
+            }
+            refreshing = true;
+            setGlobalLoading(true);
+            lobby = await fetchGameRoom(roomId);
+            mapZoom = 1;
+            paint();
+            createToast(boardResult.action === 'saved' ? 'Disposizione e visibilità aggiornate' : boardResult.action === 'add' ? 'Mappa aggiunta al dungeon' : 'Mappa aggiornata');
+          } catch (error) {
+            createToast(formatError(error), 'error');
+          } finally {
+            if (refreshing) setGlobalLoading(false);
+          }
         });
         container.querySelector('[data-manage-maps]')?.addEventListener('click', async () => {
           try {
