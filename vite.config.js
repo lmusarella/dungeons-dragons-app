@@ -24,18 +24,42 @@ export default defineConfig(({ command }) => {
           name: 'D&D - Gestionale Personaggi',
           short_name: 'D&D Personaggi',
           description: 'Tablet-first D&D character manager',
-          theme_color: '#5b402a',
-          background_color: '#e8e2d8',
+          theme_color: '#000000',
+          background_color: '#000000',
           display: 'fullscreen',
           display_override: ['fullscreen', 'standalone'],
           orientation: 'landscape',
           start_url: './#/',
           icons: [
             {
-              src: './icons/logo_dd.png',
-              sizes: '500x500',
+              src: './icons/pwa-icon-192.png',
+              sizes: '192x192',
               type: 'image/png',
-              purpose: 'any maskable'
+              purpose: 'any'
+            },
+            {
+              src: './icons/pwa-icon-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: './icons/pwa-icon-1024.png',
+              sizes: '1024x1024',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: './icons/pwa-icon-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable'
+            },
+            {
+              src: './icons/pwa-icon-maskable-1024.png',
+              sizes: '1024x1024',
+              type: 'image/png',
+              purpose: 'maskable'
             }
           ]
         }
