@@ -26,8 +26,8 @@ export default defineConfig(({ command }) => {
           description: 'Tablet-first D&D character manager',
           theme_color: '#000000',
           background_color: '#000000',
-          display: 'fullscreen',
-          display_override: ['fullscreen', 'standalone'],
+          display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
           orientation: 'landscape',
           start_url: './#/',
           icons: [

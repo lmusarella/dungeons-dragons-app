@@ -6,11 +6,9 @@ const EMPTY_FOOTER_ROUTES = new Set(['ui-kit', 'dnd-catalog', 'library', 'item-a
 export function setFooterLoading(isLoading) {
   const footer = document.querySelector('[data-app-footer]');
   if (!footer) return;
-  footer.dataset.loading = String(isLoading);
   footer.setAttribute('aria-busy', String(isLoading));
-  // Keep the last complete footer visible while a route is loading. The global
-  // loader already makes the chrome inert; replacing its mode here used to hide
-  // every action and leave an empty strip on Android tablets.
+  // Route data may still be loading after the shared header/footer context is
+  // ready. Keep both pieces of chrome in sync instead of blanking the footer.
   if (!isLoading) updateFooter();
 }
 
@@ -19,8 +17,11 @@ export function updateFooter() {
   if (!footer) return;
   const shell = footer.closest('.app-shell');
   const route = shell?.dataset.route || '';
-  const { activeCharacterId, characters, activeDungeon } = getState();
+  const { user, activeCharacterId, characters, activeDungeon } = getState();
+  const activeCharacter = characters.find((character) => String(character.id) === String(activeCharacterId));
   const characterKnown = !characters.length || characters.some((character) => String(character.id) === String(activeCharacterId));
+  const hasIndependentFooter = route === 'characters' || route === 'character-builder';
+  footer.dataset.loading = String(!hasIndependentFooter && !(user && activeCharacter));
   footer.dataset.mode = EMPTY_FOOTER_ROUTES.has(route) ? 'empty' : route === 'character-builder' ? 'wizard' : route === 'characters' ? 'selection' : (route === 'home' && shell?.dataset.view === 'dungeon' ? 'dungeon' : route === 'home' && shell?.dataset.view === 'compendium' ? 'compendium' : route === 'home' && shell?.dataset.view === 'journal' ? 'empty' : 'game');
   if (footer.dataset.mode === 'dungeon' && !footer.querySelector('[data-footer-room-tools]')?.childElementCount) renderRoomTools();
   footer.dataset.hasCharacter = String(Boolean(activeCharacterId) && characterKnown);

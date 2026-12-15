@@ -51,6 +51,8 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('data-force-app-refresh');
     expect(source).toContain('window.location.reload()');
     expect(source).not.toContain("footer.dataset.mode = 'loading'");
+    expect(source).not.toContain('footer.dataset.loading = String(isLoading)');
+    expect(source).toContain("footer.dataset.loading = String(!hasIndependentFooter && !(user && activeCharacter))");
     expect(source).toContain('if (!isLoading) updateFooter()');
     expect(source).toContain('data-mode="game" data-loading="true"');
     expect(source).toContain('class="app-footer__backdrop"');
@@ -84,6 +86,19 @@ describe('src/app/core/shell', () => {
     const styles = readFileSync('src/styles/core/shellExperience.css', 'utf8');
     expect(source).toContain('modal-header__top modal-header__top--confirm');
     expect(styles).toContain('.modal[data-confirm-modal] .modal-header__top--confirm');
+  });
+
+  it('keeps installed tablet mode standalone and fullscreen explicitly opt-in', () => {
+    const viteConfig = readFileSync('vite.config.js', 'utf8');
+    const publicManifest = readFileSync('public/manifest.webmanifest', 'utf8');
+    const immersive = readFileSync('src/app/core/shell/immersive.js', 'utf8');
+
+    expect(viteConfig).toContain("display: 'standalone'");
+    expect(viteConfig).toContain("display_override: ['standalone', 'minimal-ui']");
+    expect(publicManifest).toContain('"display": "standalone"');
+    expect(immersive).not.toContain("localStorage.getItem('dnd.immersive')");
+    expect(immersive).not.toContain("document.addEventListener('pointerup'");
+    expect(immersive).toContain("event.target.closest('[data-immersive-toggle]')");
   });
 
 });
