@@ -59,7 +59,10 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer {
   position: relative;
   bottom: auto;
-  z-index: 35;
+  /* Keep the footer chrome above the page loader too. On Android fullscreen
+     the visual viewport can resize while the PWA is booting; sharing the
+     loader's z-index let the later overlay cover this row for a few frames. */
+  z-index: 40;
   display: grid;
   width: 100%;
   height: var(--app-footer-height);

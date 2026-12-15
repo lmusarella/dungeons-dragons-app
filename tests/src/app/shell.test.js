@@ -56,6 +56,7 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('class="app-footer__backdrop"');
     expect(chromeStyles).toContain(".app-footer[data-loading='true'] [data-footer-group] { visibility: hidden;");
     expect(chromeStyles).toContain('.app-footer__backdrop { position: absolute;');
+    expect(chromeStyles).toMatch(/\.app-footer\s*\{[\s\S]*?z-index:\s*40;/);
     expect(chromeStyles).toContain('position: relative;');
     expect(source).toContain('app-brand__eyebrow');
     expect(source).toContain('Gestionale schede personaggi');
