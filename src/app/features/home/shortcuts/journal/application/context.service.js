@@ -42,6 +42,7 @@ const contextPayload = (context) => ({
   description: context.description || null,
   campaign_name: context.campaign_name || null,
   dungeon_master_name: context.dungeon_master_name || null,
+  cover_image_url: context.cover_image_url || null,
   is_archived: Boolean(context.is_archived)
 });
 

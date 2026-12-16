@@ -9,11 +9,14 @@ create table if not exists public.contexts (
   description text,
   campaign_name text,
   dungeon_master_name text,
+  cover_image_url text,
   is_archived boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (owner_user_id, client_id)
 );
+
+alter table public.contexts add column if not exists cover_image_url text;
 
 create table if not exists public.context_members (
   context_id uuid not null references public.contexts(id) on delete cascade,
@@ -84,11 +87,13 @@ create index if not exists context_entities_context_category_idx on public.conte
 create index if not exists context_entities_context_name_idx on public.context_entities(context_id, lower(name));
 create index if not exists context_relations_context_idx on public.context_entity_relations(context_id, source_entity_id);
 
+drop function if exists public.create_owned_context(text, text, text, text);
 create or replace function public.create_owned_context(
   p_client_id text,
   p_name text,
   p_description text default null,
-  p_dungeon_master_name text default null
+  p_dungeon_master_name text default null,
+  p_cover_image_url text default null
 ) returns public.contexts
 language plpgsql
 security definer
@@ -98,8 +103,8 @@ declare
   created_context public.contexts;
 begin
   if auth.uid() is null then raise exception 'Autenticazione richiesta'; end if;
-  insert into public.contexts (client_id, owner_user_id, name, description, dungeon_master_name)
-  values (p_client_id, auth.uid(), btrim(p_name), nullif(btrim(p_description), ''), nullif(btrim(p_dungeon_master_name), ''))
+  insert into public.contexts (client_id, owner_user_id, name, description, dungeon_master_name, cover_image_url)
+  values (p_client_id, auth.uid(), btrim(p_name), nullif(btrim(p_description), ''), nullif(btrim(p_dungeon_master_name), ''), nullif(btrim(p_cover_image_url), ''))
   returning * into created_context;
   return created_context;
 end;
@@ -281,13 +286,13 @@ create policy journal_event_entities_own on public.journal_event_entities for al
 
 revoke all on function public.can_read_context(uuid) from public;
 revoke all on function public.can_write_context(uuid) from public;
-revoke all on function public.create_owned_context(text, text, text, text) from public;
+revoke all on function public.create_owned_context(text, text, text, text, text) from public;
 revoke all on function public.ensure_character_context(uuid) from public;
 revoke all on function public.set_character_context(uuid, uuid) from public;
 revoke all on function public.add_context_member_by_email(uuid, text, text) from public;
 grant execute on function public.can_read_context(uuid) to authenticated;
 grant execute on function public.can_write_context(uuid) to authenticated;
-grant execute on function public.create_owned_context(text, text, text, text) to authenticated;
+grant execute on function public.create_owned_context(text, text, text, text, text) to authenticated;
 grant execute on function public.ensure_character_context(uuid) to authenticated;
 grant execute on function public.set_character_context(uuid, uuid) to authenticated;
 grant execute on function public.add_context_member_by_email(uuid, text, text) to authenticated;

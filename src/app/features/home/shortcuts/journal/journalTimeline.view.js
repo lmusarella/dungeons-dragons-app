@@ -1,6 +1,6 @@
-import { escapeHtml } from '../../../../shared/utils/html.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../../shared/utils/html.js';
 import { categoryByKey, JOURNAL_CATEGORIES } from './domain/journal.model.js';
-import { categoryByContextKey, CONTEXT_CATEGORIES, CONTEXT_ROLES } from './domain/context.model.js';
+import { categoryByContextKey, CONTEXT_CATEGORIES } from './domain/context.model.js';
 
 export const JOURNAL_TABS = Object.freeze([
   ['current', 'Sessione corrente'],
@@ -34,7 +34,6 @@ export function buildJournalTimelineView({ session, pendingCount = 0, offline = 
             <label class="journal-search-field ui-field ui-search-field"><span class="ui-field__label">Cerca</span><input class="ui-control ui-control--search" type="search" placeholder="Cerca nella campagna" data-journal-search></label>
           </div>
           <div class="journal-timeline-scroll" data-journal-timeline></div>
-          <footer class="journal-current-session-cta" data-current-session-cta><button type="button" data-open-journal-wizard><i aria-hidden="true">✎</i><span><strong>Annota evento</strong><small>Che cosa è successo?</small></span><b aria-hidden="true">›</b></button></footer>
         </section>
 
         <aside class="concept-panel journal-section-card journal-section-card--files journal-files-panel journal-files-panel--compact" hidden>
@@ -56,27 +55,17 @@ export function buildJournalTimelineView({ session, pendingCount = 0, offline = 
 
 export function buildContextRegistry(workspace = {}) {
   const active = workspace?.active;
-  const contexts = workspace?.contexts || [];
   const role = active?.role || null;
+  const coverImage = sanitizeImageUrl(active?.cover_image_url);
   return `<section class="concept-panel journal-context-panel" data-context-panel hidden>
     <header>
       <div><small>Compendio personale</small><h2>Contesto</h2></div>
+      <button class="concept-section-link concept-health-edit" type="button" data-open-context-picker><span>${active ? 'Cambia contesto' : 'Associa contesto'}</span><b aria-hidden="true">${active ? '⇄' : '＋'}</b></button>
     </header>
-    <div class="journal-context-discovery">
-      <div class="journal-context-picker-row"><label class="ui-field journal-context-picker-search"><span class="ui-field__label">Cerca contesto</span><input class="ui-control ui-control--search" type="search" data-context-picker-search placeholder="Cerca per nome"></label><div class="journal-context-switcher" role="radiogroup" aria-label="Scegli il contesto da usare">
-        <label class="journal-context-choice ${!active ? 'is-selected' : ''}"><input type="radio" name="context_selection" value="" ${!active ? 'checked' : ''}><span><i aria-hidden="true">∅</i><strong>Nessun contesto</strong><small>Diario indipendente</small></span></label>
-        ${contexts.map((context) => `<label class="journal-context-choice ${context.local_id === active?.local_id ? 'is-selected' : ''}"><input type="radio" name="context_selection" value="${escapeHtml(context.local_id)}" ${context.local_id === active?.local_id ? 'checked' : ''}><span><i aria-hidden="true">◫</i><strong>${escapeHtml(context.name)}</strong><small>${escapeHtml(CONTEXT_ROLES[context.role] || 'Accesso')}</small></span></label>`).join('')}
-      </div><button class="concept-section-link concept-health-edit" type="button" data-create-context><span>Crea nuovo contesto</span><b aria-hidden="true">＋</b></button></div>
-    </div>
-    ${active ? `<div class="journal-selected-context"><header class="journal-selected-context__header"><div class="journal-selected-context__identity"><i aria-hidden="true">◫</i><div class="journal-selected-context__copy"><small>Contesto in uso</small><h3>${escapeHtml(active.name)}</h3><p>${escapeHtml(active.description || 'Nessuna descrizione disponibile')}</p></div><dl><div><dt>Proprietario</dt><dd>${role === 'owner' ? 'Tu' : escapeHtml(active.owner_user_id || '—')}</dd></div><div><dt>Dungeon Master</dt><dd>${escapeHtml(active.dungeon_master_name || 'Non specificato')}</dd></div></dl></div>${role === 'owner' ? '<div class="journal-selected-context__actions"><button class="concept-section-link concept-health-edit" type="button" data-manage-context><span>Modifica contesto</span><b aria-hidden="true">✎</b></button><button class="icon-button icon-button--danger" type="button" data-delete-context aria-label="Elimina contesto" title="Elimina contesto">×</button></div>' : ''}</header><div class="journal-context-controls"><label class="ui-field journal-context-search"><span class="ui-field__label">Cerca nel contesto</span><input class="ui-control ui-control--search" type="search" data-context-search placeholder="Nome, ruolo, luogo…"></label><div class="journal-context-categories" data-context-categories>
+    ${active ? `<div class="journal-selected-context journal-context-layout"><aside class="journal-context-profile">${coverImage ? `<img src="${escapeHtml(coverImage)}" alt="Copertina di ${escapeHtml(active.name)}">` : '<div class="journal-context-profile__cover" aria-hidden="true"><span>◫</span></div>'}<div class="journal-context-profile__heading"><small>Contesto in uso</small><h3>${escapeHtml(active.name)}</h3>${role === 'owner' ? '<details class="journal-context-profile__menu"><summary aria-label="Azioni contesto" title="Azioni contesto">⋮</summary><div><button type="button" data-manage-context><span>✎</span> Modifica contesto</button><button type="button" class="is-danger" data-delete-context><span>×</span> Elimina contesto</button></div></details>' : ''}</div><p>${escapeHtml(active.description || 'Nessuna descrizione disponibile')}</p><dl><div><dt>Proprietario</dt><dd>${role === 'owner' ? 'Tu' : escapeHtml(active.owner_user_id || '—')}</dd></div><div><dt>Dungeon Master</dt><dd>${escapeHtml(active.dungeon_master_name || 'Non specificato')}</dd></div></dl></aside><section class="journal-context-workspace"><header><label class="ui-field journal-context-search"><span class="ui-field__label">Cerca nel contesto</span><input class="ui-control ui-control--search" type="search" data-context-search placeholder="Nome, ruolo, luogo…"></label>${workspace?.canEdit ? '<button class="concept-section-link concept-health-edit" type="button" data-new-context-entity><span>Nuova entità</span><b aria-hidden="true">＋</b></button>' : ''}</header><div class="journal-context-categories" data-context-categories>
             <button type="button" class="is-active" data-context-category="all">Tutto <b>${workspace?.entities?.filter((entry) => !entry.is_archived).length || 0}</b></button>
             ${CONTEXT_CATEGORIES.map((category) => `<button type="button" data-context-category="${category.key}"><i aria-hidden="true">${category.icon}</i>${escapeHtml(category.shortLabel)} <b>${workspace?.entities?.filter((entry) => !entry.is_archived && entry.category === category.key).length || 0}</b></button>`).join('')}
-          </div></div><div class="journal-context-layout">
-      <div class="journal-context-browser">
-        <div class="journal-context-entity-list" data-context-entity-list>${buildContextEntityList(workspace?.entities || [], { canEdit: workspace?.canEdit })}</div>
-        ${workspace?.canEdit ? '<button class="journal-context-add-entity" type="button" data-new-context-entity><i aria-hidden="true">＋</i><span><strong>Nuova entità</strong><small>Aggiungi un personaggio, luogo o organizzazione</small></span><b aria-hidden="true">›</b></button>' : ''}
-      </div>
-    </div></div>` : '<div class="journal-empty-state journal-selected-context-empty"><strong>Nessun contesto selezionato</strong><span>Scegli una card qui sopra oppure crea un nuovo contesto.</span></div>'}
+          </div><div class="journal-context-entity-list" data-context-entity-list>${buildContextEntityList(workspace?.entities || [], { canEdit: workspace?.canEdit })}</div></section></div>` : '<div class="journal-empty-state journal-selected-context-empty"><i aria-hidden="true">◫</i><strong>Nessun contesto associato</strong><span>Associa un contesto esistente oppure creane uno nuovo per organizzare personaggi, luoghi e fazioni.</span><button class="cb__primary" type="button" data-open-context-picker>Associa contesto</button></div>'}
   </section>`;
 }
 

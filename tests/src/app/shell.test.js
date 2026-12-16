@@ -56,6 +56,9 @@ describe('src/app/core/shell', () => {
     expect(source).toContain('if (!isLoading) updateFooter()');
     expect(source).toContain('data-mode="game" data-loading="true"');
     expect(source).toContain('class="app-footer__backdrop"');
+    expect(source).toContain('data-footer-journal-tools');
+    expect(source).toContain('setFooterJournalTools');
+    expect(chromeStyles).toContain(".app-footer[data-mode='journal']");
     expect(chromeStyles).toContain(".app-footer[data-loading='true'] [data-footer-group] { visibility: hidden;");
     expect(chromeStyles).toContain('.app-footer__backdrop { position: absolute;');
     expect(chromeStyles).toMatch(/\.app-footer\s*\{[\s\S]*?z-index:\s*40;/);

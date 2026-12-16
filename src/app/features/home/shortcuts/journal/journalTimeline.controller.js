@@ -1,4 +1,5 @@
 import { getState, normalizeCharacterId, updateCache } from '../../../../core/state/state.js';
+import { setFooterJournalTools } from '../../../../core/shell/footer.controller.js';
 import { escapeHtml } from '../../../../shared/utils/html.js';
 import {
   buildInput,
@@ -139,6 +140,16 @@ export async function renderJournalTimeline(container) {
   };
 
   const renderFiles = () => { filesList.innerHTML = buildSessionFileList(sessionFiles); };
+  const annotateEvent = async () => {
+    const result = await openGuidedJournalWizard({ character, session: workspace.session, templates: workspace.templates, contextWorkspace });
+    if (!result) return;
+    await saveJournalEvent(result.event);
+    if (result.entities.length) await recordContextEntityUse(result.entities);
+    await recordTemplateUse({ ...result.template, user_id: character.user_id });
+    createToast('Evento aggiunto alla sessione', 'success');
+    await refreshWorkspace();
+  };
+  const syncJournalFooter = () => setFooterJournalTools(activeTab === 'current' ? [{ key: 'journal-note', label: 'Annota evento', glyph: '✎', onClick: annotateEvent }] : []);
   const activateTab = (tab, { focusEventId = null } = {}) => {
     activeTab = tab;
     container.dataset.journalTab = activeTab;
@@ -157,13 +168,12 @@ export async function renderJournalTimeline(container) {
     if (memoryPanel) memoryPanel.hidden = activeTab !== 'current';
     const currentInfo = container.querySelector('[data-current-session-info]');
     const historyFilters = container.querySelector('[data-history-filters]');
-    const currentCta = container.querySelector('[data-current-session-cta]');
     if (currentInfo) currentInfo.hidden = activeTab !== 'current';
     if (historyFilters) historyFilters.hidden = !history;
-    if (currentCta) currentCta.hidden = activeTab !== 'current';
     const newSession = container.querySelector('[data-new-session]');
     if (newSession) newSession.hidden = activeTab !== 'current';
     container.querySelectorAll('[data-open-journal-wizard]').forEach((button) => { button.hidden = activeTab !== 'current'; });
+    syncJournalFooter();
     container.querySelector('[data-journal-panel-title]').textContent = tabLabels.get(activeTab) || 'Diario';
     if (contextRegistry) return;
     renderTimeline();
@@ -197,6 +207,8 @@ export async function renderJournalTimeline(container) {
 
   renderTimeline();
   renderFiles();
+  syncJournalFooter();
+  journalEvents.signal.addEventListener('abort', () => setFooterJournalTools([]), { once: true });
 
   search?.addEventListener('input', renderTimeline, listenerOptions);
   categoryFilter?.addEventListener('change', renderTimeline, listenerOptions);
@@ -215,13 +227,7 @@ export async function renderJournalTimeline(container) {
     }
 
     if (event.target.closest('[data-open-journal-wizard]')) {
-      const result = await openGuidedJournalWizard({ character, session: workspace.session, templates: workspace.templates, contextWorkspace });
-      if (!result) return;
-      await saveJournalEvent(result.event);
-      if (result.entities.length) await recordContextEntityUse(result.entities);
-      await recordTemplateUse({ ...result.template, user_id: character.user_id });
-      createToast('Evento aggiunto alla sessione', 'success');
-      await refreshWorkspace();
+      await annotateEvent();
       return;
     }
 
@@ -230,6 +236,28 @@ export async function renderJournalTimeline(container) {
       activeContextCategory = contextCategory.dataset.contextCategory;
       container.querySelectorAll('[data-context-category]').forEach((button) => button.classList.toggle('is-active', button === contextCategory));
       renderContextEntities();
+      return;
+    }
+
+    if (event.target.closest('[data-open-context-picker]')) {
+      const choice = await openContextPickerModal({ contexts: contextWorkspace.contexts, active: contextWorkspace.active });
+      if (!choice) return;
+      if (choice.mode === 'create') {
+        const result = await openContextManagementModal({ workspace: { ...contextWorkspace, active: null, members: [] }, userId: currentUserId });
+        if (!result) return;
+        await runContextAction('Creazione contesto', async () => {
+          const saved = await saveContext(result.context, currentUserId);
+          if (result.invite_email && saved.remote_id) await contextRepository.addMemberByEmail(saved.remote_id, result.invite_email, result.invite_role);
+          await associateContext(character, saved);
+          await reopenContextTab(container);
+        });
+        return;
+      }
+      await runContextAction('Associazione contesto', async () => {
+        await associateContext(character, choice.context);
+        createToast(`Contesto “${choice.context.name}” associato`, 'success');
+        await reopenContextTab(container);
+      });
       return;
     }
 
@@ -258,18 +286,6 @@ export async function renderJournalTimeline(container) {
       if (!confirmed) return;
       await runContextAction('Eliminazione contesto', async () => {
         await deleteContext(contextWorkspace.active, character);
-        await reopenContextTab(container);
-      });
-      return;
-    }
-
-    if (event.target.closest('[data-create-context]')) {
-      const result = await openContextManagementModal({ workspace: { ...contextWorkspace, active: null, members: [] }, userId: currentUserId });
-      if (!result) return;
-      await runContextAction('Creazione contesto', async () => {
-        const saved = await saveContext(result.context, currentUserId);
-        if (result.invite_email && saved.remote_id) await contextRepository.addMemberByEmail(saved.remote_id, result.invite_email, result.invite_role);
-        await associateContext(character, saved);
         await reopenContextTab(container);
       });
       return;
@@ -412,27 +428,6 @@ export async function renderJournalTimeline(container) {
     }
   }, listenerOptions);
 
-  const contextSelectionInputs = [...container.querySelectorAll('input[name="context_selection"]')];
-  const contextPickerSearch = container.querySelector('[data-context-picker-search]');
-  const currentContextValue = contextWorkspace.active?.local_id || '';
-  contextPickerSearch?.addEventListener('input', () => {
-    const query = contextPickerSearch.value.trim().toLocaleLowerCase('it');
-    container.querySelectorAll('.journal-context-choice').forEach((choice) => {
-      const isEmptyChoice = !choice.querySelector('input')?.value;
-      choice.hidden = Boolean(query) && !isEmptyChoice && !choice.textContent.toLocaleLowerCase('it').includes(query);
-    });
-  }, listenerOptions);
-  contextSelectionInputs.forEach((input) => input.addEventListener('change', async () => {
-    container.querySelectorAll('.journal-context-choice').forEach((choice) => choice.classList.toggle('is-selected', choice.contains(input)));
-    if (input.value === currentContextValue) return;
-    const selected = contextWorkspace.contexts.find((entry) => entry.local_id === input.value) || null;
-    await runContextAction('Cambio contesto', async () => {
-      await associateContext(character, selected);
-      createToast(selected ? `Contesto “${selected.name}” attivato` : 'Contesto disattivato', 'success');
-      await reopenContextTab(container);
-    });
-  }, listenerOptions));
-
   const uploadInput = container.querySelector('[data-session-file-input]');
   container.querySelector('[data-upload-session-file]')?.addEventListener('click', () => uploadInput?.click(), listenerOptions);
   uploadInput?.addEventListener('change', async () => {
@@ -458,6 +453,44 @@ export async function renderJournalTimeline(container) {
 async function reopenContextTab(container) {
   await renderJournalTimeline(container);
   container.querySelector('[data-journal-tab-button="context"]')?.click();
+}
+
+async function openContextPickerModal({ contexts = [], active = null } = {}) {
+  const selectedValue = active?.local_id || contexts[0]?.local_id || '__create__';
+  const content = document.createElement('div');
+  content.className = 'journal-context-picker-modal';
+  content.innerHTML = `<header><small>Compendio personale</small><h3>${active ? 'Cambia il contesto in uso' : 'Che cosa vuoi associare?'}</h3><p>Scorri le card, scegli un contesto esistente oppure creane uno nuovo.</p></header><div class="journal-context-slider"><button class="journal-context-slider__nav journal-context-slider__nav--prev" type="button" data-context-slide="prev" aria-label="Contesto precedente">‹</button><div class="journal-context-slider__track" data-context-slider-track><label class="journal-context-slide journal-context-slide--create ${selectedValue === '__create__' ? 'is-selected' : ''}"><input type="radio" name="context_choice" value="__create__" ${selectedValue === '__create__' ? 'checked' : ''}><span><i aria-hidden="true">＋</i><small>Nuovo</small><strong>Crea da zero</strong><p>Configura un nuovo contesto personale o condiviso.</p></span></label>${contexts.map((context) => `<label class="journal-context-slide ${context.local_id === selectedValue ? 'is-selected' : ''}"><input type="radio" name="context_choice" value="${escapeHtml(context.local_id)}" ${context.local_id === selectedValue ? 'checked' : ''}><span><i aria-hidden="true">◫</i><small>${context.local_id === active?.local_id ? 'Attualmente in uso' : 'Contesto disponibile'}</small><strong>${escapeHtml(context.name)}</strong><p>${escapeHtml(context.description || 'Nessuna descrizione')}</p><b>${escapeHtml(context.dungeon_master_name || 'DM non specificato')}</b></span></label>`).join('')}</div><button class="journal-context-slider__nav journal-context-slider__nav--next" type="button" data-context-slide="next" aria-label="Contesto successivo">›</button></div>`;
+  const data = await openFormModal({
+    title: active ? 'Cambia contesto' : 'Associa contesto',
+    submitLabel: active ? 'Usa questo contesto' : 'Associa contesto',
+    content,
+    cardClass: 'modal-card--wide modal-card--shortcut-size modal-card--journal-context modal-card--journal-shortcut',
+    showCloseButton: true,
+    onOpen: () => {
+      const track = content.querySelector('[data-context-slider-track]');
+      const onClick = (event) => {
+        const nav = event.target.closest('[data-context-slide]');
+        if (!nav) return;
+        track?.scrollBy({ left: (nav.dataset.contextSlide === 'next' ? 1 : -1) * Math.max(track.clientWidth * .72, 240), behavior: 'smooth' });
+      };
+      const onChange = (event) => {
+        if (!event.target.matches('[name="context_choice"]')) return;
+        content.querySelectorAll('.journal-context-slide').forEach((card) => card.classList.toggle('is-selected', card.contains(event.target)));
+        event.target.closest('.journal-context-slide')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      };
+      content.addEventListener('click', onClick);
+      content.addEventListener('change', onChange);
+      return () => {
+        content.removeEventListener('click', onClick);
+        content.removeEventListener('change', onChange);
+      };
+    }
+  });
+  if (!data) return null;
+  const value = String(data.get('context_choice') || '');
+  if (value === '__create__') return { mode: 'create' };
+  const context = contexts.find((entry) => entry.local_id === value);
+  return context ? { mode: 'select', context } : null;
 }
 
 async function openNextSessionModal(currentSession) {
@@ -694,6 +727,7 @@ async function openContextManagementModal({ workspace, userId }) {
   const general = buildContextFormSection('Informazioni generali', 'Nome e descrizione sono sufficienti. Potrai modificarli in qualsiasi momento.', [
     buildInput({ label: 'Nome', name: 'name', value: context?.name || '', placeholder: 'Es. Cronache di Valdombra' }),
     buildInput({ label: 'Dungeon Master', name: 'dungeon_master_name', value: context?.dungeon_master_name || '', placeholder: 'Facoltativo' }),
+    buildInput({ label: 'Immagine di copertina (URL)', name: 'cover_image_url', type: 'url', value: context?.cover_image_url || '', placeholder: 'Facoltativa' }),
     buildTextarea({ label: 'Descrizione', name: 'description', value: context?.description || '', placeholder: 'Facoltativa' })
   ]);
   const access = document.createElement('section');
@@ -786,6 +820,7 @@ async function openContextManagementModal({ workspace, userId }) {
       name,
       description: String(data.get('description') || '').trim(),
       dungeon_master_name: String(data.get('dungeon_master_name') || '').trim(),
+      cover_image_url: String(data.get('cover_image_url') || '').trim(),
       is_archived: managementMode === 'edit' && data.get('is_archived') === 'on'
     },
     invite_email: String(data.get('invite_email') || '').trim(),

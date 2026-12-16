@@ -23,5 +23,6 @@ export function buildAppFooter(baseUrl) {
       ${FOOTER_WIZARD_ACTIONS.map((action) => button(baseUrl, action, 'wizard', `data-footer-wizard="${action.wizard}"`)).join('')}
       <a class="app-footer__button app-footer__button--catalog" href="#/dnd-catalog" data-footer-group="compendium" data-footer-catalog hidden><span class="app-footer__icon app-footer__icon--glyph" aria-hidden="true">⚙</span><strong>Gestione catalogo</strong></a>
       <div class="app-footer__tools" data-footer-group="dungeon" data-footer-room-tools></div>
+      <div class="app-footer__tools app-footer__tools--journal" data-footer-group="journal" data-footer-journal-tools></div>
     </footer>`;
 }

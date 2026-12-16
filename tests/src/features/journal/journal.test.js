@@ -59,7 +59,13 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).not.toContain('data-manage-context-members');
     expect(source).not.toContain('data-new-context>');
     expect(source).not.toContain('data-edit-context>');
-    expect(source).toContain('journal-context-controls');
+    expect(source).toContain('journal-context-workspace');
+    expect(source).toContain('data-open-context-picker');
+    expect(source).toContain('journal-context-slider__track');
+    expect(source).toContain('Crea da zero');
+    expect(source).toContain('setFooterJournalTools');
+    expect(source).toContain("label: 'Annota evento'");
+    expect(source).not.toContain('data-context-picker-search');
     expect(source).toContain('data-new-context-entity');
     expect(source).toContain("submitLabel: 'Salva entità'");
     expect(source).toContain("{ title: 'Tipo', description: 'Scegli l’entità'");
@@ -103,7 +109,8 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-context-filterbar');
     expect(styles).toContain('.journal-shortcut-wizard');
     expect(styles).toContain('.journal-guided-card');
-    expect(styles).toContain('.journal-context-switcher');
+    expect(styles).toContain('.journal-context-slider__track');
+    expect(styles).toContain('.journal-context-profile__menu');
     expect(styles).toContain('.journal-context-entity-details');
     expect(styles).toContain('.journal-context-entity-list { height: 100%');
     expect(styles).toContain('.journal-context-panel > .shortcut-context-loader');

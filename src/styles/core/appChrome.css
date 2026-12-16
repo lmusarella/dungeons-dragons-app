@@ -150,6 +150,7 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer[data-mode='game'] [data-footer-group]:not([data-footer-group='game']),
 .app-footer[data-mode='selection'] [data-footer-group]:not([data-footer-group='selection']),
 .app-footer[data-mode='dungeon'] [data-footer-group]:not([data-footer-group='dungeon']),
+.app-footer[data-mode='journal'] [data-footer-group]:not([data-footer-group='journal']),
 .app-footer[data-mode='wizard'] [data-footer-group]:not([data-footer-group='wizard']),
 .app-footer[data-has-character='false'] [data-requires-character] { display: none; }
 .app-footer[data-mode='game'][data-has-character='false'] { grid-template-columns: minmax(0, 180px); justify-content: center; }
@@ -159,8 +160,10 @@ body .app-shell > .app-header .header-meta-text strong { font-family: var(--font
 .app-footer__button--select:disabled { cursor: not-allowed; filter: grayscale(.7); opacity: .55; transform: none; }
 .app-footer__button--guided { grid-column: 5; background: #3f527a; }
 .app-footer[data-mode='dungeon'] { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
+.app-footer[data-mode='journal'] { grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
 .app-footer[data-mode='empty'] { border-top-color: var(--paper-100); background: var(--white); box-shadow: none; }
 .app-footer__tools { display: flex; min-width: 0; grid-column: 1; height: 100%; align-items: stretch; gap: 6px; }
+.app-footer__tools--journal { justify-content: center; }
 .app-footer__tools-main { display: flex; min-width: 0; flex: 1; align-items: stretch; justify-content: center; gap: 6px; }
 .app-footer__tools-end { display: flex; flex: none; align-items: stretch; gap: 6px; }
 .app-footer__tools:empty { display: none; }

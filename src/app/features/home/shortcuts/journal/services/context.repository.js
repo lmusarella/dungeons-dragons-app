@@ -27,7 +27,8 @@ export function createContextRepository(client = supabase) {
         p_client_id: payload.client_id || null,
         p_name: payload.name,
         p_description: payload.description || null,
-        p_dungeon_master_name: payload.dungeon_master_name || null
+        p_dungeon_master_name: payload.dungeon_master_name || null,
+        p_cover_image_url: payload.cover_image_url || null
       }));
       return Array.isArray(created) ? created[0] : created;
     },

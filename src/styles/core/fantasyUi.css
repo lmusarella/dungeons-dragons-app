@@ -106,6 +106,7 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 .app-footer .app-footer__button--tool[data-tool='attack'] { --btn: var(--act-terracotta); }
 .app-footer .app-footer__button--tool[data-tool='movement'] { --btn: var(--act-forest); }
 .app-footer .app-footer__button--tool[data-tool='undo'] { --btn: var(--act-leather-solid); }
+.app-footer .app-footer__button--tool[data-tool='journal-note'] { --btn: var(--act-leather-solid); }
 .app-footer .app-footer__button--tool.is-active { z-index: 1; filter: none; box-shadow: 0 0 0 2px var(--ui-parchment), 0 0 0 4px var(--ui-ink); transform: translateY(-3px); }
 .app-footer .app-footer__button--tool.is-active::after { border: 1px solid var(--ui-ink); background: var(--ui-parchment); color: var(--ui-ink); box-shadow: none; }
 .app-footer .app-footer__button--tool:disabled { transform: none; box-shadow: none; }

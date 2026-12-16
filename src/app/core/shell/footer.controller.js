@@ -22,13 +22,14 @@ export function updateFooter() {
   const characterKnown = !characters.length || characters.some((character) => String(character.id) === String(activeCharacterId));
   const hasIndependentFooter = route === 'characters' || route === 'character-builder';
   footer.dataset.loading = String(!hasIndependentFooter && !(user && activeCharacter));
-  footer.dataset.mode = EMPTY_FOOTER_ROUTES.has(route) ? 'empty' : route === 'character-builder' ? 'wizard' : route === 'characters' ? 'selection' : (route === 'home' && shell?.dataset.view === 'dungeon' ? 'dungeon' : route === 'home' && shell?.dataset.view === 'compendium' ? 'compendium' : route === 'home' && shell?.dataset.view === 'journal' ? 'empty' : 'game');
+  footer.dataset.mode = EMPTY_FOOTER_ROUTES.has(route) ? 'empty' : route === 'character-builder' ? 'wizard' : route === 'characters' ? 'selection' : (route === 'home' && shell?.dataset.view === 'dungeon' ? 'dungeon' : route === 'home' && shell?.dataset.view === 'compendium' ? 'compendium' : route === 'home' && shell?.dataset.view === 'journal' ? 'journal' : 'game');
   if (footer.dataset.mode === 'dungeon' && !footer.querySelector('[data-footer-room-tools]')?.childElementCount) renderRoomTools();
   footer.dataset.hasCharacter = String(Boolean(activeCharacterId) && characterKnown);
   footer.dataset.hasDungeon = String(Boolean(activeDungeon && activeCharacterId));
 }
 
 let roomTools = [];
+let journalTools = [];
 
 function buildRoomTool(tool) {
   const button = document.createElement('button');
@@ -69,4 +70,16 @@ function renderRoomTools() {
 export function setFooterRoomTools(tools = []) {
   roomTools = tools;
   renderRoomTools();
+}
+
+function renderJournalTools() {
+  const host = document.querySelector('[data-footer-journal-tools]');
+  if (!host) return;
+  host.replaceChildren(...journalTools.map(buildRoomTool));
+}
+
+/** Contextual actions shown only while the journal pane is active. */
+export function setFooterJournalTools(tools = []) {
+  journalTools = tools;
+  renderJournalTools();
 }
