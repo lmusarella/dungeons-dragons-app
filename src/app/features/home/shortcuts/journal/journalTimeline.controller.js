@@ -276,9 +276,7 @@ export async function renderJournalTimeline(container) {
     }
 
     if (event.target.closest('[data-new-context-entity]') && contextWorkspace.active && contextWorkspace.canEdit) {
-      const category = await openContextEntityCategoryPicker();
-      if (!category) return;
-      const draft = await openContextEntityEditor({ category, context: contextWorkspace.active, entities: contextWorkspace.entities, characters: getState().characters });
+      const draft = await openContextEntityEditor({ context: contextWorkspace.active, entities: contextWorkspace.entities, characters: getState().characters });
       if (!draft) return;
       const saved = await runContextAction('Aggiunta al contesto', () => saveContextEntity(draft, contextWorkspace.active, currentUserId));
       if (!saved) return;
@@ -795,14 +793,6 @@ async function openContextManagementModal({ workspace, userId }) {
   };
 }
 
-async function openContextEntityCategoryPicker() {
-  const content = document.createElement('div');
-  content.className = 'journal-context-type-picker';
-  content.innerHTML = CONTEXT_CATEGORIES.map((category, index) => `<label><input type="radio" name="category" value="${category.key}" ${index === 0 ? 'checked' : ''}><span><i aria-hidden="true">${category.icon}</i><strong>${category.label}</strong><small>${contextCategoryHint(category.key)}</small></span></label>`).join('');
-  const data = await openFormModal({ title: 'Che cosa vuoi aggiungere?', submitLabel: 'Continua', content, cardClass: 'modal-card--wide modal-card--journal-context' });
-  return data ? String(data.get('category') || 'characters') : null;
-}
-
 function contextCategoryHint(category) {
   return ({
     characters: 'NPC, alleati, antagonisti e informatori',
@@ -825,36 +815,119 @@ function buildContextFormSection(title, hint, fields) {
   return section;
 }
 
-async function openContextEntityEditor({ entity = null, category = entity?.category || 'characters', entities = [], characters = [] }) {
-  const content = document.createElement('div');
-  content.className = 'journal-context-entity-editor';
-  const categoryInfo = CONTEXT_CATEGORIES.find((entry) => entry.key === category) || CONTEXT_CATEGORIES[0];
-  const identity = [
-    buildInput({ label: 'Nome', name: 'name', value: entity?.name || '', placeholder: 'È l’unico campo obbligatorio' }),
-    ['characters', 'party'].includes(category) ? buildInput({ label: 'Soprannome', name: 'nickname', value: entity?.nickname || '', placeholder: 'Facoltativo' }) : null,
-    buildInput({ label: category === 'party' ? 'Classe' : 'Tipologia', name: 'subtype', value: entity?.subtype || '', placeholder: category === 'places' ? 'Es. città, taverna, regione' : category === 'organizations' ? 'Es. gilda, fazione, culto' : 'Facoltativa' })
+async function openContextEntityEditor({ entity = null, category = entity?.category || null, entities = [], characters = [] }) {
+  let activeCategory = category || 'characters';
+  const categoryStep = document.createElement('div');
+  categoryStep.className = 'journal-context-type-picker';
+  categoryStep.innerHTML = CONTEXT_CATEGORIES.map((item) => `<label><input type="radio" name="category" value="${item.key}" ${item.key === activeCategory ? 'checked' : ''}><span><i aria-hidden="true">${item.icon}</i><strong>${item.label}</strong><small>${contextCategoryHint(item.key)}</small></span></label>`).join('');
+
+  const nameField = buildInput({ label: 'Nome', name: 'name', value: entity?.name || '', placeholder: 'Campo obbligatorio', required: true });
+  const nicknameField = buildInput({ label: 'Soprannome', name: 'nickname', value: entity?.nickname || '', placeholder: 'Facoltativo' });
+  const subtypeField = buildInput({ label: 'Tipologia', name: 'subtype', value: entity?.subtype || '', placeholder: 'Facoltativa' });
+  const identityStep = buildContextFormSection('Identità', 'Le informazioni essenziali per riconoscere subito questa entità.', [nameField, nicknameField, subtypeField]);
+
+  const detailsStep = document.createElement('div');
+  detailsStep.className = 'journal-context-entity-details';
+  const descriptionField = buildTextarea({ label: 'Descrizione breve', name: 'description', value: entity?.description || '', placeholder: 'Che cosa bisogna ricordare?' });
+  const reviewStep = document.createElement('div');
+  reviewStep.className = 'journal-context-management journal-context-management__review journal-context-entity-review';
+  reviewStep.innerHTML = '<header><small>Riepilogo</small><h3>Controlla la nuova entità</h3><p>Il pulsante Salva entità sarà disponibile qui.</p></header><article><span data-entity-review-category></span><h4 data-entity-review-name></h4><p data-entity-review-description></p><dl><div><dt>Tipologia</dt><dd data-entity-review-subtype></dd></div><div><dt>Dettagli aggiuntivi</dt><dd data-entity-review-details></dd></div></dl></article>';
+
+  const placeOptions = () => [{ value: '', label: 'Nessun collegamento' }, ...entities
+    .filter((entry) => entry.local_id !== entity?.local_id && entry.remote_id && entry.category === 'places')
+    .map((entry) => ({ value: entry.remote_id, label: entry.name }))];
+  const renderDetails = () => {
+    const details = [];
+    if (activeCategory === 'characters') details.push(
+      buildInput({ label: 'Specie', name: 'species', value: entity?.species || '', placeholder: 'Facoltativa' }),
+      buildInput({ label: 'Ruolo narrativo', name: 'role', value: entity?.role || '', placeholder: 'Mercante, alleato, antagonista…' }),
+      createSelectField({ label: 'Luogo associato', name: 'parent_entity_id', value: entity?.parent_entity_id || '', options: placeOptions() }),
+      buildInput({ label: 'Ritratto (URL)', name: 'portrait_url', value: entity?.portrait_url || '', placeholder: 'Facoltativo' }),
+      buildInput({ label: 'Atteggiamento', name: 'attribute_disposition', value: entity?.attributes?.disposition || '', placeholder: 'Amichevole, neutrale, ostile…' })
+    );
+    if (activeCategory === 'party') details.push(
+      buildInput({ label: 'Specie', name: 'species', value: entity?.species || '', placeholder: 'Facoltativa' }),
+      buildInput({ label: 'Ruolo nel party', name: 'role', value: entity?.role || '', placeholder: 'Facoltativo' }),
+      createSelectField({ label: 'Personaggio dell’app collegato', name: 'linked_character_id', value: entity?.linked_character_id || '', options: [{ value: '', label: 'Nessuno' }, ...characters.map((entry) => ({ value: entry.id, label: entry.name }))] }),
+      buildInput({ label: 'Ritratto (URL)', name: 'portrait_url', value: entity?.portrait_url || '', placeholder: 'Facoltativo' })
+    );
+    if (activeCategory === 'places') details.push(
+      createSelectField({ label: 'Fa parte di', name: 'parent_entity_id', value: entity?.parent_entity_id || '', options: placeOptions() }),
+      buildInput({ label: 'Regione', name: 'attribute_region', value: entity?.attributes?.region || '', placeholder: 'Facoltativa' }),
+      buildInput({ label: 'Atmosfera', name: 'attribute_atmosphere', value: entity?.attributes?.atmosphere || '', placeholder: 'Es. inquietante, affollata, sacra' })
+    );
+    if (activeCategory === 'organizations') details.push(
+      buildInput({ label: 'Leader o referente', name: 'attribute_leader', value: entity?.attributes?.leader || '', placeholder: 'Facoltativo' }),
+      buildInput({ label: 'Obiettivo', name: 'attribute_goal', value: entity?.attributes?.goal || '', placeholder: 'Che cosa vuole ottenere?' }),
+      buildInput({ label: 'Ruolo nella campagna', name: 'role', value: entity?.role || '', placeholder: 'Alleata, rivale, neutrale…' })
+    );
+    if (activeCategory === 'deities') details.push(
+      buildInput({ label: 'Domini o caratteristiche', name: 'attribute_domains', value: entity?.attributes?.domains || '', placeholder: 'Guerra, conoscenza, tempesta…' }),
+      buildInput({ label: 'Simbolo', name: 'attribute_symbol', value: entity?.attributes?.symbol || '', placeholder: 'Facoltativo' }),
+      buildInput({ label: 'Allineamento o precetti', name: 'attribute_alignment', value: entity?.attributes?.alignment || '', placeholder: 'Facoltativo' })
+    );
+    detailsStep.replaceChildren(
+      buildContextFormSection('Dettagli specifici', 'I campi cambiano in base al tipo di entità scelto.', details),
+      buildContextFormSection('Descrizione', 'Una nota breve per ritrovarla durante la sessione.', [descriptionField])
+    );
+  };
+  const updateCategory = (nextCategory) => {
+    activeCategory = nextCategory;
+    const isPerson = ['characters', 'party'].includes(activeCategory);
+    nicknameField.hidden = !isPerson;
+    const subtypeLabel = subtypeField.querySelector('.ui-field__label');
+    subtypeLabel.textContent = activeCategory === 'party' ? 'Classe' : 'Tipologia';
+    subtypeField.querySelector('input').placeholder = activeCategory === 'places'
+      ? 'Città, taverna, regione…'
+      : activeCategory === 'organizations' ? 'Gilda, fazione, culto…' : 'Facoltativa';
+    categoryStep.querySelectorAll('label').forEach((label) => label.classList.toggle('is-selected', label.querySelector('input')?.value === activeCategory));
+    renderDetails();
+  };
+  const updateReview = () => {
+    const info = CONTEXT_CATEGORIES.find((item) => item.key === activeCategory) || CONTEXT_CATEGORIES[0];
+    reviewStep.querySelector('[data-entity-review-category]').textContent = `${info.icon} ${info.label}`;
+    reviewStep.querySelector('[data-entity-review-name]').textContent = nameField.querySelector('input').value.trim() || 'Senza nome';
+    reviewStep.querySelector('[data-entity-review-description]').textContent = descriptionField.querySelector('textarea').value.trim() || 'Nessuna descrizione';
+    reviewStep.querySelector('[data-entity-review-subtype]').textContent = subtypeField.querySelector('input').value.trim() || 'Non specificata';
+    reviewStep.querySelector('[data-entity-review-details]').textContent = `${detailsStep.querySelectorAll('input, select').length} campi disponibili`;
+  };
+  updateCategory(activeCategory);
+  const steps = [
+    ...(!entity ? [{ title: 'Tipo', description: 'Scegli l’entità', content: categoryStep }] : []),
+    { title: 'Identità', description: 'Nome e tipologia', content: identityStep },
+    { title: 'Dettagli', description: 'Informazioni specifiche', content: detailsStep },
+    { title: 'Riepilogo', description: 'Controlla e salva', content: reviewStep }
   ];
-  const parent = createSelectField({ label: category === 'places' ? 'Fa parte di' : 'Luogo associato', name: 'parent_entity_id', value: entity?.parent_entity_id || '', options: [{ value: '', label: 'Nessun collegamento' }, ...entities.filter((entry) => entry.local_id !== entity?.local_id && entry.remote_id && entry.category === 'places').map((entry) => ({ value: entry.remote_id, label: entry.name }))] });
-  const linkedCharacter = createSelectField({ label: 'Personaggio dell’app collegato', name: 'linked_character_id', value: entity?.linked_character_id || '', options: [{ value: '', label: 'Nessuno' }, ...characters.map((entry) => ({ value: entry.id, label: entry.name }))] });
-  const details = category === 'characters' ? [
-    buildInput({ label: 'Specie', name: 'species', value: entity?.species || '', placeholder: 'Facoltativa' }),
-    buildInput({ label: 'Ruolo narrativo', name: 'role', value: entity?.role || '', placeholder: 'Es. mercante, alleato, antagonista' }),
-    parent,
-    buildInput({ label: 'Ritratto (URL)', name: 'portrait_url', value: entity?.portrait_url || '', placeholder: 'Facoltativo' })
-  ] : category === 'party' ? [
-    buildInput({ label: 'Specie', name: 'species', value: entity?.species || '', placeholder: 'Facoltativa' }),
-    buildInput({ label: 'Ruolo nel party', name: 'role', value: entity?.role || '', placeholder: 'Facoltativo' }),
-    linkedCharacter,
-    buildInput({ label: 'Ritratto (URL)', name: 'portrait_url', value: entity?.portrait_url || '', placeholder: 'Facoltativo' })
-  ] : category === 'places' ? [parent]
-    : category === 'deities' ? [buildInput({ label: 'Domini o caratteristiche', name: 'domains', value: entity?.attributes?.domains || '', placeholder: 'Es. guerra, conoscenza, tempesta' })]
-      : [];
-  content.append(...[
-    buildContextFormSection(`${categoryInfo.icon} ${categoryInfo.label}`, 'Compila soltanto ciò che conosci: potrai completarlo in seguito.', identity),
-    details.length ? buildContextFormSection('Dettagli utili', 'Informazioni specifiche per questo tipo di entità.', details) : null,
-    buildContextFormSection('Descrizione', 'Una nota breve per riconoscerla durante la sessione.', [buildTextarea({ label: 'Descrizione breve', name: 'description', value: entity?.description || '', placeholder: 'Facoltativa' })])
-  ].filter(Boolean));
-  const data = await openFormModal({ title: entity ? `Modifica ${categoryInfo.shortLabel.toLowerCase()}` : `Aggiungi ${categoryInfo.shortLabel.toLowerCase()}`, submitLabel: 'Salva', content, cardClass: 'modal-card--wide modal-card--journal-context' });
+  const identityIndex = entity ? 0 : 1;
+  let wizard;
+  wizard = buildJournalShortcutWizard(steps, {
+    canAdvance: (index) => index !== identityIndex || Boolean(nameField.querySelector('input').value.trim()),
+    onStepChange: (index) => { if (index === steps.length - 1) updateReview(); }
+  });
+  const data = await openFormModal({
+    title: entity ? 'Modifica entità' : 'Aggiungi entità',
+    submitLabel: 'Salva entità',
+    content: wizard.root,
+    cardClass: 'modal-card--wide modal-card--shortcut-size modal-card--journal-context modal-card--journal-shortcut',
+    showCloseButton: true,
+    onOpen: ({ modal }) => {
+      const handleCategory = (event) => {
+        if (!event.target.matches('[name="category"]')) return;
+        updateCategory(event.target.value);
+        wizard.refresh();
+      };
+      const handleInput = () => { updateReview(); wizard.refresh(); };
+      categoryStep.addEventListener('change', handleCategory);
+      wizard.root.addEventListener('input', handleInput);
+      const unmountFooter = mountJournalWizardFooter(modal, wizard);
+      wizard.refresh();
+      return () => {
+        categoryStep.removeEventListener('change', handleCategory);
+        wizard.root.removeEventListener('input', handleInput);
+        unmountFooter();
+      };
+    }
+  });
   if (!data) return null;
   const name = String(data.get('name') || '').trim();
   if (!name) { createToast('Il nome è obbligatorio', 'info'); return null; }
@@ -862,9 +935,9 @@ async function openContextEntityEditor({ entity = null, category = entity?.categ
   return {
     ...entity,
     local_id: entity?.local_id || createLocalId('context-entity'),
-    category,
+    category: activeCategory,
     name,
-    nickname: read('nickname', entity?.nickname),
+    nickname: ['characters', 'party'].includes(activeCategory) ? read('nickname', entity?.nickname) : '',
     subtype: read('subtype', entity?.subtype),
     species: read('species', entity?.species),
     role: read('role', entity?.role),
@@ -872,7 +945,17 @@ async function openContextEntityEditor({ entity = null, category = entity?.categ
     parent_entity_id: read('parent_entity_id', entity?.parent_entity_id) || null,
     description: read('description', entity?.description),
     portrait_url: read('portrait_url', entity?.portrait_url),
-    attributes: { ...(entity?.attributes || {}), domains: read('domains', entity?.attributes?.domains) }
+    attributes: {
+      ...(entity?.attributes || {}),
+      domains: read('attribute_domains', entity?.attributes?.domains),
+      symbol: read('attribute_symbol', entity?.attributes?.symbol),
+      alignment: read('attribute_alignment', entity?.attributes?.alignment),
+      region: read('attribute_region', entity?.attributes?.region),
+      atmosphere: read('attribute_atmosphere', entity?.attributes?.atmosphere),
+      leader: read('attribute_leader', entity?.attributes?.leader),
+      goal: read('attribute_goal', entity?.attributes?.goal),
+      disposition: read('attribute_disposition', entity?.attributes?.disposition)
+    }
   };
 }
 

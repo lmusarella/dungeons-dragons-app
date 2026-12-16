@@ -1343,7 +1343,8 @@
 .journal-context-discovery > header h3,
 .journal-selected-context > header h3 { margin: 0; color: var(--color-title); font-size: .85rem; }
 .journal-context-picker-search { width: min(440px, 100%); margin: 0; }
-.journal-context-picker-row { display: grid; min-width: 0; grid-template-columns: 220px minmax(0, 1fr); align-items: end; gap: 8px; }
+.journal-context-picker-row { display: grid; min-width: 0; grid-template-columns: 220px minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.journal-context-picker-row > .concept-section-link { align-self: end; margin-bottom: 3px; }
 .journal-selected-context { height: 100%; grid-template-rows: auto auto minmax(0, 1fr); overflow: hidden; }
 .journal-selected-context__header { padding: 8px 10px; border: 1px solid var(--gold-250); border-radius: 10px; background: linear-gradient(135deg, var(--color-surface-accent), var(--color-surface)); }
 .journal-selected-context__identity { display: grid; min-width: 0; flex: 1; grid-template-columns: 38px minmax(180px, 1.2fr) minmax(220px, .8fr); align-items: center; gap: 8px 12px; }
@@ -1360,7 +1361,7 @@
 .journal-context-controls { display: grid; min-width: 0; grid-template-columns: 240px minmax(0, 1fr); align-items: end; gap: 8px; }
 .journal-context-controls > .ui-field { min-width: 0; margin: 0; }
 .journal-selected-context-empty { min-height: 180px; }
-.journal-context-switcher { display: flex; min-width: 0; gap: 6px; overflow-x: auto; padding: 2px 1px 3px; }
+.journal-context-switcher { display: flex; min-width: 0; align-items: flex-end; gap: 6px; overflow-x: auto; padding: 2px 1px 3px; }
 .journal-context-choice { position: relative; min-width: 150px; cursor: pointer; }
 .journal-context-choice input { position: absolute; opacity: 0; pointer-events: none; }
 .journal-context-choice > span { display: grid; min-height: 48px; grid-template-columns: 28px minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 7px; padding: 6px 8px; border: 1px solid var(--section-border); border-radius: 9px; background: var(--color-surface); }
@@ -1371,6 +1372,7 @@
 .journal-context-choice:has(input:checked) > span { border-color: var(--wine-650); background: var(--color-surface-accent); box-shadow: 0 0 0 2px rgb(var(--wine-650-rgb) / .12); }
 .journal-context-layout {
   display: grid;
+  height: 100%;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -1406,7 +1408,7 @@
 .journal-context-categories button b { display: grid; min-width: 18px; height: 18px; place-items: center; border-radius: 999px; background: var(--color-surface-alt); font-size: .6rem; }
 .journal-context-categories button.is-active { border-color: var(--wine-650); background: var(--wine-650); color: var(--paper-50); }
 .journal-context-categories button.is-active b { background: var(--paper-50); color: var(--wine-750); }
-.journal-context-entity-list { min-height: 0; overflow-y: auto; padding-right: 3px; scrollbar-width: thin; }
+.journal-context-entity-list { height: 100%; min-height: 0; overflow-y: auto; padding-right: 3px; scrollbar-width: thin; }
 .journal-context-entity-list > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
 .journal-context-entity {
   display: grid;
@@ -1457,6 +1459,8 @@
 .journal-context-member-list span { display: grid; min-width: 0; }
 .journal-context-member-list strong { overflow: hidden; color: var(--color-title); font-size: .72rem; text-overflow: ellipsis; }
 .journal-context-member-list small { color: var(--color-ink-muted); font-size: .64rem; }
+.journal-context-entity-details { display: grid; min-height: 0; align-content: start; gap: 8px; }
+.journal-context-entity-review article { min-height: 170px; align-content: center; }
 
 .journal-new-session-form { display: grid; gap: 10px; }
 .journal-new-session-form > .ui-field { min-width: 0; margin: 0; }
@@ -1577,6 +1581,7 @@ body .modal-card--journal-shortcut [data-form-fields] { height: 100%; min-height
   .journal-context-summary { max-height: 260px; }
   .journal-context-picker-row,
   .journal-context-controls { grid-template-columns: minmax(0, 1fr); }
+  .journal-context-picker-row > .concept-section-link { justify-self: start; margin-bottom: 0; }
   .journal-selected-context__header { align-items: flex-start; }
   .journal-selected-context__identity { grid-template-columns: 38px minmax(0, 1fr); align-items: start; }
   .journal-selected-context__identity > dl { grid-column: 1 / -1; justify-content: flex-start; padding-left: 46px; }

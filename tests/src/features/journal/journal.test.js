@@ -61,6 +61,12 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).not.toContain('data-edit-context>');
     expect(source).toContain('journal-context-controls');
     expect(source).toContain('data-new-context-entity');
+    expect(source).toContain("submitLabel: 'Salva entità'");
+    expect(source).toContain("{ title: 'Tipo', description: 'Scegli l’entità'");
+    expect(source).toContain('attribute_atmosphere');
+    expect(source).toContain('attribute_goal');
+    expect(source).not.toContain('Contesti disponibili');
+    expect(source).not.toContain('Cerca e seleziona il contesto');
     expect(source).not.toContain("['attachments', 'Allegati']");
     expect(source).toContain('journal-files-panel--compact');
     expect(source).toContain('journal-memory-panel');
@@ -98,6 +104,8 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-shortcut-wizard');
     expect(styles).toContain('.journal-guided-card');
     expect(styles).toContain('.journal-context-switcher');
+    expect(styles).toContain('.journal-context-entity-details');
+    expect(styles).toContain('.journal-context-entity-list { height: 100%');
     expect(styles).toContain('.journal-context-panel > .shortcut-context-loader');
     expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 290px');
     expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
