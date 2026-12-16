@@ -62,9 +62,11 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('journal-context-workspace');
     expect(source).toContain('data-open-context-picker');
     expect(source).toContain('journal-context-slider__track');
+    expect(source).not.toContain('<small>Contesto in uso</small>');
     expect(source).toContain('Crea da zero');
     expect(source).toContain('setFooterJournalTools');
     expect(source).toContain("label: 'Annota evento'");
+    expect(source).toContain("const syncJournalFooter = () => setFooterJournalTools([{");
     expect(source).not.toContain('data-context-picker-search');
     expect(source).toContain('data-new-context-entity');
     expect(source).toContain("submitLabel: 'Salva entità'");
@@ -111,9 +113,11 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-guided-card');
     expect(styles).toContain('.journal-context-slider__track');
     expect(styles).toContain('.journal-context-profile__menu');
+    expect(styles).toMatch(/\.journal-selected-context\.journal-context-layout\s*\{[^}]*padding:\s*0;[^}]*border:\s*0;[^}]*background:\s*transparent;/);
     expect(styles).toContain('.journal-context-entity-details');
     expect(styles).toContain('.journal-context-entity-list { height: 100%');
     expect(styles).toContain('.journal-context-panel > .shortcut-context-loader');
+    expect(styles).toMatch(/\.journal-context-panel\s*\{[\s\S]*?grid-template-rows:\s*minmax\(0, 1fr\);/);
     expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 290px');
     expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
   });

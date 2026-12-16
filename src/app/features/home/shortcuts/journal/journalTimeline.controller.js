@@ -149,7 +149,7 @@ export async function renderJournalTimeline(container) {
     createToast('Evento aggiunto alla sessione', 'success');
     await refreshWorkspace();
   };
-  const syncJournalFooter = () => setFooterJournalTools(activeTab === 'current' ? [{ key: 'journal-note', label: 'Annota evento', glyph: '✎', onClick: annotateEvent }] : []);
+  const syncJournalFooter = () => setFooterJournalTools([{ key: 'journal-note', label: 'Annota evento', glyph: '✎', onClick: annotateEvent }]);
   const activateTab = (tab, { focusEventId = null } = {}) => {
     activeTab = tab;
     container.dataset.journalTab = activeTab;
