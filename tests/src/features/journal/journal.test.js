@@ -64,6 +64,8 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('journal-context-workspace');
     expect(source).toContain('data-open-context-picker');
     expect(source).toContain('journal-context-slider__track');
+    expect(source).toContain('journal-context-slide__cover');
+    expect(source).not.toContain('<button class="cb__primary" type="button" data-open-context-picker>Associa contesto</button>');
     expect(source).not.toContain('<small>Contesto in uso</small>');
     expect(source).toContain('Crea da zero');
     expect(source).toContain('setFooterJournalTools');

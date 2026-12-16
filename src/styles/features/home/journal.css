@@ -1500,6 +1500,8 @@
 .journal-context-slide { position: relative; width: 290px; min-width: 290px; scroll-snap-align: center; cursor: pointer; }
 .journal-context-slide > input { position: absolute; opacity: 0; pointer-events: none; }
 .journal-context-slide > span { display: grid; min-height: 180px; align-content: center; justify-items: center; gap: 5px; padding: 16px; border: 1px solid var(--section-border); border-radius: 13px; background: var(--color-surface); text-align: center; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.journal-context-slide--with-cover > span { align-content: start; overflow: hidden; padding-top: 0; }
+.journal-context-slide__cover { width: calc(100% + 32px); height: 92px; margin: 0 -16px 4px; object-fit: cover; border-bottom: 1px solid var(--section-border); }
 .journal-context-slide i { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 11px; background: var(--color-surface-alt); color: var(--wine-650); font-size: 1.25rem; font-style: normal; }
 .journal-context-slide small { color: var(--wine-650); font-size: .58rem; font-weight: 850; text-transform: uppercase; }
 .journal-context-slide strong { color: var(--color-title); font-size: .9rem; }
