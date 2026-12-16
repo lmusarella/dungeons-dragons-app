@@ -67,4 +67,31 @@ describe('campaign journal domain', () => {
     expect(sentence).toContain('È importante perché conosce la strada per la miniera.');
     expect(sentence).toContain('Ha chiesto di mantenere il segreto.');
   });
+
+  it('persists semantic actions together with generated and corrected text', () => {
+    const template = { key: 'loot:ricevuto', label: 'Ricevuto', category: 'loot', sentence: '' };
+    const semantic = {
+      version: 1,
+      actions: [{ id: 'segment:1', actionId: 'loot:ricevuto', connector: 'E poi', slots: {} }],
+      generated_text: 'Abbiamo ricevuto una pozione.',
+      custom_text: 'Abbiamo ricevuto due pozioni.',
+      entity_references: [{ local_id: 'npc1', remote_id: null, name: 'Elda', category: 'characters' }]
+    };
+    const event = buildTemplateEvent({
+      template,
+      character: { id: 'c1', user_id: 'u1' },
+      session: { local_id: 's1', session_no: 2 },
+      semantic
+    });
+
+    expect(event.content).toBe(semantic.custom_text);
+    expect(event.source).toBe('semantic-composer');
+    expect(event.structured_data).toMatchObject({
+      semantic_version: 1,
+      actions: semantic.actions,
+      generated_text: semantic.generated_text,
+      custom_text: semantic.custom_text,
+      entity_references: semantic.entity_references
+    });
+  });
 });

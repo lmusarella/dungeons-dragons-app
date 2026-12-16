@@ -70,9 +70,11 @@ export function normalizeJournalEvent(entry = {}) {
   };
 }
 
-export function buildTemplateEvent({ template, character, session, extra = '', context = null, entities = [], relatedEvent = null, guided = null }) {
+export function buildTemplateEvent({ template, character, session, extra = '', context = null, entities = [], relatedEvent = null, guided = null, semantic = null }) {
   const entityNames = entities.map((entry) => entry.name).filter(Boolean).join(', ');
-  const sentence = guided
+  const sentence = semantic
+    ? String(semantic.custom_text || semantic.generated_text || template.sentence || '').trim()
+    : guided
     ? composeGuidedJournalSentence({ template, entities, ...guided })
     : [template.sentence, entityNames, String(extra || '').trim()].filter(Boolean).join(' ');
   const now = new Date().toISOString();
@@ -93,7 +95,7 @@ export function buildTemplateEvent({ template, character, session, extra = '', c
     structured_data: {
       template_key: template.key,
       context_local_id: context?.local_id || null,
-      entity_references: entities.map((entry) => ({
+      entity_references: semantic?.entity_references || entities.map((entry) => ({
         local_id: entry.local_id,
         remote_id: entry.remote_id || null,
         name: entry.name,
@@ -107,9 +109,13 @@ export function buildTemplateEvent({ template, character, session, extra = '', c
         title: relatedEvent.title,
         category: relatedEvent.category
       } : null,
-      guided_answers: guided
+      guided_answers: guided,
+      semantic_version: semantic?.version || null,
+      actions: semantic?.actions || [],
+      generated_text: semantic?.generated_text || null,
+      custom_text: semantic?.custom_text || null
     },
-    source: 'quick-template',
+    source: semantic ? 'semantic-composer' : 'quick-template',
     sync_state: 'pending'
   });
 }

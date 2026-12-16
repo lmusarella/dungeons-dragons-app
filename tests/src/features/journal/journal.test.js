@@ -29,7 +29,9 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
       'src/app/features/home/shortcuts/journal/journalTimeline.controller.js',
       'src/app/features/home/shortcuts/journal/journalTimeline.view.js',
       'src/app/features/home/shortcuts/journal/application/journal.service.js',
-      'src/app/features/home/shortcuts/journal/domain/journal.model.js'
+      'src/app/features/home/shortcuts/journal/domain/journal.model.js',
+      'src/app/features/home/shortcuts/journal/domain/journalSemantic.model.js',
+      'src/app/features/home/shortcuts/journal/journalComposer.controller.js'
     ].map((file) => readFileSync(file, 'utf8')).join('\n');
     const styles = readJournalStyles();
 
@@ -85,6 +87,9 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('container._journalEvents?.abort()');
     expect(source).toContain('showShortcutLoader');
     expect(source).toContain('Che cosa è successo?');
+    expect(source).toContain('openJournalComposer');
+    expect(source).toContain('semantic-composer');
+    expect(source).toContain('data-semantic-add');
     expect(source).toContain('data-related-mission');
     expect(source).not.toContain("{ key: 'dmpc'");
     expect(source).not.toContain("{ key: 'attachment'");
@@ -110,6 +115,7 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-context-management');
     expect(styles).toContain('.journal-context-filterbar');
     expect(styles).toContain('.journal-shortcut-wizard');
+    expect(styles).toContain('.journal-semantic-layout');
     expect(styles).toContain('.journal-guided-card');
     expect(styles).toContain('.journal-context-slider__track');
     expect(styles).toContain('.journal-context-profile__menu');

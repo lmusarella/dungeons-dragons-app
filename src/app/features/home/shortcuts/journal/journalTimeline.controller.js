@@ -12,10 +12,9 @@ import {
 } from '../../../../shared/ui/components.js';
 import { createSpeechRecognitionController, appendSpeechTranscript } from './speechRecognition.js';
 import { showShortcutLoader } from '../shared/shortcutUi.js';
+import { openJournalComposer } from './journalComposer.controller.js';
 import {
-  buildTemplateEvent,
   categoryByKey,
-  composeGuidedJournalSentence,
   createLocalId,
   filterJournalEvents,
   JOURNAL_CATEGORIES,
@@ -141,7 +140,23 @@ export async function renderJournalTimeline(container) {
 
   const renderFiles = () => { filesList.innerHTML = buildSessionFileList(sessionFiles); };
   const annotateEvent = async () => {
-    const result = await openGuidedJournalWizard({ character, session: workspace.session, templates: workspace.templates, contextWorkspace });
+    const result = await openJournalComposer({
+      character,
+      session: workspace.session,
+      contextWorkspace,
+      onCreateEntity: contextWorkspace.active && contextWorkspace.canEdit
+        ? async (category) => {
+          const draft = await openContextEntityEditor({
+            category,
+            context: contextWorkspace.active,
+            entities: contextWorkspace.entities,
+            characters: getState().characters
+          });
+          if (!draft) return null;
+          return runContextAction('Aggiunta al contesto', () => saveContextEntity(draft, contextWorkspace.active, currentUserId));
+        }
+        : null
+    });
     if (!result) return;
     await saveJournalEvent(result.event);
     if (result.entities.length) await recordContextEntityUse(result.entities);
@@ -602,123 +617,6 @@ function mountJournalWizardFooter(modal, wizard) {
   return () => {
     center.remove();
     modalActions.classList.remove('modal-actions--with-center');
-  };
-}
-
-async function openGuidedJournalWizard({ character, session, templates = [], contextWorkspace }) {
-  let activeCategory = 'note';
-  let selectedTemplate = null;
-  let selectedEntityIds = [];
-  const what = document.createElement('div');
-  what.className = 'journal-guided-step';
-  what.innerHTML = '<header><small>Domanda iniziale</small><h3>Che cosa è successo?</h3><p>Scegli prima il tipo di evento, poi la frase che lo descrive meglio.</p></header><div class="journal-guided-categories" data-guided-categories></div><div class="journal-guided-templates" data-guided-templates></div>';
-  const involved = document.createElement('div');
-  involved.className = 'journal-guided-step';
-  involved.innerHTML = '<header><small>Contesto</small><h3>Chi è coinvolto e dove?</h3><p>Puoi scegliere più elementi. Questo passaggio è facoltativo.</p></header><div class="journal-guided-entities" data-guided-entities></div>';
-  const details = document.createElement('div');
-  details.className = 'journal-guided-step journal-guided-details';
-  details.innerHTML = '<header><small>Dettagli</small><h3>Quando e perché?</h3><p>Aggiungi solo le informazioni che aiutano a ricordare l’evento.</p></header>';
-  details.append(
-    createSelectField({ label: 'Quando è successo?', name: 'guided_when', value: 'now', options: [{ value: 'now', label: 'Poco fa' }, { value: 'session', label: 'Durante questa sessione' }, { value: 'before', label: 'Prima della sessione corrente' }] }),
-    buildInput({ label: 'Perché è importante?', name: 'guided_reason', placeholder: 'Es. potrebbe cambiare la missione' }),
-    buildTextarea({ label: 'Qualche altro dettaglio?', name: 'guided_detail', placeholder: 'Facoltativo' })
-  );
-  const review = document.createElement('div');
-  review.className = 'journal-guided-step journal-guided-review';
-  review.innerHTML = '<header><small>Riepilogo</small><h3>La nota è pronta</h3><p>Controlla la frase prima di aggiungerla alla sessione.</p></header><article><span data-guided-review-category></span><h4 data-guided-review-title></h4><p data-guided-review-text></p></article>';
-  let wizard;
-  const selectedEntities = () => contextWorkspace.entities.filter((entry) => selectedEntityIds.includes(entry.local_id));
-  const readGuided = () => ({
-    when: details.querySelector('[name="guided_when"]')?.value || 'now',
-    reason: details.querySelector('[name="guided_reason"]')?.value || '',
-    detail: details.querySelector('[name="guided_detail"]')?.value || ''
-  });
-  const updateReview = () => {
-    const category = selectedTemplate ? categoryByKey(selectedTemplate.category) : null;
-    review.querySelector('[data-guided-review-category]').textContent = category ? `${category.icon} ${category.label}` : 'Evento';
-    review.querySelector('[data-guided-review-title]').textContent = selectedTemplate?.label || 'Scegli un evento';
-    review.querySelector('[data-guided-review-text]').textContent = selectedTemplate
-      ? composeGuidedJournalSentence({ template: selectedTemplate, entities: selectedEntities(), ...readGuided() })
-      : 'Torna al primo passaggio e scegli che cosa è successo.';
-  };
-  const renderTemplates = () => {
-    what.querySelector('[data-guided-categories]').innerHTML = JOURNAL_CATEGORIES.map((category) => `<button type="button" class="journal-guided-card journal-guided-card--category ${category.key === activeCategory ? 'is-selected' : ''}" data-guided-category="${category.key}"><i aria-hidden="true">${category.icon}</i><strong>${escapeHtml(category.label)}</strong></button>`).join('');
-    const available = templates.filter((template) => template.category === activeCategory)
-      .sort((a, b) => Number(Boolean(b.is_favorite)) - Number(Boolean(a.is_favorite)) || Number(b.usage_count || 0) - Number(a.usage_count || 0));
-    what.querySelector('[data-guided-templates]').innerHTML = available.length
-      ? available.map((template) => `<button type="button" class="journal-guided-card journal-guided-card--template ${template.local_id === selectedTemplate?.local_id ? 'is-selected' : ''}" data-guided-template="${escapeHtml(template.local_id)}"><strong>${escapeHtml(template.label)}</strong><small>${escapeHtml(template.sentence)}</small></button>`).join('')
-      : '<p class="muted">Nessuna frase disponibile per questa categoria.</p>';
-  };
-  const renderEntities = () => {
-    const entities = filterContextEntities(contextWorkspace.entities, { query: '' });
-    involved.querySelector('[data-guided-entities]').innerHTML = entities.length
-      ? entities.map((entity) => {
-        const category = CONTEXT_CATEGORIES.find((entry) => entry.key === entity.category);
-        return `<button type="button" class="journal-guided-card journal-guided-card--entity ${selectedEntityIds.includes(entity.local_id) ? 'is-selected' : ''}" data-guided-entity="${escapeHtml(entity.local_id)}"><i aria-hidden="true">${category?.icon || '◫'}</i><span><strong>${escapeHtml(entity.name)}</strong><small>${escapeHtml(category?.label || entity.category)}</small></span></button>`;
-      }).join('')
-      : '<div class="journal-empty-state"><strong>Nessun elemento nel contesto</strong><span>Puoi continuare senza indicare chi o dove.</span></div>';
-  };
-  wizard = buildJournalShortcutWizard([
-    { title: 'Che cosa?', description: 'Tipo di evento', content: what },
-    { title: 'Chi e dove?', description: 'Elementi coinvolti', content: involved },
-    { title: 'Quando e perché?', description: 'Dettagli utili', content: details },
-    { title: 'Riepilogo', description: 'Controlla e salva', content: review }
-  ], {
-    canAdvance: (index) => index !== 0 || Boolean(selectedTemplate),
-    onStepChange: (index) => { if (index === 3) updateReview(); }
-  });
-  renderTemplates();
-  renderEntities();
-  const formData = await openFormModal({
-    title: 'Annotazione guidata', submitLabel: 'Aggiungi alla sessione', content: wizard.root,
-    cardClass: 'modal-card--wide modal-card--shortcut-size modal-card--journal-shortcut', showCloseButton: true,
-    onOpen: ({ modal }) => {
-      const onClick = (event) => {
-        const categoryButton = event.target.closest('[data-guided-category]');
-        if (categoryButton) {
-          activeCategory = categoryButton.dataset.guidedCategory;
-          selectedTemplate = null;
-          renderTemplates();
-          wizard.refresh();
-          updateReview();
-          return;
-        }
-        const templateButton = event.target.closest('[data-guided-template]');
-        if (templateButton) {
-          selectedTemplate = templates.find((entry) => entry.local_id === templateButton.dataset.guidedTemplate) || null;
-          renderTemplates();
-          wizard.refresh();
-          updateReview();
-          return;
-        }
-        const entityButton = event.target.closest('[data-guided-entity]');
-        if (entityButton) {
-          const id = entityButton.dataset.guidedEntity;
-          selectedEntityIds = selectedEntityIds.includes(id) ? selectedEntityIds.filter((entry) => entry !== id) : [...selectedEntityIds, id];
-          renderEntities();
-          updateReview();
-        }
-      };
-      const onInput = () => updateReview();
-      wizard.root.addEventListener('click', onClick);
-      details.addEventListener('input', onInput);
-      details.addEventListener('change', onInput);
-      const unmountFooter = mountJournalWizardFooter(modal, wizard);
-      return () => {
-        wizard.root.removeEventListener('click', onClick);
-        details.removeEventListener('input', onInput);
-        details.removeEventListener('change', onInput);
-        unmountFooter();
-      };
-    }
-  });
-  if (!formData || !selectedTemplate) return null;
-  const entities = selectedEntities();
-  const guided = readGuided();
-  return {
-    template: selectedTemplate,
-    entities,
-    event: buildTemplateEvent({ template: selectedTemplate, character, session, context: contextWorkspace.active, entities, guided })
   };
 }
 
