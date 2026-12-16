@@ -65,6 +65,8 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('data-open-context-picker');
     expect(source).toContain('journal-context-slider__track');
     expect(source).toContain('journal-context-slide__cover');
+    expect(source).toContain('data-select-context-user');
+    expect(source).toContain('member_assignments');
     expect(source).not.toContain('<button class="cb__primary" type="button" data-open-context-picker>Associa contesto</button>');
     expect(source).not.toContain('<small>Contesto in uso</small>');
     expect(source).toContain('Crea da zero');
@@ -120,6 +122,7 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-semantic-layout');
     expect(styles).toContain('.journal-guided-card');
     expect(styles).toContain('.journal-context-slider__track');
+    expect(styles).toContain('.journal-context-user-results');
     expect(styles).toContain('.journal-context-profile__menu');
     expect(styles).toMatch(/\.journal-selected-context\.journal-context-layout\s*\{[^}]*padding:\s*0;[^}]*border:\s*0;[^}]*background:\s*transparent;/);
     expect(styles).toContain('.journal-context-entity-details');

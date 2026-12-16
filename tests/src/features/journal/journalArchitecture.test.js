@@ -35,6 +35,7 @@ describe('journal repository', () => {
     const local = readFileSync('src/app/features/home/shortcuts/journal/services/journal.local.repository.js', 'utf8');
     const service = readFileSync('src/app/features/home/shortcuts/journal/application/context.service.js', 'utf8');
     const migration = readFileSync('db/journal_context_registry.sql', 'utf8');
+    const memberDirectory = readFileSync('db/add_context_member_directory.sql', 'utf8');
     expect(local).toContain('database.version(2)');
     expect(local).toContain('contextOutbox');
     expect(service).not.toContain('ensureCharacterContext');
@@ -50,6 +51,28 @@ describe('journal repository', () => {
     expect(migration).toContain('revoke all on function public.add_context_member_by_email');
     expect(migration).toContain('create_owned_context');
     expect(migration).toContain('security definer');
+    expect(memberDirectory).toContain('search_context_users');
+    expect(memberDirectory).toContain('set_context_member');
+    expect(memberDirectory).toContain("p_role not in ('editor', 'viewer')");
+    expect(memberDirectory).toContain('length(normalized_query) < 3');
+  });
+
+  it('searches users and assigns each selected context permission through RPCs', async () => {
+    const rpc = vi.fn(async (name) => ({
+      data: name === 'search_context_users'
+        ? [{ user_id: 'u2', email: 'elda@example.test', display_name: 'Elda' }]
+        : { context_id: 'ctx1', user_id: 'u2', role: 'viewer' },
+      error: null
+    }));
+    const repository = createContextRepository({ rpc });
+
+    await expect(repository.searchUsers('eld')).resolves.toEqual([
+      expect.objectContaining({ user_id: 'u2', display_name: 'Elda' })
+    ]);
+    await repository.setMember('ctx1', 'u2', 'viewer');
+
+    expect(rpc).toHaveBeenNthCalledWith(1, 'search_context_users', { p_query: 'eld' });
+    expect(rpc).toHaveBeenNthCalledWith(2, 'set_context_member', { p_context_id: 'ctx1', p_user_id: 'u2', p_role: 'viewer' });
   });
 
   it('creates contexts with the authenticated Supabase owner required by RLS', async () => {

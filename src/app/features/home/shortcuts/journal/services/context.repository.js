@@ -8,6 +8,8 @@ export function createContextRepository(client = supabase) {
       return unwrap(await client.from('contexts').select('*').eq('is_archived', false).order('updated_at', { ascending: false })) || [];
     },
     async listMembers(contextId) {
+      const detailed = await client.rpc('list_context_members_detailed', { p_context_id: contextId });
+      if (!detailed.error) return detailed.data || [];
       return unwrap(await client.from('context_members').select('*').eq('context_id', contextId).order('created_at')) || [];
     },
     async listEntities(contextId) {
@@ -52,6 +54,13 @@ export function createContextRepository(client = supabase) {
     },
     async addMemberByEmail(contextId, email, role) {
       return unwrap(await client.rpc('add_context_member_by_email', { p_context_id: contextId, p_email: email, p_role: role }));
+    },
+    async searchUsers(query) {
+      if (String(query || '').trim().length < 3) return [];
+      return unwrap(await client.rpc('search_context_users', { p_query: String(query).trim() })) || [];
+    },
+    async setMember(contextId, userId, role) {
+      return unwrap(await client.rpc('set_context_member', { p_context_id: contextId, p_user_id: userId, p_role: role }));
     },
     async updateMember(contextId, userId, role) {
       return unwrap(await client.from('context_members').update({ role, updated_at: new Date().toISOString() }).eq('context_id', contextId).eq('user_id', userId).select('*').single());

@@ -19,6 +19,8 @@ La migrazione è additiva. Il Diario non crea contesti impliciti: il registro re
 
 Le funzioni `can_read_context` e `can_write_context` centralizzano le policy RLS. Il proprietario amministra contesto e accessi; il collaboratore modifica le entità; il lettore consulta e usa le informazioni. La RPC di associazione verifica sia la proprietà del personaggio sia l'accesso al contesto.
 
+La directory collaboratori è esposta soltanto agli utenti autenticati tramite `search_context_users`, richiede almeno tre caratteri e limita i risultati. `set_context_member` valida sul server che chi assegna il permesso sia il proprietario e accetta esclusivamente i ruoli `viewer` ed `editor`. `list_context_members_detailed` arricchisce l’elenco autorizzato con nome ed email senza modificare la tabella `context_members`.
+
 ## Offline-first
 
 Dexie passa alla versione 2 aggiungendo contesti, membri, entità, relazioni e una outbox dedicata. Le modifiche avvengono per singola entità. La colonna `version` impedisce che un aggiornamento concorrente sovrascriva silenziosamente una versione remota diversa.
@@ -29,4 +31,4 @@ Il tab `Contesto` usa i pannelli Home e resta entro il workspace 1200×800. Rice
 
 ## Deploy
 
-Applicare `db/journal_context_registry.sql` dopo `db/journal_campaign_phase_1.sql`. Finché la migrazione remota non è disponibile, il registro personale continua a funzionare localmente e mantiene le operazioni nella outbox.
+Applicare `db/journal_context_registry.sql` dopo `db/journal_campaign_phase_1.sql`, quindi `db/add_context_member_directory.sql`. Finché le migrazioni remote non sono disponibili, il registro personale continua a funzionare localmente e mantiene le operazioni nella outbox; la ricerca degli utenti resta disabilitata con un messaggio esplicito.

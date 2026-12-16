@@ -262,7 +262,7 @@ export async function renderJournalTimeline(container) {
         if (!result) return;
         await runContextAction('Creazione contesto', async () => {
           const saved = await saveContext(result.context, currentUserId);
-          if (result.invite_email && saved.remote_id) await contextRepository.addMemberByEmail(saved.remote_id, result.invite_email, result.invite_role);
+          if (saved.remote_id) await saveContextMemberAssignments(saved.remote_id, result.member_assignments);
           await associateContext(character, saved);
           await reopenContextTab(container);
         });
@@ -284,9 +284,7 @@ export async function renderJournalTimeline(container) {
         const saved = await saveContext(result.context, currentUserId);
         if (creating) await associateContext(character, saved);
         if (result.context.is_archived) await associateContext(character, null);
-        if (result.invite_email && saved.remote_id) {
-          await contextRepository.addMemberByEmail(saved.remote_id, result.invite_email, result.invite_role);
-        }
+        if (saved.remote_id) await saveContextMemberAssignments(saved.remote_id, result.member_assignments);
         await reopenContextTab(container);
       });
       return;
@@ -630,14 +628,37 @@ async function openContextManagementModal({ workspace, userId }) {
   ]);
   const access = document.createElement('section');
   access.className = 'journal-context-form-section journal-context-management__access';
-  access.innerHTML = `<header><div><h4>Collaboratori e lettori</h4><p>Solo il proprietario può modificare gli accessi.</p></div></header><div class="journal-context-member-list">${workspace.members.length ? workspace.members.map((member) => `<div data-member-row="${member.user_id}"><span><strong>${member.user_id}</strong><small>${member.role === 'editor' ? 'Collaboratore' : 'Lettore'}</small></span><button class="icon-button icon-button--danger" type="button" data-remove-context-member="${member.user_id}" aria-label="Rimuovi accesso">×</button></div>`).join('') : '<p class="muted">Nessun utente autorizzato.</p>'}</div>`;
-  const accessFields = document.createElement('div');
-  accessFields.className = 'journal-context-form-grid';
-  accessFields.append(
-    buildInput({ label: 'Email da autorizzare', name: 'invite_email', type: 'email', placeholder: 'utente@email.it' }),
-    createSelectField({ label: 'Ruolo', name: 'invite_role', value: 'viewer', options: [{ value: 'editor', label: 'Collaboratore' }, { value: 'viewer', label: 'Lettore' }] })
-  );
-  access.append(accessFields);
+  access.innerHTML = '<header><div><h4>Collaboratori e lettori</h4><p>Cerca gli utenti, selezionali e assegna a ciascuno il livello di accesso.</p></div></header>';
+  const existingMembers = [...(workspace.members || [])];
+  const memberAssignments = new Map();
+  let searchResults = [];
+  let searchTimer = null;
+  const memberList = document.createElement('div');
+  memberList.className = 'journal-context-member-list';
+  const memberSearch = buildInput({ label: 'Cerca utente', name: 'member_search', type: 'search', placeholder: 'Nome o email, almeno 3 caratteri' });
+  const memberResults = document.createElement('div');
+  memberResults.className = 'journal-context-user-results';
+  memberResults.innerHTML = '<p class="muted">Digita almeno tre caratteri per cercare.</p>';
+  const selectedMembers = document.createElement('div');
+  selectedMembers.className = 'journal-context-selected-users';
+  access.append(memberList, memberSearch, memberResults, selectedMembers);
+  const roleOptions = (role) => `<option value="viewer" ${role === 'viewer' ? 'selected' : ''}>Solo lettura</option><option value="editor" ${role === 'editor' ? 'selected' : ''}>Può modificare</option>`;
+  const memberName = (member) => member.display_name || member.email || member.user_id;
+  const renderMembers = () => {
+    memberList.innerHTML = existingMembers.length ? existingMembers.map((member) => {
+      const assignment = memberAssignments.get(String(member.user_id));
+      const role = assignment?.role || member.role || 'viewer';
+      return `<div data-member-row="${escapeHtml(member.user_id)}"><span><strong>${escapeHtml(memberName(member))}</strong><small>${escapeHtml(member.email || member.user_id)}</small></span><select class="ui-control ui-select" data-context-member-role="${escapeHtml(member.user_id)}" aria-label="Permesso per ${escapeHtml(memberName(member))}">${roleOptions(role)}</select><button class="icon-button icon-button--danger" type="button" data-remove-context-member="${escapeHtml(member.user_id)}" aria-label="Rimuovi accesso">×</button></div>`;
+    }).join('') : '<p class="muted">Nessun utente autorizzato.</p>';
+    const pending = [...memberAssignments.values()].filter((member) => !member.is_existing);
+    selectedMembers.innerHTML = pending.length ? `<header><strong>Utenti da associare</strong><small>${pending.length}</small></header>${pending.map((member) => `<div data-pending-member="${escapeHtml(member.user_id)}"><span><strong>${escapeHtml(memberName(member))}</strong><small>${escapeHtml(member.email || 'Utente selezionato')}</small></span><select class="ui-control ui-select" data-context-member-role="${escapeHtml(member.user_id)}" aria-label="Permesso per ${escapeHtml(memberName(member))}">${roleOptions(member.role)}</select><button class="icon-button icon-button--danger" type="button" data-remove-pending-member="${escapeHtml(member.user_id)}" aria-label="Annulla selezione">×</button></div>`).join('')}` : '';
+  };
+  const renderSearchResults = () => {
+    const excluded = new Set([...existingMembers.map((member) => String(member.user_id)), ...memberAssignments.keys()]);
+    const available = searchResults.filter((member) => !excluded.has(String(member.user_id)));
+    memberResults.innerHTML = available.length ? available.map((member) => `<button type="button" data-select-context-user="${escapeHtml(member.user_id)}"><span aria-hidden="true">${escapeHtml((member.display_name || member.email || '?').slice(0, 1).toUpperCase())}</span><div><strong>${escapeHtml(memberName(member))}</strong><small>${escapeHtml(member.email || '')}</small></div><b>Seleziona</b></button>`).join('') : '<p class="muted">Nessun altro utente corrispondente.</p>';
+  };
+  renderMembers();
   const archiveSection = document.createElement('section');
   archiveSection.className = 'journal-context-form-section journal-context-management__archive';
   archiveSection.innerHTML = '<header><div><h4>Conservazione</h4><p>Puoi archiviare il contesto senza eliminarne i dati.</p></div></header>';
@@ -663,12 +684,12 @@ async function openContextManagementModal({ workspace, userId }) {
     const name = general.querySelector('[name="name"]')?.value.trim() || 'Senza nome';
     const description = general.querySelector('[name="description"]')?.value.trim() || 'Nessuna descrizione';
     const dungeonMaster = general.querySelector('[name="dungeon_master_name"]')?.value.trim() || 'Non specificato';
-    const inviteEmail = access.querySelector('[name="invite_email"]')?.value.trim() || 'Nessun nuovo accesso';
+    const pendingAccesses = [...memberAssignments.values()];
     review.querySelector('[data-context-review-mode]').textContent = context ? 'Modifica contesto' : 'Nuovo contesto';
     review.querySelector('[data-context-review-name]').textContent = name;
     review.querySelector('[data-context-review-description]').textContent = description;
     review.querySelector('[data-context-review-dm]').textContent = dungeonMaster;
-    review.querySelector('[data-context-review-access]').textContent = inviteEmail;
+    review.querySelector('[data-context-review-access]').textContent = pendingAccesses.length ? `${pendingAccesses.length} permess${pendingAccesses.length === 1 ? 'o' : 'i'} da salvare` : 'Nessuna modifica';
   };
   wizard = buildJournalShortcutWizard([
     { title: 'Informazioni', description: 'Nome e descrizione', content: general },
@@ -682,24 +703,73 @@ async function openContextManagementModal({ workspace, userId }) {
     title: context ? 'Modifica contesto' : 'Crea contesto', submitLabel: 'Salva contesto', content: wizard.root,
     cardClass: 'modal-card--wide modal-card--shortcut-size modal-card--journal-context modal-card--journal-shortcut', showCloseButton: true,
     onOpen: ({ modal }) => {
-      const handleInput = () => { updateReview(); wizard.refresh(); };
+      const handleInput = (event) => {
+        updateReview(); wizard.refresh();
+        if (!event.target.matches('[name="member_search"]')) return;
+        clearTimeout(searchTimer);
+        const query = event.target.value.trim();
+        if (query.length < 3) {
+          searchResults = [];
+          memberResults.innerHTML = '<p class="muted">Digita almeno tre caratteri per cercare.</p>';
+          return;
+        }
+        memberResults.innerHTML = '<p class="muted">Ricerca utenti…</p>';
+        searchTimer = setTimeout(async () => {
+          try {
+            searchResults = await contextRepository.searchUsers(query);
+            renderSearchResults();
+          } catch (error) {
+            console.error('Ricerca utenti non riuscita', error);
+            memberResults.innerHTML = '<p class="muted">Ricerca non disponibile. Verifica che la migrazione della directory utenti sia installata.</p>';
+          }
+        }, 280);
+      };
       const handleRemove = async (event) => {
+        const selected = event.target.closest('[data-select-context-user]');
+        if (selected) {
+          const member = searchResults.find((entry) => String(entry.user_id) === selected.dataset.selectContextUser);
+          if (!member) return;
+          memberAssignments.set(String(member.user_id), { ...member, role: 'viewer', is_existing: false });
+          renderMembers(); renderSearchResults(); updateReview();
+          return;
+        }
+        const removePending = event.target.closest('[data-remove-pending-member]');
+        if (removePending) {
+          memberAssignments.delete(removePending.dataset.removePendingMember);
+          renderMembers(); renderSearchResults(); updateReview();
+          return;
+        }
         const button = event.target.closest('[data-remove-context-member]');
         if (!button || !context?.remote_id) return;
         const stopLoading = showShortcutLoader(wizard.root, 'Rimozione accesso');
         try {
           await contextRepository.removeMember(context.remote_id, button.dataset.removeContextMember);
-          button.closest('[data-member-row]')?.remove();
+          const index = existingMembers.findIndex((member) => String(member.user_id) === button.dataset.removeContextMember);
+          if (index >= 0) existingMembers.splice(index, 1);
+          memberAssignments.delete(button.dataset.removeContextMember);
+          renderMembers(); renderSearchResults(); updateReview();
           createToast('Accesso rimosso', 'success');
         } finally { stopLoading(); }
       };
+      const handleAccessChange = (event) => {
+        const select = event.target.closest('[data-context-member-role]');
+        if (!select) return;
+        const id = select.dataset.contextMemberRole;
+        const current = memberAssignments.get(id) || existingMembers.find((member) => String(member.user_id) === id);
+        if (!current) return;
+        memberAssignments.set(id, { ...current, role: select.value, is_existing: existingMembers.some((member) => String(member.user_id) === id) });
+        updateReview();
+      };
       wizard.root.addEventListener('input', handleInput);
       wizard.root.addEventListener('click', handleRemove);
+      wizard.root.addEventListener('change', handleAccessChange);
       const unmountFooter = mountJournalWizardFooter(modal, wizard);
       updateReview();
       return () => {
         wizard.root.removeEventListener('input', handleInput);
         wizard.root.removeEventListener('click', handleRemove);
+        wizard.root.removeEventListener('change', handleAccessChange);
+        clearTimeout(searchTimer);
         unmountFooter();
       };
     }
@@ -721,9 +791,14 @@ async function openContextManagementModal({ workspace, userId }) {
       cover_image_url: String(data.get('cover_image_url') || '').trim(),
       is_archived: managementMode === 'edit' && data.get('is_archived') === 'on'
     },
-    invite_email: String(data.get('invite_email') || '').trim(),
-    invite_role: String(data.get('invite_role') || 'viewer')
+    member_assignments: [...memberAssignments.values()].map(({ user_id, role }) => ({ user_id, role }))
   };
+}
+
+async function saveContextMemberAssignments(contextId, assignments = []) {
+  for (const assignment of assignments) {
+    await contextRepository.setMember(contextId, assignment.user_id, assignment.role);
+  }
 }
 
 function contextCategoryHint(category) {
