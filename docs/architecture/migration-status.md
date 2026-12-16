@@ -5,7 +5,7 @@
 | itemAliases | basso | repository, use case, facade, public API | dominio puro e controller/view |
 | spellAliases | basso | repository Supabase e public API | use case import/search/commands |
 | wallet | basso | repository, facade e public API | use case ledger e mapping payload |
-| journal | medio | Fase 1 campagna: timeline, sessioni, template, Dexie/outbox e migrazione additiva | PNG, DMPC e relazioni (Fase 2) |
+| journal | medio | Fasi 1-2: timeline, sessioni, template, Context Registry personale/condiviso, Dexie/outbox e RLS | Realtime opzionale e allegati offline |
 | library | medio | repository oggetti/permessi e public API | dominio shared item e controller catalogo |
 | dndCatalog | medio | repository catalogo, facade e public API | separare relazioni e use case amministrativi |
 | startingEquipment | medio | repository viste, facade bundle e public API | estrarre applicazione e policy di riconciliazione |

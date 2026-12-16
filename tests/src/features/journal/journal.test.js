@@ -25,7 +25,11 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
   });
 
   it('renders the journal as home-style notes and document panels', () => {
-    const source = readFileSync('src/app/features/home/shortcuts/journal/journalTimeline.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/home/shortcuts/journal/journalTimeline.view.js', 'utf8');
+    const source = [
+      'src/app/features/home/shortcuts/journal/journalTimeline.controller.js',
+      'src/app/features/home/shortcuts/journal/journalTimeline.view.js',
+      'src/app/features/home/shortcuts/journal/domain/journal.model.js'
+    ].map((file) => readFileSync(file, 'utf8')).join('\n');
     const styles = readJournalStyles();
 
     expect(source).not.toContain('journal-workspace-header');
@@ -33,12 +37,39 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('concept-panel journal-section-card journal-section-card--entries');
     expect(source).toContain('Sessione corrente');
     expect(source).toContain('<h2>Documentale</h2>');
-    expect(source).toContain('journal-quick-categories');
-    expect(source).toContain('data-save-quick-event');
+    expect(source).toContain('journal-shortcut-wizard');
+    expect(source).toContain('data-open-journal-wizard');
     expect(source).toContain('journal-timeline-event__icon');
     expect(source).toContain('concept-section-link concept-health-edit');
     expect(source).not.toContain('journal-header-action');
     expect(source).toContain('journal-timeline-event__session');
+    expect(source).toContain("['context', 'Contesto']");
+    expect(source).not.toContain("['characters', 'Personaggi']");
+    expect(source).not.toContain("['quests', 'Missioni']");
+    expect(source).not.toContain("['places', 'Luoghi']");
+    expect(source).not.toContain("['clues', 'Indizi']");
+    expect(source).toContain('journal-context-panel');
+    expect(source).toContain('data-context-suggestion');
+    expect(source).toContain('data-manage-context');
+    expect(source).not.toContain('data-manage-context-members');
+    expect(source).not.toContain('data-new-context>');
+    expect(source).not.toContain('data-edit-context>');
+    expect(source).toContain('journal-context-filterbar');
+    expect(source).toContain('data-new-context-entity');
+    expect(source).not.toContain("['attachments', 'Allegati']");
+    expect(source).toContain('journal-files-panel--compact');
+    expect(source).toContain('journal-memory-panel');
+    expect(source).toContain('data-save-context-selection');
+    expect(source).not.toContain("name: 'campaign_name'");
+    expect(source).toContain('journal-session-accordion');
+    expect(source).toContain('groupBySession: activeTab === \'history\'');
+    expect(source).toContain('container._journalEvents?.abort()');
+    expect(source).toContain('showShortcutLoader');
+    expect(source).toContain('Che cosa è successo?');
+    expect(source).toContain('data-related-mission');
+    expect(source).not.toContain("{ key: 'dmpc'");
+    expect(source).not.toContain("{ key: 'attachment'");
+    expect(source).not.toContain("{ key: 'voice'");
     expect(source).toContain('data-memory-event');
     expect(source).toContain('Nessuna descrizione');
     expect(source).toContain('data-edit-file');
@@ -49,7 +80,17 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-event-action');
     expect(styles).toContain('.journal-memory-chip');
     expect(styles).toContain('.journal-file-card__actions');
-    expect(styles).toContain('grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr)');
+    expect(styles).toContain('.journal-context-layout');
+    expect(styles).toContain('.journal-context-suggestion.is-selected');
+    expect(styles).toContain('.journal-session-accordion');
+    expect(styles).toContain('.journal-context-type-picker');
+    expect(styles).toContain('.journal-context-management');
+    expect(styles).toContain('.journal-context-filterbar');
+    expect(styles).toContain('.journal-shortcut-wizard');
+    expect(styles).toContain('.journal-guided-card');
+    expect(styles).toContain('.journal-context-switcher');
+    expect(styles).toContain('.journal-context-panel > .shortcut-context-loader');
+    expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 260px');
     expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
   });
 });

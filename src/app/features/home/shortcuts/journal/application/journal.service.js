@@ -39,6 +39,7 @@ function remoteEventPayload(event, { legacy = false } = {}) {
     action_key: event.action_key || null,
     occurred_at: event.occurred_at || new Date().toISOString(),
     structured_data: event.structured_data || {},
+    context_id: event.context_id || null,
     source: event.source || 'manual'
   };
 }
@@ -187,10 +188,12 @@ export async function loadJournalWorkspace(character, { online = onlineNow() } =
   }
   const events = (await journalLocalRepository.listEvents(character.id)).map(normalizeJournalEvent);
   const session = await ensureCurrentJournalSession(character, events);
+  const sessions = await journalLocalRepository.listSessions(character.id);
   const customTemplates = await journalLocalRepository.listTemplates(character.user_id);
   return {
     events,
     session,
+    sessions,
     templates: [...BUILTIN_JOURNAL_TEMPLATES, ...customTemplates],
     pendingCount: (await journalLocalRepository.listOutbox()).length
   };
