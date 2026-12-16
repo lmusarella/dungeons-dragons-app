@@ -4,7 +4,7 @@ import { categoryByContextKey, CONTEXT_CATEGORIES, CONTEXT_ROLES } from './domai
 
 export const JOURNAL_TABS = Object.freeze([
   ['current', 'Sessione corrente'],
-  ['history', 'Storico'],
+  ['history', 'Storico e Allegati'],
   ['context', 'Contesto']
 ]);
 
@@ -26,8 +26,8 @@ export function buildJournalTimelineView({ session, pendingCount = 0, offline = 
           <div class="journal-current-session-info" data-current-session-info>
             <span><small>Sessione</small><strong data-current-session-number>${escapeHtml(session?.session_no || 1)}</strong></span>
             <span><small>Nome</small><strong data-current-session-title>${escapeHtml(session?.title || `Sessione ${session?.session_no || 1}`)}</strong></span>
-            <span><small>Creata il</small><strong>${formatFullDate(session?.started_at)}</strong></span>
-            <span><small>Data nella campagna</small><strong>${escapeHtml(session?.metadata?.campaign_date || 'Non impostata')}</strong></span>
+            <span><small>Creata il</small><strong data-current-session-created>${formatFullDate(session?.started_at)}</strong></span>
+            <span><small>Data nella campagna</small><strong data-current-session-campaign-date>${escapeHtml(formatCampaignRange(session) || 'Non impostata')}</strong></span>
           </div>
           <div class="journal-history-filters" data-history-filters hidden>
             <label class="ui-field"><span class="ui-field__label">Categoria</span><select class="ui-control ui-select" data-journal-category-filter><option value="all">Tutte</option>${JOURNAL_CATEGORIES.map((category) => `<option value="${category.key}">${escapeHtml(category.label)}</option>`).join('')}</select></label>
@@ -46,7 +46,7 @@ export function buildJournalTimelineView({ session, pendingCount = 0, offline = 
         ${buildContextRegistry(contextWorkspace)}
 
         <aside class="concept-panel journal-memory-panel">
-          <header><div><small>Promemoria della campagna</small><h2>Da ricordare</h2></div><button class="concept-section-link concept-health-edit" type="button" data-open-journal-wizard><span>Aggiungi</span><b aria-hidden="true">＋</b></button></header>
+          <header><div><small>Promemoria della campagna</small><h2>Da ricordare</h2></div></header>
           <p>Eventi fissati, promesse e dettagli da riprendere nella sessione.</p>
           <div class="journal-context-memory"><div data-journal-memory></div></div>
         </aside>
@@ -64,28 +64,20 @@ export function buildContextRegistry(workspace = {}) {
     </header>
     <div class="journal-context-discovery">
       <header><div><small>Contesti disponibili</small><h3>Cerca e seleziona il contesto</h3></div><button class="concept-section-link concept-health-edit" type="button" data-create-context><span>Crea nuovo contesto</span><b aria-hidden="true">＋</b></button></header>
-      <label class="ui-field journal-context-picker-search"><span class="ui-field__label">Cerca contesto</span><input class="ui-control ui-control--search" type="search" data-context-picker-search placeholder="Cerca per nome"></label>
-      <div class="journal-context-switcher" role="radiogroup" aria-label="Scegli il contesto da usare">
+      <div class="journal-context-picker-row"><label class="ui-field journal-context-picker-search"><span class="ui-field__label">Cerca contesto</span><input class="ui-control ui-control--search" type="search" data-context-picker-search placeholder="Cerca per nome"></label><div class="journal-context-switcher" role="radiogroup" aria-label="Scegli il contesto da usare">
         <label class="journal-context-choice ${!active ? 'is-selected' : ''}"><input type="radio" name="context_selection" value="" ${!active ? 'checked' : ''}><span><i aria-hidden="true">∅</i><strong>Nessun contesto</strong><small>Diario indipendente</small></span></label>
         ${contexts.map((context) => `<label class="journal-context-choice ${context.local_id === active?.local_id ? 'is-selected' : ''}"><input type="radio" name="context_selection" value="${escapeHtml(context.local_id)}" ${context.local_id === active?.local_id ? 'checked' : ''}><span><i aria-hidden="true">◫</i><strong>${escapeHtml(context.name)}</strong><small>${escapeHtml(CONTEXT_ROLES[context.role] || 'Accesso')}</small></span></label>`).join('')}
-      </div>
-      <div class="journal-context-discovery__actions"><button class="concept-section-link concept-health-edit" type="button" data-save-context-selection disabled><span>Usa contesto selezionato</span><b aria-hidden="true">✓</b></button></div>
+      </div></div>
     </div>
-    ${active ? `<div class="journal-selected-context"><header><div><small>Contesto in uso</small><h3>${escapeHtml(active.name)}</h3></div>${role === 'owner' ? '<button class="concept-section-link concept-health-edit" type="button" data-manage-context><span>Gestisci contesto</span><b aria-hidden="true">✎</b></button>' : ''}</header><label class="ui-field journal-context-search"><span class="ui-field__label">Cerca nel contesto</span><input class="ui-control ui-control--search" type="search" data-context-search placeholder="Nome, ruolo, luogo…"></label><div class="journal-context-layout">
-      <div class="journal-context-browser">
-        <div class="journal-context-filterbar">
-          <div class="journal-context-categories" data-context-categories>
+    ${active ? `<div class="journal-selected-context"><header class="journal-selected-context__header"><div class="journal-selected-context__identity"><i aria-hidden="true">◫</i><div class="journal-selected-context__copy"><small>Contesto in uso</small><h3>${escapeHtml(active.name)}</h3><p>${escapeHtml(active.description || 'Nessuna descrizione disponibile')}</p></div><dl><div><dt>Proprietario</dt><dd>${role === 'owner' ? 'Tu' : escapeHtml(active.owner_user_id || '—')}</dd></div><div><dt>Dungeon Master</dt><dd>${escapeHtml(active.dungeon_master_name || 'Non specificato')}</dd></div></dl></div>${role === 'owner' ? '<div class="journal-selected-context__actions"><button class="concept-section-link concept-health-edit" type="button" data-manage-context><span>Modifica contesto</span><b aria-hidden="true">✎</b></button><button class="icon-button icon-button--danger" type="button" data-delete-context aria-label="Elimina contesto" title="Elimina contesto">×</button></div>' : ''}</header><div class="journal-context-controls"><label class="ui-field journal-context-search"><span class="ui-field__label">Cerca nel contesto</span><input class="ui-control ui-control--search" type="search" data-context-search placeholder="Nome, ruolo, luogo…"></label><div class="journal-context-categories" data-context-categories>
             <button type="button" class="is-active" data-context-category="all">Tutto <b>${workspace?.entities?.filter((entry) => !entry.is_archived).length || 0}</b></button>
             ${CONTEXT_CATEGORIES.map((category) => `<button type="button" data-context-category="${category.key}"><i aria-hidden="true">${category.icon}</i>${escapeHtml(category.shortLabel)} <b>${workspace?.entities?.filter((entry) => !entry.is_archived && entry.category === category.key).length || 0}</b></button>`).join('')}
-          </div>
-        </div>
+          </div></div><div class="journal-context-layout">
+      <div class="journal-context-browser">
         <div class="journal-context-entity-list" data-context-entity-list>${buildContextEntityList(workspace?.entities || [], { canEdit: workspace?.canEdit })}</div>
         ${workspace?.canEdit ? '<button class="journal-context-add-entity" type="button" data-new-context-entity><i aria-hidden="true">＋</i><span><strong>Nuova entità</strong><small>Aggiungi un personaggio, luogo o organizzazione</small></span><b aria-hidden="true">›</b></button>' : ''}
       </div>
-      <aside class="journal-context-summary">
-        ${active ? `<span class="journal-context-role">${escapeHtml(CONTEXT_ROLES[role] || 'Accesso')}</span><h3>${escapeHtml(active.name)}</h3><p>${escapeHtml(active.description || 'Nessuna descrizione. Aggiungi soltanto le informazioni che servono durante il gioco.')}</p><dl><div><dt>Proprietario</dt><dd>${role === 'owner' ? 'Tu' : escapeHtml(active.owner_user_id || '—')}</dd></div><div><dt>Dungeon Master</dt><dd>${escapeHtml(active.dungeon_master_name || 'Non specificato')}</dd></div></dl>` : '<div class="journal-empty-state"><strong>Nessun contesto in uso</strong><span>Creane uno solo quando ti serve oppure selezionane uno condiviso. Il Diario funziona anche senza contesto.</span></div>'}
-      </aside>
-    </div></div>` : '<div class="journal-empty-state journal-selected-context-empty"><strong>Nessun contesto selezionato</strong><span>Scegli una card qui sopra e conferma, oppure crea un nuovo contesto.</span></div>'}
+    </div></div>` : '<div class="journal-empty-state journal-selected-context-empty"><strong>Nessun contesto selezionato</strong><span>Scegli una card qui sopra oppure crea un nuovo contesto.</span></div>'}
   </section>`;
 }
 
@@ -105,7 +97,7 @@ export function buildContextSuggestions(entities = [], selectedIds = [], { missi
   return `${entities.length ? `<strong>Chi o che cosa è coinvolto?</strong><div>${entities.slice(0, 12).map((entity) => `<button type="button" class="journal-context-suggestion ${selected.has(entity.local_id) ? 'is-selected' : ''}" data-context-suggestion="${escapeHtml(entity.local_id)}" aria-pressed="${selected.has(entity.local_id)}"><i aria-hidden="true">${categoryByContextKey(entity.category).icon}</i>${escapeHtml(entity.name)}</button>`).join('')}</div>` : '<span class="muted">Puoi continuare anche senza collegare elementi del contesto.</span>'}${missions.length ? `<strong>A quale missione è collegato l’indizio?</strong><div>${missions.slice(0, 8).map((mission) => `<button type="button" class="journal-context-suggestion ${selectedMissionId === mission.local_id ? 'is-selected' : ''}" data-related-mission="${escapeHtml(mission.local_id)}" aria-pressed="${selectedMissionId === mission.local_id}"><i aria-hidden="true">◆</i>${escapeHtml(mission.title || 'Missione')}</button>`).join('')}</div>` : ''}`;
 }
 
-export function buildJournalTimeline(events = [], { groupBySession = false, sessions = [] } = {}) {
+export function buildJournalTimeline(events = [], { groupBySession = false, sessions = [], showSession = false } = {}) {
   if (!events.length) return '<div class="journal-empty-state"><strong>Nessun evento</strong><span>Usa una scorciatoia: il primo appunto richiede pochi secondi.</span></div>';
   if (groupBySession) {
     const groups = new Map();
@@ -117,10 +109,13 @@ export function buildJournalTimeline(events = [], { groupBySession = false, sess
     const sessionsByNumber = new Map(sessions.map((session) => [Number(session.session_no), session]));
     return `<div class="journal-session-history">${[...groups.entries()].sort((a, b) => b[0] - a[0]).map(([sessionNo, entries], index) => {
       const session = sessionsByNumber.get(Number(sessionNo));
-      return `<details class="journal-session-accordion" ${index === 0 ? 'open' : ''}><summary><span class="journal-session-accordion__identity"><small>Sessione ${sessionNo}</small><strong>${escapeHtml(session?.title || `Sessione ${sessionNo}`)}</strong></span><span class="journal-session-accordion__meta"><b>${entries.length} ${entries.length === 1 ? 'voce' : 'voci'}</b><small>${formatFullDate(session?.started_at || entries.at(-1)?.occurred_at)}</small>${session?.metadata?.campaign_date ? `<small>Campagna: ${escapeHtml(session.metadata.campaign_date)}</small>` : ''}</span><i aria-hidden="true">⌄</i></summary><ol class="journal-timeline">${entries.map((entry) => buildJournalTimelineEvent(entry, { showSession: false })).join('')}</ol></details>`;
+      const defaultTitle = `Sessione ${sessionNo}`;
+      const sessionTitle = session?.title && session.title !== defaultTitle ? session.title : 'Sessione senza titolo';
+      const campaignRange = formatCampaignRange(session);
+      return `<details class="journal-session-accordion" ${index === 0 ? 'open' : ''}><summary><span class="journal-session-accordion__identity"><small>Sessione ${sessionNo}</small><strong>${escapeHtml(sessionTitle)}</strong></span><span class="journal-session-accordion__meta"><b>${entries.length} ${entries.length === 1 ? 'voce' : 'voci'}</b><small>${formatFullDate(session?.started_at || entries.at(-1)?.occurred_at)}</small>${campaignRange ? `<small>Campagna: ${escapeHtml(campaignRange)}</small>` : ''}</span><i aria-hidden="true">⌄</i></summary><ol class="journal-timeline">${entries.map((entry) => buildJournalTimelineEvent(entry, { showSession: false })).join('')}</ol></details>`;
     }).join('')}</div>`;
   }
-  return `<ol class="journal-timeline">${events.map(buildJournalTimelineEvent).join('')}</ol>`;
+  return `<ol class="journal-timeline">${events.map((event) => buildJournalTimelineEvent(event, { showSession })).join('')}</ol>`;
 }
 
 function buildJournalTimelineEvent(event, { showSession = true } = {}) {
@@ -169,6 +164,15 @@ function formatTime(value) {
 function formatShortDate(value) {
   const date = new Date(value || 0);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('it-IT', { day: '2-digit', month: 'short' });
+}
+
+export function formatCampaignRange(session) {
+  const metadata = session?.metadata || {};
+  const start = String(metadata.campaign_start_date || metadata.campaign_date || '').trim();
+  const end = String(metadata.campaign_end_date || '').trim();
+  if (!start) return end;
+  if (!end || end === start) return start;
+  return `${start} → ${end}`;
 }
 
 function formatFullDate(value) {

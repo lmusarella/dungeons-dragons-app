@@ -52,7 +52,8 @@ const remoteSessionPayload = (session) => ({
   title: session.title,
   status: session.status,
   started_at: session.started_at,
-  ended_at: session.ended_at || null
+  ended_at: session.ended_at || null,
+  metadata: session.metadata || {}
 });
 
 const remoteTemplatePayload = (template) => ({
@@ -213,17 +214,35 @@ export async function removeJournalEvent(event) {
   if (onlineNow()) await syncJournalOutbox();
 }
 
-export async function startNextJournalSession(character, currentSession) {
+export async function startNextJournalSession(character, currentSession, { title, campaignDate } = {}) {
+  const normalizedCampaignDate = String(campaignDate || '').trim();
   if (currentSession) {
-    const closed = { ...currentSession, status: 'closed', ended_at: new Date().toISOString(), sync_state: 'pending' };
+    const currentMetadata = currentSession.metadata || {};
+    const closed = {
+      ...currentSession,
+      status: 'closed',
+      ended_at: new Date().toISOString(),
+      metadata: {
+        ...currentMetadata,
+        campaign_start_date: currentMetadata.campaign_start_date || currentMetadata.campaign_date || normalizedCampaignDate || null,
+        campaign_end_date: normalizedCampaignDate || currentMetadata.campaign_end_date || currentMetadata.campaign_date || null
+      },
+      sync_state: 'pending'
+    };
     await journalLocalRepository.putSession(closed);
     await journalLocalRepository.enqueue({ entity: 'session', local_id: closed.local_id, operation: closed.remote_id ? 'update' : 'create' });
   }
   const nextNo = Number(currentSession?.session_no || 0) + 1;
   const next = {
     local_id: createLocalId('session'), remote_id: null, user_id: character.user_id,
-    character_id: String(character.id), session_no: nextNo, title: `Sessione ${nextNo}`,
-    status: 'active', started_at: new Date().toISOString(), sync_state: 'pending'
+    character_id: String(character.id), session_no: nextNo, title: String(title || '').trim() || `Sessione ${nextNo}`,
+    status: 'active', started_at: new Date().toISOString(),
+    metadata: {
+      campaign_date: normalizedCampaignDate || null,
+      campaign_start_date: normalizedCampaignDate || null,
+      campaign_end_date: null
+    },
+    sync_state: 'pending'
   };
   await journalLocalRepository.putSession(next);
   await journalLocalRepository.enqueue({ entity: 'session', local_id: next.local_id, operation: 'create' });

@@ -28,6 +28,7 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     const source = [
       'src/app/features/home/shortcuts/journal/journalTimeline.controller.js',
       'src/app/features/home/shortcuts/journal/journalTimeline.view.js',
+      'src/app/features/home/shortcuts/journal/application/journal.service.js',
       'src/app/features/home/shortcuts/journal/domain/journal.model.js'
     ].map((file) => readFileSync(file, 'utf8')).join('\n');
     const styles = readJournalStyles();
@@ -51,15 +52,19 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).toContain('journal-context-panel');
     expect(source).toContain('data-context-suggestion');
     expect(source).toContain('data-manage-context');
+    expect(source).toContain('data-delete-context');
+    expect(source).toContain('Modifica contesto');
+    expect(source).not.toContain("title: 'Operazione'");
+    expect(source).not.toContain('delete_requested');
     expect(source).not.toContain('data-manage-context-members');
     expect(source).not.toContain('data-new-context>');
     expect(source).not.toContain('data-edit-context>');
-    expect(source).toContain('journal-context-filterbar');
+    expect(source).toContain('journal-context-controls');
     expect(source).toContain('data-new-context-entity');
     expect(source).not.toContain("['attachments', 'Allegati']");
     expect(source).toContain('journal-files-panel--compact');
     expect(source).toContain('journal-memory-panel');
-    expect(source).toContain('data-save-context-selection');
+    expect(source).not.toContain('data-save-context-selection');
     expect(source).not.toContain("name: 'campaign_name'");
     expect(source).toContain('journal-session-accordion');
     expect(source).toContain('groupBySession: activeTab === \'history\'');
@@ -71,6 +76,10 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(source).not.toContain("{ key: 'attachment'");
     expect(source).not.toContain("{ key: 'voice'");
     expect(source).toContain('data-memory-event');
+    expect(source).not.toContain('<span>Aggiungi</span><b aria-hidden="true">＋</b></button></header>\n          <p>Eventi fissati');
+    expect(source).toContain("name: 'campaign_date'");
+    expect(source).toContain('campaign_start_date');
+    expect(source).toContain('campaign_end_date');
     expect(source).toContain('Nessuna descrizione');
     expect(source).toContain('data-edit-file');
     expect(source).toContain('data-delete-file');
@@ -90,7 +99,7 @@ describe('src/app/features/home/shortcuts/journal/journal.controller.js', () => 
     expect(styles).toContain('.journal-guided-card');
     expect(styles).toContain('.journal-context-switcher');
     expect(styles).toContain('.journal-context-panel > .shortcut-context-loader');
-    expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 260px');
+    expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 290px');
     expect(styles).toContain('.app-journal__host.sheet-journal-host { border: 0;');
   });
 });
