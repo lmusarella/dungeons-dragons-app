@@ -99,8 +99,8 @@ export async function fetchGameRoom(roomId) {
     return { ...map, imageUrl: await getSignedMapUrl(map.image_storage_path) };
   }));
   const activeMap = maps.find((map) => map.is_active);
-  const tokens = activeMap
-    ? (unwrap(await supabase.from('game_map_tokens').select('*').eq('room_id', roomId).eq('map_id', activeMap.id).eq('is_removed', false).order('created_at')) || [])
+  const tokens = maps.length
+    ? (unwrap(await supabase.from('game_map_tokens').select('*').eq('room_id', roomId).eq('is_removed', false).order('created_at')) || [])
     : [];
   let mapCells = [];
   if (activeMap) {
@@ -150,7 +150,7 @@ export async function rotateGameRoomInvite(roomId) {
   return unwrap(await supabase.rpc('rotate_game_room_invite', { p_room_id: roomId }));
 }
 
-export async function createGameMap({ roomId, title, file = null, assetPath = null, width = null, height = null, gridCellSize = 64, gridVisible = true, activate = true, playerVisible = false, initialFog = true, puzzleX = 0, puzzleY = 0, puzzleRotation = 0 }) {
+export async function createGameMap({ roomId, title, file = null, assetPath = null, width = null, height = null, gridCellSize = 64, gridVisible = true, activate = true, playerVisible = false, initialFog = true, ambientDarkness = false, puzzleX = 0, puzzleY = 0, puzzleRotation = 0 }) {
   const mapId = crypto.randomUUID();
   const extension = String(file?.name || '').split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g, '') || 'webp';
   const storagePath = `${roomId}/${mapId}/map.${extension}`;
@@ -172,7 +172,8 @@ export async function createGameMap({ roomId, title, file = null, assetPath = nu
     puzzle_y: Number(puzzleY) || 0,
     puzzle_rotation: Number(puzzleRotation) || 0,
     fog_initialized: false,
-    initial_fog_enabled: Boolean(initialFog)
+    initial_fog_enabled: Boolean(initialFog),
+    ambient_darkness: Boolean(ambientDarkness)
   }).select().single());
   try {
     if (file) {
@@ -207,16 +208,29 @@ export async function configureGameMapPiece(roomId, mapId, { visible, puzzleX, p
 }
 
 export async function updateGameMapSettings(roomId, mapId, settings) {
+  const previous = unwrap(await supabase.from('game_maps').select('initial_fog_enabled').eq('id', mapId).eq('room_id', roomId).single());
   const patch = {
     grid_cell_size_px: Number(settings.gridCellSize),
     grid_color: settings.gridColor,
-    grid_visible: Boolean(settings.gridVisible)
+    grid_visible: Boolean(settings.gridVisible),
+    initial_fog_enabled: Boolean(settings.fogEnabled),
+    ambient_darkness: Boolean(settings.ambientDarkness)
   };
   if (settings.imageWidth && settings.imageHeight) {
     patch.grid_columns = Math.max(1, Math.ceil(Number(settings.imageWidth) / Number(settings.gridCellSize)));
     patch.grid_rows = Math.max(1, Math.ceil(Number(settings.imageHeight) / Number(settings.gridCellSize)));
   }
-  return unwrap(await supabase.from('game_maps').update(patch).eq('id', mapId).eq('room_id', roomId).select().single());
+  const updated = unwrap(await supabase.from('game_maps').update(patch).eq('id', mapId).eq('room_id', roomId).select().single());
+  if (Boolean(previous.initial_fog_enabled) !== Boolean(settings.fogEnabled)) {
+    if (settings.fogEnabled) {
+      unwrap(await supabase.rpc('initialize_game_map_fog', { p_room_id: roomId, p_map_id: mapId }));
+    } else {
+      const cleared = await supabase.from('game_map_cells').delete().eq('room_id', roomId).eq('map_id', mapId).eq('cell_type', 'fog');
+      if (cleared.error) throw cleared.error;
+      unwrap(await supabase.from('game_maps').update({ fog_initialized: false }).eq('id', mapId).eq('room_id', roomId).select().single());
+    }
+  }
+  return updated;
 }
 
 export async function setGameMapImage({ roomId, mapId, file, width, height, gridCellSize = 64 }) {

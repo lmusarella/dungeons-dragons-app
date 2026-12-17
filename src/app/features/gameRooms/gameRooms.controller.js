@@ -32,7 +32,6 @@ import {
   rotateGameRoomInvite,
   setGameMapCell,
   subscribeToGameRoom,
-  setGameMapImage,
   transferGameMapToken,
   updateGameMapSettings
 } from './gameRoomsApi.js';
@@ -41,7 +40,8 @@ import { bindMapTemplatePicker, buildMapTemplatePicker, createMapsFromTemplate, 
 function formatError(error) {
   const message = String(error?.message || error || 'Operazione non riuscita');
   if (/create_game_room/i.test(message)) return 'La funzione sicura di creazione stanza non è ancora installata. Applica la migrazione db/add_create_game_room_rpc.sql su Supabase.';
-  if (/configure_game_map_piece|initialize_game_map_fog|is_player_visible|image_asset_path|puzzle_(?:x|y|rotation)|fog_initialized/i.test(message)) return 'La gestione puzzle delle mappe non è ancora installata. Applica la migrazione db/add_game_map_puzzle_visibility.sql su Supabase.';
+  if (/ambient_darkness|game_map_cells_cell_type_check/i.test(message)) return 'La gestione di oscurità e campo visivo non è ancora installata. Applica la migrazione db/add_game_map_darkness_visibility.sql su Supabase.';
+  if (/configure_game_map_piece|initialize_game_map_fog|is_player_visible|image_asset_path|puzzle_(?:x|y|rotation)|fog_initialized/i.test(message)) return 'Le impostazioni avanzate delle mappe non sono ancora installate. Applica la migrazione db/add_game_map_puzzle_visibility.sql su Supabase.';
   if (/game_rooms|schema cache|does not exist/i.test(message)) return 'Il modulo multiplayer non è ancora configurato su Supabase. Applica la migrazione db/dnd_stanze_battaglia.sql.';
   return message;
 }
@@ -56,7 +56,7 @@ async function openCreateRoom() {
   </nav><div class="game-room-create-wizard__body">
     <section class="game-room-create-wizard__panel" data-room-create-panel="0"><div class="game-room-form__primary"><label class="ui-field"><span class="ui-field__label">Nome della stanza</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Sessione del venerdì"></label><label class="field game-room-form__players"><span>Numero giocatori</span><input name="max_players" type="number" min="1" max="20" value="8" required></label></div><label class="field game-room-form__description"><span>Descrizione <small>facoltativa</small></span><textarea name="description" rows="2" maxlength="1000" placeholder="Tema, appuntamento o indicazioni per i giocatori"></textarea></label><fieldset class="game-room-rules-picker"><legend>Regole della sessione</legend><div><label><input type="radio" name="rules_version" value="2014" checked><span><strong>2014</strong><small>Regole classiche</small></span></label><label><input type="radio" name="rules_version" value="2024"><span><strong>2024</strong><small>Regole aggiornate</small></span></label></div></fieldset></section>
     <section class="game-room-create-wizard__panel" data-room-create-panel="1" hidden>${buildMapTemplatePicker({ emptyLabel: 'Stanza vuota' })}<label class="game-map-grid-toggle game-room-custom-dungeon"><input name="custom_modular" type="checkbox" value="true"><span><strong>Crea un dungeon modulare vuoto</strong><small>Prepara slot vuoti e carica le singole mappe in seguito.</small></span></label></section>
-    <section class="game-room-create-wizard__panel" data-room-create-panel="2" hidden><div class="game-room-modular-config"><header><strong>Configurazione dungeon modulare</strong><small>I pezzi nasceranno nascosti e potranno essere disposti dal master nel tavolo Puzzle.</small></header><label class="field" data-custom-map-slots><span>Numero di mappe vuote</span><input name="empty_map_slots" type="number" min="2" max="12" step="1" value="3"></label><label class="game-map-grid-toggle"><input name="initial_fog_all" type="checkbox" value="true" checked><span><strong>Nebbia di guerra totale</strong><small>Copri interamente ogni mappa ai giocatori; potrai rivelarla cella per cella.</small></span></label><div class="game-room-modular-pieces" data-modular-piece-summary></div></div></section>
+    <section class="game-room-create-wizard__panel" data-room-create-panel="2" hidden><div class="game-room-modular-config"><header><strong>Configurazione dungeon modulare</strong><small>Ogni ambiente sarà una mappa separata che il master potrà aprire dallo slider della stanza.</small></header><label class="field" data-custom-map-slots><span>Numero di mappe vuote</span><input name="empty_map_slots" type="number" min="2" max="12" step="1" value="3"></label><label class="game-map-grid-toggle"><input name="initial_fog_all" type="checkbox" value="true" checked><span><strong>Nebbia di guerra totale</strong><small>Copri interamente ogni mappa ai giocatori; potrai rivelarla cella per cella.</small></span></label><div class="game-room-modular-pieces" data-modular-piece-summary></div></div></section>
   </div><div class="game-room-create-wizard__actions ui-wizard-actions"><button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-room-create-back>Indietro</button><span class="ui-wizard-actions__progress" data-room-create-progress aria-live="polite"></span><button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-room-create-next>Continua</button></div>`;
   const data = await openFormModal({
     title: 'Crea stanza di gioco', submitLabel: 'Crea stanza', cardClass: 'modal-card--game-room',
@@ -256,7 +256,9 @@ async function openMapUpload(roomId) {
   const data = await openFormModal({
     title: 'Aggiungi mappe',
     submitLabel: 'Aggiungi e usa',
-    cardClass: 'modal-card--game-room-map',
+    cancelLabel: 'Indietro',
+    cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
+    showCloseButton: true,
     content,
     onOpen: ({ fieldsEl }) => {
       const fileInput = fieldsEl.querySelector('[name="map_image"]');
@@ -302,59 +304,63 @@ async function openMapUpload(roomId) {
   return true;
 }
 
-async function openMapBoard(roomId, maps) {
-  if (!maps.length) return false;
+async function openMapManagement(maps = [], tokens = []) {
+  const initialId = maps.find((map) => map.is_active)?.id || maps[0]?.id || '__add__';
   const content = document.createElement('div');
-  content.className = 'game-map-board-editor';
-  content.innerHTML = `<section class="game-map-board-preview"><header><strong>Tavolo puzzle</strong><small>La posizione serve a ricomporre il dungeon. Solo i pezzi visibili vengono mostrati ai giocatori.</small><button class="cb__ghost game-map-board-add" type="submit" name="map_board_action" value="add">＋ Aggiungi mappa</button></header><div data-map-board-preview>${maps.map((map) => `<article data-puzzle-preview="${escapeHtml(map.id)}" style="left:${(Number(map.puzzle_x) || 0) * 16.666}%;top:${(Number(map.puzzle_y) || 0) * 25}%;--puzzle-rotation:${Number(map.puzzle_rotation) || 0}deg"><img src="${escapeHtml(map.imageUrl || '')}" alt=""><span>${escapeHtml(map.title)}</span></article>`).join('')}</div></section><section class="game-map-board-list">${maps.map((map) => `<article class="game-map-board-card"><img src="${escapeHtml(map.imageUrl || '')}" alt=""><div class="game-map-board-card__body"><div class="game-map-board-card__heading"><strong>${escapeHtml(map.title)}</strong><button type="submit" name="map_board_action" value="edit:${escapeHtml(map.id)}">Modifica</button></div><label class="game-map-board-visible"><input type="checkbox" name="map_visible_${escapeHtml(map.id)}" ${map.is_player_visible ? 'checked' : ''}><span><strong>Visibile ai giocatori</strong><small>${map.is_player_visible ? 'Il pezzo è rivelato' : 'Il pezzo resta segreto'}</small></span></label><label class="game-map-board-active"><input type="radio" name="active_map" value="${escapeHtml(map.id)}" ${map.is_active ? 'checked' : ''}><span>Apri sul tavolo DM</span></label><div class="game-map-board-position"><label class="field"><span>Colonna</span><input type="number" min="0" max="5" step="1" name="map_x_${escapeHtml(map.id)}" value="${Number(map.puzzle_x) || 0}" data-map-position="x" data-map-id="${escapeHtml(map.id)}"></label><label class="field"><span>Riga</span><input type="number" min="0" max="5" step="1" name="map_y_${escapeHtml(map.id)}" value="${Number(map.puzzle_y) || 0}" data-map-position="y" data-map-id="${escapeHtml(map.id)}"></label><label class="field"><span>Rotazione</span><select name="map_rotation_${escapeHtml(map.id)}" data-map-position="rotation" data-map-id="${escapeHtml(map.id)}"><option value="0" ${Number(map.puzzle_rotation) === 0 ? 'selected' : ''}>0°</option><option value="90" ${Number(map.puzzle_rotation) === 90 ? 'selected' : ''}>90°</option><option value="180" ${Number(map.puzzle_rotation) === 180 ? 'selected' : ''}>180°</option><option value="270" ${Number(map.puzzle_rotation) === 270 ? 'selected' : ''}>270°</option></select></label></div><small class="game-map-board-card__fog">☁ Nebbia totale iniziale ${map.fog_initialized ? 'applicata' : 'non inizializzata'}</small></div></article>`).join('')}</section>`;
+  content.className = 'game-map-management';
+  const mapCard = (map) => {
+    const image = sanitizeImageUrl(map.imageUrl);
+    const occupants = tokens.filter((token) => String(token.map_id) === String(map.id) && token.token_type === 'character');
+    const avatars = occupants.slice(0, 4).map((token) => { const avatar = sanitizeImageUrl(token.image_url); return `<span class="game-map-management__occupant">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<b>${escapeHtml(String(token.name || '?').slice(0, 1).toUpperCase())}</b>`}<small>${escapeHtml(token.name || 'Giocatore')}</small></span>`; }).join('');
+    return `<label class="game-map-management__slide"><input type="radio" name="map_choice" value="${escapeHtml(map.id)}" ${String(map.id) === String(initialId) ? 'checked' : ''}><span>${image ? `<img class="game-map-management__cover" src="${escapeHtml(image)}" alt="Anteprima di ${escapeHtml(map.title)}">` : '<i aria-hidden="true">▦</i>'}<small>${map.is_active ? 'Mappa attiva' : map.is_player_visible ? 'Visibile ai giocatori' : 'Nascosta ai giocatori'}</small><strong>${escapeHtml(map.title)}</strong><span class="game-map-management__occupants" aria-label="${occupants.length} giocatori presenti">${avatars}${occupants.length > 4 ? `<em>+${occupants.length - 4}</em>` : ''}${occupants.length ? '' : '<small>Nessun giocatore presente</small>'}</span></span></label>`;
+  };
+  content.innerHTML = `<header><small>Gestione mappe</small><h3>Scegli la mappa da gestire</h3><p>Scorri le mappe della stanza oppure aggiungine una nuova.</p></header><div class="game-map-management__slider"><button type="button" data-map-management-slide="-1" aria-label="Mappa precedente">‹</button><div class="game-map-management__track" data-map-management-track><label class="game-map-management__slide game-map-management__slide--add"><input type="radio" name="map_choice" value="__add__" ${initialId === '__add__' ? 'checked' : ''}><span><i aria-hidden="true">＋</i><small>Nuova mappa</small><strong>Aggiungi alla stanza</strong></span></label>${maps.map(mapCard).join('')}</div><button type="button" data-map-management-slide="1" aria-label="Mappa successiva">›</button></div><section class="game-map-management__selection" data-map-management-selection></section>`;
+  const renderSelection = () => {
+    const selectedId = content.querySelector('[name="map_choice"]:checked')?.value || '__add__';
+    const selectedMap = maps.find((map) => String(map.id) === String(selectedId));
+    const target = content.querySelector('[data-map-management-selection]');
+    if (!selectedMap) {
+      target.innerHTML = '<input type="hidden" name="map_management_action" value="add">';
+      return;
+    }
+    target.innerHTML = '<label class="game-map-management__action"><input type="radio" name="map_management_action" value="edit" checked><span><i aria-hidden="true">✎</i><strong>Modifica</strong><small>Impostazioni e visualizzazione</small></span></label><label class="game-map-management__action game-map-management__action--danger"><input type="radio" name="map_management_action" value="delete"><span><i aria-hidden="true">×</i><strong>Elimina</strong><small>Rimuove mappa e pedine posizionate</small></span></label>';
+  };
+  renderSelection();
   const data = await openFormModal({
-    title: 'Gestisci mappe e visibilità',
-    submitLabel: 'Salva disposizione',
-    cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
+    title: 'Gestione mappe',
+    submitLabel: 'Continua',
+    cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size', 'modal-card--map-management'],
     showCloseButton: true,
     content,
-    onOpen: ({ fieldsEl }) => {
-      fieldsEl.querySelectorAll('input[type="number"]').forEach((input) => attachNumberStepper(input, { min: 0, max: 5, decrementLabel: 'Sposta indietro', incrementLabel: 'Sposta avanti' }));
-      const refreshPreview = (control) => {
-        const preview = fieldsEl.querySelector(`[data-puzzle-preview="${control.dataset.mapId}"]`);
-        if (!preview) return;
-        const value = Number(control.value) || 0;
-        if (control.dataset.mapPosition === 'rotation') preview.style.setProperty('--puzzle-rotation', `${value}deg`);
-        else if (control.dataset.mapPosition === 'x') preview.style.left = `${value * 16.666}%`;
-        else preview.style.top = `${value * 25}%`;
+    onOpen: () => {
+      const track = content.querySelector('[data-map-management-track]');
+      const onClick = (event) => {
+        const nav = event.target.closest('[data-map-management-slide]');
+        if (!nav) return;
+        track?.scrollBy({ left: Number(nav.dataset.mapManagementSlide) * Math.max(track.clientWidth * .72, 280), behavior: 'smooth' });
       };
-      fieldsEl.querySelectorAll('[data-map-position]').forEach((control) => {
-        control.addEventListener('input', () => refreshPreview(control));
-        control.addEventListener('change', () => refreshPreview(control));
-      });
-      fieldsEl.querySelectorAll('.game-map-board-visible input').forEach((input) => input.addEventListener('change', () => {
-        const copy = input.nextElementSibling?.querySelector('small');
-        if (copy) copy.textContent = input.checked ? 'Il pezzo è rivelato' : 'Il pezzo resta segreto';
-      }));
+      const onChange = (event) => {
+        if (event.target.matches('[name="map_choice"]')) {
+          renderSelection();
+          event.target.closest('.game-map-management__slide')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+        if (event.target.matches('[name="map_management_action"]')) {
+          content.querySelectorAll('.game-map-management__action').forEach((entry) => entry.classList.toggle('is-selected', entry.contains(event.target)));
+        }
+      };
+      content.addEventListener('click', onClick);
+      content.addEventListener('change', onChange);
+      requestAnimationFrame(() => content.querySelector('[name="map_choice"]:checked')?.closest('.game-map-management__slide')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+      return () => { content.removeEventListener('click', onClick); content.removeEventListener('change', onChange); };
     }
   });
   if (!data) return null;
-  const requestedAction = String(data.get('map_board_action') || 'save');
-  if (requestedAction === 'add') return { action: 'add' };
-  if (requestedAction.startsWith('edit:')) return { action: 'edit', mapId: requestedAction.slice(5) };
-  setGlobalLoading(true);
-  try {
-    await Promise.all(maps.map((map) => configureGameMapPiece(roomId, map.id, {
-      visible: data.get(`map_visible_${map.id}`) === 'on',
-      puzzleX: data.get(`map_x_${map.id}`),
-      puzzleY: data.get(`map_y_${map.id}`),
-      rotation: data.get(`map_rotation_${map.id}`)
-    })));
-    const activeMapId = data.get('active_map');
-    if (activeMapId) await activateGameMap(roomId, activeMapId);
-    return { action: 'saved' };
-  } finally {
-    setGlobalLoading(false);
-  }
+  const action = String(data.get('map_management_action') || 'edit');
+  const mapId = String(data.get('map_choice') || '');
+  return { action, mapId: mapId === '__add__' ? null : mapId };
 }
 
-
-async function openMapSettings(roomId, map, participants = [], overview = {}) {
+async function openMapSettings(roomId, map, overview = {}) {
   const width = Number(map.image_width_px) || 1;
   const height = Number(map.image_height_px) || 1;
   const cell = Number(map.grid_cell_size_px) || 64;
@@ -362,10 +368,12 @@ async function openMapSettings(roomId, map, participants = [], overview = {}) {
   const data = await openFormModal({
     title: `Modifica mappa · ${map.title}`,
     submitLabel: 'Salva modifiche',
+    cancelLabel: 'Indietro',
     cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
+    showCloseButton: true,
     content: `<div class="game-map-editor">
       <aside class="game-map-overview">
-        <div class="game-map-overview__preview" style="--preview-ratio:${width} / ${height}">${map.imageUrl ? `<img src="${escapeHtml(map.imageUrl)}" alt="Anteprima della mappa">` : '<span aria-hidden="true">▦</span>'}<i class="game-map-overview__grid" data-overview-grid style="--cell-w:${(cell / width) * 100}%;--cell-h:${(cell / height) * 100}%;--grid-line:${escapeHtml(map.grid_color || '#000000')}"></i></div>
+        <div class="game-map-overview__preview" style="--preview-ratio:${width} / ${height}">${map.imageUrl ? `<img data-map-preview-image src="${escapeHtml(map.imageUrl)}" alt="Anteprima della mappa" style="transform:rotate(${Number(map.puzzle_rotation) || 0}deg)">` : '<span aria-hidden="true">▦</span>'}<i class="game-map-overview__grid" data-overview-grid style="--cell-w:${(cell / width) * 100}%;--cell-h:${(cell / height) * 100}%;--grid-line:${escapeHtml(map.grid_color || '#000000')}"></i></div>
         <strong class="game-map-overview__title">${escapeHtml(map.title)}</strong>
         <div class="game-map-overview__facts">
           ${fact('Immagine', `${width} × ${height} px`)}
@@ -381,12 +389,12 @@ async function openMapSettings(roomId, map, participants = [], overview = {}) {
           <fieldset class="game-map-color-picker"><legend>Colore</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset>
           <label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Nascondila senza perdere le impostazioni.</small></span></label>
         </section>
-        <section class="game-map-settings__section game-map-new-map"><div class="game-map-settings__heading"><strong>Nuove mappe</strong><small>Usa un template pronto oppure carica una nuova immagine.</small></div>
-          ${buildMapTemplatePicker({ templateField: 'new_map_template', pieceField: 'new_map_template_piece', emptyLabel: 'Carica un’immagine' })}
-          <div class="game-map-new-map__custom" data-new-map-custom>
-            <label class="game-map-dropzone"><strong>Scegli l’immagine</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="new_map_image" accept="image/png,image/jpeg,image/webp"></label>
-            <div class="game-map-new-map__fields"><label class="ui-field"><span class="ui-field__label">Nome nuova mappa</span><input class="ui-control" name="new_map_title" maxlength="120" placeholder="Es. Segrete del castello"></label><label class="field"><span>Dimensione celle (px)</span><input name="new_grid_cell_size" type="number" min="4" max="1000" step="1" value="64"></label></div>
-          </div>
+        <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Visualizzazione</strong><small>Decidi come la mappa viene aperta e mostrata nella stanza.</small></div>
+          <label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true" ${map.is_player_visible ? 'checked' : ''}><span><strong>Visibile ai giocatori</strong><small>I giocatori possono visualizzare questa mappa.</small></span></label>
+          <label class="game-map-grid-toggle"><input name="open_on_table" type="checkbox" value="true" ${map.is_active ? 'checked disabled' : ''}><span><strong>${map.is_active ? 'Aperta sul tavolo DM' : 'Apri sul tavolo DM'}</strong><small>${map.is_active ? 'Questa è già la mappa attiva.' : 'La rende la mappa attiva dopo il salvataggio.'}</small></span></label>
+          <label class="game-map-grid-toggle"><input name="fog_enabled" type="checkbox" value="true" ${map.initial_fog_enabled ? 'checked' : ''}><span><strong>Nebbia di guerra totale</strong><small>Attivandola copre tutte le caselle; disattivandola rimuove la nebbia presente.</small></span></label>
+          <label class="game-map-grid-toggle"><input name="ambient_darkness" type="checkbox" value="true" ${map.ambient_darkness ? 'checked' : ''}><span><strong>Oscurità ambientale</strong><small>La visuale dipende da scurovisione e punti luce.</small></span></label>
+          <label class="ui-field"><span class="ui-field__label">Rotazione sul tavolo</span><select class="ui-control ui-select" name="map_rotation"><option value="0" ${Number(map.puzzle_rotation) === 0 ? 'selected' : ''}>0°</option><option value="90" ${Number(map.puzzle_rotation) === 90 ? 'selected' : ''}>90°</option><option value="180" ${Number(map.puzzle_rotation) === 180 ? 'selected' : ''}>180°</option><option value="270" ${Number(map.puzzle_rotation) === 270 ? 'selected' : ''}>270°</option></select></label>
         </section>
       </div>
     </div>`,
@@ -395,6 +403,8 @@ async function openMapSettings(roomId, map, participants = [], overview = {}) {
       const colors = fieldsEl.querySelectorAll('[name="grid_color"]');
       const grid = fieldsEl.querySelector('[data-overview-grid]');
       const label = fieldsEl.querySelector('[data-overview="grid"]');
+      const rotation = fieldsEl.querySelector('[name="map_rotation"]');
+      const previewImage = fieldsEl.querySelector('[data-map-preview-image]');
       const refresh = () => {
         const value = Math.max(4, Number(size.value) || cell);
         grid.style.setProperty('--cell-w', `${(value / width) * 100}%`);
@@ -405,50 +415,30 @@ async function openMapSettings(roomId, map, participants = [], overview = {}) {
       };
       size.addEventListener('input', refresh);
       colors.forEach((input) => input.addEventListener('change', refresh));
+      rotation?.addEventListener('change', () => { if (previewImage) previewImage.style.transform = `rotate(${Number(rotation.value) || 0}deg)`; });
       attachNumberStepper(size, { min: 4, max: 1000, decrementLabel: 'Riduci dimensione cella', incrementLabel: 'Aumenta dimensione cella' });
-      attachNumberStepper(fieldsEl.querySelector('[name="new_grid_cell_size"]'), { min: 4, max: 1000, decrementLabel: 'Riduci dimensione cella', incrementLabel: 'Aumenta dimensione cella' });
-      const customUpload = fieldsEl.querySelector('[data-new-map-custom]');
-      bindMapTemplatePicker(fieldsEl, {
-        templateField: 'new_map_template',
-        onChange: (template) => { customUpload.hidden = Boolean(template); }
-      });
       refresh();
     }
   });
   if (!data) return null;
-  const template = getMapTemplate(data.get('new_map_template'));
-  const templateMaps = selectedTemplateMaps(data, { templateField: 'new_map_template', pieceField: 'new_map_template_piece' });
-  if (template) {
-    if (!templateMaps.length) throw new Error('Seleziona almeno un pezzo del template.');
-    await createMapsFromTemplate(roomId, templateMaps, createGameMap);
-    return { mapChanged: true, participant: null };
-  }
-  const newFile = data.get('new_map_image');
-  if (newFile instanceof File && newFile.size) {
-    if (!/^image\/(?:png|jpe?g|webp)$/i.test(newFile.type)) throw new Error('Scegli un’immagine PNG, JPG o WebP.');
-    if (newFile.size > 15 * 1024 * 1024) throw new Error('La mappa non può superare 15 MB.');
-    const title = String(data.get('new_map_title') || '').trim();
-    if (!title) throw new Error('Inserisci il nome della nuova mappa.');
-    const { width, height } = await readMapDimensions(newFile);
-    if (!width || !height || width > 12000 || height > 12000) throw new Error('La mappa deve avere dimensioni comprese tra 1 e 12.000 pixel.');
-    if (!map.image_storage_path && !map.image_asset_path) await setGameMapImage({ roomId, mapId: map.id, file: newFile, width, height, gridCellSize: Number(data.get('new_grid_cell_size')) || 64 });
-    else await createGameMap({ roomId, title, file: newFile, width, height, gridCellSize: Number(data.get('new_grid_cell_size')) || 64, gridVisible: true });
-    return { mapChanged: true, participant: null };
-  }
   const settings = {
     gridCellSize: Number(data.get('grid_cell_size')) || 64,
     gridColor: data.get('grid_color') || '#000000',
     gridVisible: data.get('grid_visible') === 'true',
+    fogEnabled: data.get('fog_enabled') === 'true',
+    ambientDarkness: data.get('ambient_darkness') === 'true',
     imageWidth: Number(map.image_width_px) || 1,
     imageHeight: Number(map.image_height_px) || 1
   };
   await updateGameMapSettings(roomId, map.id, settings);
-  const participantIndex = data.get('token_participant');
-  return {
-    mapChanged: false,
-    settings,
-    participant: participantIndex === null ? null : participants[Number(participantIndex)] || null
-  };
+  await configureGameMapPiece(roomId, map.id, {
+    visible: data.get('player_visible') === 'true',
+    puzzleX: map.puzzle_x,
+    puzzleY: map.puzzle_y,
+    rotation: data.get('map_rotation')
+  });
+  if (!map.is_active && data.get('open_on_table') === 'true') await activateGameMap(roomId, map.id);
+  return { settings };
 }
 
 function roomTokenParticipants(lobby, state) {
@@ -465,8 +455,15 @@ function mapGridPosition(event, canvas, map) {
   const nativeWidth = Number(map.image_width_px) || 1;
   const nativeHeight = Number(map.image_height_px) || 1;
   const cell = Number(map.grid_cell_size_px) || 64;
-  const pixelX = ((event.clientX - rect.left) / rect.width) * nativeWidth;
-  const pixelY = ((event.clientY - rect.top) / rect.height) * nativeHeight;
+  const visualX = (event.clientX - rect.left) / rect.width;
+  const visualY = (event.clientY - rect.top) / rect.height;
+  const rotation = ((Number(map.puzzle_rotation) || 0) % 360 + 360) % 360;
+  const normalized = rotation === 90 ? { x: visualY, y: 1 - visualX }
+    : rotation === 180 ? { x: 1 - visualX, y: 1 - visualY }
+      : rotation === 270 ? { x: 1 - visualY, y: visualX }
+        : { x: visualX, y: visualY };
+  const pixelX = normalized.x * nativeWidth;
+  const pixelY = normalized.y * nativeHeight;
   const gridX = Math.floor((pixelX - (Number(map.grid_offset_x_px) || 0)) / cell);
   const gridY = Math.floor((pixelY - (Number(map.grid_offset_y_px) || 0)) / cell);
   const columns = Math.max(Number(map.grid_columns) || 0, Math.ceil((nativeWidth - (Number(map.grid_offset_x_px) || 0)) / cell));
@@ -524,18 +521,6 @@ export async function renderGameRooms(container, options = {}) {
   const state = getState();
   if (!state.user) return () => {};
   const embedded = Boolean(options.roomId);
-  if (!container.roomMenuBound) {
-    container.roomMenuBound = true;
-    container.addEventListener('click', (event) => {
-      const list = container.querySelector('.game-room-menu__list');
-      const trigger = event.target.closest('[data-room-menu]');
-      const item = event.target.closest('[data-room-menu-target]');
-      const setOpen = (open) => { if (list) list.hidden = !open; container.querySelector('[data-room-menu]')?.setAttribute('aria-expanded', String(open)); };
-      if (trigger) { setOpen(list?.hidden); return; }
-      if (item) { setOpen(false); container.querySelector(item.dataset.roomMenuTarget)?.click(); return; }
-      if (list && !list.hidden && !event.target.closest('.game-room-menu')) setOpen(false);
-    });
-  }
   container.dataset.embeddedLobby = String(embedded);
   let selectedRoomId = null;
   let cleanupRealtime = null;
@@ -807,10 +792,10 @@ export async function renderGameRooms(container, options = {}) {
         const tools = [];
         container.querySelectorAll('[data-terrain-mode], [data-light-mode], [data-tactical-mode]').forEach((button) => {
           const glyph = button.querySelector('span')?.textContent.trim() || '';
-          const label = button.matches('[data-delete-map]') ? 'Elimina mappa' : (button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '');
+          const label = button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '';
           if (!label || seen.has(label)) return;
           seen.add(label);
-          tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-light-mode]') ? 'light' : '') || (button.matches('[data-position-token]') ? 'tokens' : ''), side: button.matches('[data-position-token]') ? 'start' : '', label, glyph: glyph || (button.matches('[data-delete-map]') ? '×' : button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), danger: button.matches('[data-delete-map]'), onClick: () => button.click() });
+          tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-light-mode]') ? 'light' : ''), label, glyph: glyph || (button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), onClick: () => button.click() });
         });
         if (String(lobby.room.master_user_id) === String(state.user.id)) tools.push({ key: 'undo', side: 'end', disabled: !history.length, label: history.length ? `Annulla (${history.length})` : 'Annulla', glyph: '↶', onClick: () => { void undoLast(); } });
         setFooterRoomTools(tools);
@@ -824,7 +809,10 @@ export async function renderGameRooms(container, options = {}) {
         const dmCharacters = String(lobby.room.master_user_id) === String(state.user.id) ? state.characters.map((character) => ({ userId: state.user.id, characterId: character.id, id: character.id, name: character.name || 'Personaggio', imageUrl: sanitizeImageUrl(character.data?.avatar_url || ''), hpCurrent: character.data?.hp?.current, hpMax: character.data?.hp?.max, speed: character.data?.speed, isMaster: true, tokenType: 'character' })) : [];
         const equippedWeapons = (state.cache?.items || []).filter((item) => item.category === 'weapon' && item.equipable && ((Array.isArray(item.equip_slots) && item.equip_slots.length) || item.equip_slot));
         if (!selectedWeaponId && equippedWeapons.length) selectedWeaponId = String(equippedWeapons[0].id);
-        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode });
+        const ownMembership = lobby.members.find((member) => String(member.user_id) === String(state.user.id));
+        const viewerCharacter = state.characters.find((character) => String(character.id) === String(ownMembership?.character_id || activeCharacter?.id));
+        const viewerDarkvisionRangeM = viewerCharacter?.data?.darkvision_enabled ? Number(viewerCharacter.data.darkvision_range_m) || 18 : 0;
+        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode, viewerCharacterId: viewerCharacter?.id || null, viewerDarkvisionRangeM });
         const syncMapZoom = () => {
           const canvas = container.querySelector('[data-map-canvas]');
           const viewport = container.querySelector('[data-map-viewport]');
@@ -832,17 +820,22 @@ export async function renderGameRooms(container, options = {}) {
           if (canvas && viewport) {
             const nativeWidth = Number(canvas.dataset.nativeWidth) || 1;
             const nativeHeight = Number(canvas.dataset.nativeHeight) || 1;
+            const rotation = ((Number(canvas.dataset.mapRotation) || 0) % 360 + 360) % 360;
+            const swapsAxes = rotation === 90 || rotation === 270;
+            const displayWidth = swapsAxes ? nativeHeight : nativeWidth;
+            const displayHeight = swapsAxes ? nativeWidth : nativeHeight;
             // Il 100% riempie l'intero pannello: la dimensione eccedente resta scrollabile.
-            const fitScale = Math.max(.01, viewport.clientWidth / nativeWidth, viewport.clientHeight / nativeHeight);
+            const fitScale = Math.max(.01, viewport.clientWidth / displayWidth, viewport.clientHeight / displayHeight);
             const scaledWidth = nativeWidth * fitScale * mapZoom;
             const scaledHeight = nativeHeight * fitScale * mapZoom;
             canvas.style.width = `${scaledWidth}px`;
             canvas.style.height = `${scaledHeight}px`;
-            canvas.style.transform = 'none';
+            canvas.style.transformOrigin = 'center center';
+            canvas.style.transform = rotation ? `rotate(${rotation}deg)` : 'none';
             const stage = container.querySelector('[data-map-stage]');
             if (stage) {
-              stage.style.setProperty('--map-stage-width', `${scaledWidth}px`);
-              stage.style.setProperty('--map-stage-height', `${scaledHeight}px`);
+              stage.style.setProperty('--map-stage-width', `${swapsAxes ? scaledHeight : scaledWidth}px`);
+              stage.style.setProperty('--map-stage-height', `${swapsAxes ? scaledWidth : scaledHeight}px`);
             }
           }
           if (output) output.textContent = `${Math.round(mapZoom * 100)}%`;
@@ -1133,7 +1126,6 @@ export async function renderGameRooms(container, options = {}) {
           } else if (nextViewport && previousScroll) nextViewport.scrollTo({ left: previousScroll.left, top: previousScroll.top, behavior: 'auto' });
         });
         container.querySelector('[data-room-list]')?.addEventListener('click', () => { void leaveLobby(); });
-        container.querySelector('[data-copy-invite]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(lobby.room.invite_code); createToast('Codice copiato'); });
         container.querySelector('[data-rotate-invite]')?.addEventListener('click', async () => { try { lobby.room.invite_code = await rotateGameRoomInvite(roomId); paint(); createToast('Codice rigenerato'); } catch (error) { createToast(formatError(error), 'error'); } });
         container.querySelector('[data-delete-room]')?.addEventListener('click', async () => {
           if (!await openConfirmModal({ title: 'Eliminare la sessione?', message: 'La stanza, le mappe e tutte le pedine verranno eliminate definitivamente.', confirmLabel: 'Elimina sessione' })) return;
@@ -1270,24 +1262,6 @@ export async function renderGameRooms(container, options = {}) {
           }
           paint();
         }));
-        container.querySelector('[data-map-settings]')?.addEventListener('click', async () => {
-          try {
-            const currentMap = lobby.maps.find((map) => map.is_active);
-            const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(currentMap?.id)).length, terrain: (lobby.mapCells || []).filter((cell) => cell.cell_type !== 'fog').length, fog: (lobby.mapCells || []).filter((cell) => cell.cell_type === 'fog').length };
-            const result = currentMap && await openMapSettings(roomId, currentMap, [], overview);
-            if (!result) return;
-            pendingToken = result.participant;
-            if (result.mapChanged) {
-              lobby = await fetchGameRoom(roomId);
-            } else if (result.settings) {
-              currentMap.grid_cell_size_px = result.settings.gridCellSize;
-              currentMap.grid_color = result.settings.gridColor;
-              currentMap.grid_visible = result.settings.gridVisible;
-            }
-            paint();
-            createToast(result.mapChanged ? 'Nuova mappa attivata' : pendingToken ? 'Tocca una casella per posizionare la pedina' : 'Mappa aggiornata');
-          } catch (error) { createToast(formatError(error), 'error'); }
-        });
         container.querySelectorAll('[data-map-slide]').forEach((button) => button.addEventListener('click', async () => {
           const currentIndex = Math.max(0, lobby.maps.findIndex((map) => map.is_active));
           const nextIndex = (currentIndex + Number(button.dataset.mapSlide) + lobby.maps.length) % lobby.maps.length;
@@ -1309,55 +1283,40 @@ export async function renderGameRooms(container, options = {}) {
             createToast(formatError(error), 'error');
           }
         }));
-        container.querySelector('[data-delete-map]')?.addEventListener('click', async () => {
-          const currentMap = lobby.maps.find((map) => map.is_active);
-          if (!currentMap || !await openConfirmModal({
-            title: `Eliminare ${currentMap.title}?`,
-            message: 'La mappa e tutte le pedine posizionate verranno eliminate definitivamente. Il tavolo tornerà vuoto.',
-            confirmLabel: 'Elimina mappa'
-          })) return;
-          try {
-            await deleteGameMap(roomId, currentMap.id);
-            lobby = await fetchGameRoom(roomId);
-            mapZoom = 1;
-            paint();
-            createToast('Mappa eliminata');
-          } catch (error) { createToast(formatError(error), 'error'); }
-        });
         container.querySelector('[data-map-board]')?.addEventListener('click', async () => {
-          let refreshing = false;
+          let changed = false;
+          let message = '';
           try {
-            const boardResult = await openMapBoard(roomId, lobby.maps);
-            if (!boardResult) return;
-            if (boardResult.action === 'add') {
-              if (!await openMapUpload(roomId)) return;
-            } else if (boardResult.action === 'edit') {
-              const selectedMap = lobby.maps.find((map) => String(map.id) === String(boardResult.mapId));
-              if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
-              const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(selectedMap.id)).length, terrain: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type !== 'fog').length, fog: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type === 'fog').length };
-              if (!await openMapSettings(roomId, selectedMap, [], overview)) return;
+            while (!changed) {
+              const management = await openMapManagement(lobby.maps, lobby.tokens);
+              if (!management) return;
+              const selectedMap = management.mapId ? lobby.maps.find((map) => String(map.id) === String(management.mapId)) : null;
+              if (management.action === 'add') {
+                changed = await openMapUpload(roomId);
+                message = 'Mappa aggiunta al dungeon';
+              } else if (management.action === 'edit') {
+                if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
+                const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(selectedMap.id)).length, terrain: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && !['fog', 'darkness'].includes(cell.cell_type)).length, fog: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type === 'fog').length };
+                changed = Boolean(await openMapSettings(roomId, selectedMap, overview));
+                message = 'Mappa aggiornata';
+              } else if (management.action === 'delete') {
+                if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
+                const confirmed = await openConfirmModal({ title: `Eliminare ${selectedMap.title}?`, message: 'La mappa e tutte le pedine posizionate verranno eliminate definitivamente.', confirmLabel: 'Elimina mappa' });
+                if (!confirmed) continue;
+                await deleteGameMap(roomId, selectedMap.id);
+                changed = true;
+                message = 'Mappa eliminata';
+              }
             }
-            refreshing = true;
             setGlobalLoading(true);
             lobby = await fetchGameRoom(roomId);
             mapZoom = 1;
             paint();
-            createToast(boardResult.action === 'saved' ? 'Disposizione e visibilità aggiornate' : boardResult.action === 'add' ? 'Mappa aggiunta al dungeon' : 'Mappa aggiornata');
+            createToast(message);
           } catch (error) {
             createToast(formatError(error), 'error');
           } finally {
-            if (refreshing) setGlobalLoading(false);
-          }
-        });
-        container.querySelector('[data-manage-maps]')?.addEventListener('click', async () => {
-          try {
-            if (!await openMapUpload(roomId)) return;
-            lobby = await fetchGameRoom(roomId);
-            mapZoom = 1;
-            paint();
-            createToast('Mappa caricata e attivata');
-          } catch (error) {
-            createToast(formatError(error), 'error');
+            if (changed) setGlobalLoading(false);
           }
         });
       };

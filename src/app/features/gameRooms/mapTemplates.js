@@ -1,24 +1,65 @@
 const asset = (file) => `${import.meta.env.BASE_URL}img/map-templates/${file}`;
 
+const map = (folder, id, title, file, width, height, index = 0) => ({
+  id,
+  title,
+  imageUrl: asset(`${folder}/${file}`),
+  assetPath: `img/map-templates/${folder}/${file}`,
+  width,
+  height,
+  gridCellSize: 64,
+  connectors: [],
+  puzzleX: index,
+  puzzleY: 0
+});
+
+const template = (id, title, description, maps, overviewMapId = null) => ({
+  id,
+  kind: maps.length > 1 ? 'dungeon' : 'single',
+  title,
+  description,
+  overviewImageUrl: (maps.find((entry) => entry.id === overviewMapId) || maps[0])?.imageUrl || '',
+  maps
+});
+
 export const GAME_MAP_TEMPLATES = Object.freeze([
-  {
-    id: 'forest-clearing',
-    kind: 'single',
-    title: 'Foresta',
-    description: 'Una radura boscosa pronta per incontri, esplorazione e accampamenti.',
-    maps: [{ id: 'clearing', title: 'Radura nella foresta', imageUrl: asset('forest-clearing.svg'), assetPath: 'img/map-templates/forest-clearing.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: [], puzzleX: 0, puzzleY: 0 }]
-  },
-  {
-    id: 'ancient-dungeon',
-    kind: 'dungeon',
-    title: 'Dungeon antico modulare',
-    description: 'Tre ambienti indipendenti da usare insieme o singolarmente. Altri pezzi possono essere caricati in seguito.',
-    maps: [
-      { id: 'entrance', title: 'Ingresso del dungeon', imageUrl: asset('dungeon-entrance.svg'), assetPath: 'img/map-templates/dungeon-entrance.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Est'], puzzleX: 0, puzzleY: 0 },
-      { id: 'crossroads', title: 'Corridoio degli incroci', imageUrl: asset('dungeon-crossroads.svg'), assetPath: 'img/map-templates/dungeon-crossroads.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Nord', 'Est', 'Sud', 'Ovest'], puzzleX: 1, puzzleY: 0 },
-      { id: 'crypt', title: 'Cripta terminale', imageUrl: asset('dungeon-crypt.svg'), assetPath: 'img/map-templates/dungeon-crypt.svg', width: 1600, height: 1024, gridCellSize: 64, connectors: ['Ovest'], puzzleX: 2, puzzleY: 0 }
-    ]
-  }
+  template('bosco', 'Bosco', 'Una mappa boschiva pronta per esplorazione e incontri.', [
+    map('template-bosco', 'bosco', 'Bosco', 'mappa_bosco_1.png', 1254, 1254)
+  ]),
+  template('castello', 'Castello', 'Un castello modulare composto da ambienti interni indipendenti.', [
+    map('template-castello', 'armeria-caserma', 'Armeria e caserma', 'armeria_caserma.png', 1774, 887, 0),
+    map('template-castello', 'castello', 'Castello', 'castello.png', 1536, 1024, 1),
+    map('template-castello', 'cucina', 'Cucina del castello', 'cucina_castello.png', 1536, 1024, 2),
+    map('template-castello', 'prigione', 'Prigione', 'prigione.png', 1774, 887, 3),
+    map('template-castello', 'sala-trono', 'Sala del trono', 'sala_trono.png', 1536, 1024, 4),
+    map('template-castello', 'stanze', 'Stanze del castello', 'stanze_castello.png', 1536, 1024, 5)
+  ], 'castello'),
+  template('cripta', 'Cripta', 'Una cripta pronta per esplorazioni sotterranee.', [
+    map('template-cripta', 'cripta', 'Cripta', 'mappa_cripta_1.png', 1536, 1024)
+  ]),
+  template('deserto', 'Deserto', 'Una mappa desertica per viaggi e scontri all’aperto.', [
+    map('template-deserto', 'deserto', 'Deserto', 'mappa_deserto_1.png', 1254, 1254)
+  ]),
+  template('grotta', 'Grotta', 'Un complesso modulare di sei ambienti sotterranei.', [
+    map('template-grotta', 'grotta-1', 'Grotta · stanza 1', 'grotta_stanza_1.png', 1254, 1254, 0),
+    map('template-grotta', 'grotta-2', 'Grotta · stanza 2', 'grotta_stanza_2.png', 1254, 1254, 1),
+    map('template-grotta', 'grotta-3', 'Grotta · stanza 3', 'grotta_stanza_3.png', 1254, 1254, 2),
+    map('template-grotta', 'grotta-4', 'Grotta · stanza 4', 'grotta_stanza_4.png', 1254, 1254, 3),
+    map('template-grotta', 'grotta-5', 'Grotta · stanza 5', 'grotta_stanza_5.png', 1254, 1254, 4),
+    map('template-grotta', 'grotta-6', 'Grotta · stanza 6', 'grotta_stanza_6.png', 1254, 1254, 5)
+  ]),
+  template('montagna', 'Montagna', 'Una mappa montana per percorsi e incontri in quota.', [
+    map('template-montagna', 'montagna', 'Montagna', 'mappa_montagna_1.png', 1254, 1254)
+  ]),
+  template('villaggio', 'Villaggio', 'Un villaggio modulare con edifici e luoghi caratteristici.', [
+    map('template-villaggio', 'bottega-fabbro', 'Bottega del fabbro', 'bottega_fabbro.png', 1448, 1086, 0),
+    map('template-villaggio', 'cappella', 'Cappella del villaggio', 'cappella_villaggio.png', 1199, 1312, 1),
+    map('template-villaggio', 'casa-contadina', 'Casa contadina', 'casa_contadina.png', 1458, 1079, 2),
+    map('template-villaggio', 'emporio', 'Emporio del villaggio', 'emporio_villaggio.png', 1312, 1199, 3),
+    map('template-villaggio', 'locanda', 'Locanda del villaggio', 'locanda_villaggio.png', 1536, 1024, 4),
+    map('template-villaggio', 'stalla', 'Stalla del villaggio', 'stalla_vilaggio.png', 1672, 941, 5),
+    map('template-villaggio', 'villaggio', 'Villaggio', 'villaggio.png', 1536, 1024, 6)
+  ], 'villaggio')
 ]);
 
 export function getMapTemplate(templateId) {
@@ -30,7 +71,7 @@ export function buildMapTemplatePicker({ templateField = 'map_template', pieceFi
     <label class="game-map-template-card" data-map-template-slide>
       <input type="radio" name="${templateField}" value="${template.id}" ${!includeEmpty && template === GAME_MAP_TEMPLATES[0] ? 'checked' : ''}>
       <span class="game-map-template-card__body">
-        <img src="${template.maps[0].imageUrl}" alt="">
+        <img src="${template.overviewImageUrl}" alt="">
         <span><em>${template.kind === 'single' ? 'Mappa singola' : 'Dungeon modulare'}</em><strong>${template.title}</strong><small>${template.description}</small><b>${template.maps.length} ${template.maps.length === 1 ? 'mappa' : 'pezzi'}</b></span>
       </span>
     </label>`)].join('');

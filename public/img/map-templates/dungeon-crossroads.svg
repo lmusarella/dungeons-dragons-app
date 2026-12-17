@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1024" viewBox="0 0 1600 1024">
-  <defs><pattern id="stone" width="128" height="128" patternUnits="userSpaceOnUse"><rect width="128" height="128" fill="#706d68"/><path d="M0 0h128v128H0zM0 64h128M64 0v64M32 64v64M96 64v64" fill="none" stroke="#494744" stroke-width="5"/><path d="M5 5h118v118H5z" fill="none" stroke="#918c84" stroke-width="3" opacity=".45"/></pattern></defs>
-  <rect width="1600" height="1024" fill="#151718"/><path d="M610 0h380v325h610v374H990v325H610V699H0V325h610z" fill="url(#stone)" stroke="#292827" stroke-width="38"/>
-  <circle cx="800" cy="512" r="132" fill="#5e5b57" stroke="#343230" stroke-width="22"/><circle cx="800" cy="512" r="64" fill="#302f2e"/><path d="M800 448v128M736 512h128" stroke="#a48e62" stroke-width="12"/>
-  <g fill="#c4934b"><circle cx="690" cy="400" r="13"/><circle cx="910" cy="400" r="13"/><circle cx="690" cy="624" r="13"/><circle cx="910" cy="624" r="13"/></g>
-</svg>
