@@ -256,7 +256,7 @@ function openAttackRoll({ attackKey, range, character, sheetCharacter, items, co
   });
 }
 
-function openDamageRoll({ rollKey, button, character, items, companions, initialAttackCount = 1 }) {
+function openDamageRoll({ rollKey, button, character, items, companions, initialAttackCount = 1, criticalAttackIndexes = [] }) {
   if (!character || !rollKey || rollKey.startsWith('spell:')) return;
   let config = null;
   if (rollKey.startsWith('wildshape:')) {
@@ -277,7 +277,7 @@ function openDamageRoll({ rollKey, button, character, items, companions, initial
     if (weapon) config = buildWeaponDamageOverlayConfig(character, button.closest('[data-attack-range]') ? weaponForAttackRange(weapon, button.closest('[data-attack-range]').dataset.attackRange) : weapon, mode);
   }
   if (!config) return createToast('Danno non calcolabile per questo attacco.', 'error');
-  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, allowMultipleAttacks: true, initialAttackCount, ...config });
+  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, allowMultipleAttacks: true, initialAttackCount, criticalAttackIndexes, ...config });
 }
 
 export function createAttackConfigurator({ character, items, onRefresh }) {
@@ -308,7 +308,7 @@ export function bindAttackShortcut({ container, character, sheetCharacter, items
     const attackCard = control.closest('.attack-card, .concept-attack-card, [data-concept-filter-card="attacks"]');
     const damageButton = attackCard?.querySelector('[data-roll-damage]') || null;
     const onRequestDamage = damageButton
-      ? ({ attackCount = 1 } = {}) => openDamageRoll({ rollKey: damageButton.dataset.rollDamage, button: damageButton, character, items, companions, initialAttackCount: attackCount })
+      ? ({ attackCount = 1, criticalAttackIndexes = [] } = {}) => openDamageRoll({ rollKey: damageButton.dataset.rollDamage, button: damageButton, character, items, companions, initialAttackCount: attackCount, criticalAttackIndexes })
       : null;
     openAttackRoll({ attackKey: control.dataset.rollAttack, range: control.dataset.attackRange, character, sheetCharacter, items, companions, canEditCharacter, openRoller, onRefresh, onRequestDamage });
   }));

@@ -604,7 +604,7 @@ export async function renderFamiliars(container) {
     const modifier = getSavingThrowModifier(normalizeStatBlock(companion.stat_block), abilityKey);
     openRollWithModifier(`${companion.name} · TS ${abilityShortLabel[abilityKey]}`, modifier, 'TS');
   }));
-  const openCompanionDamage = (companion, attack) => {
+  const openCompanionDamage = (companion, attack, criticalAttackIndexes = []) => {
     const damageNotation = String(attack?.damage || '').trim();
     if (!damageNotation || damageNotation === '-') {
       createToast('Danni non configurati per questo attacco', 'error');
@@ -617,6 +617,7 @@ export async function renderFamiliars(container) {
       notation: damageNotation,
       modifier: Number(attack.damage_modifier) || 0,
       rollType: 'DMG',
+      criticalAttackIndexes,
       historyLabel: `${companion.name} · ${attack.name || 'Danni'}`
     });
   };
@@ -635,7 +636,7 @@ export async function renderFamiliars(container) {
     if (!attack) return;
     const hasDamage = Boolean(String(attack.damage || '').trim() && String(attack.damage).trim() !== '-');
     openRollWithModifier(`${companion.name} · Tiro per colpire · ${attack.name || 'Attacco'}`, Number(attack.to_hit) || 0, 'TC', {
-      onRequestDamage: hasDamage ? () => openCompanionDamage(companion, attack) : null
+      onRequestDamage: hasDamage ? ({ criticalAttackIndexes = [] } = {}) => openCompanionDamage(companion, attack, criticalAttackIndexes) : null
     });
   };
   container.querySelectorAll('[data-roll-attack-card]').forEach((card) => {

@@ -1295,6 +1295,18 @@ header {
 #dice-overlay .diceov-multi-result span { color: var(--wine-750); font-size: 10px; font-weight: 850; }
 #dice-overlay .diceov-multi-result small { overflow: hidden; color: var(--color-ink-muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 #dice-overlay .diceov-multi-result strong { display: grid; min-height: 28px; place-items: center; border-radius: 7px; background: var(--accent); color: var(--paper-100); font-size: 15px; }
+#dice-overlay button.diceov-hit-result { position: relative; width: 100%; color: var(--color-ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+#dice-overlay .diceov-result--multi-hit .diceov-multi-results,
+#dice-overlay .diceov-result--multi-hit .diceov-hit-result { pointer-events: auto; }
+#dice-overlay button.diceov-hit-result:not(:disabled):is(:hover,:focus-visible) { border-color: var(--wine-650); transform: translateY(-1px); }
+#dice-overlay button.diceov-hit-result.is-selected { border-color: var(--green-550); background: var(--green-50); box-shadow: inset 3px 0 var(--green-550), 0 0 0 2px rgb(var(--green-550-rgb) / .16); }
+#dice-overlay button.diceov-hit-result.is-selected::after { content: '✓'; position: absolute; top: -5px; right: -5px; display: grid; width: 18px; height: 18px; place-items: center; border-radius: 50%; background: var(--green-650); color: var(--paper-50); font-size: 10px; font-weight: 900; }
+#dice-overlay button.diceov-hit-result:disabled { cursor: not-allowed; opacity: .7; }
+#dice-overlay .diceov-hit-result small em { display: inline-block; margin-left: 4px; padding: 2px 6px; border-radius: 999px; font-size: 8px; font-style: normal; font-weight: 900; white-space: nowrap; }
+#dice-overlay .diceov-hit-result.is-critical-success small em { background: var(--green-50); color: var(--green-650); }
+#dice-overlay .diceov-hit-result.is-critical-failure small em { background: var(--paper-250); color: var(--red-600); }
+#dice-overlay .diceov-hit-result.is-critical-success strong { background: var(--green-650); }
+#dice-overlay .diceov-hit-result.is-critical-failure strong { background: var(--red-600); }
 #dice-overlay .diceov-result--multi-damage .diceov-result-label,
 #dice-overlay .diceov-result--multi-damage .diceov-result-value { order: 6; }
 #dice-overlay .diceov-result--multi-damage .diceov-result-label { margin-left: auto; }

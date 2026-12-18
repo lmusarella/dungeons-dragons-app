@@ -73,13 +73,13 @@ async function addSpells({ character, button, openPicker, onRefresh }) {
   }
 }
 
-function openSpellDamage(character, spell, level, initialAttackCount = 1) {
+function openSpellDamage(character, spell, level, initialAttackCount = 1, criticalAttackIndexes = []) {
   const config = buildSpellDamageOverlayConfig(spell, level);
   if (!config) return createToast('Danno non calcolabile per questo incantesimo.', 'error');
   openDiceOverlay({
     keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id,
     historyLabel: spell.name || null, sneakAttackDice: character.data?.sneak_attack_dice || null,
-    allowMultipleAttacks: initialAttackCount > 1, initialAttackCount, ...config
+    allowMultipleAttacks: initialAttackCount > 1, initialAttackCount, criticalAttackIndexes, ...config
   });
 }
 
@@ -96,7 +96,7 @@ function openSpellAttack(character, spell, button) {
     characterId: character.id,
     historyLabel: spell.name || 'Incantesimo',
     onRequestDamage: damageConfig
-      ? ({ attackCount = 1 } = {}) => openSpellDamage(character, spell, castLevel, attackCount)
+      ? ({ attackCount = 1, criticalAttackIndexes = [] } = {}) => openSpellDamage(character, spell, castLevel, attackCount, criticalAttackIndexes)
       : null
   });
 }
