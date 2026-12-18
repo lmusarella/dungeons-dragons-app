@@ -156,6 +156,7 @@ export function openDiceRollerModal({
   characterId = null,
   historyLabel = null,
   onRollComplete = null,
+  onRequestDamage = null,
   warning = null,
   allowMultipleAttacks = false
 }) {
@@ -175,6 +176,7 @@ export function openDiceRollerModal({
     historyLabel,
     warning,
     allowMultipleAttacks,
+    onRequestDamage,
     onRollComplete
   });
 }

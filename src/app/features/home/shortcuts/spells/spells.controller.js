@@ -73,17 +73,20 @@ async function addSpells({ character, button, openPicker, onRefresh }) {
   }
 }
 
-function openSpellDamage(character, spell, level) {
+function openSpellDamage(character, spell, level, initialAttackCount = 1) {
   const config = buildSpellDamageOverlayConfig(spell, level);
   if (!config) return createToast('Danno non calcolabile per questo incantesimo.', 'error');
   openDiceOverlay({
     keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id,
-    historyLabel: spell.name || null, sneakAttackDice: character.data?.sneak_attack_dice || null, ...config
+    historyLabel: spell.name || null, sneakAttackDice: character.data?.sneak_attack_dice || null,
+    allowMultipleAttacks: initialAttackCount > 1, initialAttackCount, ...config
   });
 }
 
 function openSpellAttack(character, spell, button) {
   const modifier = Number(button?.dataset.attackModifier);
+  const castLevel = Number(spell.cast_level ?? spell.level) || 0;
+  const damageConfig = buildSpellDamageOverlayConfig(spell, castLevel);
   openDiceOverlay({
     keepOpen: true,
     mode: 'd20',
@@ -91,7 +94,10 @@ function openSpellAttack(character, spell, button) {
     title: `Tiro per colpire · ${spell.name || 'Incantesimo'}`,
     modifier: Number.isFinite(modifier) ? modifier : 0,
     characterId: character.id,
-    historyLabel: spell.name || 'Incantesimo'
+    historyLabel: spell.name || 'Incantesimo',
+    onRequestDamage: damageConfig
+      ? ({ attackCount = 1 } = {}) => openSpellDamage(character, spell, castLevel, attackCount)
+      : null
   });
 }
 

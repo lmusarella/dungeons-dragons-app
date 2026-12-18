@@ -1614,6 +1614,24 @@ header {
 }
 #dice-overlay .diceov-exit-button > span:first-child { font-size: 18px; line-height: 1; }
 #dice-overlay .diceov-exit-button:is(:hover,:focus-visible) { border-color: var(--accent); background: var(--color-surface-accent); }
+#dice-overlay .diceov-damage-action {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  padding: 8px 16px;
+  border: 1px solid var(--wine-650);
+  border-radius: 11px;
+  background: var(--wine-650);
+  color: var(--paper-50);
+  font-weight: 850;
+  cursor: pointer;
+  box-shadow: 0 3px 8px rgb(var(--wine-900-rgb) / .2);
+}
+#dice-overlay .diceov-damage-action[hidden] { display: none; }
+#dice-overlay .diceov-damage-action:disabled { cursor: not-allowed; filter: grayscale(.5); opacity: .48; box-shadow: none; }
+#dice-overlay .diceov-damage-action:not(:disabled):is(:hover,:focus-visible) { filter: brightness(1.08); transform: translateY(-1px); }
 
 @media (max-width: 900px) {
   #dice-overlay .diceov-stage {

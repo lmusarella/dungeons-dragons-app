@@ -213,7 +213,7 @@ async function consumeAmmunition(items, weapon, onRefresh) {
   return nextAmmunition;
 }
 
-function openAttackRoll({ attackKey, range, character, sheetCharacter, items, companions, canEditCharacter, openRoller, onRefresh }) {
+function openAttackRoll({ attackKey, range, character, sheetCharacter, items, companions, canEditCharacter, openRoller, onRefresh, onRequestDamage = null }) {
   if (!character || !attackKey) return;
   const rollItems = range
     ? items.map((item) => `weapon:${item.id ?? item.name}` === attackKey ? weaponForAttackRange(item, range) : item)
@@ -236,6 +236,7 @@ function openAttackRoll({ attackKey, range, character, sheetCharacter, items, co
     characterId: character.id,
     historyLabel: selected.shortLabel || selected.label,
     allowMultipleAttacks: true,
+    onRequestDamage,
     warning: ammunitionWarning(weapon, ammunition),
     onRollComplete: ({ attackCount = 1 } = {}) => {
       if (!weapon?.consumes_ammunition) return;
@@ -255,7 +256,7 @@ function openAttackRoll({ attackKey, range, character, sheetCharacter, items, co
   });
 }
 
-function openDamageRoll({ rollKey, button, character, items, companions }) {
+function openDamageRoll({ rollKey, button, character, items, companions, initialAttackCount = 1 }) {
   if (!character || !rollKey || rollKey.startsWith('spell:')) return;
   let config = null;
   if (rollKey.startsWith('wildshape:')) {
@@ -276,7 +277,7 @@ function openDamageRoll({ rollKey, button, character, items, companions }) {
     if (weapon) config = buildWeaponDamageOverlayConfig(character, button.closest('[data-attack-range]') ? weaponForAttackRange(weapon, button.closest('[data-attack-range]').dataset.attackRange) : weapon, mode);
   }
   if (!config) return createToast('Danno non calcolabile per questo attacco.', 'error');
-  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, allowMultipleAttacks: true, ...config });
+  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, allowMultipleAttacks: true, initialAttackCount, ...config });
 }
 
 export function createAttackConfigurator({ character, items, onRefresh }) {
@@ -304,7 +305,12 @@ export function createAttackConfigurator({ character, items, onRefresh }) {
 export function bindAttackShortcut({ container, character, sheetCharacter, items = [], companions = [], canEditCharacter, openRoller, onRefresh }) {
   container.querySelectorAll('[data-roll-attack]').forEach((control) => control.addEventListener('click', (event) => {
     if (!control.matches('button') && event.target.closest('button')) return;
-    openAttackRoll({ attackKey: control.dataset.rollAttack, range: control.dataset.attackRange, character, sheetCharacter, items, companions, canEditCharacter, openRoller, onRefresh });
+    const attackCard = control.closest('.attack-card, .concept-attack-card, [data-concept-filter-card="attacks"]');
+    const damageButton = attackCard?.querySelector('[data-roll-damage]') || null;
+    const onRequestDamage = damageButton
+      ? ({ attackCount = 1 } = {}) => openDamageRoll({ rollKey: damageButton.dataset.rollDamage, button: damageButton, character, items, companions, initialAttackCount: attackCount })
+      : null;
+    openAttackRoll({ attackKey: control.dataset.rollAttack, range: control.dataset.attackRange, character, sheetCharacter, items, companions, canEditCharacter, openRoller, onRefresh, onRequestDamage });
   }));
   container.querySelectorAll('[data-roll-damage]').forEach((button) => button.addEventListener('click', () => {
     openDamageRoll({ rollKey: button.dataset.rollDamage, button, character, items, companions });

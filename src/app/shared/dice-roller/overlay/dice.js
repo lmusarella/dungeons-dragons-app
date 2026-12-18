@@ -416,6 +416,8 @@ export function openDiceOverlay({
   genericDiceMax = null,
   warning = null,
   allowMultipleAttacks = false,
+  initialAttackCount = 1,
+  onRequestDamage = null,
   onRollComplete = null
 } = {}) {
   if (typeof activeOverlaySessionCleanup === 'function') {
@@ -444,9 +446,16 @@ export function openDiceOverlay({
   const exitLabel = overlayEl.querySelector('[data-dice-exit-label]');
   const exitIcon = overlayEl.querySelector('[data-dice-exit-icon]');
   const exitButton = overlayEl.querySelector('[data-dice-exit]');
+  const damageActionButton = overlayEl.querySelector('[data-dice-damage-action]');
   if (exitLabel) exitLabel.textContent = returnsToRollShortcut ? 'Indietro' : 'Chiudi';
   if (exitIcon) exitIcon.textContent = returnsToRollShortcut ? '←' : '×';
   if (exitButton) exitButton.setAttribute('aria-label', returnsToRollShortcut ? 'Torna alla shortcut' : 'Chiudi il lancia dadi');
+  if (damageActionButton) {
+    const hasDamageAction = rollType === 'TC' && typeof onRequestDamage === 'function';
+    damageActionButton.toggleAttribute('hidden', !hasDamageAction);
+    damageActionButton.disabled = true;
+    damageActionButton.onclick = hasDamageAction ? () => onRequestDamage({ attackCount: getAttackCount() }) : null;
+  }
   resetLegacyDiceScene();
 
 
@@ -547,7 +556,7 @@ export function openDiceOverlay({
     });
   }
   attackCountField?.toggleAttribute('hidden', !allowMultipleAttacks);
-  if (attackCountInput) attackCountInput.value = '1';
+  if (attackCountInput) attackCountInput.value = String(Math.max(1, Math.min(10, Number(initialAttackCount) || 1)));
 
   const state = {
     lastRoll: null,
@@ -1607,6 +1616,7 @@ export function openDiceOverlay({
     if (state.lastRoll) {
       const summary = summarizeRoll(state.lastRoll);
       if (summary) {
+        if (damageActionButton && !damageActionButton.hasAttribute('hidden')) damageActionButton.disabled = false;
         last = summary.total;
         if (typeof onRollComplete === 'function') {
           onRollComplete({

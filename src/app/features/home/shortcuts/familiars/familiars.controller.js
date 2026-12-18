@@ -13,14 +13,15 @@ import { ABILITY_KEYS, abilityShortLabel } from '../../../../shared/constants/ch
 
 
 
-function openRollWithModifier(label, modifier, rollType = 'TA') {
+function openRollWithModifier(label, modifier, rollType = 'TA', options = {}) {
   openDiceOverlay({
     keepOpen: true,
     title: label,
     mode: 'd20',
     modifier: Number(modifier) || 0,
     rollType,
-    historyLabel: label
+    historyLabel: label,
+    ...options
   });
 }
 
@@ -603,11 +604,7 @@ export async function renderFamiliars(container) {
     const modifier = getSavingThrowModifier(normalizeStatBlock(companion.stat_block), abilityKey);
     openRollWithModifier(`${companion.name} · TS ${abilityShortLabel[abilityKey]}`, modifier, 'TS');
   }));
-  container.querySelectorAll('[data-roll-damage]').forEach((btn) => btn.addEventListener('click', () => {
-    const [companionId, attackIndex] = String(btn.dataset.rollDamage || '').split(':');
-    const companion = companions.find((entry) => String(entry.id) === companionId);
-    if (!companion) return;
-    const attack = normalizeStatBlock(companion.stat_block).attacks[Number(attackIndex) || 0];
+  const openCompanionDamage = (companion, attack) => {
     const damageNotation = String(attack?.damage || '').trim();
     if (!damageNotation || damageNotation === '-') {
       createToast('Danni non configurati per questo attacco', 'error');
@@ -622,6 +619,13 @@ export async function renderFamiliars(container) {
       rollType: 'DMG',
       historyLabel: `${companion.name} · ${attack.name || 'Danni'}`
     });
+  };
+  container.querySelectorAll('[data-roll-damage]').forEach((btn) => btn.addEventListener('click', () => {
+    const [companionId, attackIndex] = String(btn.dataset.rollDamage || '').split(':');
+    const companion = companions.find((entry) => String(entry.id) === companionId);
+    if (!companion) return;
+    const attack = normalizeStatBlock(companion.stat_block).attacks[Number(attackIndex) || 0];
+    openCompanionDamage(companion, attack);
   }));
   const rollCompanionAttack = (rollKey) => {
     const [companionId, attackIndex] = String(rollKey || '').split(':');
@@ -629,7 +633,10 @@ export async function renderFamiliars(container) {
     if (!companion) return;
     const attack = normalizeStatBlock(companion.stat_block).attacks[Number(attackIndex) || 0];
     if (!attack) return;
-    openRollWithModifier(`${companion.name} · Tiro per colpire · ${attack.name || 'Attacco'}`, Number(attack.to_hit) || 0, 'TC');
+    const hasDamage = Boolean(String(attack.damage || '').trim() && String(attack.damage).trim() !== '-');
+    openRollWithModifier(`${companion.name} · Tiro per colpire · ${attack.name || 'Attacco'}`, Number(attack.to_hit) || 0, 'TC', {
+      onRequestDamage: hasDamage ? () => openCompanionDamage(companion, attack) : null
+    });
   };
   container.querySelectorAll('[data-roll-attack-card]').forEach((card) => {
     card.addEventListener('click', (event) => {

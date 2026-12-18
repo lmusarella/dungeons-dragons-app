@@ -189,6 +189,10 @@ export function buildOverlayMarkup() {
           <span aria-hidden="true" data-dice-exit-icon>×</span>
           <span data-dice-exit-label>Chiudi</span>
         </button>
+        <button class="diceov-damage-action" type="button" data-dice-damage-action hidden disabled>
+          <span aria-hidden="true">◆</span>
+          <span>Tira per i danni</span>
+        </button>
       </footer>
     </section>
     ${buildDiceMarkup()}
