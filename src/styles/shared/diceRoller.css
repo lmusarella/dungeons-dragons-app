@@ -1288,6 +1288,18 @@ header {
 #dice-overlay .diceov-result--final .diceov-result-detail { width: 100%; order: 4; white-space: normal; }
 #dice-overlay .diceov-result--final .diceov-result-label { color: var(--wine-650); }
 #dice-overlay .diceov-result--final .diceov-result-value { background: var(--accent); color: var(--paper-100); }
+#dice-overlay .diceov-field--attack-count { min-width: 128px; }
+#dice-overlay .diceov-multi-results { display: grid; width: 100%; gap: 5px; order: 5; }
+#dice-overlay .diceov-multi-results[hidden] { display: none; }
+#dice-overlay .diceov-multi-result { display: grid; grid-template-columns: 72px minmax(0,1fr) 38px; align-items: center; gap: 7px; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface-alt); }
+#dice-overlay .diceov-multi-result span { color: var(--wine-750); font-size: 10px; font-weight: 850; }
+#dice-overlay .diceov-multi-result small { overflow: hidden; color: var(--color-ink-muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+#dice-overlay .diceov-multi-result strong { display: grid; min-height: 28px; place-items: center; border-radius: 7px; background: var(--accent); color: var(--paper-100); font-size: 15px; }
+#dice-overlay .diceov-result--multi-damage .diceov-result-label,
+#dice-overlay .diceov-result--multi-damage .diceov-result-value { order: 6; }
+#dice-overlay .diceov-result--multi-damage .diceov-result-label { margin-left: auto; }
+#dice-overlay .diceov-result--multi-hit .diceov-result-label { width: 100%; text-align: center; }
+#dice-overlay .diceov-result-value[hidden] { display: none; }
 
 #dice-overlay .diceov-quick-die { border-color: var(--color-border); background: var(--color-surface-alt); }
 #dice-overlay .diceov-section-heading {
@@ -1628,4 +1640,40 @@ header {
   #dice-overlay .diceov-quick-dice-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #dice-overlay .diceov-tabletop { min-height: 330px; }
   #dice-overlay #diceRoller { min-height: 272px; }
+}
+
+/* Multiple attacks use a vertical result layout instead of the single-roll flex row. */
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-hit,
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-damage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 9px 12px;
+}
+#dice-overlay .diceov-tabletop-feedback :is(.diceov-result--multi-hit, .diceov-result--multi-damage) .diceov-result-detail { display: none; }
+#dice-overlay .diceov-tabletop-feedback :is(.diceov-result--multi-hit, .diceov-result--multi-damage) .diceov-multi-results {
+  width: 100%;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-hit .diceov-result-label {
+  width: auto;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  text-align: center;
+}
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-hit .diceov-multi-results { grid-row: 2; }
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-damage .diceov-multi-results { grid-row: 1; }
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-damage .diceov-result-label {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+  margin: 0;
+}
+#dice-overlay .diceov-tabletop-feedback .diceov-result--multi-damage .diceov-result-value {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
 }

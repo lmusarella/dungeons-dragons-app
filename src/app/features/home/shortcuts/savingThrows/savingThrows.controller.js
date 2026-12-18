@@ -5,6 +5,8 @@ import { openDiceOverlay } from '../../../../shared/dice-roller/overlay/dice.js'
 import { buildSavingThrowRollOptions } from './savingThrows.model.js';
 import { getSituationalSavingThrowAdjustments } from '../../displayCharacter/rollAdjustments.controller.js';
 import { escapeHtml } from '../../../../shared/utils/html.js';
+import { openSingleRollBonusEditor } from '../shared/generalModifiers.js';
+import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 
 function buildDeathSaveManagerContent(deathSaves = {}) {
   const successes = Math.max(0, Math.min(3, Number(deathSaves.successes) || 0));
@@ -37,7 +39,8 @@ function buildDeathSaveManagerContent(deathSaves = {}) {
 
 export function bindSavingThrowsShortcut({ container, character, canEditCharacter, openRoller, onRefresh }) {
   container.querySelectorAll('[data-saving-throw-card]')
-  .forEach((card) => card.addEventListener('click', async () => {
+  .forEach((card) => {
+  const openRoll = async () => {
   if (!character) return;
   const saveKey = card.dataset.savingThrowCard;
   if (!saveKey) return;
@@ -75,6 +78,25 @@ export function bindSavingThrowsShortcut({ container, character, canEditCharacte
   weakPoints: Number(character?.data?.hp?.weak_points) || 0,
   characterId: character.id
   });
+  };
+  card.addEventListener('click', (event) => {
+  if (event.target.closest('[data-edit-roll-bonus]')) return;
+  void openRoll();
+  });
+  card.addEventListener('keydown', (event) => {
+  if (!['Enter', ' '].includes(event.key) || event.target.closest('button')) return;
+  event.preventDefault();
+  void openRoll();
+  });
+  });
+
+  container.querySelectorAll('[data-edit-roll-bonus="savingThrows"]').forEach((button) => button.addEventListener('click', async (event) => {
+  event.preventDefault();
+  event.stopPropagation();
+  if (!canEditCharacter) return;
+  const dialog = button.closest('dialog.sheet-detail');
+  const present = dialog?.open ? (options) => presentSheetDetail(dialog, options) : undefined;
+  await openSingleRollBonusEditor(character, 'savingThrows', button.dataset.rollKey, button.dataset.rollLabel, onRefresh, { present });
   }));
   
   const deathSaveManagerButton = container.querySelector('[data-manage-death-saves]');

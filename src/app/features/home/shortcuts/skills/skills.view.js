@@ -13,6 +13,7 @@ export function buildSkillList(character, canEditCharacter = false) {
   const skillStates = data.skills || {};
   const skillMasteryStates = data.skill_mastery || {};
   const generalBonus = Number(data.skill_check_bonus) || 0;
+  const rollBonuses = data.skill_roll_bonuses || {};
 
   return `
     <div class="detail-section">
@@ -25,18 +26,20 @@ export function buildSkillList(character, canEditCharacter = false) {
     const proficient = Boolean(skillStates[skill.key]);
     const mastery = Boolean(skillMasteryStates[skill.key]);
     const baseTotal = calculateSkillModifier(abilities[skill.ability], proficiencyBonus, proficient ? (mastery ? 2 : 1) : 0);
-    const total = baseTotal === null ? null : baseTotal + generalBonus;
+    const rollBonus = Number(rollBonuses[skill.key]) || 0;
+    const total = baseTotal === null ? null : baseTotal + generalBonus + rollBonus;
     const statusClass = mastery ? 'modifier-card--mastery' : proficient ? 'modifier-card--proficiency' : '';
     const rank = mastery ? 'mastery' : proficient ? 'proficiency' : 'untrained';
     return `
-          <button class="modifier-card modifier-card--interactive skill-card ${statusClass}" type="button" data-skill-card="${skill.key}" data-skill-rank="${rank}" data-skill-ability="${skill.ability}" aria-label="Tira abilità ${skill.label}">
+          <article class="modifier-card modifier-card--interactive skill-card ${statusClass}" data-skill-card="${skill.key}" data-skill-rank="${rank}" data-skill-ability="${skill.ability}" role="button" tabindex="0" aria-label="Tira abilità ${skill.label}">
             <span class="skill-card__ability skill-card__ability--${skill.ability}" aria-hidden="true">${abilityShortLabel[skill.ability]}</span>
             <span class="skill-card__content">
               <span class="skill-card__name">${skill.label}</span>
               <span class="skill-card__status">${mastery ? 'Maestria' : proficient ? 'Competenza' : 'Prova base'}</span>
             </span>
-            <span class="modifier-value skill-card__modifier">${formatSigned(total)}</span>
-          </button>
+            <span class="modifier-value skill-card__modifier">${formatSigned(total)}${rollBonus ? `<small>${formatSigned(rollBonus)} fisso</small>` : ''}</span>
+            ${canEditCharacter ? `<button class="roll-card-bonus-edit" type="button" data-edit-roll-bonus="skills" data-roll-key="${skill.key}" data-roll-label="${skill.label}" aria-label="Modifica bonus fisso di ${skill.label}" title="Modifica bonus fisso">✎</button>` : ''}
+          </article>
         `;
   }).join('')}
       </div>

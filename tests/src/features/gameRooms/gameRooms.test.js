@@ -132,6 +132,11 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('data-token-details');
     expect(view).toContain('data-tactical-mode="attack"');
     expect(view).toContain('data-tactical-mode="movement"');
+    expect(view).toContain('data-tactical-mode="measure"');
+    expect(view).toContain('data-move-target');
+    expect(view).toContain('data-leave-room');
+    expect(view).toContain('name="map_source" value="blank"');
+    expect(view).toContain('data-terrain-mode="void"');
     expect(view).toContain('data-terrain-mode="difficult"');
     expect(view).toContain('data-terrain-mode="obstacle"');
     expect(view).toContain('data-terrain-mode="darkness"');
@@ -199,6 +204,7 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(cells).toContainEqual({ gridX: 5, gridY: 4 });
     expect(cells).not.toContainEqual({ gridX: 4, gridY: 5 });
     expect(oneCellMovement).not.toContainEqual({ gridX: 5, gridY: 4 });
+    expect(tacticalRangeCells(map, token, 2, [{ grid_x: 3, grid_y: 4, cell_type: 'void' }], true)).not.toContainEqual({ gridX: 3, gridY: 4 });
 
     const openMap = { ...map, grid_columns: 20, grid_rows: 20 };
     const centeredToken = { grid_x: 10, grid_y: 10 };
@@ -230,5 +236,13 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(migration).toContain('game_map_cells_position_unique');
     expect(migration).toContain('grid_columns between 1 and 5000');
     expect(migration).toContain('speed_m text');
+  });
+
+  it('supporta mappe vuote con sfondo colorato e celle escluse', () => {
+    const migration = readFileSync('db/add_game_map_blank_canvas.sql', 'utf8');
+    const repository = readFileSync('src/app/features/gameRooms/services/gameRooms.repository.js', 'utf8');
+    expect(migration).toContain('background_color text');
+    expect(migration).toContain("'darkness','void'");
+    expect(repository).toContain('background_color: backgroundColor');
   });
 });

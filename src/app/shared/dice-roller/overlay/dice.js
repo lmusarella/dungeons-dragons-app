@@ -415,6 +415,7 @@ export function openDiceOverlay({
   sneakAttackDice = null,
   genericDiceMax = null,
   warning = null,
+  allowMultipleAttacks = false,
   onRollComplete = null
 } = {}) {
   if (typeof activeOverlaySessionCleanup === 'function') {
@@ -481,6 +482,11 @@ export function openDiceOverlay({
   const selectInput = overlayEl.querySelector('select[name="dice-roll-select"]');
   const resultValue = overlayEl.querySelector('[data-dice-result]');
   const resultDetail = overlayEl.querySelector('[data-dice-detail]');
+  const resultLabel = overlayEl.querySelector('.diceov-result-label');
+  const resultCard = resultValue?.closest('.diceov-result');
+  const multiResults = overlayEl.querySelector('[data-dice-multi-results]');
+  const attackCountField = overlayEl.querySelector('[data-multi-attack-field]');
+  const attackCountInput = overlayEl.querySelector('input[name="dice-attack-count"]');
   const criticalBanner = overlayEl.querySelector('[data-dice-critical-banner]');
   const buffWrapperD20 = overlayEl.querySelector('[data-dice-buff="d20"]');
   const buffSelectD20 = overlayEl.querySelector('select[name="dice-buff-d20"]');
@@ -532,6 +538,16 @@ export function openDiceOverlay({
       incrementLabel: 'Aumenta modificatore'
     });
   }
+  if (attackCountInput) {
+    attachNumberStepper(attackCountInput, {
+      min: 1,
+      max: 10,
+      decrementLabel: 'Riduci numero di attacchi',
+      incrementLabel: 'Aumenta numero di attacchi'
+    });
+  }
+  attackCountField?.toggleAttribute('hidden', !allowMultipleAttacks);
+  if (attackCountInput) attackCountInput.value = '1';
 
   const state = {
     lastRoll: null,
@@ -636,13 +652,36 @@ export function openDiceOverlay({
   }
 
   function resetResult(label = '—', detail = 'Lancia per vedere i dettagli.') {
+    if (resultLabel) resultLabel.textContent = 'Totale';
+    resultCard?.classList.remove('diceov-result--multi-hit', 'diceov-result--multi-damage');
+    resultValue?.removeAttribute('hidden');
     if (resultValue) resultValue.textContent = label;
     if (resultDetail) resultDetail.textContent = detail;
+    if (multiResults) {
+      multiResults.innerHTML = '';
+      multiResults.setAttribute('hidden', '');
+    }
     state.lastRoll = null;
     state.lastBuff = null;
     state.rerollHint = null;
     state.pendingReroll = null;
     renderRerollTray(null);
+  }
+
+  function getAttackCount() {
+    if (!allowMultipleAttacks) return 1;
+    return Math.max(1, Math.min(10, Number(attackCountInput?.value) || 1));
+  }
+
+  function scaleAttackNotation(value, multiplier) {
+    if (multiplier <= 1) return value;
+    const parsed = parseEditableDiceNotation(value);
+    parsed.counts.forEach((counts, sides) => parsed.counts.set(sides, {
+      positive: counts.positive * multiplier,
+      negative: counts.negative * multiplier
+    }));
+    parsed.constant *= multiplier;
+    return stringifyEditableDiceNotation(parsed);
   }
 
   function showCriticalBanner(tier, { playAudio = false, signature = null } = {}) {
@@ -971,8 +1010,14 @@ export function openDiceOverlay({
   function updateNotationFromMode() {
     if (mode !== 'generic') {
       const rollMode = getRollMode(overlayEl);
-      const diceCount = rollMode === 'normal' ? 1 : 2;
-      const extraNotation = stringifyEditableDiceNotation({ counts: state.extraDiceCounts, constant: 0 });
+      const attackCount = getAttackCount();
+      const diceCount = (rollMode === 'normal' ? 1 : 2) * attackCount;
+      const scaledExtraDice = cloneDiceCounts(state.extraDiceCounts);
+      scaledExtraDice.forEach((counts, sides) => scaledExtraDice.set(sides, {
+        positive: counts.positive * attackCount,
+        negative: counts.negative * attackCount
+      }));
+      const extraNotation = stringifyEditableDiceNotation({ counts: scaledExtraDice, constant: 0 });
       const extraSeparator = extraNotation && !extraNotation.startsWith('-') ? '+' : '';
       const fullNotation = `${diceCount}d${sides}${extraNotation ? `${extraSeparator}${extraNotation}` : ''}`;
       if (notationInput) notationInput.value = fullNotation;
@@ -991,7 +1036,7 @@ export function openDiceOverlay({
     const baseRaw = notation;
     const combinedBase = addSneak ? `${baseRaw}${sneakDice.startsWith('-') ? '' : '+'}${sneakDice}` : baseRaw;
     const baseValue = isDamageRoll && criticalDamageInput?.checked ? scaleDiceNotation(combinedBase, 2) : combinedBase;
-    const value = baseValue;
+    const value = allowMultipleAttacks ? scaleAttackNotation(baseValue, getAttackCount()) : baseValue;
     updateDiceInput(overlayEl, value);
     syncTabletopEmptyState(value);
     syncDiceLimitWarning();
@@ -1153,6 +1198,47 @@ export function openDiceOverlay({
       return;
     }
     const modifier = Number(getActiveModifierInput()?.value) || 0;
+    const attackCount = getAttackCount();
+    if (attackCount > 1) {
+      const rolls = Array.isArray(notation.result) ? notation.result : [];
+      const summaries = [];
+      if (mode !== 'generic') {
+        const rollMode = getRollMode(overlayEl);
+        const dicePerAttack = rollMode === 'normal' ? 1 : 2;
+        for (let index = 0; index < attackCount; index += 1) {
+          const attackRolls = rolls.slice(index * dicePerAttack, (index + 1) * dicePerAttack);
+          const picked = rollMode === 'advantage' ? Math.max(...attackRolls) : rollMode === 'disadvantage' ? Math.min(...attackRolls) : attackRolls[0];
+          summaries.push({ rolls: attackRolls, picked, total: (Number(picked) || 0) + modifier });
+        }
+      } else {
+        const info = getGenericRollInfo(notation);
+        const dicePerAttack = Math.max(1, Math.floor(info.baseRolls.length / attackCount));
+        const constantPerAttack = (Number(notation.constant) || 0) / attackCount;
+        for (let index = 0; index < attackCount; index += 1) {
+          const attackRolls = info.baseRolls.slice(index * dicePerAttack, (index + 1) * dicePerAttack);
+          const diceTotal = attackRolls.reduce((sum, value) => sum + (Number(value) || 0), 0);
+          summaries.push({ rolls: attackRolls, picked: diceTotal, total: diceTotal + constantPerAttack + modifier });
+        }
+      }
+      const combinedTotal = summaries.reduce((sum, entry) => sum + entry.total, 0);
+      const isMultiDamage = mode === 'generic' && rollType === 'DMG';
+      resultCard?.classList.toggle('diceov-result--multi-damage', isMultiDamage);
+      resultCard?.classList.toggle('diceov-result--multi-hit', !isMultiDamage);
+      if (resultLabel) resultLabel.textContent = isMultiDamage ? 'Danno totale' : `${attackCount} attacchi`;
+      if (resultValue) {
+        resultValue.textContent = isMultiDamage ? `${combinedTotal}` : '—';
+        resultValue.toggleAttribute('hidden', !isMultiDamage);
+      }
+      if (resultDetail) resultDetail.textContent = isMultiDamage ? 'Danni separati per ciascun attacco' : 'Risultati separati per ciascun tiro per colpire';
+      if (multiResults) {
+        multiResults.innerHTML = summaries.map((entry, index) => `<article class="diceov-multi-result"><span>Attacco ${index + 1}</span><small>${mode === 'generic' ? `Dadi: ${formatDiceValues(entry.rolls)}` : `d20: ${formatDiceValues(entry.rolls)}${entry.rolls.length > 1 ? ` · scelto ${entry.picked}` : ''}`} · Mod. ${formatModifier(modifier)}</small><strong>${entry.total}</strong></article>`).join('');
+        multiResults.removeAttribute('hidden');
+      }
+      showCriticalBanner(null, { signature: null });
+      renderRerollTray(null);
+      return;
+    }
+    if (resultLabel) resultLabel.textContent = 'Totale';
     if (mode !== 'generic') {
       const info = getD20RollInfo(notation);
       state.lastBuff = info.buff;
@@ -1212,6 +1298,23 @@ export function openDiceOverlay({
   function summarizeRoll(notation) {
     if (hasInvalidRolls(notation)) return null;
     const modifier = Number(getActiveModifierInput()?.value) || 0;
+    const attackCount = getAttackCount();
+    if (attackCount > 1) {
+      const rolls = Array.isArray(notation.result) ? notation.result : [];
+      if (mode !== 'generic') {
+        const rollMode = getRollMode(overlayEl);
+        const dicePerAttack = rollMode === 'normal' ? 1 : 2;
+        const picked = Array.from({ length: attackCount }, (_, index) => {
+          const values = rolls.slice(index * dicePerAttack, (index + 1) * dicePerAttack);
+          return rollMode === 'advantage' ? Math.max(...values) : rollMode === 'disadvantage' ? Math.min(...values) : values[0];
+        });
+        const value = picked.reduce((sum, entry) => sum + (Number(entry) || 0), 0);
+        return { value, total: value + (modifier * attackCount) };
+      }
+      const diceTotal = rolls.reduce((sum, value) => sum + (Number(value) || 0), 0);
+      const constant = Number(notation.constant) || 0;
+      return { value: diceTotal + constant, total: diceTotal + constant + (modifier * attackCount) };
+    }
     if (mode !== 'generic') {
       const info = getD20RollInfo(notation);
       state.lastBuff = info.buff;
@@ -1256,13 +1359,18 @@ export function openDiceOverlay({
   }
   if (modifierInput) modifierInput.oninput = updateModifier;
   if (genericModifierInput) genericModifierInput.oninput = updateModifier;
+  if (attackCountInput) attackCountInput.oninput = () => {
+    attackCountInput.value = String(getAttackCount());
+    if (mode === 'generic') updateNotationFromGeneric();
+    else updateNotationFromMode();
+  };
   if (notationInput) notationInput.oninput = () => {
     if (mode === 'generic') {
       updateNotationFromGeneric();
       return;
     }
     const parsed = parseEditableDiceNotation(notationInput.value);
-    const baseDiceCount = getRollMode(overlayEl) === 'normal' ? 1 : 2;
+    const baseDiceCount = (getRollMode(overlayEl) === 'normal' ? 1 : 2) * getAttackCount();
     const baseSides = Number(sides);
     const enteredBase = parsed.counts.get(baseSides) || { positive: 0, negative: 0 };
     parsed.counts.set(baseSides, {
@@ -1505,7 +1613,8 @@ export function openDiceOverlay({
             total: summary.total,
             value: summary.value,
             notation: state.lastRoll,
-            diceCount: Array.isArray(state.lastRoll?.result) ? state.lastRoll.result.length : 0
+            diceCount: Array.isArray(state.lastRoll?.result) ? state.lastRoll.result.length : 0,
+            attackCount: getAttackCount()
           });
         }
         if (!keepOpen) closeDiceOverlay();

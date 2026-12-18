@@ -53,7 +53,8 @@ export function bindHomeShortcuts({
     sheetCharacter,
     items,
     canEditCharacter,
-    openRoller
+    openRoller,
+    onRefresh
   });
 
   bindResourcesShortcut({

@@ -82,6 +82,19 @@ function openSpellDamage(character, spell, level) {
   });
 }
 
+function openSpellAttack(character, spell, button) {
+  const modifier = Number(button?.dataset.attackModifier);
+  openDiceOverlay({
+    keepOpen: true,
+    mode: 'd20',
+    rollType: 'TC',
+    title: `Tiro per colpire · ${spell.name || 'Incantesimo'}`,
+    modifier: Number.isFinite(modifier) ? modifier : 0,
+    characterId: character.id,
+    historyLabel: spell.name || 'Incantesimo'
+  });
+}
+
 async function castSpell(character, spell, onRefresh) {
   const level = Number(spell.level) || 0;
   if (level < 1) return;
@@ -130,6 +143,10 @@ export function bindSpellShortcut({ container, character, canEditCharacter, open
   container.querySelectorAll('[data-roll-damage^="spell:"]').forEach((button) => button.addEventListener('click', () => {
     const spell = getSpell(button.dataset.rollDamage.replace('spell:', ''));
     if (spell) openSpellDamage(character, spell, Number(spell.cast_level ?? spell.level) || 0);
+  }));
+  container.querySelectorAll('[data-roll-attack^="spell:"]').forEach((button) => button.addEventListener('click', () => {
+    const spell = getSpell(button.dataset.rollAttack.replace('spell:', ''));
+    if (spell) openSpellAttack(character, spell, button);
   }));
   container.querySelectorAll('[data-consume-spell-slot]').forEach((button) => button.addEventListener('click', () => {
     const level = Number(button.dataset.consumeSpellSlot);

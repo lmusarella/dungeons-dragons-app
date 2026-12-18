@@ -14,12 +14,23 @@ export function subscribeToGameRoom(roomId, handlers = {}, client = supabase) {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'game_maps', filter: `room_id=eq.${roomId}` }, () => handlers.onPersistentChange?.())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'game_map_tokens', filter: `room_id=eq.${roomId}` }, () => handlers.onPersistentChange?.())
     .on('postgres_changes', { event: '*', schema: 'public', table: 'game_map_cells', filter: `room_id=eq.${roomId}` }, () => handlers.onPersistentChange?.())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'game_map_lights', filter: `room_id=eq.${roomId}` }, () => handlers.onPersistentChange?.())
     .on('presence', { event: 'sync' }, () => handlers.onPresence?.(channel.presenceState()))
     .subscribe(async (status) => {
       if (status === 'SUBSCRIBED' && handlers.userId) await channel.track(presencePayload);
     });
 
-  const cleanup = () => { void client.removeChannel(channel); };
+  const fallbackPollMs = Math.max(0, Number(handlers.fallbackPollMs) || 0);
+  const fallbackPoll = fallbackPollMs
+    ? window.setInterval(() => {
+      if (document.visibilityState === 'visible') handlers.onPersistentChange?.();
+    }, fallbackPollMs)
+    : null;
+
+  const cleanup = () => {
+    if (fallbackPoll !== null) window.clearInterval(fallbackPoll);
+    void client.removeChannel(channel);
+  };
   cleanup.updatePresence = async (patch = {}) => {
     presencePayload = { ...presencePayload, ...patch };
     await channel.track(presencePayload);

@@ -17,6 +17,7 @@ function buildDiceMarkup() {
           <p class="diceov-result-label">Totale</p>
           <p class="diceov-result-detail" data-dice-detail>Lancia per vedere i dettagli.</p>
           <p class="diceov-result-value" data-dice-result>—</p>
+          <div class="diceov-multi-results" data-dice-multi-results hidden></div>
         </div>
       </div>
     </section>
@@ -133,6 +134,10 @@ export function buildOverlayMarkup() {
           <div class="diceov-field diceov-field--modifier" data-quick-modifier="generic">
             <label class="diceov-label" for="dice-modifier-generic">Modificatore</label>
             <input id="dice-modifier-generic" type="number" name="dice-modifier-generic" value="0" step="1" />
+          </div>
+          <div class="diceov-field diceov-field--attack-count" data-multi-attack-field hidden>
+            <label class="diceov-label" for="dice-attack-count">Numero attacchi</label>
+            <input id="dice-attack-count" type="number" name="dice-attack-count" value="1" min="1" max="10" step="1" />
           </div>
         </div>
       </div>

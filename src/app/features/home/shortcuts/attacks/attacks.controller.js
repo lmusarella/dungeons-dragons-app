@@ -235,15 +235,19 @@ function openAttackRoll({ attackKey, range, character, sheetCharacter, items, co
     weakPoints: Number(character.data?.hp?.weak_points) || 0,
     characterId: character.id,
     historyLabel: selected.shortLabel || selected.label,
+    allowMultipleAttacks: true,
     warning: ammunitionWarning(weapon, ammunition),
-    onRollComplete: () => {
+    onRollComplete: ({ attackCount = 1 } = {}) => {
       if (!weapon?.consumes_ammunition) return;
       queue = queue.then(async () => {
-        const consumed = await consumeAmmunition(getState().cache.items || items, weapon, onRefresh);
-        if (!consumed) {
-          createToast('Munizioni esaurite o non disponibili per questa arma.', 'error');
-          updateDiceOverlayWarning('Munizioni esaurite o non disponibili per questa arma.');
-          return;
+        let consumed = null;
+        for (let index = 0; index < attackCount; index += 1) {
+          consumed = await consumeAmmunition(getState().cache.items || items, weapon, index === attackCount - 1 ? onRefresh : null);
+          if (!consumed) {
+            createToast('Munizioni esaurite o non disponibili per questa arma.', 'error');
+            updateDiceOverlayWarning('Munizioni esaurite o non disponibili per questa arma.');
+            return;
+          }
         }
         updateDiceOverlayWarning(ammunitionWarning(weapon, consumed));
       }).catch(() => createToast('Errore consumo munizioni', 'error'));
@@ -272,7 +276,7 @@ function openDamageRoll({ rollKey, button, character, items, companions }) {
     if (weapon) config = buildWeaponDamageOverlayConfig(character, button.closest('[data-attack-range]') ? weaponForAttackRange(weapon, button.closest('[data-attack-range]').dataset.attackRange) : weapon, mode);
   }
   if (!config) return createToast('Danno non calcolabile per questo attacco.', 'error');
-  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, ...config });
+  openDiceOverlay({ keepOpen: true, mode: 'generic', rollType: 'DMG', characterId: character.id, sneakAttackDice: character.data?.sneak_attack_dice || null, allowMultipleAttacks: true, ...config });
 }
 
 export function createAttackConfigurator({ character, items, onRefresh }) {

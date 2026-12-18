@@ -190,7 +190,11 @@ body:has(.app-shell[data-route='character-builder']) { overflow: hidden; }
 
 /* Starting equipment: sources side by side, final kit docked on the right. */
 .cb__body[data-step='equipment'] { display: flex; flex-direction: column; column-count: 1; overflow: hidden; padding: 8px 10px; }
-.cb-eq { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(0, 1fr) 250px; gap: 10px; }
+.cb-eq { display: grid; min-height: 0; flex: 1; grid-template-columns: minmax(0, 1fr) 250px; grid-template-rows: auto minmax(0,1fr); gap: 10px; }
+.cb-eq-stepper { grid-column: 1 / -1; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.cb-eq-stepper > span { display: grid; justify-items: center; gap: 2px; min-width: 0; text-align: center; }
+.cb-eq-stepper small { color: var(--color-ink-muted); font-size: .62rem; font-weight: 800; text-transform: uppercase; }
+.cb-eq-stepper strong { overflow: hidden; max-width: 100%; color: var(--wine-800); font-size: .8rem; text-overflow: ellipsis; white-space: nowrap; }
 .cb-eq-sources { display: grid; min-height: 0; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-content: start; gap: 8px; overflow: auto; padding-right: 2px; }
 .cb-eq-final { min-height: 0; overflow: auto; }
 .cb-eq-final .cb-panel, .cb-eq-sources .cb-panel { margin: 0; padding: 6px 8px; gap: 5px; }

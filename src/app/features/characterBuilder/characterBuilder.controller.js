@@ -35,7 +35,7 @@ function createState() {
     abilities: { mode: 'pointbuy', pointBuy: defaultBaseScores(), standard: {}, manual: Object.fromEntries(ABILITY_KEYS.map((key) => [key, 10])) },
     asi: {}, classPicks: [], backgroundPicks: [], filter: '', sources: null, availableSources: [], filterSources: false, alignment: '',
     features: { loadedKey: null, progression: null, choices: {}, error: false }, spells: { loadedKey: null, rows: [], error: false, picks: { cantrips: [], prepared: [] } }, feats: [], featOptions: { version: null, rows: [] }, sliderFocus: {},
-    equipment: { key: null, sources: [], items: [], error: false, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } }
+    equipment: { key: null, sources: [], items: [], error: false, step: 0, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } }
   };
 }
 
@@ -154,7 +154,7 @@ export async function renderCharacterBuilder(container) {
       const items = categories.length ? await listSharedItemsByCategories(categories).catch(() => []) : [];
       const missingIds = [...new Set(entries.filter((entry) => entry.kind === 'item').map((entry) => entry.itemId))].filter((id) => !items.some((item) => String(item.id) === id));
       const extra = missingIds.length ? await getSharedItemsByIds(missingIds).catch(() => []) : [];
-      state.equipment = { key, sources, items: [...items, ...extra], error, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } };
+      state.equipment = { key, sources, items: [...items, ...extra], error, step: 0, selection: { alternatives: {}, categoryPicks: {}, goldAlt: {}, acknowledged: {} } };
     });
   };
 
@@ -434,6 +434,12 @@ export async function renderCharacterBuilder(container) {
     }
     if (key === 'equipment') {
       const selection = state.equipment.selection;
+      on('[data-cb-eq-step]', 'click', (element) => {
+        const stepCount = state.equipment.sources.reduce((total, source) => total + Math.max(1, source.groups?.length || 0), 0);
+        const max = Math.max(0, stepCount - 1);
+        state.equipment.step = Math.max(0, Math.min(max, state.equipment.step + Number(element.dataset.cbEqStep || 0)));
+        render();
+      });
       on('[data-cb-eq-alt]', 'change', (element) => { selection.alternatives = { ...selection.alternatives, [element.dataset.cbEqAlt]: element.value }; render(); });
       on('[data-cb-eq-pick]', 'change', (element) => { selection.categoryPicks = { ...selection.categoryPicks, [element.dataset.cbEqPick]: element.value || undefined }; render(); });
       on('[data-cb-eq-ack]', 'change', (element) => { selection.acknowledged = { ...selection.acknowledged, [element.dataset.cbEqAck]: element.checked }; render(); });

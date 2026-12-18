@@ -285,6 +285,9 @@ body .app-shell > .app-header .menu-button--logout:hover { background: var(--col
 .login-card--refined .login-form__toggle-row, .login-card--refined .ui-choice-card { border-color: rgb(var(--paper-100-rgb) / .28); background: rgb(255 255 255 / .06); }
 .login-card--refined .login-form__toggle-row strong, .login-card--refined .ui-choice-card strong { color: var(--paper-50); }
 .login-card--refined .login-form__toggle-row small, .login-card--refined .ui-choice-card small { color: var(--paper-200); }
+.login-card--refined .login-form__toggle-row .ui-choice-card { border-color: rgb(var(--gold-250-rgb) / .72); background: rgb(var(--wine-900-rgb) / .64); box-shadow: inset 0 1px rgb(var(--white-rgb) / .08); }
+.login-card--refined .login-form__toggle-row .ui-choice-card:has(.ui-choice-card__input:checked) { border-color: var(--gold-250); background: linear-gradient(135deg,var(--wine-650),var(--wine-800)); box-shadow: 0 0 0 2px rgb(var(--gold-250-rgb) / .2); }
+.login-card--refined .login-form__toggle-row .ui-choice-card:focus-within { outline: 2px solid var(--gold-250); outline-offset: 2px; }
 .login-card--refined .login-logo { filter: drop-shadow(0 4px 10px rgb(0 0 0 / .5)); }
 .login-card--refined .login-form__actions .cb__primary { border-color: var(--gold-350); background: linear-gradient(135deg, var(--wine-650), var(--wine-800)); color: var(--paper-50); }
 .login-security-note { color: var(--paper-200); }
@@ -308,9 +311,9 @@ body .app-shell > .app-header .app-brand { display: none; }
 
 /* Compendium pane: slides in like the dungeon. */
 .app-shell:is([data-view='dungeon'], [data-view='compendium'], [data-view='journal']) > .app-main { transform: translateX(-100%); }
-.app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: 0; left: 0; z-index: 20; overflow: auto; padding: 10px 14px 12px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1, .36, 1), visibility 0s linear .45s; }
+.app-compendium { position: fixed; top: var(--app-header-height); right: 0; bottom: var(--app-footer-height); left: 0; z-index: 20; overflow: hidden; padding: 10px 14px 12px; background: var(--paper-100); transform: translateX(100%); visibility: hidden; transition: transform .45s cubic-bezier(.22, 1,.36, 1), visibility 0s linear .45s; }
 .app-shell[data-view='compendium'] > .app-compendium { transform: translateX(0); visibility: visible; transition-delay: 0s; }
-.app-compendium__host { min-height: 100%; }
+.app-compendium__host { height: 100%; min-height: 0; }
 @media (prefers-reduced-motion: reduce) { .app-compendium { transition-duration: .01ms; } }
 
 /* Buttons keep explicit columns regardless of DOM order: always on the single footer row. */

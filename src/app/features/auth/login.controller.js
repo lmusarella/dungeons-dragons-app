@@ -2,7 +2,7 @@ import { buildLoginView } from './login.view.js';
 import { supabase } from '../../core/database/supabase.js';
 import { ensureProfile } from '../../core/session/session.js';
 import { setState } from '../../core/state/state.js';
-import { createToast } from '../../shared/ui/components.js';
+import { createToast, setGlobalLoading } from '../../shared/ui/components.js';
 
 export function renderLogin(container) {
   const baseUrl = import.meta.env.BASE_URL;
@@ -25,6 +25,7 @@ export function renderLogin(container) {
     const email = String(formData.get('email'));
     const password = String(formData.get('password'));
     const signup = formData.get('signup') === 'on';
+    const usePageLoader = !signup;
 
     const showDuplicateAccountToast = () => {
       createToast('Esiste già un account con questa email. Prova ad accedere.', 'error');
@@ -33,6 +34,8 @@ export function renderLogin(container) {
       createToast("Registrazione completata. Conferma l'email prima di procedere con il login.", 'success');
     };
 
+    if (usePageLoader) setGlobalLoading(true, { page: true });
+    if (submitButton) submitButton.disabled = true;
     try {
       const response = signup
         ? await supabase.auth.signUp({ email, password })
@@ -56,6 +59,7 @@ export function renderLogin(container) {
         setState({ user });
         await ensureProfile(user);
         window.location.hash = '#/characters';
+        await new Promise((resolve) => requestAnimationFrame(resolve));
       }
     } catch (error) {
       const message = String(error?.message || '');
@@ -64,6 +68,9 @@ export function renderLogin(container) {
         return;
       }
       createToast(error.message ?? 'Errore login', 'error');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+      if (usePageLoader) setGlobalLoading(false, { page: true });
     }
   });
 }

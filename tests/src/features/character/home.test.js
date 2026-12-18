@@ -280,6 +280,9 @@ describe('src/app/features/home/displayCharacter/displayCharacter.controller.js'
     expect(editor).toContain('button.dataset.editGeneralModifier');
     expect(skills).toContain('const generalBonus = Number(data.skill_check_bonus) || 0');
     expect(savingThrows).toContain('const generalBonus = Number(data.saving_throw_bonus) || 0');
+    expect(skills).toContain('data.skill_roll_bonuses');
+    expect(savingThrows).toContain('data.saving_throw_roll_bonuses');
+    expect(editor).toContain('openSingleRollBonusEditor');
     expect(editor).toContain("key: 'damage_bonus_melee'");
     expect(editor).toContain("key: 'damage_bonus_ranged'");
     expect(editor).toContain('await saveCharacterData(character, nextData');

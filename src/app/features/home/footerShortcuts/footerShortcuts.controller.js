@@ -156,7 +156,8 @@ export function openDiceRollerModal({
   characterId = null,
   historyLabel = null,
   onRollComplete = null,
-  warning = null
+  warning = null,
+  allowMultipleAttacks = false
 }) {
   const { activeCharacter, canEditCharacter } = getHomeContext();
   const resolvedConsumeInspiration = onConsumeInspiration
@@ -173,6 +174,7 @@ export function openDiceRollerModal({
     characterId,
     historyLabel,
     warning,
+    allowMultipleAttacks,
     onRollComplete
   });
 }

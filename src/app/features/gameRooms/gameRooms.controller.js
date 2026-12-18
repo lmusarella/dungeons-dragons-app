@@ -40,6 +40,7 @@ import { bindMapTemplatePicker, buildMapTemplatePicker, createMapsFromTemplate, 
 function formatError(error) {
   const message = String(error?.message || error || 'Operazione non riuscita');
   if (/create_game_room/i.test(message)) return 'La funzione sicura di creazione stanza non è ancora installata. Applica la migrazione db/add_create_game_room_rpc.sql su Supabase.';
+  if (/background_color|\bvoid\b/i.test(message)) return 'Le mappe vuote non sono ancora installate. Applica la migrazione db/add_game_map_blank_canvas.sql su Supabase.';
   if (/ambient_darkness|game_map_cells_cell_type_check/i.test(message)) return 'La gestione di oscurità e campo visivo non è ancora installata. Applica la migrazione db/add_game_map_darkness_visibility.sql su Supabase.';
   if (/configure_game_map_piece|initialize_game_map_fog|is_player_visible|image_asset_path|puzzle_(?:x|y|rotation)|fog_initialized/i.test(message)) return 'Le impostazioni avanzate delle mappe non sono ancora installate. Applica la migrazione db/add_game_map_puzzle_visibility.sql su Supabase.';
   if (/game_rooms|schema cache|does not exist/i.test(message)) return 'Il modulo multiplayer non è ancora configurato su Supabase. Applica la migrazione db/dnd_stanze_battaglia.sql.';
@@ -55,7 +56,7 @@ async function openCreateRoom() {
     <button type="button" class="ui-wizard-step" data-room-create-step="2" hidden><span class="ui-wizard-step__index">3</span><span class="ui-wizard-step__copy"><strong class="ui-wizard-step__title">Dungeon</strong><small class="ui-wizard-step__description">Configura i pezzi modulari</small></span></button>
   </nav><div class="game-room-create-wizard__body">
     <section class="game-room-create-wizard__panel" data-room-create-panel="0"><div class="game-room-form__primary"><label class="ui-field"><span class="ui-field__label">Nome della stanza</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Sessione del venerdì"></label><label class="field game-room-form__players"><span>Numero giocatori</span><input name="max_players" type="number" min="1" max="20" value="8" required></label></div><label class="field game-room-form__description"><span>Descrizione <small>facoltativa</small></span><textarea name="description" rows="2" maxlength="1000" placeholder="Tema, appuntamento o indicazioni per i giocatori"></textarea></label><fieldset class="game-room-rules-picker"><legend>Regole della sessione</legend><div><label><input type="radio" name="rules_version" value="2014" checked><span><strong>2014</strong><small>Regole classiche</small></span></label><label><input type="radio" name="rules_version" value="2024"><span><strong>2024</strong><small>Regole aggiornate</small></span></label></div></fieldset></section>
-    <section class="game-room-create-wizard__panel" data-room-create-panel="1" hidden>${buildMapTemplatePicker({ emptyLabel: 'Stanza vuota' })}<label class="game-map-grid-toggle game-room-custom-dungeon"><input name="custom_modular" type="checkbox" value="true"><span><strong>Crea un dungeon modulare vuoto</strong><small>Prepara slot vuoti e carica le singole mappe in seguito.</small></span></label></section>
+    <section class="game-room-create-wizard__panel" data-room-create-panel="1" hidden>${buildMapTemplatePicker({ emptyLabel: 'Stanza vuota' })}<div class="game-room-empty-map-options"><label class="game-map-grid-toggle"><input name="create_blank_map" type="checkbox" value="true"><span><strong>Crea una mappa da zero</strong><small>Genera una griglia a colore pieno, senza immagini.</small></span></label><div class="game-room-blank-map-fields" data-room-blank-map-fields hidden><label class="field"><span>Colonne</span><input name="blank_columns" type="number" min="4" max="100" value="24"></label><label class="field"><span>Righe</span><input name="blank_rows" type="number" min="4" max="100" value="18"></label><label class="field"><span>Colore sfondo</span><input name="blank_background" type="color" value="#465443"></label><label class="game-map-grid-toggle game-room-blank-map-fields__fog"><input name="blank_initial_fog" type="checkbox" value="true"><span><strong>Nebbia totale iniziale</strong><small>Copri la griglia ai giocatori finché il DM non la rivela.</small></span></label></div><label class="game-map-grid-toggle game-room-custom-dungeon"><input name="custom_modular" type="checkbox" value="true"><span><strong>Crea un dungeon modulare vuoto</strong><small>Prepara slot vuoti e carica le singole mappe in seguito.</small></span></label></div></section>
     <section class="game-room-create-wizard__panel" data-room-create-panel="2" hidden><div class="game-room-modular-config"><header><strong>Configurazione dungeon modulare</strong><small>Ogni ambiente sarà una mappa separata che il master potrà aprire dallo slider della stanza.</small></header><label class="field" data-custom-map-slots><span>Numero di mappe vuote</span><input name="empty_map_slots" type="number" min="2" max="12" step="1" value="3"></label><label class="game-map-grid-toggle"><input name="initial_fog_all" type="checkbox" value="true" checked><span><strong>Nebbia di guerra totale</strong><small>Copri interamente ogni mappa ai giocatori; potrai rivelarla cella per cella.</small></span></label><div class="game-room-modular-pieces" data-modular-piece-summary></div></div></section>
   </div><div class="game-room-create-wizard__actions ui-wizard-actions"><button type="button" class="cb__ghost ui-wizard-action ui-wizard-action--back" data-room-create-back>Indietro</button><span class="ui-wizard-actions__progress" data-room-create-progress aria-live="polite"></span><button type="button" class="cb__primary ui-wizard-action ui-wizard-action--next" data-room-create-next>Continua</button></div>`;
   const data = await openFormModal({
@@ -64,9 +65,14 @@ async function openCreateRoom() {
     onOpen: ({ modal, formEl, fieldsEl }) => {
       attachNumberStepper(fieldsEl.querySelector('[name="max_players"]'), { min: 1, max: 20, decrementLabel: 'Riduci numero giocatori', incrementLabel: 'Aumenta numero giocatori' });
       const customModular = fieldsEl.querySelector('[name="custom_modular"]');
+      const createBlankMap = fieldsEl.querySelector('[name="create_blank_map"]');
+      const blankFields = fieldsEl.querySelector('[data-room-blank-map-fields]');
       bindMapTemplatePicker(fieldsEl, { onChange: (template) => {
         customModular.disabled = Boolean(template);
         if (template) customModular.checked = false;
+        createBlankMap.disabled = Boolean(template);
+        if (template) createBlankMap.checked = false;
+        blankFields.hidden = !createBlankMap.checked;
       } });
       attachNumberStepper(fieldsEl.querySelector('[name="empty_map_slots"]'), { min: 2, max: 12, decrementLabel: 'Riduci mappe', incrementLabel: 'Aumenta mappe' });
       const stepButtons = [...fieldsEl.querySelectorAll('[data-room-create-step]')];
@@ -156,6 +162,14 @@ async function openCreateRoom() {
       };
       formEl?.addEventListener('submit', guardSubmit, true);
       fieldsEl.addEventListener('change', (event) => {
+        if (event.target === createBlankMap) {
+          blankFields.hidden = !createBlankMap.checked;
+          if (createBlankMap.checked) customModular.checked = false;
+        }
+        if (event.target === customModular && customModular.checked) {
+          createBlankMap.checked = false;
+          blankFields.hidden = true;
+        }
         syncModularStep();
         if (event.target.matches('[name="map_template"], [name="custom_modular"], [name="map_template_piece"]')) showStep(activeStep);
       });
@@ -174,6 +188,7 @@ async function openCreateRoom() {
   const template = getMapTemplate(data.get('map_template'));
   const templateMaps = selectedTemplateMaps(data);
   const customDungeon = !template && data.get('custom_modular') === 'true';
+  const createBlankMap = !template && !customDungeon && data.get('create_blank_map') === 'true';
   const initialFog = data.get('initial_fog_all') === 'true';
   if (template?.kind === 'dungeon' && !templateMaps.length) throw new Error('Seleziona almeno un pezzo del dungeon.');
   const createModal = document.querySelector('[data-form-modal]');
@@ -197,6 +212,12 @@ async function openCreateRoom() {
     if (customDungeon) {
       const slots = Math.max(2, Math.min(12, Number(data.get('empty_map_slots')) || 3));
       await Promise.all(Array.from({ length: slots }, (_, index) => createGameMap({ roomId: room.id, title: `Mappa vuota ${index + 1}`, activate: index === 0, playerVisible: false, initialFog, puzzleX: index % 4, puzzleY: Math.floor(index / 4) })));
+    }
+    if (createBlankMap) {
+      const columns = Math.max(4, Math.min(100, Number(data.get('blank_columns')) || 24));
+      const rows = Math.max(4, Math.min(100, Number(data.get('blank_rows')) || 18));
+      const gridCellSize = 64;
+      await createGameMap({ roomId: room.id, title: 'Mappa iniziale', width: columns * gridCellSize, height: rows * gridCellSize, gridCellSize, gridVisible: true, activate: true, playerVisible: false, initialFog: data.get('blank_initial_fog') === 'true', backgroundColor: data.get('blank_background') || '#465443' });
     }
     return room;
   } finally {
@@ -252,7 +273,7 @@ function readMapDimensions(file) {
 async function openMapUpload(roomId) {
   const content = document.createElement('div');
   content.className = 'game-map-upload-form';
-  content.innerHTML = `${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', emptyLabel: 'Carica una nuova immagine' })}<div class="game-map-upload-custom" data-map-upload-custom><label class="game-map-dropzone"><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp" required></label><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true"><span><strong>Visibile ai giocatori</strong><small>Puoi rivelarla in seguito dal puzzle</small></span></label><label class="game-map-grid-toggle"><input name="initial_fog" type="checkbox" value="true" checked><span><strong>Nebbia totale</strong><small>Copre tutte le caselle inizialmente</small></span></label></div></div>`;
+  content.innerHTML = `${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', emptyLabel: 'Crea una nuova mappa' })}<div class="game-map-upload-custom" data-map-upload-custom><fieldset class="game-map-source-picker"><legend>Base della mappa</legend><label><input type="radio" name="map_source" value="image" checked><span><strong>Immagine</strong><small>Carica PNG, JPG o WebP</small></span></label><label><input type="radio" name="map_source" value="blank"><span><strong>Griglia vuota</strong><small>Sfondo colorato senza immagine</small></span></label></fieldset><label class="game-map-dropzone" data-map-image-fields><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp" required></label><div class="game-map-blank-config" data-map-blank-fields hidden><label class="field"><span>Colonne</span><input name="blank_columns" type="number" min="4" max="100" value="24"></label><label class="field"><span>Righe</span><input name="blank_rows" type="number" min="4" max="100" value="18"></label><label class="field"><span>Colore sfondo</span><input name="background_color" type="color" value="#465443"></label></div><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true"><span><strong>Visibile ai giocatori</strong><small>Puoi rivelarla in seguito.</small></span></label><label class="game-map-grid-toggle"><input name="initial_fog" type="checkbox" value="true" checked><span><strong>Nebbia totale</strong><small>Copre tutte le caselle inizialmente</small></span></label></div></div>`;
   const data = await openFormModal({
     title: 'Aggiungi mappe',
     submitLabel: 'Aggiungi e usa',
@@ -264,16 +285,27 @@ async function openMapUpload(roomId) {
       const fileInput = fieldsEl.querySelector('[name="map_image"]');
       const titleInput = fieldsEl.querySelector('[name="title"]');
       const custom = fieldsEl.querySelector('[data-map-upload-custom]');
+      const imageFields = fieldsEl.querySelector('[data-map-image-fields]');
+      const blankFields = fieldsEl.querySelector('[data-map-blank-fields]');
+      const syncSource = () => {
+        const blank = fieldsEl.querySelector('[name="map_source"]:checked')?.value === 'blank';
+        imageFields.hidden = blank;
+        blankFields.hidden = !blank;
+        fileInput.required = !blank && !custom.hidden;
+        if (blank && !titleInput.value.trim()) titleInput.value = 'Mappa vuota';
+      };
       bindMapTemplatePicker(fieldsEl, { templateField: 'map_upload_template', onChange: (template) => {
         custom.hidden = Boolean(template);
-        fileInput.required = !template;
+        fileInput.required = !template && fieldsEl.querySelector('[name="map_source"]:checked')?.value !== 'blank';
         titleInput.required = !template;
       } });
+      fieldsEl.querySelectorAll('[name="map_source"]').forEach((input) => input.addEventListener('change', syncSource));
       attachNumberStepper(fieldsEl.querySelector('[name="grid_cell_size"]'), { min: 4, max: 1000, decrementLabel: 'Riduci dimensione cella', incrementLabel: 'Aumenta dimensione cella' });
       fileInput?.addEventListener('change', () => {
         const file = fileInput.files?.[0];
         if (file && titleInput && !titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
       });
+      syncSource();
     }
   });
   if (!data) return false;
@@ -282,6 +314,14 @@ async function openMapUpload(roomId) {
   if (template) {
     if (!templateMaps.length) throw new Error('Seleziona almeno un pezzo del template.');
     await createMapsFromTemplate(roomId, templateMaps, createGameMap);
+    return true;
+  }
+  const blankMap = data.get('map_source') === 'blank';
+  if (blankMap) {
+    const cell = Number(data.get('grid_cell_size')) || 64;
+    const columns = Math.max(4, Math.min(100, Number(data.get('blank_columns')) || 24));
+    const rows = Math.max(4, Math.min(100, Number(data.get('blank_rows')) || 18));
+    await createGameMap({ roomId, title: data.get('title'), width: columns * cell, height: rows * cell, gridCellSize: cell, gridVisible: data.get('grid_visible') === 'true', playerVisible: data.get('player_visible') === 'true', initialFog: data.get('initial_fog') === 'true', backgroundColor: data.get('background_color') || '#465443' });
     return true;
   }
   const file = data.get('map_image');
@@ -387,6 +427,7 @@ async function openMapSettings(roomId, map, overview = {}) {
         <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Griglia</strong><small>Dimensione e aspetto delle caselle</small></div>
           <label class="field"><span>Dimensione delle celle (px)</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="${cell}" required></label>
           <fieldset class="game-map-color-picker"><legend>Colore</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset>
+          <label class="field"><span>Colore dello sfondo</span><input name="background_color" type="color" value="${escapeHtml(map.background_color || '#465443')}"></label>
           <label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Nascondila senza perdere le impostazioni.</small></span></label>
         </section>
         <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Visualizzazione</strong><small>Decidi come la mappa viene aperta e mostrata nella stanza.</small></div>
@@ -425,6 +466,7 @@ async function openMapSettings(roomId, map, overview = {}) {
     gridCellSize: Number(data.get('grid_cell_size')) || 64,
     gridColor: data.get('grid_color') || '#000000',
     gridVisible: data.get('grid_visible') === 'true',
+    backgroundColor: data.get('background_color') || '#465443',
     fogEnabled: data.get('fog_enabled') === 'true',
     ambientDarkness: data.get('ambient_darkness') === 'true',
     imageWidth: Number(map.image_width_px) || 1,
@@ -475,7 +517,7 @@ function mapGridPosition(event, canvas, map) {
 export function tacticalRangeCells(map, token, radius, mapCells = [], movement = false) {
   const columns = Math.max(Number(map.grid_columns) || 0, Math.ceil(Number(map.image_width_px || 1) / Number(map.grid_cell_size_px || 64)));
   const rows = Math.max(Number(map.grid_rows) || 0, Math.ceil(Number(map.image_height_px || 1) / Number(map.grid_cell_size_px || 64)));
-  const obstacles = new Set(mapCells.filter((cell) => cell.cell_type === 'obstacle').map((cell) => `${cell.grid_x}:${cell.grid_y}`));
+  const obstacles = new Set(mapCells.filter((cell) => ['obstacle', 'void'].includes(cell.cell_type)).map((cell) => `${cell.grid_x}:${cell.grid_y}`));
   const difficult = new Set(mapCells.filter((cell) => cell.cell_type === 'difficult').map((cell) => `${cell.grid_x}:${cell.grid_y}`));
   const start = { x: Number(token.grid_x), y: Number(token.grid_y), cost: 0, diagonalParity: 0 };
   const queue = [start];
@@ -514,7 +556,37 @@ function renderTacticalRange(canvas, map, token, cells, kind) {
   if (!layer || !token || !cells.length) return;
   const width = Number(map.image_width_px) || 1; const height = Number(map.image_height_px) || 1;
   const cell = Number(map.grid_cell_size_px) || 64; const offsetX = Number(map.grid_offset_x_px) || 0; const offsetY = Number(map.grid_offset_y_px) || 0;
-  layer.innerHTML = cells.map((entry) => `<span class="game-map-range-cell game-map-range-cell--${kind}" style="left:${((offsetX + entry.gridX * cell) / width) * 100}%;top:${((offsetY + entry.gridY * cell) / height) * 100}%;width:${(cell / width) * 100}%;height:${(cell / height) * 100}%"></span>`).join('');
+  layer.innerHTML = cells.map((entry) => `<button type="button" class="game-map-range-cell game-map-range-cell--${kind}" data-${kind === 'movement' ? 'move' : 'range'}-target="${entry.gridX}:${entry.gridY}" style="left:${((offsetX + entry.gridX * cell) / width) * 100}%;top:${((offsetY + entry.gridY * cell) / height) * 100}%;width:${(cell / width) * 100}%;height:${(cell / height) * 100}%" aria-label="${kind === 'movement' ? `Spostati alla casella ${entry.gridX + 1}, ${entry.gridY + 1}` : 'Cella nella portata'}"></button>`).join('');
+}
+
+function renderDistanceMeasurement(canvas, map, token, target) {
+  const layer = canvas?.querySelector('[data-map-range-layer]');
+  if (!layer || !token || !target) return;
+  const width = Number(map.image_width_px) || 1;
+  const height = Number(map.image_height_px) || 1;
+  const cell = Number(map.grid_cell_size_px) || 64;
+  const offsetX = Number(map.grid_offset_x_px) || 0;
+  const offsetY = Number(map.grid_offset_y_px) || 0;
+  const startX = offsetX + (Number(token.grid_x) + .5) * cell;
+  const startY = offsetY + (Number(token.grid_y) + .5) * cell;
+  const endX = offsetX + (Number(target.gridX) + .5) * cell;
+  const endY = offsetY + (Number(target.gridY) + .5) * cell;
+  const cells = Math.hypot(Number(target.gridX) - Number(token.grid_x), Number(target.gridY) - Number(token.grid_y));
+  const meters = Math.round(cells * 1.5 * 10) / 10;
+  layer.innerHTML = `<svg class="game-map-measurement" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true"><line x1="${startX}" y1="${startY}" x2="${endX}" y2="${endY}"></line><circle cx="${endX}" cy="${endY}" r="${Math.max(4, cell * .12)}"></circle></svg><output class="game-map-measurement__label" style="left:${(endX / width) * 100}%;top:${(endY / height) * 100}%">${meters.toLocaleString('it-IT')} m</output>`;
+}
+
+function gameRoomRenderFingerprint(lobby) {
+  const project = (entries, fields) => (entries || []).map((entry) => fields.map((field) => entry?.[field]));
+  return JSON.stringify({
+    room: [lobby?.room?.updated_at, lobby?.room?.status],
+    members: project(lobby?.members, ['user_id', 'character_id', 'membership_status', 'updated_at']),
+    characters: (lobby?.members || []).map((member) => [member.character?.id, member.character?.name, member.character?.data?.avatar_url, member.character?.data?.hp?.current, member.character?.data?.hp?.max]),
+    maps: project(lobby?.maps, ['id', 'updated_at', 'is_active', 'is_player_visible', 'initial_fog_enabled', 'ambient_darkness', 'grid_visible', 'grid_color', 'grid_opacity']),
+    tokens: project(lobby?.tokens, ['id', 'map_id', 'grid_x', 'grid_y', 'updated_at', 'token_data']),
+    cells: project(lobby?.mapCells, ['id', 'map_id', 'grid_x', 'grid_y', 'cell_type', 'updated_at']),
+    lights: project(lobby?.mapLights, ['id', 'map_id', 'grid_x', 'grid_y', 'radius_m', 'intensity', 'updated_at'])
+  });
 }
 
 export async function renderGameRooms(container, options = {}) {
@@ -570,6 +642,7 @@ export async function renderGameRooms(container, options = {}) {
     cleanupRealtime?.();
     try {
       let lobby = await fetchGameRoom(roomId);
+      let realtimeRefreshInFlight = false;
       options.onLobbyLoaded?.(lobby.room);
       let sharedCreatures = [];
       if (String(lobby.room.master_user_id) === String(state.user.id)) {
@@ -842,6 +915,45 @@ export async function renderGameRooms(container, options = {}) {
         };
         container.querySelector('[data-map-zoom-in]')?.addEventListener('click', () => { mapZoom = Math.min(2.5, mapZoom + .25); syncMapZoom(); });
         container.querySelector('[data-map-zoom-out]')?.addEventListener('click', () => { mapZoom = Math.max(.5, mapZoom - .25); syncMapZoom(); });
+        const zoomViewport = container.querySelector('[data-map-viewport]');
+        if (zoomViewport) {
+          let pinchState = null;
+          const touchDistance = (touches) => Math.hypot(touches[1].clientX - touches[0].clientX, touches[1].clientY - touches[0].clientY);
+          const touchCenter = (touches, rect) => ({
+            x: ((touches[0].clientX + touches[1].clientX) / 2) - rect.left,
+            y: ((touches[0].clientY + touches[1].clientY) / 2) - rect.top
+          });
+          zoomViewport.addEventListener('touchstart', (event) => {
+            if (event.touches.length !== 2) return;
+            mapCanvas?.querySelector('.game-map-token.is-dragging')?.dispatchEvent(new Event('pointercancel'));
+            const rect = zoomViewport.getBoundingClientRect();
+            const center = touchCenter(event.touches, rect);
+            pinchState = {
+              distance: Math.max(1, touchDistance(event.touches)),
+              zoom: mapZoom,
+              contentX: (zoomViewport.scrollLeft + center.x) / mapZoom,
+              contentY: (zoomViewport.scrollTop + center.y) / mapZoom
+            };
+            zoomViewport.classList.add('is-pinching');
+          }, { passive: true });
+          zoomViewport.addEventListener('touchmove', (event) => {
+            if (!pinchState || event.touches.length !== 2) return;
+            event.preventDefault();
+            const rect = zoomViewport.getBoundingClientRect();
+            const center = touchCenter(event.touches, rect);
+            mapZoom = Math.max(.5, Math.min(2.5, pinchState.zoom * (touchDistance(event.touches) / pinchState.distance)));
+            syncMapZoom();
+            zoomViewport.scrollLeft = (pinchState.contentX * mapZoom) - center.x;
+            zoomViewport.scrollTop = (pinchState.contentY * mapZoom) - center.y;
+          }, { passive: false });
+          const endPinch = (event) => {
+            if (event.touches.length >= 2) return;
+            pinchState = null;
+            zoomViewport.classList.remove('is-pinching');
+          };
+          zoomViewport.addEventListener('touchend', endPinch, { passive: true });
+          zoomViewport.addEventListener('touchcancel', endPinch, { passive: true });
+        }
         container.querySelector('[data-map-fit]')?.addEventListener('click', () => {
           const viewport = container.querySelector('[data-map-viewport]');
           mapZoom = 1;
@@ -856,7 +968,8 @@ export async function renderGameRooms(container, options = {}) {
             const currentMap = lobby.maps.find((map) => map.is_active);
             if (!currentMap || !pendingToken) return;
             const { gridX, gridY, valid } = mapGridPosition(event, mapCanvas, currentMap);
-            if (!valid) {
+            const unavailable = (lobby.mapCells || []).some((cell) => cell.cell_type === 'void' && Number(cell.grid_x) === gridX && Number(cell.grid_y) === gridY);
+            if (!valid || unavailable) {
               createToast('Seleziona una casella valida della griglia', 'error');
               return;
             }
@@ -872,8 +985,28 @@ export async function renderGameRooms(container, options = {}) {
             const selectedCharacter = state.characters.find((character) => String(character.id) === String(selectedMapToken.character_id));
             if (tacticalMode === 'movement') {
               const speedMeters = Math.max(1.5, Number(selectedCharacter?.data?.speed ?? selectedMapToken.token_data?.speed_m ?? 9));
-              const cells = tacticalRangeCells(currentMapForDrag, selectedMapToken, Math.floor(speedMeters / 1.5), lobby.mapCells || [], true);
+              const occupied = new Set(lobby.tokens.filter((token) => String(token.map_id) === String(currentMapForDrag.id) && String(token.id) !== String(selectedMapToken.id)).map((token) => `${token.grid_x}:${token.grid_y}`));
+              const cells = tacticalRangeCells(currentMapForDrag, selectedMapToken, Math.floor(speedMeters / 1.5), lobby.mapCells || [], true).filter((entry) => !occupied.has(`${entry.gridX}:${entry.gridY}`));
               renderTacticalRange(mapCanvas, currentMapForDrag, selectedMapToken, cells, 'movement');
+              mapCanvas.querySelectorAll('[data-move-target]').forEach((target) => target.addEventListener('click', async (event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                const [gridX, gridY] = target.dataset.moveTarget.split(':').map(Number);
+                target.disabled = true;
+                const from = { gridX: selectedMapToken.grid_x, gridY: selectedMapToken.grid_y };
+                try {
+                  await moveGameMapToken(roomId, currentMapForDrag.id, selectedMapToken.id, gridX, gridY);
+                  selectedMapToken.grid_x = gridX;
+                  selectedMapToken.grid_y = gridY;
+                  if (String(lobby.room.master_user_id) === String(state.user.id)) pushHistory({ type: 'move', mapId: currentMapForDrag.id, tokenId: selectedMapToken.id, from });
+                  tacticalMode = null;
+                  paint();
+                  createToast(`${selectedMapToken.name} si è spostato di ${Math.round(Math.hypot(gridX - from.gridX, gridY - from.gridY) * 1.5 * 10) / 10} m`);
+                } catch (error) {
+                  target.disabled = false;
+                  createToast(formatError(error), 'error');
+                }
+              }));
             } else if (tacticalMode === 'attack') {
               const weapon = String(selectedMapToken.owner_user_id) === String(state.user.id)
                 ? (state.cache?.items || []).find((item) => String(item.id) === String(selectedWeaponId))
@@ -883,6 +1016,27 @@ export async function renderGameRooms(container, options = {}) {
                 : Number(weapon?.melee_range) || 1.5;
               const cells = tacticalRangeCells(currentMapForDrag, selectedMapToken, Math.max(1, Math.ceil(rangeMeters / 1.5)), lobby.mapCells || [], false);
               renderTacticalRange(mapCanvas, currentMapForDrag, selectedMapToken, cells, 'attack');
+            } else if (tacticalMode === 'measure') {
+              mapCanvas.classList.add('is-measuring-distance');
+              mapCanvas.addEventListener('click', (event) => {
+                if (event.target.closest('.game-map-token')) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const target = mapGridPosition(event, mapCanvas, currentMapForDrag);
+                if (!target.valid) return;
+                const key = `${target.gridX},${target.gridY}`;
+                const fogged = (lobby.mapCells || []).some((cell) => cell.cell_type === 'fog' && `${cell.grid_x},${cell.grid_y}` === key);
+                const isMaster = String(lobby.room.master_user_id) === String(state.user.id);
+                const isDark = Boolean(currentMapForDrag.ambient_darkness) || (lobby.mapCells || []).some((cell) => cell.cell_type === 'darkness' && `${cell.grid_x},${cell.grid_y}` === key);
+                const lit = (lobby.mapLights || []).some((light) => Math.hypot((target.gridX + .5) - (Number(light.grid_x) + .5), (target.gridY + .5) - (Number(light.grid_y) + .5)) <= Number(light.radius_m) / 1.5);
+                const darkvisionRange = selectedCharacter?.data?.darkvision_enabled ? Number(selectedCharacter.data.darkvision_range_m) || 18 : 0;
+                const seenWithDarkvision = darkvisionRange > 0 && Math.hypot(target.gridX - Number(selectedMapToken.grid_x), target.gridY - Number(selectedMapToken.grid_y)) <= darkvisionRange / 1.5;
+                if (!isMaster && (fogged || (isDark && !lit && !seenWithDarkvision))) {
+                  createToast('Questa casella non è visibile', 'error');
+                  return;
+                }
+                renderDistanceMeasurement(mapCanvas, currentMapForDrag, selectedMapToken, target);
+              });
             }
           }
           if (String(lobby.room.master_user_id) === String(state.user.id) && lightMode) {
@@ -990,6 +1144,7 @@ export async function renderGameRooms(container, options = {}) {
           });
           if (!pendingToken) mapCanvas.addEventListener('click', (event) => {
             if (event.target.closest('.game-map-token')) return;
+            if (tacticalMode === 'measure' || event.target.closest('[data-move-target]')) return;
             tokenSelections.clear();
             localSelectedTokenId = null;
             tacticalMode = null;
@@ -1040,6 +1195,7 @@ export async function renderGameRooms(container, options = {}) {
           container.querySelectorAll('.game-map-token.is-draggable').forEach((tokenElement) => {
             let dragPosition = null;
             let hasMoved = false;
+            let activePointerId = null;
             const originalLeft = tokenElement.style.left;
             const originalTop = tokenElement.style.top;
             const dropTarget = document.createElement('span');
@@ -1056,6 +1212,7 @@ export async function renderGameRooms(container, options = {}) {
               if (event.button !== 0) return;
               event.preventDefault();
               event.stopPropagation();
+              activePointerId = event.pointerId;
               hasMoved = false;
               dragState.active = true;
               dragPosition = mapGridPosition(event, mapCanvas, currentMapForDrag);
@@ -1080,12 +1237,20 @@ export async function renderGameRooms(container, options = {}) {
               tokenElement.style.top = `${((offsetY + next.gridY * next.cell) / next.nativeHeight) * 100}%`;
             });
             tokenElement.addEventListener('pointerup', async (event) => {
-              if (!tokenElement.hasPointerCapture(event.pointerId)) { finishDrag(); return; }
+              if (!tokenElement.hasPointerCapture(event.pointerId)) { activePointerId = null; finishDrag(); return; }
               tokenElement.releasePointerCapture(event.pointerId);
+              activePointerId = null;
               tokenElement.classList.remove('is-dragging');
               dropTarget.remove();
               if (hasMoved) tokenElement.dataset.suppressClick = 'true';
               if (!hasMoved || !dragPosition?.valid) { finishDrag(); return; }
+              if ((lobby.mapCells || []).some((cell) => cell.cell_type === 'void' && Number(cell.grid_x) === dragPosition.gridX && Number(cell.grid_y) === dragPosition.gridY)) {
+                tokenElement.style.left = originalLeft;
+                tokenElement.style.top = originalTop;
+                createToast('Questa casella non fa parte della mappa', 'error');
+                finishDrag();
+                return;
+              }
               const token = lobby.tokens.find((entry) => String(entry.id) === String(tokenElement.dataset.mapTokenId));
               if (!token || (Number(token.grid_x) === dragPosition.gridX && Number(token.grid_y) === dragPosition.gridY)) { finishDrag(); return; }
               const previous = { gridX: token.grid_x, gridY: token.grid_y };
@@ -1104,6 +1269,8 @@ export async function renderGameRooms(container, options = {}) {
               finishDrag();
             });
             tokenElement.addEventListener('pointercancel', () => {
+              if (activePointerId !== null && tokenElement.hasPointerCapture(activePointerId)) tokenElement.releasePointerCapture(activePointerId);
+              activePointerId = null;
               finishDrag();
               tokenElement.classList.remove('is-dragging');
               dropTarget.remove();
@@ -1132,7 +1299,20 @@ export async function renderGameRooms(container, options = {}) {
           try { cleanupRealtime?.(); cleanupRealtime = null; await deleteGameRoom(roomId); createToast('Sessione eliminata'); await leaveLobby(); }
           catch (error) { createToast(formatError(error), 'error'); }
         });
-        container.querySelector('[data-leave-room]')?.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Uscire dalla stanza?', message: 'Potrai rientrare soltanto usando nuovamente il codice.', confirmLabel: 'Esci' })) return; await leaveGameRoom(roomId); await leaveLobby(); });
+        container.querySelector('[data-leave-room]')?.addEventListener('click', async (event) => {
+          if (!await openConfirmModal({ title: 'Uscire dalla stanza?', message: 'Potrai rientrare soltanto usando nuovamente il codice.', confirmLabel: 'Esci' })) return;
+          event.currentTarget.disabled = true;
+          try {
+            await leaveGameRoom(roomId);
+            cleanupRealtime?.();
+            cleanupRealtime = null;
+            createToast('Hai lasciato la stanza');
+            await leaveLobby();
+          } catch (error) {
+            event.currentTarget.disabled = false;
+            createToast(formatError(error), 'error');
+          }
+        });
         container.querySelectorAll('[data-kick-member]').forEach((button) => button.addEventListener('click', async () => { if (!await openConfirmModal({ title: 'Espelli giocatore?', message: 'Il giocatore non potrà rientrare con lo stesso codice.', confirmLabel: 'Espelli' })) return; await kickGameRoomMember(roomId, button.dataset.kickMember); lobby = await fetchGameRoom(roomId); paint(); }));
         container.querySelector('[data-position-token]')?.addEventListener('click', () => { void openTokenPicker(); });
         container.querySelector('[data-open-token-picker]')?.addEventListener('click', () => { void openTokenPicker(); });
@@ -1326,11 +1506,24 @@ export async function renderGameRooms(container, options = {}) {
       cleanupRealtime = subscribeToGameRoom(roomId, {
         userId: state.user.id,
         displayName: presenceDisplayName,
+        // Il polling e' solo una rete di sicurezza per i client partecipanti:
+        // alcuni browser Android sospendono gli eventi websocket mentre la UI resta attiva.
+        fallbackPollMs: String(lobby.room.master_user_id) === String(state.user.id) ? 0 : 1500,
         onPersistentChange: () => {
           clearTimeout(realtimeRefreshTimer);
           realtimeRefreshTimer = setTimeout(async () => {
-            lobby = await fetchGameRoom(roomId);
-            paint();
+            if (realtimeRefreshInFlight) return;
+            realtimeRefreshInFlight = true;
+            try {
+              const previousFingerprint = gameRoomRenderFingerprint(lobby);
+              const refreshedLobby = await fetchGameRoom(roomId);
+              lobby = refreshedLobby;
+              if (gameRoomRenderFingerprint(refreshedLobby) !== previousFingerprint) paint();
+            } catch (error) {
+              console.warn('Aggiornamento realtime stanza non riuscito', error);
+            } finally {
+              realtimeRefreshInFlight = false;
+            }
           }, 120);
         },
         onPresence: (presence) => {

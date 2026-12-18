@@ -14,11 +14,12 @@ export function buildSavingThrowRollOptions(character) {
   const proficiencyBonus = normalizeNumber(data.proficiency_bonus);
   const savingStates = data.saving_throws || {};
   const generalBonus = Number(data.saving_throw_bonus) || 0;
+  const rollBonuses = data.saving_throw_roll_bonuses || {};
   const conditionState = getConditionState(character);
   return savingThrowList.map((save) => {
     const proficient = Boolean(savingStates[save.key]);
     const baseTotal = calculateSkillModifier(abilities[save.key], proficiencyBonus, proficient ? 1 : 0);
-    const total = baseTotal === null ? null : baseTotal + generalBonus;
+    const total = baseTotal === null ? null : baseTotal + generalBonus + (Number(rollBonuses[save.key]) || 0);
     const modifierValue = total ?? 0;
     const effects = getSavingThrowEffects(conditionState, save.key);
     const manualEffect = getManualRollAdjustment(character, 'saving_throws', save.key, save.label);

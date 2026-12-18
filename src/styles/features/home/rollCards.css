@@ -4,6 +4,12 @@
 .special-skill-card.modifier-card {
   border-width: 2px;
 }
+
+.skill-card:has(.roll-card-bonus-edit),
+.saving-throw-card:has(.roll-card-bonus-edit) { grid-template-columns: 38px minmax(0,1fr) auto 25px; }
+.saving-throw-card:has(.roll-card-bonus-edit) { grid-template-columns: 34px minmax(0,1fr) auto 25px; }
+.roll-card-bonus-edit { display: grid; width: 25px; height: 25px; place-items: center; align-self: center; padding: 0; border: 1px solid var(--gold-250); border-radius: 8px; background: var(--color-surface-alt); color: var(--wine-700); font: 850 .72rem/1 var(--font-family-ui); cursor: pointer; }
+.roll-card-bonus-edit:hover, .roll-card-bonus-edit:focus-visible { border-color: var(--accent); background: var(--color-surface-accent); outline: 2px solid rgb(var(--gold-250-rgb) / .24); outline-offset: 1px; }
 .skill-card.modifier-card--proficiency,
 .saving-throw-card.modifier-card--proficiency,
 .special-skill-card.modifier-card--proficiency {

@@ -20,11 +20,12 @@ export function buildSkillRollOptions(character, items = []) {
   const skillStates = data.skills || {};
   const skillMasteryStates = data.skill_mastery || {};
   const generalBonus = Number(data.skill_check_bonus) || 0;
+  const rollBonuses = data.skill_roll_bonuses || {};
   return skillList.map((skill) => {
     const proficient = Boolean(skillStates[skill.key]);
     const mastery = Boolean(skillMasteryStates[skill.key]);
     const baseTotal = calculateSkillModifier(abilities[skill.ability], proficiencyBonus, proficient ? (mastery ? 2 : 1) : 0);
-    const total = baseTotal === null ? null : baseTotal + generalBonus;
+    const total = baseTotal === null ? null : baseTotal + generalBonus + (Number(rollBonuses[skill.key]) || 0);
     const rollEffects = getAutomaticSkillRollEffects(character, items, skill);
     rollEffects.push(getManualRollAdjustment(character, 'skills', skill.key, skill.label));
     const rollMode = resolveRollModeEffects(rollEffects);
