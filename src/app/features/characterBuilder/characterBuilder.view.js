@@ -8,7 +8,7 @@ import { averageGoldFromFormula, categoryOptions, entryEquipmentType, formatCoin
 import { ALIGNMENTS, BREAKDOWN_LABELS, POINT_BUY_BUDGET, POINT_BUY_COST, POINT_BUY_MIN, STANDARD_ARRAY } from './characterBuilder.constants.js';
 import { grantsUpToLevel, choiceCountAtLevel, optionLabel, grantOrigin } from './characterBuilder.features.js';
 import { getSpellcastingProfile, grantedSpells, isSpellGroup } from './characterBuilder.spells.js';
-import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, parseHitDie, pointBuySpent, validateBaseScores } from './characterBuilder.model.js';
+import { asiRemaining, canAddAsi, canIncreasePointBuy, extractClassSaves, extractOtherProficiencies, parseHitDie, pointBuySpent, validateBaseScores } from './characterBuilder.model.js';
 
 export function buildCharacterBuilderView() {
   return '<section class="cb"><nav class="cb__steps" data-cb-steps></nav><div class="cb__stepbar"><div class="cb__stepbar-copy"><strong data-cb-title></strong><span data-cb-desc></span></div><button type="button" class="cb__cancel" data-cb-cancel>Annulla</button></div><p class="cb__hint" data-cb-hint></p><div class="cb__body" data-cb-body></div></section>';
@@ -164,19 +164,18 @@ export function createBuilderStepViews(state, derived) {
           <td>${data.asiPoints ? `<span class="number-stepper"><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="-1" ${asi <= 0 ? 'disabled' : ''}>−</button><span class="number-stepper__value"><b>${asi}</b></span><button type="button" class="number-stepper__button" data-cb-asi="${key}" data-dir="1" ${canAddAsi(data.asiPoints, state.asi, data.totals.preAsi, key) ? '' : 'disabled'}>+</button></span>` : '—'}</td>
           <td><strong class="cb-total">${final || '—'}</strong> <small>${final ? signed(abilityModifier(final)) : ''}</small></td></tr>`;
       }).join('');
-      return `<div class="cb-cols"><div class="cb-col"><div class="cb-tabs">${[['pointbuy', 'Point buy'], ['standard', 'Standard array'], ['manual', 'Manuale']].map(([mode, label]) => `<button type="button" class="${abilityState.mode === mode ? 'is-active' : ''}" data-cb-mode="${mode}">${label}</button>`).join('')}</div>
+      const featsPanel = data.featSlots ? `<section class="cb-panel cb-panel--feats"><header><h3>Talenti</h3><small>${state.feats.length}/${data.featSlots} scelti · ogni talento al posto di un aumento vale 2 punti</small></header>
+        <label class="cb-filter ui-field ui-search-field cb-feat-search"><span class="ui-field__label">Cerca talento</span><input class="ui-control ui-control--search" type="search" data-cb-feat-search placeholder="Cerca per nome o categoria…"></label>
+        <div class="cb-feat-slots">${Array.from({ length: data.featSlots }, (_, slot) => {
+        const options = state.featOptions.rows.filter((row) => String(row.id) === String(state.feats[slot]) || !state.feats.includes(row.id));
+        return `<label class="cb-field"><span>${data.bonusFeat && slot === 0 ? 'Talento della specie' : 'Talento al posto di +2'}</span><select data-cb-feat="${slot}"><option value="">${state.featOptions.version ? 'Nessuno' : 'Caricamento…'}</option>${options.map((row) => `<option value="${escapeHtml(row.id)}" ${String(state.feats[slot]) === String(row.id) ? 'selected' : ''}>${escapeHtml(catalogName(row))}${row.category ? ` · ${escapeHtml(row.category)}` : ''}</option>`).join('')}</select></label>`;
+      }).join('')}</div></section>` : '';
+      return `<div class="cb-abilities-layout"><section class="cb-panel cb-abilities-table"><div class="cb-tabs">${[['pointbuy', 'Point buy'], ['standard', 'Standard array'], ['manual', 'Manuale']].map(([mode, label]) => `<button type="button" class="${abilityState.mode === mode ? 'is-active' : ''}" data-cb-mode="${mode}">${label}</button>`).join('')}</div>
         <div class="cb-chips">${abilityState.mode === 'pointbuy' ? `<span class="cb-chip">Punti: <b>${remainingPoints}</b> / ${POINT_BUY_BUDGET}</span>` : ''}${abilityState.mode === 'standard' ? `<span class="cb-chip">Valori: ${STANDARD_ARRAY.join(', ')}</span>` : ''}${data.asiPoints ? `<span class="cb-chip cb-chip--accent">Aumenti di classe: <b>${remainingAsi}</b> / ${data.asiPoints}</span>` : ''}${state.asiLevels.fromCatalog ? '' : '<span class="cb-chip cb-chip--muted">Livelli di aumento standard</span>'}</div>
         ${baseCheck.errors?.length && abilityState.mode !== 'standard' ? `<ul class="cb-warnings">${baseCheck.errors.map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}
         <div class="cb-table-wrap"><table class="cb-table ui-table ui-table--centered"><thead><tr><th>Caratteristica</th><th>Base</th><th>Specie</th><th>Background</th><th>Classe</th><th>Totale</th></tr></thead><tbody>${rows}</tbody></table></div>
         ${data.asiPoints && remainingAsi > 0 ? `<p class="cb-note">Hai ancora ${remainingAsi} punti di aumento di classe da assegnare (massimo ${20} per caratteristica).</p>` : ''}
-        ${data.featSlots ? `<section class="cb-panel cb-panel--feats"><header><h3>Talenti</h3><small>${state.feats.length}/${data.featSlots} scelti · ogni talento al posto di un aumento vale 2 punti</small></header><div class="cb-feat-slots">${Array.from({ length: data.featSlots }, (_, slot) => {
-          const options = state.featOptions.rows.filter((row) => String(row.id) === String(state.feats[slot]) || !state.feats.includes(row.id));
-          return `<label class="cb-field"><span>${data.bonusFeat && slot === 0 ? 'Talento della specie' : 'Talento al posto di +2'}</span><select data-cb-feat="${slot}"><option value="">${state.featOptions.version ? 'Nessuno' : 'Caricamento…'}</option>${options.map((row) => `<option value="${escapeHtml(row.id)}" ${String(state.feats[slot]) === String(row.id) ? 'selected' : ''}>${escapeHtml(catalogName(row))}${row.category ? ` · ${escapeHtml(row.category)}` : ''}</option>`).join('')}</select></label>`;
-        }).join('')}</div></section>` : ''}
-        </div><div class="cb-col">${data.featSlots ? `<section class="cb-panel cb-panel--feats"><header><h3>Talenti</h3><small>${state.feats.length}/${data.featSlots} scelti · ogni talento al posto di un aumento vale 2 punti</small></header><div class="cb-feat-slots">${Array.from({ length: data.featSlots }, (_, slot) => {
-          const options = state.featOptions.rows.filter((row) => String(row.id) === String(state.feats[slot]) || !state.feats.includes(row.id));
-          return `<label class="cb-field"><span>${data.bonusFeat && slot === 0 ? 'Talento della specie' : 'Talento al posto di +2'}</span><select data-cb-feat="${slot}"><option value="">${state.featOptions.version ? 'Nessuno' : 'Caricamento…'}</option>${options.map((row) => `<option value="${escapeHtml(row.id)}" ${String(state.feats[slot]) === String(row.id) ? 'selected' : ''}>${escapeHtml(catalogName(row))}${row.category ? ` · ${escapeHtml(row.category)}` : ''}</option>`).join('')}</select></label>`;
-        }).join('')}</div></section>` : ''}
+        </section><div class="cb-abilities-extras">${featsPanel}
         ${asiEditor('species', data.speciesResolution, state.speciesChoice, data.speciesEval || { errors: [], option: null }, 'Incrementi della specie')}
         ${asiEditor('background', data.backgroundResolution, state.backgroundChoice, data.backgroundEval, 'Incrementi del background')}</div></div>`;
     },
@@ -191,6 +190,7 @@ export function createBuilderStepViews(state, derived) {
     skills: () => {
       const data = derived();
       const saves = state.classDetails ? extractClassSaves(state.classDetails) : [];
+      const other = extractOtherProficiencies({ classRecord: state.classDetails, speciesRecord: state.speciesSources?.species, backgroundRecord: state.background });
       const taken = new Set(data.skillSelection.selected);
       const group = (title, choices, picksKey, source) => choices.map((choice, index) => {
         const picks = state[picksKey][index] || [];
@@ -200,8 +200,14 @@ export function createBuilderStepViews(state, derived) {
           return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}"><input type="checkbox" data-cb-skill="${source}" data-index="${index}" value="${key}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}><span>${escapeHtml(skillLabel(key))}</span></label>`;
         }).join('')}</div></section>`;
       }).join('');
+      const assigned = [
+        ...saves.map((key) => `<span class="cb-assigned-chip cb-assigned-chip--save"><b>TS</b>${escapeHtml(ABILITY_LABELS_IT[key])}</span>`),
+        ...data.skillSelection.fixed.map((key) => `<span class="cb-assigned-chip cb-assigned-chip--skill"><b>◆</b>${escapeHtml(skillLabel(key))}</span>`)
+      ].join('') || '<span class="cb-empty">Nessuna competenza assegnata automaticamente.</span>';
+      const proficiencyPanel = (title, icon, values, modifier = '') => `<section class="cb-panel cb-proficiency-panel ${modifier}"><header><h3><span aria-hidden="true">${icon}</span>${escapeHtml(title)}</h3><small>${values.length}</small></header><div class="cb-chips">${values.length ? values.map((value) => `<span class="cb-proficiency-chip">${escapeHtml(value)}</span>`).join('') : '<span class="cb-empty">Nessuna</span>'}</div></section>`;
       return `<div class="cb-intro"><h2>Competenze</h2><p>Le competenze imposte da classe e background sono già assegnate; scegli le restanti dai gruppi indicati.</p></div>
-        <section class="cb-panel"><header><h3>Già assegnate</h3></header><div class="cb-chips">${saves.map((key) => `<span class="cb-chip cb-chip--save">TS ${ABILITY_LABELS_IT[key]}</span>`).join('')}${data.skillSelection.fixed.map((key) => `<span class="cb-chip cb-chip--skill">${escapeHtml(skillLabel(key))}</span>`).join('') || (saves.length ? '' : '<span class="cb-empty">Nessuna</span>')}</div></section>
+        <section class="cb-panel cb-assigned-panel"><header><h3>Già assegnate</h3><small>Tiri salvezza e abilità</small></header><div class="cb-assigned-list">${assigned}</div></section>
+        <div class="cb-proficiency-grid">${proficiencyPanel('Armi', '⚔', other.weapons, 'cb-proficiency-panel--weapons')}${proficiencyPanel('Strumenti', '⚒', other.tools, 'cb-proficiency-panel--tools')}${proficiencyPanel('Lingue', '✦', other.languages, 'cb-proficiency-panel--languages')}</div>
         ${group('Dalla classe', data.classSkills.choices, 'classPicks', 'class')}${group('Dal background', data.backgroundSkills.choices, 'backgroundPicks', 'background')}
         ${!data.classSkills.choices.length && !data.backgroundSkills.choices.length ? '<p class="cb-note">Nessuna scelta di competenza richiesta dai dati del catalogo.</p>' : ''}
         ${data.skillSelection.errors.length ? `<ul class="cb-warnings">${[...new Set(data.skillSelection.errors)].map((text) => `<li>${escapeHtml(text)}</li>`).join('')}</ul>` : ''}`;
@@ -237,13 +243,13 @@ export function createBuilderStepViews(state, derived) {
         const entries = group.options.flatMap((option) => option.entries);
         return entries.length ? `<div class="cb-eq-group"><small>Sempre inclusi</small><div class="cb-eq-entries">${entries.map(entryControl).join('')}</div></div>` : '';
       };
-      const sourceHtml = (source, activeGroup = null, showGold = true) => {
+      const sourceHtml = (source, activeGroup = null, showGold = true, navigation = '') => {
         const gold = eq.selection.goldAlt[source.sourceId];
         const goldOn = gold !== undefined && gold !== null;
         const average = averageGoldFromFormula(source.goldAlternative);
         const goldBlock = showGold && source.goldAlternative ? `<div class="cb-eq-gold"><label class="ui-choice-chip cb-pill"><input type="checkbox" data-cb-eq-gold="${escapeHtml(source.sourceId)}" ${goldOn ? 'checked' : ''}><span>Usa l’alternativa in denaro (${escapeHtml(source.goldAlternative)} mo)</span></label>${goldOn ? `<label class="cb-eq-pick"><span>Monete d’oro</span><input type="number" min="0" data-cb-eq-gold-amount="${escapeHtml(source.sourceId)}" value="${gold}"></label>${average ? `<button type="button" class="cb__ghost" data-cb-eq-gold-avg="${escapeHtml(source.sourceId)}" data-avg="${average}">Usa la media (${average})</button>` : ''}` : ''}</div>` : '';
         const groups = activeGroup ? [activeGroup] : source.groups;
-        return `<section class="cb-panel"><header><h3>${source.type === 'class' ? 'Classe' : 'Background'}: ${escapeHtml(source.ownerName)}</h3></header>${goldBlock}${goldOn ? '<p class="cb-note">Hai scelto il denaro: le altre scelte di questa sorgente non sono necessarie.</p>' : groups.map(groupHtml).join('') || '<p class="cb-empty">Nessun oggetto previsto.</p>'}</section>`;
+        return `<section class="cb-panel"><header><h3>${source.type === 'class' ? 'Classe' : 'Background'}: ${escapeHtml(source.ownerName)}</h3></header>${navigation}${goldBlock}${goldOn ? '<p class="cb-note">Hai scelto il denaro: le altre scelte di questa sorgente non sono necessarie.</p>' : groups.map(groupHtml).join('') || '<p class="cb-empty">Nessun oggetto previsto.</p>'}</section>`;
       };
       const finalItems = resolution.items.map((entry) => `<span class="cb-chip cb-chip--skill">${escapeHtml(itemById(entry.sharedItemId) ? itemName(itemById(entry.sharedItemId)) : 'Oggetto')}${entry.quantity > 1 ? ` ×${entry.quantity}` : ''}</span>`).join('');
       const finalPanel = `<section class="cb-panel"><header><h3>Dotazione finale</h3><small>${resolution.coinsCp ? escapeHtml(formatCoins(resolution.coinsCp)) : ''}</small></header><div class="cb-chips">${finalItems || '<span class="cb-empty">Nessun oggetto ancora selezionato</span>'}</div>${resolution.skipped.length ? `<p class="cb-note">Da gestire manualmente: ${resolution.skipped.map((entry) => escapeHtml(entry.label)).join(', ')}</p>` : ''}</section>`;
@@ -251,8 +257,8 @@ export function createBuilderStepViews(state, derived) {
       const equipmentSteps = eq.sources.flatMap((source) => (source.groups?.length ? source.groups : [null]).map((group, groupIndex) => ({ source, group, groupIndex })));
       const sourceIndex = Math.max(0, Math.min(equipmentSteps.length - 1, Number(eq.step) || 0));
       const activeStep = equipmentSteps[sourceIndex];
-      const stepper = equipmentSteps.length > 1 ? `<nav class="cb-eq-stepper" aria-label="Scelte equipaggiamento"><button class="cb__ghost" type="button" data-cb-eq-step="-1" ${sourceIndex === 0 ? 'disabled' : ''}>‹ Indietro</button><span><small>Scelta ${sourceIndex + 1} di ${equipmentSteps.length}</small><strong>${activeStep?.source.type === 'class' ? 'Classe' : 'Background'} · ${escapeHtml(activeStep?.source.ownerName || '')}</strong></span><button class="cb__primary" type="button" data-cb-eq-step="1" ${sourceIndex >= equipmentSteps.length - 1 ? 'disabled' : ''}>Continua ›</button></nav>` : '';
-      return `${errorBlock}<div class="cb-eq">${stepper}<div class="cb-eq-sources">${activeStep ? sourceHtml(activeStep.source, activeStep.group, activeStep.groupIndex === 0) : (eq.error ? '' : '<p class="cb-empty">Nessuna dotazione iniziale nel catalogo per questa classe o background.</p>')}</div><aside class="cb-eq-final">${finalPanel}</aside></div>`;
+      const stepper = equipmentSteps.length > 1 ? `<nav class="cb-eq-stepper" aria-label="Scelte equipaggiamento"><button class="cb-eq-stepper__nav" type="button" data-cb-eq-step="-1" ${sourceIndex === 0 ? 'disabled' : ''} aria-label="Scelta precedente">‹</button><span><small>Scelta ${sourceIndex + 1} di ${equipmentSteps.length}</small><strong>${activeStep?.source.type === 'class' ? 'Classe' : 'Background'} · ${escapeHtml(activeStep?.source.ownerName || '')}</strong></span><button class="cb-eq-stepper__nav" type="button" data-cb-eq-step="1" ${sourceIndex >= equipmentSteps.length - 1 ? 'disabled' : ''} aria-label="Scelta successiva">›</button></nav>` : '';
+      return `${errorBlock}<div class="cb-eq"><div class="cb-eq-sources">${activeStep ? sourceHtml(activeStep.source, activeStep.group, activeStep.groupIndex === 0, stepper) : (eq.error ? '' : '<p class="cb-empty">Nessuna dotazione iniziale nel catalogo per questa classe o background.</p>')}</div><aside class="cb-eq-final">${finalPanel}</aside></div>`;
     },
 
     features: () => {
@@ -318,14 +324,14 @@ export function createBuilderStepViews(state, derived) {
         : '<p class="cb-note">La classe scelta non lancia incantesimi: restano solo quelli concessi da specie, talenti o archetipo.</p>';
       const picker = (kind, title, limit, rows) => {
         const picked = spells.picks[kind];
-        const byLevel = new Map();
-        rows.filter((row) => !grantedIds.has(String(row.id))).forEach((row) => byLevel.set(Number(row.level) || 0, [...(byLevel.get(Number(row.level) || 0) || []), row]));
-        const blocks = [...byLevel.entries()].sort((a, b) => a[0] - b[0]).map(([level, entries]) => `<div class="cb-spell-level"><small>${level ? `${level}° livello` : 'Trucchetti'}</small><div class="cb-chips cb-chips--select">${entries.map((row) => {
+        const available = rows.filter((row) => !grantedIds.has(String(row.id))).sort((a, b) => (Number(a.level) || 0) - (Number(b.level) || 0) || catalogName(a).localeCompare(catalogName(b), 'it'));
+        const cards = available.map((row) => {
           const checked = picked.includes(String(row.id));
           const locked = !checked && picked.length >= limit;
-          return `<label class="ui-choice-chip cb-pill ${locked ? 'is-locked' : ''}" data-cb-spell-name="${escapeHtml(catalogName(row).toLowerCase())}"><input type="checkbox" data-cb-spell-pick="${kind}" value="${escapeHtml(row.id)}" ${checked ? 'checked' : ''}><span>${escapeHtml(catalogName(row))}</span></label>`;
-        }).join('')}</div></div>`).join('');
-        return `<section class="cb-panel cb-panel--scroll"><header><h3>${title}</h3><small>${picked.length}/${limit}</small></header>${blocks || '<p class="cb-empty">Nessun incantesimo disponibile.</p>'}</section>`;
+          const level = Number(row.level) || 0;
+          return `<label class="cb-spell-card ${checked ? 'is-selected' : ''} ${locked ? 'is-locked' : ''}" data-cb-spell-name="${escapeHtml(catalogName(row).toLowerCase())}"><input type="checkbox" data-cb-spell-pick="${kind}" value="${escapeHtml(row.id)}" ${checked ? 'checked' : ''} ${locked ? 'disabled' : ''}><span class="cb-spell-card__check" aria-hidden="true">✓</span><span><small>${level ? `${level}° livello` : 'Trucchetto'}</small><strong>${escapeHtml(catalogName(row))}</strong></span></label>`;
+        }).join('');
+        return `<section class="cb-panel cb-spell-picker"><header><h3>${title}</h3><small>${picked.length}/${limit}</small></header>${cards ? `<div class="cb-spell-slider"><button type="button" data-cb-spell-nav="${kind}" data-dir="-1" aria-label="Precedente">‹</button><div class="cb-spell-slider__track" data-cb-spell-track="${kind}">${cards}</div><button type="button" data-cb-spell-nav="${kind}" data-dir="1" aria-label="Successivo">›</button></div>` : '<p class="cb-empty">Nessun incantesimo disponibile.</p>'}</section>`;
       };
       const lists = profile.isCaster
         ? `${spells.error ? '<p class="cb-warnings">Archivio degli incantesimi non disponibile.</p>' : ''}${profile.cantrips ? picker('cantrips', 'Trucchetti', profile.cantrips, spells.rows.filter((row) => Number(row.level) === 0)) : ''}${profile.pickCount ? picker('prepared', profile.canPrepare ? 'Incantesimi preparati' : 'Incantesimi conosciuti', profile.pickCount, spells.rows.filter((row) => Number(row.level) > 0)) : ''}`

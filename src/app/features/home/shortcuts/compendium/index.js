@@ -22,9 +22,10 @@ export function mountCompendiumShortcut(addPanel) {
         import('../../../compendium/index.js'),
         import('../../../library/services/catalogPermissions.service.js')
       ]);
-      renderCompendium(host);
+      const canManageCatalog = await canManageSharedCatalog().catch(() => false);
+      renderCompendium(host, { canManageCatalog });
       loaded = true;
-      if (await canManageSharedCatalog().catch(() => false)) {
+      if (canManageCatalog) {
         const manage = document.createElement('a');
         manage.className = 'cb__ghost compendium-manage-link';
         manage.href = '#/dnd-catalog';

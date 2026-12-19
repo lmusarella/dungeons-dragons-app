@@ -28,7 +28,7 @@ async function selectColumnValues(table, column, ids, values) {
 export async function getFeatureIdsForOrigin({ classIds = [], subclassIds = [] }) {
   const sources = [
     ['source_class_id', classIds], ['shared_class_id', classIds],
-    ['source_subclass_id', subclassIds], ['shared_subclass_id', subclassIds]
+    ['shared_subclass_id', subclassIds]
   ].filter(([, ids]) => ids.length);
   const grants = [];
   const groups = [];

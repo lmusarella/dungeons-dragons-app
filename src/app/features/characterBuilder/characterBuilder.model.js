@@ -394,6 +394,68 @@ export function extractClassSaves(record) {
   return list.map((entry) => String(entry).trim().toLowerCase().slice(0, 3)).filter((key) => ABILITY_KEYS.includes(key));
 }
 
+const PROFICIENCY_LABELS = {
+  simple: 'Armi semplici', martial: 'Armi da guerra',
+  light: 'Armature leggere', medium: 'Armature medie', heavy: 'Armature pesanti',
+  shield: 'Scudi', shields: 'Scudi', common: 'Comune'
+};
+
+function flattenProficiencies(raw) {
+  if (raw === undefined || raw === null || raw === false) return [];
+  if (typeof raw === 'string') {
+    const clean = raw.replace(/\{@\w+\s+([^|}]*)[^}]*\}/g, '$1').replace(/\s+/g, ' ').trim();
+    return clean ? [PROFICIENCY_LABELS[clean.toLowerCase()] || clean] : [];
+  }
+  if (Array.isArray(raw)) return raw.flatMap(flattenProficiencies);
+  if (typeof raw !== 'object') return [];
+  if (raw.choose && typeof raw.choose === 'object') {
+    const choices = flattenProficiencies(raw.choose.from || raw.choose.options || []);
+    const count = Math.max(1, Number(raw.choose.count ?? raw.choose.amount ?? 1) || 1);
+    return choices.length ? [`${count > 1 ? `${count} a scelta: ` : 'A scelta: '}${choices.join(', ')}`] : [];
+  }
+  if (raw.from) return flattenProficiencies(raw.from);
+  return Object.entries(raw).flatMap(([key, value]) => {
+    if (value === true) return [PROFICIENCY_LABELS[key.toLowerCase()] || key];
+    if (/^(any|anyStandard|anyTool)$/i.test(key) && Number(value)) return [`${Number(value)} a scelta`];
+    return [];
+  });
+}
+
+const uniqueProficiencies = (...values) => [...new Set(values.flatMap(flattenProficiencies).filter(Boolean))];
+
+/** Competenze non legate alle abilità, riunite da classe, specie e background. */
+export function extractOtherProficiencies({ classRecord, speciesRecord, backgroundRecord } = {}) {
+  const classRules = rulesData(classRecord);
+  const speciesRules = rulesData(speciesRecord);
+  const backgroundRules = rulesData(backgroundRecord);
+  const starting = firstDefined(classRules.startingProficiencies, classRules.starting_proficiencies, classRecord?.starting_proficiencies) || {};
+  const weapons = uniqueProficiencies(
+    classRecord?.weapon_proficiencies, classRules.weaponProficiencies, classRules.weapon_proficiencies, starting.weapons,
+    backgroundRecord?.weapon_proficiencies, backgroundRules.weaponProficiencies, backgroundRules.weapon_proficiencies
+  );
+  const armor = uniqueProficiencies(classRecord?.armor_proficiencies, classRules.armorProficiencies, classRules.armor_proficiencies, starting.armor);
+  const tools = uniqueProficiencies(
+    classRecord?.tool_proficiencies, classRules.toolProficiencies, classRules.tool_proficiencies, starting.tools,
+    backgroundRecord?.tool_proficiencies, backgroundRules.toolProficiencies, backgroundRules.tool_proficiencies, backgroundRecord?.benefits?.tool_proficiencies
+  );
+  const languages = uniqueProficiencies(
+    speciesRecord?.languages, speciesRules.languages, speciesRecord?.language_proficiencies,
+    backgroundRecord?.languages, backgroundRules.languages, backgroundRecord?.language_proficiencies, backgroundRecord?.benefits?.languages
+  );
+  const search = [...weapons, ...armor].join(' ').toLowerCase();
+  return {
+    weapons, armor, tools, languages,
+    equipment: {
+      weapon_simple: /armi semplici|\bsimple\b/.test(search),
+      weapon_martial: /armi da guerra|\bmartial\b/.test(search),
+      armor_light: /armature leggere|\blight\b/.test(search),
+      armor_medium: /armature medie|\bmedium\b/.test(search),
+      armor_heavy: /armature pesanti|\bheavy\b/.test(search),
+      shield: /scudi|\bshields?\b/.test(search)
+    }
+  };
+}
+
 export function parseHitDie(record) {
   const raw = firstDefined(record?.hit_die, rulesData(record).hd?.faces, rulesData(record).hit_die);
   const faces = Number(String(raw ?? '').replace(/\D/g, ''));
@@ -441,6 +503,7 @@ export function buildCharacterPayload({ userId, state, classRecord, speciesRecor
   const skills = Object.fromEntries(skillList.map((skill) => [skill.key, skillSelection.selected.includes(skill.key)]));
   const savingThrows = Object.fromEntries(ABILITY_KEYS.map((key) => [key, saves.includes(key)]));
   const subclass = state.subclass || null;
+  const otherProficiencies = extractOtherProficiencies({ classRecord, speciesRecord, backgroundRecord });
   return {
     name: state.name.trim(),
     system: state.version,
@@ -470,6 +533,9 @@ export function buildCharacterPayload({ userId, state, classRecord, speciesRecor
       saving_throws: savingThrows,
       skills,
       skill_mastery: {},
+      proficiencies: otherProficiencies.equipment,
+      proficiency_notes: otherProficiencies.tools.length ? `Strumenti: ${otherProficiencies.tools.join(', ')}` : null,
+      language_proficiencies: otherProficiencies.languages.join(', ') || null,
       builder: { version: 1, completed_at: new Date().toISOString() }
     }
   };

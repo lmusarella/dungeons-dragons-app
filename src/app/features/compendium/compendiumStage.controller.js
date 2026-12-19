@@ -17,9 +17,10 @@ export async function showCompendiumView() {
       const host = document.createElement('div');
       host.className = 'app-compendium__host sheet-compendium-host';
       pane.replaceChildren(host);
-      renderCompendium(host);
+      const canManageCatalog = await canManageSharedCatalog().catch(() => false);
+      renderCompendium(host, { canManageCatalog });
       rendered = true;
-      if (await canManageSharedCatalog().catch(() => false)) document.querySelector('[data-footer-catalog]')?.removeAttribute('hidden');
+      if (canManageCatalog) document.querySelector('[data-footer-catalog]')?.removeAttribute('hidden');
     } catch (error) {
       console.error('Errore apertura compendio', error);
       pane.textContent = 'Impossibile aprire il compendio. Riprova.';

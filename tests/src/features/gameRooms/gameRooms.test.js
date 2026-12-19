@@ -114,8 +114,12 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(view).toContain('game-room-creature-palette');
     expect(view).toContain('game-room-member-hp');
     expect(view).not.toContain('game-room-invite--inline');
-    expect(view).toContain('game-room-map-switchbar__navigation');
-    expect(view).toContain('game-room-map-switchbar__delete');
+    expect(view).toContain('game-room-maphead__navigation');
+    expect(view).toContain('game-room-map-edit-footer');
+    expect(view).toContain("label: 'Gestione mappe'");
+    expect(view).toContain("label: 'Elimina sessione'");
+    expect(view).not.toContain('game-room-delete-panel');
+    expect(view).not.toContain('game-room-map-switchbar__delete');
     expect(view).not.toContain('game-room-map-switchbar__actions');
     expect(view).toMatch(/game-room-invite[\s\S]*game-room-legend/);
     expect(styles).toContain('.game-map-management__slide');

@@ -113,6 +113,8 @@ export async function renderCharacterBuilder(container) {
 
   const render = () => {
     const key = STEPS[state.step].key;
+    const previousKey = body.dataset.step;
+    const previousScrollTop = body.scrollTop;
     const error = validate(key);
     stepsNav.innerHTML = buildBuilderSteps(state, STEPS);
     body.dataset.step = key;
@@ -125,9 +127,10 @@ export async function renderCharacterBuilder(container) {
     nextButton.disabled = state.loading || Boolean(error);
     hint.textContent = state.loading ? '' : error || '';
     bindBody(key);
-    chooseButton.style.display = body.querySelector('[data-cb-slider]') ? '' : 'none';
-    chooseButton.disabled = true;
+    // Le card degli slider si selezionano direttamente: nessuna CTA duplicata nel footer.
+    if (chooseButton) chooseButton.style.display = 'none';
     bindSlider();
+    if (previousKey === key && previousScrollTop > 0) requestAnimationFrame(() => { body.scrollTop = previousScrollTop; });
   };
 
   const busy = async (task) => {
@@ -359,6 +362,13 @@ export async function renderCharacterBuilder(container) {
       });
     }
     if (key === 'abilities') {
+      on('[data-cb-feat-search]', 'input', (element) => {
+        const query = element.value.trim().toLocaleLowerCase('it');
+        body.querySelectorAll('[data-cb-feat] option').forEach((option) => {
+          if (!option.value || option.selected) option.hidden = false;
+          else option.hidden = Boolean(query) && !option.textContent.toLocaleLowerCase('it').includes(query);
+        });
+      });
       on('[data-cb-feat]', 'change', (element) => {
         const slot = Number(element.dataset.cbFeat);
         const next = [...state.feats];
@@ -381,6 +391,10 @@ export async function renderCharacterBuilder(container) {
       body.querySelector('[data-cb-spell-search]')?.addEventListener('input', (event) => {
         const text = event.target.value.trim().toLowerCase();
         body.querySelectorAll('[data-cb-spell-name]').forEach((label) => { label.hidden = Boolean(text) && !label.dataset.cbSpellName.includes(text); });
+      });
+      on('[data-cb-spell-nav]', 'click', (element) => {
+        const track = body.querySelector(`[data-cb-spell-track="${CSS.escape(element.dataset.cbSpellNav)}"]`);
+        if (track) track.scrollBy({ left: Number(element.dataset.dir) * Math.max(220, track.clientWidth * .72), behavior: 'smooth' });
       });
     }
     if (key === 'features' || key === 'spells') {
@@ -425,11 +439,11 @@ export async function renderCharacterBuilder(container) {
     if (key === 'equipment' || key === 'summary') {
       bindBundleItems(body, async (id) => {
         const [child] = await getSharedItemsByIds([id]).catch(() => []);
-        if (child) void openEquipmentItemDetail(child, { catalogMode: true });
+        if (child) void openEquipmentItemDetail(child, { catalogMode: true, shortcutSize: true, showFooter: true });
       });
       on('[data-cb-eq-item]', 'click', async (element) => {
         const item = state.equipment.items.find((entry) => String(entry.id) === element.dataset.cbEqItem) || (await getSharedItemsByIds([element.dataset.cbEqItem]).catch(() => []))[0];
-        if (item) void openEquipmentItemDetail(item, { catalogMode: true });
+        if (item) void openEquipmentItemDetail(item, { catalogMode: true, shortcutSize: true, showFooter: true });
       });
     }
     if (key === 'equipment') {
@@ -473,18 +487,16 @@ export async function renderCharacterBuilder(container) {
       const nearest = visible().reduce((best, slide) => (!best || Math.abs(centerOf(slide) - center) < Math.abs(centerOf(best) - center) ? slide : best), null);
       track.querySelectorAll('[data-cb-slide]').forEach((slide) => slide.classList.toggle('is-focused', slide === nearest));
       if (nearest) state.sliderFocus[stateKey] = nearest.dataset.cbSlide;
-      chooseButton.disabled = !nearest || nearest.classList.contains('is-selected');
       const slides = visible();
       const counter = body.querySelector('[data-cb-slider-count]');
       if (counter) counter.textContent = nearest ? `${slides.indexOf(nearest) + 1} / ${slides.length}` : '0';
     };
-    chooseButton.onclick = () => track.querySelector('.cb-slide.is-focused .cb-slide__choose')?.click();
     let timer = null;
     track.addEventListener('scroll', () => { window.clearTimeout(timer); timer = window.setTimeout(focus, 90); }, { passive: true });
     track.addEventListener('click', (event) => {
       const slide = event.target.closest('[data-cb-slide]');
       if (!slide || event.target.closest('.cb-slide__info')) return;
-      if (!slide.classList.contains('is-focused')) { event.stopPropagation(); event.preventDefault(); goTo(slide); return; }
+      if (!slide.classList.contains('is-focused')) goTo(slide);
       if (!event.target.closest('.cb-slide__choose')) slide.querySelector('.cb-slide__choose')?.click();
     }, true);
     const step = (direction) => { const slides = visible(); const index = slides.findIndex((slide) => slide.classList.contains('is-focused')); if (slides[index + direction]) goTo(slides[index + direction]); };

@@ -236,7 +236,7 @@
 .game-map-fog-layer { position: absolute; z-index: 6; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .game-map-fog-fill { fill: var(--gray-500); opacity: .96; }
 .game-map-viewport.is-pinching { overflow: hidden; }
-.game-map-cell--void { z-index: 6; background: var(--wine-950); box-shadow: inset 0 0 0 1px rgb(var(--paper-50-rgb) / .08); }
+.game-map-cell--void { z-index: 8; border: 0; outline: 1px solid var(--wine-950); background: var(--wine-950); box-shadow: none; }
 @keyframes game-map-tactical-pulse { to { filter: brightness(1.4); box-shadow: inset 0 0 10px rgb(var(--white-rgb) / .72),0 0 8px currentColor; } }
 .game-map-tactical-actions,.game-map-terrain-actions { position: absolute; z-index: 950; right: auto; bottom: 12px; left: 50%; display: flex; align-items: center; gap: 7px; padding: 7px; border: 1px solid var(--gold-350); border-radius: 14px; background: rgb(var(--paper-50-rgb) / .96); box-shadow: 0 15px 45px rgb(var(--wine-950-rgb) / .38); backdrop-filter: blur(12px); transform: translateX(-50%); }
 .game-map-tactical-actions button,.game-map-terrain-actions button { min-height: 38px; padding: 0 14px; border: 1px solid var(--sand-300); border-radius: 10px; background: var(--color-surface-alt); color: var(--wine-800); font-size: 10px; font-weight: 850; cursor: pointer; }
@@ -280,6 +280,29 @@
 .game-room-maphead .game-room-sessionbar__actions { display: flex; gap: 6px; }
 .game-room-maphead .game-room-map-actions { display: none; }
 .game-map-terrain-actions, .game-map-tactical-actions button, .game-map-tactical-actions > small { display: none; }
+.game-map-terrain-actions.is-open { position: static; display: grid; width: 100%; max-width: none; min-height: 0; box-sizing: border-box; gap: 5px; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; transform: none; }
+.game-map-terrain-actions__tools { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.game-map-brush-size { display: grid; grid-template-columns: auto minmax(0,1fr); align-items: center; gap: 9px; padding: 4px 7px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface-alt); color: var(--wine-800); }
+.game-map-brush-size > strong { font-size: 9px; font-weight: 900; text-transform: uppercase; }
+.game-map-brush-size > div { display: grid; grid-template-columns: repeat(5,minmax(54px,76px)); justify-content: center; gap: 6px; }
+.game-map-brush-size button { min-height: 31px; padding: 0 9px; border-color: var(--gold-350); background: var(--color-surface); color: var(--wine-800); }
+.game-map-brush-size button.is-selected { border-color: var(--blue-600); outline: 2px solid rgb(var(--blue-600-rgb) / .2); background: var(--blue-100); color: var(--blue-600); box-shadow: inset 0 0 0 1px var(--blue-600); }
+.game-map-terrain-actions__commit { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 7px; }
+.game-map-terrain-actions__commit [data-map-edit-undo] { justify-self: start; }
+.game-map-terrain-actions__commit .game-map-edit-reset { justify-self: center; }
+.game-map-terrain-actions__commit .game-map-edit-confirm { justify-self: end; }
+.game-map-terrain-actions .game-map-edit-confirm { border-color: var(--green-550); background: var(--green-650); color: var(--paper-50); white-space: nowrap; }
+.game-map-terrain-actions [data-terrain-mode='difficult'] { border-color: #9c6926; background: #b07a2e; color: var(--paper-50); }
+.game-map-terrain-actions [data-terrain-mode='obstacle'] { border-color: #53372c; background: #6a4a3a; color: var(--paper-50); }
+.game-map-terrain-actions [data-terrain-mode='void'] { border-color: var(--wine-950); background: var(--wine-850); color: var(--paper-50); }
+.game-map-terrain-actions [data-terrain-mode='fog'] { border-color: #3c2d5c; background: #59477d; color: var(--paper-50); }
+.game-map-terrain-actions [data-terrain-mode='darkness'] { border-color: #28283c; background: #3c3b59; color: var(--paper-50); }
+.game-map-terrain-actions [data-light-mode] { border-color: #bd8a21; background: #d7ad48; color: var(--wine-900); }
+.game-map-terrain-actions [data-terrain-mode='erase'] { border-color: #686870; background: #7a7a82; color: var(--paper-50); }
+.game-map-terrain-actions [data-map-edit-undo] { border-color: #315d7c; background: #3f6e8f; color: var(--paper-50); }
+.game-map-terrain-actions .game-map-edit-reset { border-color: #87353d; background: #a83a44; color: var(--paper-50); }
+.game-map-terrain-actions button.is-active { outline: 2px solid var(--paper-50); outline-offset: -4px; filter: brightness(1.13); box-shadow: 0 0 0 2px var(--wine-800); }
+.game-map-terrain-actions [data-map-edit-undo]:disabled { opacity: .4; cursor: default; }
 .game-map-tactical-actions:not(:has(label)) { display: none; }
 .game-room-sidebar .game-room-members > header { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 4px; }
 .game-room-sidebar .game-room-members > header h2 { margin: 0; font-size: .85rem; }
@@ -316,7 +339,7 @@
 .game-room-map-panel > .game-room-maphead > * { min-width: 0; }
 
 /* Map header: identity left, zoom centred, map edit / invite / session actions right. */
-.game-room-map-panel > .game-room-maphead { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.game-room-map-panel > .game-room-maphead { display: grid; min-height: 38px; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); padding: 3px 6px; }
 .game-room-maphead .game-map-toolbar { justify-self: center; }
 .game-room-maphead__end { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 6px; }
 .game-room-maphead .game-room-map-actions { display: flex; }
@@ -328,7 +351,16 @@
 .game-room-maphead .game-room-sessionbar__actions, .game-room-maphead .game-room-map-actions > :not([data-manage-maps]):not([data-map-board]) { display: none; }
 .game-room-maphead__end .game-room-sessionbar__actions { display: flex; }
 .game-room-manage-maps { min-height: 34px; padding-inline: 12px; white-space: nowrap; }
-.game-room-maphead__identity > small { overflow: hidden; color: var(--wine-800); font: 800 .78rem/1.2 var(--font-family-ui); letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.game-room-maphead__identity > small { overflow: hidden; color: var(--wine-800); font: 800 .69rem/1.2 var(--font-family-ui); letter-spacing: .05em; text-overflow: ellipsis; text-transform: uppercase; white-space: nowrap; }
+.game-room-maphead__navigation { display: grid; min-width: 250px; grid-template-columns: 28px minmax(174px,1fr) 28px; align-items: center; gap: 6px; justify-self: center; }
+.game-room-maphead__navigation > button { display: grid; width: 27px; height: 27px; place-items: center; padding: 0; border: 1px solid var(--gold-350); border-radius: 8px; background: var(--color-surface-alt); color: var(--wine-800); font-size: 17px; cursor: pointer; }
+.game-room-maphead__navigation > button:disabled { opacity: .35; }
+.game-room-maphead__navigation > div { display: grid; min-width: 0; gap: 1px; text-align: center; }
+.game-room-maphead__navigation small { color: var(--umber-600); font-size: 8px; font-weight: 900; text-transform: uppercase; }
+.game-room-maphead__navigation strong { overflow: hidden; color: var(--wine-800); font-size: 13px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+.game-room-maphead .game-map-toolbar button,.game-room-maphead .game-map-toolbar output { min-width: 29px; height: 28px; padding-inline: 7px; }
+.game-room-map-zoom-footer { min-height: 46px; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); }
+.game-room-map-zoom-footer .game-map-toolbar { grid-column: 2; justify-self: center; }
 .game-room-palette-hint { margin: 0 0 6px; color: var(--umber-650); font-size: .7rem; line-height: 1.3; }
 .game-room-creature-card, .game-room-dm-character-card { cursor: grab; touch-action: none; }
 .game-map-drag-ghost { position: fixed; z-index: 3000; display: grid; width: 52px; height: 52px; place-items: center; border: 3px solid var(--gold-350); border-radius: 50%; background: var(--accent) center / cover no-repeat; color: var(--paper-50); font: 800 1rem/1 var(--font-family-ui); box-shadow: 0 8px 18px rgb(0 0 0 / .45); pointer-events: none; transform: translate(-50%, -50%); }
@@ -377,7 +409,33 @@
 .game-map-overview__fact { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 9px; background: var(--color-surface); }
 .game-map-overview__fact small { color: var(--umber-650); font: 700 .72rem/1.2 var(--font-family-ui); }
 .game-map-overview__fact strong { color: var(--wine-800); font: 800 .84rem/1.2 var(--font-family-ui); }
-.game-map-editor__main { display: grid; align-content: start; gap: 14px; min-width: 0; }
+.game-map-editor__main { display: grid; align-content: start; gap: 9px; min-width: 0; }
+.game-map-editor__main .game-map-settings__section { gap: 7px; padding: 9px 10px; }
+.game-map-editor__delete { display: grid; width: 32px; height: 32px; min-height: 32px; place-items: center; padding: 0; border: 1px solid rgb(var(--white-rgb) / .34); border-radius: 9px; background: rgb(var(--white-rgb) / .09); color: var(--paper-50); box-shadow: inset 0 1px rgb(var(--white-rgb) / .08); cursor: pointer; }
+.game-map-editor__delete svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.game-map-editor__delete:hover { border-color: var(--paper-50); background: rgb(var(--white-rgb) / .18); }
+.modal-card--game-room-map [data-form-header-actions] { display: flex; align-items: center; gap: 6px; }
+.game-map-editor__open { margin-left: auto; }
+.game-map-settings__inline,.game-map-settings__colors { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 8px; }
+.game-map-settings__inline > .field,.game-map-settings__inline > .game-map-grid-toggle,.game-map-settings__colors > * { min-width: 0; }
+.game-map-settings__inline > .game-map-grid-toggle { min-height: 100%; }
+.game-map-background-color { display: grid; align-content: end; }
+.game-map-background-color input[type='color'] { width: 100%; min-height: 38px; }
+.game-map-settings__flags { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: end; gap: 7px; }
+.game-map-rotation { min-width: 0; }
+.modal-card--game-room-map .modal-header__top:has(.game-map-editor__delete) { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 8px; }
+.modal-card--game-room-map .modal-header__top:has(.game-map-editor__delete) .modal-title { grid-column: 2; }
+.modal-card--game-room-map .modal-header__top:has(.game-map-editor__delete) [data-form-header-actions] { grid-column: 3; }
+.game-map-upload-flow { display: grid; gap: 12px; }
+.game-map-creation-choice { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; padding: 0; border: 0; }
+.game-map-creation-choice legend { grid-column: 1 / -1; color: var(--wine-800); font: 800 17px/1.2 var(--font-family-display); }
+.game-map-creation-choice input { position: absolute; opacity: 0; pointer-events: none; }
+.game-map-creation-choice label > span { display: grid; min-height: 92px; grid-template-columns: 42px minmax(0,1fr); align-content: center; gap: 3px 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); cursor: pointer; }
+.game-map-creation-choice i { grid-row: 1 / 3; align-self: center; color: var(--accent); font-size: 30px; font-style: normal; text-align: center; }
+.game-map-creation-choice strong { color: var(--wine-800); font-size: 13px; }
+.game-map-creation-choice small { color: var(--color-ink-muted); font-size: 9px; }
+.game-map-creation-choice input:checked + span { border-color: var(--accent); background: var(--color-surface-accent); box-shadow: inset 4px 0 var(--wine-700); }
+.game-map-upload-step[hidden] { display: none; }
 .game-map-new-map__fields { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 10px; }
 .game-map-new-map__custom { display: grid; gap: 9px; }
 .game-map-new-map__custom[hidden] { display: none; }
@@ -399,7 +457,8 @@
 .game-map-slider > span { display: grid; min-width: 0; text-align: center; }
 .game-map-slider small { color: var(--umber-600); font-size: 7px; }
 .game-map-slider strong { overflow: hidden; color: var(--wine-800); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.game-room-map-switchbar { display: grid; min-height: 48px; grid-template-columns: minmax(90px,1fr) minmax(280px,auto) minmax(90px,1fr); align-items: center; gap: 10px; padding: 5px 9px; border-top: 1px solid var(--gold-350); background: var(--color-surface); }
+.game-room-map-switchbar { display: flex; min-height: 12px; align-items: center; justify-content: center; padding: 2px 6px; border-top: 1px solid var(--gold-350); background: var(--color-surface); transition: min-height .16s ease, padding .16s ease; }
+.game-room-map-switchbar:has(.game-map-terrain-actions.is-open) { min-height: 0; padding: 5px 7px; }
 .game-room-map-switchbar__navigation { display: grid; grid-column: 2; grid-template-columns: 32px minmax(190px,280px) 32px; align-items: center; justify-content: center; gap: 8px; }
 .game-room-map-switchbar__navigation > button { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--gold-350); border-radius: 9px; background: var(--color-surface-alt); color: var(--wine-800); font-size: 19px; font-weight: 900; cursor: pointer; }
 .game-room-map-switchbar__navigation > button:disabled { opacity: .4; cursor: default; }
@@ -408,24 +467,28 @@
 .game-room-map-switchbar__current strong { overflow: hidden; color: var(--wine-800); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .game-room-map-switchbar__delete { grid-column: 3; justify-self: end; min-height: 32px; padding: 0 10px; border: 1px solid #c47b7b; border-radius: 9px; background: var(--paper-250); color: var(--color-danger); font-size: 8px; font-weight: 850; cursor: pointer; }
 .game-room-map-switchbar__delete:hover { border-color: var(--color-danger); }
+.game-room-map-switchbar__edit { grid-column: 1; justify-self: start; min-height: 32px; padding: 0 11px; border: 1px solid var(--accent); border-radius: 9px; background: var(--color-surface-accent); color: var(--accent); font-size: 9px; font-weight: 850; cursor: pointer; }
+.game-room-map-switchbar__edit.is-active { background: var(--accent); color: var(--paper-50); }
+.game-room-delete-panel { flex: 0 0 auto; padding: 6px !important; }
+.game-room-delete-panel button { width: 100%; min-height: 30px; border: 1px solid #c47b7b; border-radius: 8px; background: var(--paper-250); color: var(--color-danger); font-size: 9px; font-weight: 850; cursor: pointer; }
 @media (max-width:900px) { .game-room-map-switchbar { grid-template-columns: minmax(0,1fr) auto; }.game-room-map-switchbar__balance { display: none; }.game-room-map-switchbar__navigation { grid-column: 1; }.game-room-map-switchbar__delete { grid-column: 2; } }
 
 /* Shortcut map management: select first, then choose the operation. */
 body .modal-card--map-management .modal-body { min-height: 0; overflow: hidden; }
 body .modal-card--map-management [data-form-fields] { height: 100%; min-height: 0; }
-.game-map-management { display: grid; height: 100%; min-height: 0; grid-template-rows: auto minmax(0,1fr) auto; gap: 10px; }
+.game-map-management { display: grid; height: 100%; min-height: 0; grid-template-rows: auto minmax(0,1fr); gap: 10px; }
 .game-map-management > header { display: grid; gap: 2px; }
 .game-map-management > header small { color: var(--wine-650); font-size: 9px; font-weight: 900; text-transform: uppercase; }
 .game-map-management > header h3 { margin: 0; color: var(--wine-800); font: 800 17px/1.2 var(--font-family-display); }
 .game-map-management > header p { margin: 0; color: var(--clay-550); font-size: 10px; }
 .game-map-management__slider { display: grid; min-height: 0; grid-template-columns: 38px minmax(0,1fr) 38px; align-items: center; gap: 8px; }
 .game-map-management__slider > button { display: grid; width: 36px; height: 36px; place-items: center; padding: 0; border: 1px solid var(--gold-350); border-radius: 50%; background: var(--color-surface); color: var(--wine-750); font-size: 22px; cursor: pointer; }
-.game-map-management__track { display: flex; min-width: 0; gap: 14px; padding: 12px calc(50% - 190px); overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.game-map-management__track { display: flex; min-width: 0; gap: 16px; padding: 12px calc(50% - 225px); overflow-x: auto; scroll-behavior: smooth; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .game-map-management__track::-webkit-scrollbar { display: none; }
-.game-map-management__slide { position: relative; width: 380px; min-width: 380px; scroll-snap-align: center; cursor: pointer; }
+.game-map-management__slide { position: relative; width: 450px; min-width: 450px; scroll-snap-align: center; cursor: pointer; }
 .game-map-management__slide > input { position: absolute; opacity: 0; pointer-events: none; }
-.game-map-management__slide > span { display: grid; min-height: 285px; align-content: start; justify-items: center; gap: 7px; overflow: hidden; padding: 0 16px 14px; border: 1px solid var(--color-border); border-radius: 14px; background: var(--color-surface); text-align: center; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
-.game-map-management__cover { width: calc(100% + 32px); height: 190px; object-fit: cover; border-bottom: 1px solid var(--color-border); }
+.game-map-management__slide > span { display: grid; min-height: 330px; align-content: start; justify-items: center; gap: 8px; overflow: hidden; padding: 0 18px 16px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); text-align: center; transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+.game-map-management__cover { width: calc(100% + 36px); height: 225px; object-fit: cover; border-bottom: 1px solid var(--color-border); }
 .game-map-management__slide > span > i { display: grid; width: 68px; height: 68px; place-items: center; margin-top: 72px; border-radius: 18px; background: var(--color-surface-alt); color: var(--accent); font-size: 32px; font-style: normal; }
 .game-map-management__slide small { color: var(--clay-550); font-size: 8px; font-weight: 850; text-transform: uppercase; }
 .game-map-management__slide strong { color: var(--wine-800); font: 800 14px/1.2 var(--font-family-display); }
@@ -450,11 +513,10 @@ body .modal-card--map-management [data-form-fields] { height: 100%; min-height: 
 .game-map-management__action:has(input:checked) > span { border-color: var(--accent); background: var(--color-surface-accent); box-shadow: inset 3px 0 var(--wine-700); }
 .game-map-management__action--danger i,
 .game-map-management__action--danger strong { color: var(--color-danger); }
+.modal-card--map-management [data-form-submit] { display: none; }
 @media (max-width:760px) { .game-map-management__slider { grid-template-columns: minmax(0,1fr); }.game-map-management__slider > button { display: none; }.game-map-management__track { padding-inline: calc(50% - 160px); }.game-map-management__slide { width: 320px; min-width: 320px; }.game-map-management__selection { grid-template-columns: repeat(2,minmax(0,1fr)); } }
-.game-room-maphead .game-room-map-actions > .game-map-slider,
-.game-room-maphead .game-room-map-actions > [data-map-board],
-.game-room-maphead .game-room-map-actions > [data-manage-maps] { display: grid; }
-.game-room-maphead .game-room-map-actions > [data-map-board] { display: inline-flex; }
+@media (max-width:620px) { .game-map-creation-choice { grid-template-columns: minmax(0,1fr); } }
+.game-room-maphead .game-room-map-actions { display: none !important; }
 .game-token-map-transfer { display: grid; grid-template-columns: 72px minmax(0,1fr); align-items: center; gap: 12px; }
 .game-token-map-transfer :is(img,i) { display: grid; width: 72px; height: 72px; grid-row: 1 / 3; place-items: center; border-radius: 50%; background: var(--color-surface-alt); object-fit: cover; font-size: 30px; font-style: normal; }
 .game-token-map-transfer small { color: var(--clay-550); font-size: 9px; }

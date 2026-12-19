@@ -340,6 +340,68 @@ body:has(.app-shell[data-route='character-builder']) { overflow: hidden; }
 .cb-eq-final { max-height: 22dvh; }
 .cb-eq-final .cb-panel { display: grid; }
 
+/* Abilities: score table across the full width, related choices on the row below. */
+.cb__body[data-step='abilities'] { overflow: hidden; }
+.cb-abilities-layout { display: grid; height: 100%; min-height: 0; grid-template-columns: minmax(0, 1.65fr) minmax(280px, .85fr); align-items: stretch; gap: 10px; overflow: hidden; }
+.cb-abilities-table { margin: 0; }
+.cb-abilities-table .cb-tabs { justify-self: start; }
+.cb-abilities-table .cb-table { width: 100%; table-layout: auto; }
+.cb-abilities-table .cb-table th:first-child { text-align: left; white-space: nowrap; }
+.cb-abilities-table .cb-table td, .cb-abilities-table .cb-table th { padding: 5px 8px; text-align: center; }
+.cb-abilities-table .number-stepper { gap: 2px; padding: 2px; }
+.cb-abilities-table .number-stepper__button { width: 26px; min-width: 26px; height: 26px; min-height: 26px; padding: 0; }
+.cb-abilities-table .number-stepper__value { min-width: 38px; }
+.cb-abilities-extras { display: grid; min-height: 0; grid-template-columns: minmax(0,1fr); align-content: start; gap: 10px; overflow-y: auto; padding-right: 3px; }
+.cb-abilities-extras > .cb-panel { height: auto; margin: 0; }
+
+/* Skills: clearer assigned badges and complete proficiency overview. */
+.cb__body[data-step='skills'] > .cb-proficiency-grid { grid-column: 1 / -1; }
+.cb-assigned-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.cb-assigned-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px 6px 7px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface-alt); color: var(--wine-800); font-size: .82rem; font-weight: 750; }
+.cb-assigned-chip b { display: grid; min-width: 24px; height: 24px; place-items: center; padding: 0 4px; border-radius: 999px; background: var(--wine-650); color: var(--paper-50); font-size: .62rem; }
+.cb-assigned-chip--skill b { background: var(--green-650); }
+.cb-proficiency-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.cb-proficiency-panel { margin: 0 !important; }
+.cb-proficiency-panel h3 { display: flex; align-items: center; gap: 7px; }
+.cb-proficiency-panel h3 > span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 9px; background: var(--color-surface-alt); }
+.cb-proficiency-chip { padding: 5px 10px; border: 1px solid var(--gold-350); border-radius: 9px; background: var(--color-surface-alt); color: var(--wine-800); font-size: .78rem; font-weight: 750; }
+
+/* Equipment: navigation belongs to the active source card and stays deliberately small. */
+.cb-eq-sources .cb-panel > .cb-eq-stepper { flex: 0 0 100%; }
+.cb-eq-stepper { display: grid; grid-template-columns: 30px minmax(0,1fr) 30px; align-items: center; gap: 8px; padding: 3px 6px; border: 1px solid var(--paper-100); border-radius: 10px; background: var(--color-surface-alt); }
+.cb-eq-stepper > span { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.cb-eq-stepper small { color: var(--color-ink-muted); font-size: .58rem; font-weight: 850; text-transform: uppercase; }
+.cb-eq-stepper strong { overflow: hidden; color: var(--wine-800); font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
+.cb-eq-stepper__nav { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 1px solid var(--gold-350); border-radius: 50%; background: var(--color-surface); color: var(--wine-800); font: 800 1rem/1 var(--font-family-display); cursor: pointer; }
+.cb-eq-stepper__nav:disabled { opacity: .35; cursor: default; }
+
+/* Empty feature choices are centred instead of looking like a stray note. */
+.cb-split--features .cb-split__side:has(> .cb-note:only-child) { display: grid; place-items: center; overflow: hidden; }
+.cb-split--features .cb-split__side > .cb-note:only-child { max-width: 420px; margin: 0; padding: 22px 28px; border: 1px dashed var(--gold-350); border-radius: 16px; background: var(--color-surface-alt); color: var(--wine-800); font: 700 1rem/1.45 var(--font-family-display); text-align: center; }
+
+/* Spell choices: compact horizontal sliders for cantrips and levelled spells. */
+.cb-spell-picker { overflow: hidden; }
+.cb-spell-slider { display: grid; min-width: 0; grid-template-columns: 30px minmax(0,1fr) 30px; align-items: center; gap: 6px; }
+.cb-spell-slider > button { display: grid; width: 28px; height: 28px; place-items: center; padding: 0; border: 1px solid var(--gold-350); border-radius: 50%; background: var(--color-surface); color: var(--wine-800); font: 800 1rem/1 var(--font-family-display); cursor: pointer; }
+.cb-spell-slider__track { display: flex; min-width: 0; gap: 8px; overflow-x: auto; padding: 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.cb-spell-slider__track::-webkit-scrollbar { display: none; }
+.cb-spell-card { position: relative; display: grid; width: 170px; min-height: 76px; flex: 0 0 170px; grid-template-columns: 24px minmax(0,1fr); align-items: center; gap: 8px; padding: 9px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); cursor: pointer; scroll-snap-align: center; }
+.cb-spell-card input { position: absolute; opacity: 0; pointer-events: none; }
+.cb-spell-card__check { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface-alt); color: transparent; }
+.cb-spell-card > span:last-child { display: grid; min-width: 0; gap: 3px; }
+.cb-spell-card small { color: var(--umber-450); font-size: .58rem; font-weight: 850; text-transform: uppercase; }
+.cb-spell-card strong { overflow: hidden; color: var(--wine-800); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+.cb-spell-card.is-selected { border-color: var(--wine-650); background: var(--color-surface-accent); }
+.cb-spell-card.is-selected .cb-spell-card__check { border-color: var(--wine-650); background: var(--wine-650); color: var(--paper-50); }
+.cb-spell-card.is-locked { opacity: .45; cursor: not-allowed; }
+
+@media (max-width: 900px) {
+  .cb__body[data-step='abilities'] { overflow: auto; }
+  .cb-abilities-layout { height: auto; grid-template-columns: minmax(0,1fr); overflow: visible; }
+  .cb-abilities-extras { overflow: visible; }
+  .cb-proficiency-grid { grid-template-columns: minmax(0,1fr); }
+}
+
 /* Summary. */
 .cb__body[data-step='summary'] { column-count: 1; overflow: auto; }
 .cb-summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; }

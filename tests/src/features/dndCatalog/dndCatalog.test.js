@@ -51,7 +51,7 @@ describe('catalogo D&D condiviso', () => {
     const resolver = readFileSync('src/app/features/dndCatalog/services/catalogRelations.repository.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.constants.js', 'utf8');
     const drawer = readFileSync('src/app/features/characterEditor/characterEditor.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.wizard.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.combat.view.js', 'utf8') + '\n' + readFileSync('src/app/features/characterEditor/characterEditor.model.js', 'utf8');
     expect(resolver).toContain("classId: ['shared_class_id', 'source_class_id']");
-    expect(resolver).toContain("subclassId: ['shared_subclass_id', 'source_subclass_id']");
+    expect(resolver).toContain("subclassId: ['shared_subclass_id']");
     expect(resolver).toContain("speciesVariantId: ['shared_species_variant_id', 'source_species_variant_id']");
     expect(resolver).toContain("['granted_feature_id', 'target_feature_id']");
     expect(resolver).toContain('row.new_choices');

@@ -70,3 +70,11 @@
 .sheet-detail .ui-modal-host .modal-header__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sheet-detail .ui-modal-host .modal-title { margin: 0; text-align: left; }
 .sheet-detail .ui-modal-host .modal-subtitle { color: var(--paper-100); opacity: .9; }
+.compendium-coin-value { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; white-space: nowrap; }
+.compendium-coin-value .coin-avatar { width: 24px; height: 24px; overflow: hidden; }
+.compendium-coin-value .coin-avatar img { width: 100%; max-width: none; height: 100%; object-fit: contain; transform-origin: center; }
+.compendium-coin-value .coin-avatar--pp img { transform: scale(1.08); }
+.compendium-coin-value .coin-avatar--gp img { transform: scale(2.35); }
+.compendium-coin-value .coin-avatar--sp img { transform: scale(2.8); }
+.compendium-coin-value .coin-avatar--cp img { transform: scale(2.2); }
+.compendium-coin-value small { color: var(--color-ink-muted); font-size: .65rem; }

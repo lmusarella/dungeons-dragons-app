@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   asiLevelsFromFeatures, asiPointsForLevel, asiRemaining, buildCharacterPayload, canAddAsi, canIncreasePointBuy, computeAbilityTotals,
-  defaultBaseScores, extractBackgroundSkills, extractClassSaves, extractClassSkills, hitPointsAtLevel, pointBuySpent,
+  defaultBaseScores, extractBackgroundSkills, extractClassSaves, extractClassSkills, extractOtherProficiencies, hitPointsAtLevel, pointBuySpent,
   emptyAsi, evaluateAsiChoice, resolveBackgroundAsi, resolveSkillSelection, validatePointBuy, validateStandardArray
 } from '../../../../src/app/features/characterBuilder/characterBuilder.model.js';
 
@@ -78,6 +78,18 @@ describe('competenze', () => {
     const background = extractBackgroundSkills({ data: { skillProficiencies: [{ any: 2 }] } });
     expect(background.choices[0].count).toBe(2);
     expect(background.choices[0].from).toHaveLength(18);
+  });
+
+  it('riunisce armi, strumenti e lingue da classe, specie e background', () => {
+    const result = extractOtherProficiencies({
+      classRecord: { class_data: { '5etools': { startingProficiencies: { weapons: ['simple', 'martial'], tools: ["thieves' tools"] } } } },
+      speciesRecord: { data: { '5etools': { languages: ['common', 'elvish'] } } },
+      backgroundRecord: { tool_proficiencies: ['disguise kit'], languages: ['dwarvish'] }
+    });
+    expect(result.weapons).toEqual(['Armi semplici', 'Armi da guerra']);
+    expect(result.tools).toEqual(["thieves' tools", 'disguise kit']);
+    expect(result.languages).toEqual(['Comune', 'elvish', 'dwarvish']);
+    expect(result.equipment).toMatchObject({ weapon_simple: true, weapon_martial: true });
   });
 });
 

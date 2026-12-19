@@ -132,7 +132,7 @@ export const CATEGORY_COLUMNS = ['feature_category', 'category'];
 
 export const SOURCE_FIELDS = {
   classId: ['shared_class_id', 'source_class_id'],
-  subclassId: ['shared_subclass_id', 'source_subclass_id'],
+  subclassId: ['shared_subclass_id'],
   speciesId: ['shared_species_id', 'source_species_id'],
   speciesVariantId: ['shared_species_variant_id', 'source_species_variant_id'],
   backgroundId: ['shared_background_id', 'source_background_id'],

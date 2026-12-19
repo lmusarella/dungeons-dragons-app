@@ -80,7 +80,14 @@ export async function loadBackgroundRecord(id, version, client = supabase) {
 
 /** Feats available for a rules version (compact list for the wizard selector). */
 export async function loadFeats(version, client = supabase) {
-  const { data, error } = await client.from('shared_feats').select('id,name,name_it,category,prerequisites,source,rules_version').eq('rules_version', version).order('name', { ascending: true });
-  if (error) throw error;
-  return (data || []).sort((x, y) => catalogName(x).localeCompare(catalogName(y), 'it'));
+  let columns = ['id', 'name', 'name_it', 'category', 'prerequisites', 'source', 'rules_version'];
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const { data, error } = await client.from('shared_feats').select(columns.join(',')).eq('rules_version', version).order('name', { ascending: true });
+    if (!error) return (data || []).sort((x, y) => catalogName(x).localeCompare(catalogName(y), 'it'));
+    const missing = MISSING_COLUMN.includes(error.code) ? missingColumnName(error) : null;
+    if (!missing || !columns.includes(missing) || ['id', 'name', 'rules_version'].includes(missing)) throw error;
+    console.warn(`Colonna shared_feats.${missing} assente: omessa dall'elenco dei talenti`);
+    columns = columns.filter((column) => column !== missing);
+  }
+  return [];
 }

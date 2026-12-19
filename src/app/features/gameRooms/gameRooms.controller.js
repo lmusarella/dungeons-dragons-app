@@ -272,8 +272,10 @@ function readMapDimensions(file) {
 
 async function openMapUpload(roomId) {
   const content = document.createElement('div');
-  content.className = 'game-map-upload-form';
-  content.innerHTML = `${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', emptyLabel: 'Crea una nuova mappa' })}<div class="game-map-upload-custom" data-map-upload-custom><fieldset class="game-map-source-picker"><legend>Base della mappa</legend><label><input type="radio" name="map_source" value="image" checked><span><strong>Immagine</strong><small>Carica PNG, JPG o WebP</small></span></label><label><input type="radio" name="map_source" value="blank"><span><strong>Griglia vuota</strong><small>Sfondo colorato senza immagine</small></span></label></fieldset><label class="game-map-dropzone" data-map-image-fields><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp" required></label><div class="game-map-blank-config" data-map-blank-fields hidden><label class="field"><span>Colonne</span><input name="blank_columns" type="number" min="4" max="100" value="24"></label><label class="field"><span>Righe</span><input name="blank_rows" type="number" min="4" max="100" value="18"></label><label class="field"><span>Colore sfondo</span><input name="background_color" type="color" value="#465443"></label></div><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" required placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true"><span><strong>Visibile ai giocatori</strong><small>Puoi rivelarla in seguito.</small></span></label><label class="game-map-grid-toggle"><input name="initial_fog" type="checkbox" value="true" checked><span><strong>Nebbia totale</strong><small>Copre tutte le caselle inizialmente</small></span></label></div></div>`;
+  content.className = 'game-map-upload-form game-map-upload-flow';
+  content.innerHTML = `<fieldset class="game-map-creation-choice"><legend>Come vuoi creare la mappa?</legend><label><input type="radio" name="map_creation_mode" value="template" required><span><i aria-hidden="true">▧</i><strong>Usa un template</strong><small>Scegli una mappa pronta o un dungeon modulare.</small></span></label><label><input type="radio" name="map_creation_mode" value="custom" required><span><i aria-hidden="true">＋</i><strong>Crea da zero</strong><small>Parti da un’immagine oppure da una griglia vuota.</small></span></label></fieldset>
+    <section class="game-map-upload-step" data-map-template-step hidden>${buildMapTemplatePicker({ templateField: 'map_upload_template', pieceField: 'map_upload_template_piece', includeEmpty: false })}</section>
+    <section class="game-map-upload-step game-map-upload-custom" data-map-upload-custom hidden><fieldset class="game-map-source-picker"><legend>Scegli la base</legend><label><input type="radio" name="map_source" value="image" checked><span><strong>Immagine</strong><small>Carica PNG, JPG o WebP</small></span></label><label><input type="radio" name="map_source" value="blank"><span><strong>Griglia vuota</strong><small>Sfondo colorato senza immagine</small></span></label></fieldset><label class="game-map-dropzone" data-map-image-fields><span class="game-map-dropzone__icon" aria-hidden="true">▧</span><strong>Scegli l’immagine della mappa</strong><small>PNG, JPG o WebP · massimo 15 MB</small><input type="file" name="map_image" accept="image/png,image/jpeg,image/webp"></label><div class="game-map-blank-config" data-map-blank-fields hidden><label class="field"><span>Colonne</span><input name="blank_columns" type="number" min="4" max="100" value="24"></label><label class="field"><span>Righe</span><input name="blank_rows" type="number" min="4" max="100" value="18"></label><label class="field"><span>Colore sfondo</span><input name="background_color" type="color" value="#465443"></label></div><label class="ui-field"><span class="ui-field__label">Nome della mappa</span><input class="ui-control" name="title" maxlength="120" placeholder="Es. Cripta abbandonata"></label><div class="game-map-upload-grid"><label class="field"><span>Dimensione cella</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="64" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" checked><span><strong>Mostra griglia</strong><small>Visualizza le celle sulla mappa</small></span></label><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true"><span><strong>Visibile ai giocatori</strong><small>Puoi rivelarla in seguito.</small></span></label><label class="game-map-grid-toggle"><input name="initial_fog" type="checkbox" value="true" checked><span><strong>Nebbia totale</strong><small>Copre tutte le caselle inizialmente</small></span></label></div></section>`;
   const data = await openFormModal({
     title: 'Aggiungi mappe',
     submitLabel: 'Aggiungi e usa',
@@ -281,10 +283,12 @@ async function openMapUpload(roomId) {
     cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
     showCloseButton: true,
     content,
-    onOpen: ({ fieldsEl }) => {
+    onOpen: ({ fieldsEl, modal }) => {
       const fileInput = fieldsEl.querySelector('[name="map_image"]');
       const titleInput = fieldsEl.querySelector('[name="title"]');
+      const submitButton = modal?.querySelector('[data-form-submit]');
       const custom = fieldsEl.querySelector('[data-map-upload-custom]');
+      const templateStep = fieldsEl.querySelector('[data-map-template-step]');
       const imageFields = fieldsEl.querySelector('[data-map-image-fields]');
       const blankFields = fieldsEl.querySelector('[data-map-blank-fields]');
       const syncSource = () => {
@@ -292,24 +296,38 @@ async function openMapUpload(roomId) {
         imageFields.hidden = blank;
         blankFields.hidden = !blank;
         fileInput.required = !blank && !custom.hidden;
+        titleInput.required = !custom.hidden;
         if (blank && !titleInput.value.trim()) titleInput.value = 'Mappa vuota';
       };
-      bindMapTemplatePicker(fieldsEl, { templateField: 'map_upload_template', onChange: (template) => {
-        custom.hidden = Boolean(template);
-        fileInput.required = !template && fieldsEl.querySelector('[name="map_source"]:checked')?.value !== 'blank';
-        titleInput.required = !template;
-      } });
+      bindMapTemplatePicker(fieldsEl, { templateField: 'map_upload_template' });
+      const syncMode = () => {
+        const mode = fieldsEl.querySelector('[name="map_creation_mode"]:checked')?.value;
+        if (submitButton) submitButton.disabled = !mode;
+        templateStep.hidden = mode !== 'template';
+        custom.hidden = mode !== 'custom';
+        templateStep.querySelectorAll('input').forEach((input) => { input.disabled = mode !== 'template'; });
+        const selectedTemplate = templateStep.querySelector('[name="map_upload_template"]:checked')?.value;
+        templateStep.querySelectorAll('[data-template-pieces]').forEach((fieldset) => {
+          const active = mode === 'template' && fieldset.dataset.templatePieces === selectedTemplate;
+          fieldset.disabled = !active;
+          fieldset.querySelectorAll('input').forEach((input) => { input.disabled = !active; });
+        });
+        custom.querySelectorAll('input,select,textarea').forEach((input) => { input.disabled = mode !== 'custom'; });
+        syncSource();
+      };
+      fieldsEl.querySelectorAll('[name="map_creation_mode"]').forEach((input) => input.addEventListener('change', syncMode));
       fieldsEl.querySelectorAll('[name="map_source"]').forEach((input) => input.addEventListener('change', syncSource));
       attachNumberStepper(fieldsEl.querySelector('[name="grid_cell_size"]'), { min: 4, max: 1000, decrementLabel: 'Riduci dimensione cella', incrementLabel: 'Aumenta dimensione cella' });
       fileInput?.addEventListener('change', () => {
         const file = fileInput.files?.[0];
         if (file && titleInput && !titleInput.value.trim()) titleInput.value = file.name.replace(/\.[^.]+$/, '');
       });
-      syncSource();
+      syncMode();
     }
   });
   if (!data) return false;
-  const template = getMapTemplate(data.get('map_upload_template'));
+  const creationMode = data.get('map_creation_mode');
+  const template = creationMode === 'template' ? getMapTemplate(data.get('map_upload_template')) : null;
   const templateMaps = selectedTemplateMaps(data, { templateField: 'map_upload_template', pieceField: 'map_upload_template_piece' });
   if (template) {
     if (!templateMaps.length) throw new Error('Seleziona almeno un pezzo del template.');
@@ -354,40 +372,33 @@ async function openMapManagement(maps = [], tokens = []) {
     const avatars = occupants.slice(0, 4).map((token) => { const avatar = sanitizeImageUrl(token.image_url); return `<span class="game-map-management__occupant">${avatar ? `<img src="${escapeHtml(avatar)}" alt="">` : `<b>${escapeHtml(String(token.name || '?').slice(0, 1).toUpperCase())}</b>`}<small>${escapeHtml(token.name || 'Giocatore')}</small></span>`; }).join('');
     return `<label class="game-map-management__slide"><input type="radio" name="map_choice" value="${escapeHtml(map.id)}" ${String(map.id) === String(initialId) ? 'checked' : ''}><span>${image ? `<img class="game-map-management__cover" src="${escapeHtml(image)}" alt="Anteprima di ${escapeHtml(map.title)}">` : '<i aria-hidden="true">▦</i>'}<small>${map.is_active ? 'Mappa attiva' : map.is_player_visible ? 'Visibile ai giocatori' : 'Nascosta ai giocatori'}</small><strong>${escapeHtml(map.title)}</strong><span class="game-map-management__occupants" aria-label="${occupants.length} giocatori presenti">${avatars}${occupants.length > 4 ? `<em>+${occupants.length - 4}</em>` : ''}${occupants.length ? '' : '<small>Nessun giocatore presente</small>'}</span></span></label>`;
   };
-  content.innerHTML = `<header><small>Gestione mappe</small><h3>Scegli la mappa da gestire</h3><p>Scorri le mappe della stanza oppure aggiungine una nuova.</p></header><div class="game-map-management__slider"><button type="button" data-map-management-slide="-1" aria-label="Mappa precedente">‹</button><div class="game-map-management__track" data-map-management-track><label class="game-map-management__slide game-map-management__slide--add"><input type="radio" name="map_choice" value="__add__" ${initialId === '__add__' ? 'checked' : ''}><span><i aria-hidden="true">＋</i><small>Nuova mappa</small><strong>Aggiungi alla stanza</strong></span></label>${maps.map(mapCard).join('')}</div><button type="button" data-map-management-slide="1" aria-label="Mappa successiva">›</button></div><section class="game-map-management__selection" data-map-management-selection></section>`;
-  const renderSelection = () => {
-    const selectedId = content.querySelector('[name="map_choice"]:checked')?.value || '__add__';
-    const selectedMap = maps.find((map) => String(map.id) === String(selectedId));
-    const target = content.querySelector('[data-map-management-selection]');
-    if (!selectedMap) {
-      target.innerHTML = '<input type="hidden" name="map_management_action" value="add">';
-      return;
-    }
-    target.innerHTML = '<label class="game-map-management__action"><input type="radio" name="map_management_action" value="edit" checked><span><i aria-hidden="true">✎</i><strong>Modifica</strong><small>Impostazioni e visualizzazione</small></span></label><label class="game-map-management__action game-map-management__action--danger"><input type="radio" name="map_management_action" value="delete"><span><i aria-hidden="true">×</i><strong>Elimina</strong><small>Rimuove mappa e pedine posizionate</small></span></label>';
-  };
-  renderSelection();
+  content.innerHTML = `<header><small>Gestione mappe</small><h3>Scegli la mappa da gestire</h3><p>Un click apre direttamente il dettaglio. Puoi anche aggiungere una nuova mappa.</p></header><div class="game-map-management__slider"><button type="button" data-map-management-slide="-1" aria-label="Mappa precedente">‹</button><div class="game-map-management__track" data-map-management-track><label class="game-map-management__slide game-map-management__slide--add"><input type="radio" name="map_choice" value="__add__"><span><i aria-hidden="true">＋</i><small>Nuova mappa</small><strong>Aggiungi alla stanza</strong></span></label>${maps.map(mapCard).join('')}</div><button type="button" data-map-management-slide="1" aria-label="Mappa successiva">›</button></div>`;
   const data = await openFormModal({
     title: 'Gestione mappe',
-    submitLabel: 'Continua',
+    showFooter: true,
+    cancelLabel: 'Chiudi',
     cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size', 'modal-card--map-management'],
     showCloseButton: true,
     content,
-    onOpen: () => {
+    onOpen: ({ formEl }) => {
       const track = content.querySelector('[data-map-management-track]');
+      let submitting = false;
+      const submitSelection = () => {
+        if (submitting) return;
+        submitting = true;
+        requestAnimationFrame(() => formEl?.requestSubmit());
+      };
       const onClick = (event) => {
         const nav = event.target.closest('[data-map-management-slide]');
-        if (!nav) return;
-        track?.scrollBy({ left: Number(nav.dataset.mapManagementSlide) * Math.max(track.clientWidth * .72, 280), behavior: 'smooth' });
-      };
-      const onChange = (event) => {
-        if (event.target.matches('[name="map_choice"]')) {
-          renderSelection();
-          event.target.closest('.game-map-management__slide')?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        if (nav) {
+          track?.scrollBy({ left: Number(nav.dataset.mapManagementSlide) * Math.max(track.clientWidth * .72, 280), behavior: 'smooth' });
+          return;
         }
-        if (event.target.matches('[name="map_management_action"]')) {
-          content.querySelectorAll('.game-map-management__action').forEach((entry) => entry.classList.toggle('is-selected', entry.contains(event.target)));
-        }
+        const slide = event.target.closest('.game-map-management__slide');
+        const input = slide?.querySelector('[name="map_choice"]');
+        if (input?.checked) submitSelection();
       };
+      const onChange = (event) => { if (event.target.matches('[name="map_choice"]')) submitSelection(); };
       content.addEventListener('click', onClick);
       content.addEventListener('change', onChange);
       requestAnimationFrame(() => content.querySelector('[name="map_choice"]:checked')?.closest('.game-map-management__slide')?.scrollIntoView({ block: 'nearest', inline: 'center' }));
@@ -395,9 +406,8 @@ async function openMapManagement(maps = [], tokens = []) {
     }
   });
   if (!data) return null;
-  const action = String(data.get('map_management_action') || 'edit');
   const mapId = String(data.get('map_choice') || '');
-  return { action, mapId: mapId === '__add__' ? null : mapId };
+  return { action: mapId === '__add__' ? 'add' : 'edit', mapId: mapId === '__add__' ? null : mapId };
 }
 
 async function openMapSettings(roomId, map, overview = {}) {
@@ -411,7 +421,7 @@ async function openMapSettings(roomId, map, overview = {}) {
     cancelLabel: 'Indietro',
     cardClass: ['modal-card--game-room-map', 'modal-card--shortcut-size'],
     showCloseButton: true,
-    content: `<div class="game-map-editor">
+    content: `<input type="hidden" name="map_settings_action" value="save"><input type="hidden" name="open_on_table" value="false"><div class="game-map-editor">
       <aside class="game-map-overview">
         <div class="game-map-overview__preview" style="--preview-ratio:${width} / ${height}">${map.imageUrl ? `<img data-map-preview-image src="${escapeHtml(map.imageUrl)}" alt="Anteprima della mappa" style="transform:rotate(${Number(map.puzzle_rotation) || 0}deg)">` : '<span aria-hidden="true">▦</span>'}<i class="game-map-overview__grid" data-overview-grid style="--cell-w:${(cell / width) * 100}%;--cell-h:${(cell / height) * 100}%;--grid-line:${escapeHtml(map.grid_color || '#000000')}"></i></div>
         <strong class="game-map-overview__title">${escapeHtml(map.title)}</strong>
@@ -424,22 +434,39 @@ async function openMapSettings(roomId, map, overview = {}) {
         </div>
       </aside>
       <div class="game-map-editor__main">
-        <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Griglia</strong><small>Dimensione e aspetto delle caselle</small></div>
-          <label class="field"><span>Dimensione delle celle (px)</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="${cell}" required></label>
-          <fieldset class="game-map-color-picker"><legend>Colore</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset>
-          <label class="field"><span>Colore dello sfondo</span><input name="background_color" type="color" value="${escapeHtml(map.background_color || '#465443')}"></label>
-          <label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Nascondila senza perdere le impostazioni.</small></span></label>
+        <section class="game-map-settings__section game-map-settings__section--grid"><div class="game-map-settings__heading"><strong>Griglia</strong><small>Dimensione e aspetto delle caselle</small></div>
+          <div class="game-map-settings__inline"><label class="field"><span>Dimensione celle (px)</span><input name="grid_cell_size" type="number" min="4" max="1000" step="1" value="${cell}" required></label><label class="game-map-grid-toggle"><input name="grid_visible" type="checkbox" value="true" ${map.grid_visible ? 'checked' : ''}><span><strong>Mostra griglia</strong><small>Puoi nasconderla senza perdere i dati.</small></span></label></div>
+          <div class="game-map-settings__colors"><fieldset class="game-map-color-picker"><legend>Colore griglia</legend><div>${GRID_COLORS.map((color) => `<label><input type="radio" name="grid_color" value="${color.value}" ${String(map.grid_color).toUpperCase() === color.value ? 'checked' : ''}><span><i style="--grid-swatch:${color.value}"></i>${color.label}</span></label>`).join('')}</div></fieldset><label class="field game-map-background-color"><span>Colore sfondo</span><input name="background_color" type="color" value="${escapeHtml(map.background_color || '#465443')}"></label></div>
         </section>
         <section class="game-map-settings__section"><div class="game-map-settings__heading"><strong>Visualizzazione</strong><small>Decidi come la mappa viene aperta e mostrata nella stanza.</small></div>
-          <label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true" ${map.is_player_visible ? 'checked' : ''}><span><strong>Visibile ai giocatori</strong><small>I giocatori possono visualizzare questa mappa.</small></span></label>
-          <label class="game-map-grid-toggle"><input name="open_on_table" type="checkbox" value="true" ${map.is_active ? 'checked disabled' : ''}><span><strong>${map.is_active ? 'Aperta sul tavolo DM' : 'Apri sul tavolo DM'}</strong><small>${map.is_active ? 'Questa è già la mappa attiva.' : 'La rende la mappa attiva dopo il salvataggio.'}</small></span></label>
-          <label class="game-map-grid-toggle"><input name="fog_enabled" type="checkbox" value="true" ${map.initial_fog_enabled ? 'checked' : ''}><span><strong>Nebbia di guerra totale</strong><small>Attivandola copre tutte le caselle; disattivandola rimuove la nebbia presente.</small></span></label>
-          <label class="game-map-grid-toggle"><input name="ambient_darkness" type="checkbox" value="true" ${map.ambient_darkness ? 'checked' : ''}><span><strong>Oscurità ambientale</strong><small>La visuale dipende da scurovisione e punti luce.</small></span></label>
-          <label class="ui-field"><span class="ui-field__label">Rotazione sul tavolo</span><select class="ui-control ui-select" name="map_rotation"><option value="0" ${Number(map.puzzle_rotation) === 0 ? 'selected' : ''}>0°</option><option value="90" ${Number(map.puzzle_rotation) === 90 ? 'selected' : ''}>90°</option><option value="180" ${Number(map.puzzle_rotation) === 180 ? 'selected' : ''}>180°</option><option value="270" ${Number(map.puzzle_rotation) === 270 ? 'selected' : ''}>270°</option></select></label>
+          <div class="game-map-settings__flags"><label class="game-map-grid-toggle"><input name="player_visible" type="checkbox" value="true" ${map.is_player_visible ? 'checked' : ''}><span><strong>Visibile ai giocatori</strong><small>Consenti la visualizzazione.</small></span></label><label class="game-map-grid-toggle"><input name="fog_enabled" type="checkbox" value="true" ${map.initial_fog_enabled ? 'checked' : ''}><span><strong>Nebbia totale</strong><small>Copre tutte le caselle.</small></span></label><label class="game-map-grid-toggle"><input name="ambient_darkness" type="checkbox" value="true" ${map.ambient_darkness ? 'checked' : ''}><span><strong>Oscurità</strong><small>Usa luci e scurovisione.</small></span></label><label class="ui-field game-map-rotation"><span class="ui-field__label">Rotazione</span><select class="ui-control ui-select" name="map_rotation"><option value="0" ${Number(map.puzzle_rotation) === 0 ? 'selected' : ''}>0°</option><option value="90" ${Number(map.puzzle_rotation) === 90 ? 'selected' : ''}>90°</option><option value="180" ${Number(map.puzzle_rotation) === 180 ? 'selected' : ''}>180°</option><option value="270" ${Number(map.puzzle_rotation) === 270 ? 'selected' : ''}>270°</option></select></label></div>
         </section>
       </div>
     </div>`,
-    onOpen: ({ fieldsEl }) => {
+    onOpen: ({ fieldsEl, modal, formEl }) => {
+      const headerTop = modal?.querySelector('.modal-header__top');
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.className = 'game-map-editor__delete';
+      deleteButton.setAttribute('aria-label', 'Elimina mappa');
+      deleteButton.title = 'Elimina mappa';
+      deleteButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5"></path></svg>';
+      deleteButton.addEventListener('click', () => {
+        fieldsEl.querySelector('[name="map_settings_action"]').value = 'delete';
+        formEl?.requestSubmit();
+      });
+      headerTop?.prepend(deleteButton);
+      const openButton = document.createElement('button');
+      openButton.type = 'button';
+      openButton.className = 'cb__primary game-map-editor__open';
+      openButton.textContent = map.is_active ? 'Mappa già aperta' : 'Salva e apri sul tavolo';
+      openButton.disabled = Boolean(map.is_active);
+      openButton.addEventListener('click', () => {
+        fieldsEl.querySelector('[name="open_on_table"]').value = 'true';
+        formEl?.requestSubmit();
+      });
+      const submit = modal?.querySelector('[data-form-submit]');
+      submit?.parentElement?.insertBefore(openButton, submit);
       const size = fieldsEl.querySelector('[name="grid_cell_size"]');
       const colors = fieldsEl.querySelectorAll('[name="grid_color"]');
       const grid = fieldsEl.querySelector('[data-overview-grid]');
@@ -459,9 +486,16 @@ async function openMapSettings(roomId, map, overview = {}) {
       rotation?.addEventListener('change', () => { if (previewImage) previewImage.style.transform = `rotate(${Number(rotation.value) || 0}deg)`; });
       attachNumberStepper(size, { min: 4, max: 1000, decrementLabel: 'Riduci dimensione cella', incrementLabel: 'Aumenta dimensione cella' });
       refresh();
+      return () => { deleteButton.remove(); openButton.remove(); };
     }
   });
   if (!data) return null;
+  if (data.get('map_settings_action') === 'delete') {
+    const confirmed = await openConfirmModal({ title: `Eliminare ${map.title}?`, message: 'La mappa e tutte le pedine posizionate verranno eliminate definitivamente.', confirmLabel: 'Elimina mappa' });
+    if (!confirmed) return null;
+    await deleteGameMap(roomId, map.id);
+    return { deleted: true };
+  }
   const settings = {
     gridCellSize: Number(data.get('grid_cell_size')) || 64,
     gridColor: data.get('grid_color') || '#000000',
@@ -666,6 +700,8 @@ export async function renderGameRooms(container, options = {}) {
       let selectedWeaponId = null;
       let terrainMode = null;
       let lightMode = false;
+      let mapEditMode = false;
+      let brushSize = 1;
       const dragState = { active: false, pending: false };
       const LIGHT_DEFAULT_RADIUS = { dim: 9, normal: 6, bright: 3 };
       const openLightForm = async (light = null) => {
@@ -863,14 +899,23 @@ export async function renderGameRooms(container, options = {}) {
       const publishFooterTools = () => {
         const seen = new Set();
         const tools = [];
-        container.querySelectorAll('[data-terrain-mode], [data-light-mode], [data-tactical-mode]').forEach((button) => {
+        container.querySelectorAll('[data-tactical-mode]').forEach((button) => {
           const glyph = button.querySelector('span')?.textContent.trim() || '';
           const label = button.textContent.replace(glyph, '').replace(/\s+/g, ' ').trim() || button.getAttribute('aria-label') || '';
           if (!label || seen.has(label)) return;
           seen.add(label);
           tools.push({ key: button.dataset.terrainMode || button.dataset.tacticalMode || (button.matches('[data-light-mode]') ? 'light' : ''), label, glyph: glyph || (button.matches('[data-terrain-mode]') ? '▦' : '•'), active: button.classList.contains('is-active'), onClick: () => button.click() });
         });
-        if (String(lobby.room.master_user_id) === String(state.user.id)) tools.push({ key: 'undo', side: 'end', disabled: !history.length, label: history.length ? `Annulla (${history.length})` : 'Annulla', glyph: '↶', onClick: () => { void undoLast(); } });
+        if (String(lobby.room.master_user_id) === String(state.user.id)) {
+          tools.unshift({ key: 'manage-maps', side: 'start', label: 'Gestione mappe', glyph: '▦', onClick: () => container.querySelector('[data-map-board]')?.click() });
+          tools.push({ key: 'map-edit', label: mapEditMode ? 'Chiudi modifica' : 'Modifica mappa', glyph: '✎', active: mapEditMode, disabled: !lobby.maps.some((map) => map.is_active), onClick: () => {
+            mapEditMode = !mapEditMode;
+            terrainMode = null;
+            lightMode = false;
+            paint();
+          } });
+          tools.push({ key: 'delete-session', side: 'end', danger: true, label: 'Elimina sessione', glyph: '×', onClick: () => container.querySelector('[data-delete-room]')?.click() });
+        }
         setFooterRoomTools(tools);
       };
       const paint = () => {
@@ -885,7 +930,7 @@ export async function renderGameRooms(container, options = {}) {
         const ownMembership = lobby.members.find((member) => String(member.user_id) === String(state.user.id));
         const viewerCharacter = state.characters.find((character) => String(character.id) === String(ownMembership?.character_id || activeCharacter?.id));
         const viewerDarkvisionRangeM = viewerCharacter?.data?.darkvision_enabled ? Number(viewerCharacter.data.darkvision_range_m) || 18 : 0;
-        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode, viewerCharacterId: viewerCharacter?.id || null, viewerDarkvisionRangeM });
+        renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode, mapEditMode, brushSize, historyLength: history.length, viewerCharacterId: viewerCharacter?.id || null, viewerDarkvisionRangeM });
         const syncMapZoom = () => {
           const canvas = container.querySelector('[data-map-canvas]');
           const viewport = container.querySelector('[data-map-viewport]');
@@ -1068,13 +1113,20 @@ export async function renderGameRooms(container, options = {}) {
             };
             const addCell = (event) => {
               const position = mapGridPosition(event, mapCanvas, currentMapForDrag);
-              const key = `${position.gridX},${position.gridY}`;
-              if (!position.valid || painting.has(key)) return;
-              const preview = document.createElement('span');
-              preview.className = `game-map-paint-preview game-map-paint-preview--${terrainMode}`;
-              placePreview(preview, position);
-              mapCanvas.append(preview);
-              painting.set(key, { gridX: position.gridX, gridY: position.gridY, preview });
+              if (!position.valid) return;
+              const columns = Math.max(Number(currentMapForDrag.grid_columns) || 0, Math.ceil(position.nativeWidth / position.cell));
+              const rows = Math.max(Number(currentMapForDrag.grid_rows) || 0, Math.ceil(position.nativeHeight / position.cell));
+              for (let offsetY = 0; offsetY < brushSize; offsetY += 1) for (let offsetX = 0; offsetX < brushSize; offsetX += 1) {
+                const gridX = position.gridX + offsetX;
+                const gridY = position.gridY + offsetY;
+                const key = `${gridX},${gridY}`;
+                if (gridX < 0 || gridY < 0 || gridX >= columns || gridY >= rows || painting.has(key)) continue;
+                const preview = document.createElement('span');
+                preview.className = `game-map-paint-preview game-map-paint-preview--${terrainMode}`;
+                placePreview(preview, { ...position, gridX, gridY });
+                mapCanvas.append(preview);
+                painting.set(key, { gridX, gridY, preview });
+              }
             };
             mapCanvas.addEventListener('pointerdown', (event) => {
               if (event.button !== 0 || event.target.closest('.game-map-token')) return;
@@ -1091,7 +1143,7 @@ export async function renderGameRooms(container, options = {}) {
               painting = null;
               painted.forEach((cell) => cell.preview.remove());
               const cellType = terrainMode === 'erase' ? null : terrainMode;
-              const previousCells = painted.map((cell) => ({ gridX: cell.gridX, gridY: cell.gridY, previousType: (lobby.mapCells || []).find((entry) => Number(entry.grid_x) === cell.gridX && Number(entry.grid_y) === cell.gridY)?.cell_type || null }));
+              const previousCells = painted.map((cell) => ({ gridX: cell.gridX, gridY: cell.gridY, previousType: (lobby.mapCells || []).find((entry) => String(entry.map_id) === String(currentMapForDrag.id) && Number(entry.grid_x) === cell.gridX && Number(entry.grid_y) === cell.gridY)?.cell_type || null }));
               try {
                 await paintGameMapCells({ roomId, mapId: currentMapForDrag.id, cells: painted, cellType });
                 pushHistory({ type: 'cells', mapId: currentMapForDrag.id, cells: previousCells });
@@ -1411,6 +1463,45 @@ export async function renderGameRooms(container, options = {}) {
           pendingToken = null;
           paint();
         }));
+        container.querySelector('[data-toggle-map-edit]')?.addEventListener('click', () => {
+          mapEditMode = !mapEditMode;
+          terrainMode = null;
+          lightMode = false;
+          paint();
+        });
+        container.querySelectorAll('[data-map-brush-size]').forEach((button) => button.addEventListener('click', () => {
+          brushSize = Math.max(1, Number(button.dataset.mapBrushSize) || 1);
+          paint();
+        }));
+        container.querySelector('[data-map-edit-undo]')?.addEventListener('click', () => { void undoLast(); });
+        container.querySelector('[data-map-edit-confirm]')?.addEventListener('click', () => {
+          history.length = 0;
+          mapEditMode = false;
+          terrainMode = null;
+          lightMode = false;
+          paint();
+          createToast('Modifiche della mappa confermate');
+        });
+        container.querySelector('[data-map-edit-reset]')?.addEventListener('click', async () => {
+          const currentMap = lobby.maps.find((map) => map.is_active);
+          if (!currentMap || !await openConfirmModal({ title: 'Resettare la mappa?', message: 'Verranno rimossi ostacoli, terreno, nebbia, oscurità, luci e tutte le pedine presenti su questa mappa.', confirmLabel: 'Reset mappa' })) return;
+          try {
+            const cells = (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(currentMap.id)).map((cell) => ({ gridX: Number(cell.grid_x), gridY: Number(cell.grid_y) }));
+            const tokens = lobby.tokens.filter((token) => String(token.map_id) === String(currentMap.id));
+            const lights = (lobby.mapLights || []).filter((light) => String(light.map_id) === String(currentMap.id));
+            await Promise.all([
+              cells.length ? paintGameMapCells({ roomId, mapId: currentMap.id, cells, cellType: null }) : Promise.resolve(),
+              ...tokens.map((token) => deleteGameMapToken(roomId, currentMap.id, token.id)),
+              ...lights.map((light) => deleteGameMapLight(roomId, light.id))
+            ]);
+            history.length = 0;
+            lobby = await fetchGameRoom(roomId);
+            terrainMode = null;
+            lightMode = false;
+            paint();
+            createToast('Mappa ripulita');
+          } catch (error) { createToast(formatError(error), 'error'); }
+        });
         container.querySelectorAll('.game-room-members article.is-master-selectable, .game-room-members article.is-lobby-selectable').forEach((article) => article.addEventListener('click', (event) => {
           if (event.target.closest('button')) return;
           const userId = article.dataset.lobbyUserId;
@@ -1454,6 +1545,7 @@ export async function renderGameRooms(container, options = {}) {
             mapZoom = 1;
             terrainMode = null;
             lightMode = false;
+            mapEditMode = false;
             tacticalMode = null;
             pendingToken = null;
             paint();
@@ -1477,15 +1569,9 @@ export async function renderGameRooms(container, options = {}) {
               } else if (management.action === 'edit') {
                 if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
                 const overview = { tokens: lobby.tokens.filter((token) => String(token.map_id) === String(selectedMap.id)).length, terrain: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && !['fog', 'darkness'].includes(cell.cell_type)).length, fog: (lobby.mapCells || []).filter((cell) => String(cell.map_id) === String(selectedMap.id) && cell.cell_type === 'fog').length };
-                changed = Boolean(await openMapSettings(roomId, selectedMap, overview));
-                message = 'Mappa aggiornata';
-              } else if (management.action === 'delete') {
-                if (!selectedMap) throw new Error('La mappa selezionata non è più disponibile.');
-                const confirmed = await openConfirmModal({ title: `Eliminare ${selectedMap.title}?`, message: 'La mappa e tutte le pedine posizionate verranno eliminate definitivamente.', confirmLabel: 'Elimina mappa' });
-                if (!confirmed) continue;
-                await deleteGameMap(roomId, selectedMap.id);
-                changed = true;
-                message = 'Mappa eliminata';
+                const result = await openMapSettings(roomId, selectedMap, overview);
+                changed = Boolean(result);
+                message = result?.deleted ? 'Mappa eliminata' : 'Mappa aggiornata';
               }
             }
             setGlobalLoading(true);
