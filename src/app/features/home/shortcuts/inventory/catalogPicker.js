@@ -496,7 +496,10 @@ function buildCatalogIndex(catalog) {
     || null;
 }
 
-export async function addSharedItemsToInventory(sharedItems = [], character, overrides = {}, { onMissingContents = null } = {}) {
+export async function addSharedItemsToInventory(sharedItems = [], character, overrides = {}, {
+  onMissingContents = null,
+  existingInventory = []
+} = {}) {
   if (!character || !Array.isArray(sharedItems) || !sharedItems.length) return [];
   // Fonte principale: vista shared_item_bundle_catalog (UUID, nessun filtro di versione). Ripiego: bundle_contents legacy.
   const viewContents = await fetchBundleContents(sharedItems.map((item) => item.id)).catch((error) => {
@@ -546,16 +549,37 @@ export async function addSharedItemsToInventory(sharedItems = [], character, ove
     .map((item) => sharedItemToInventoryPayload(item, character, { ...overrides, qty: getSelectedQuantity(item) }));
   if (loosePayloads.length) created.push(...await createItems(loosePayloads));
 
+  const inventoryRows = Array.isArray(existingInventory) ? existingInventory : [];
+  const existingContainers = new Map();
+  inventoryRows.forEach((row) => {
+    if (!row?.id || !row.shared_item_id || row.container_item_id) return;
+    const key = String(row.shared_item_id);
+    if (!existingContainers.has(key)) existingContainers.set(key, []);
+    existingContainers.get(key).push(row);
+  });
+
   for (const bundle of bundledItems) {
     const bundleQuantity = getSelectedQuantity(bundle);
+    const reusableContainers = existingContainers.get(String(bundle.id)) || [];
     for (let copy = 0; copy < bundleQuantity; copy += 1) {
-      const container = await createItem(sharedItemToInventoryPayload(bundle, character, { ...overrides, category: 'container', qty: 1 }));
-      created.push(container);
-      const childPayloads = resolvedBundles.get(String(bundle.id)).map(({ entry, item }) => sharedItemToInventoryPayload(item, character, {
-        ...overrides,
-        qty: Math.max(1, Number(entry.quantity) || 1),
-        container_item_id: container.id
-      }));
+      let container = reusableContainers[copy] || null;
+      if (!container) {
+        container = await createItem(sharedItemToInventoryPayload(bundle, character, { ...overrides, category: 'container', qty: 1 }));
+        created.push(container);
+      }
+      const childPayloads = resolvedBundles.get(String(bundle.id)).flatMap(({ entry, item }) => {
+        const expectedQuantity = Math.max(1, Number(entry.quantity) || 1);
+        const ownedQuantity = inventoryRows
+          .filter((row) => String(row.container_item_id || '') === String(container.id)
+            && String(row.shared_item_id || '') === String(item.id))
+          .reduce((total, row) => total + (Number(row.qty) || 1), 0);
+        const missingQuantity = Math.max(0, expectedQuantity - ownedQuantity);
+        return missingQuantity ? [sharedItemToInventoryPayload(item, character, {
+          ...overrides,
+          qty: missingQuantity,
+          container_item_id: container.id
+        })] : [];
+      });
       if (childPayloads.length) created.push(...await createItems(childPayloads));
     }
   }

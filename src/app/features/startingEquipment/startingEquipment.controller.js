@@ -59,9 +59,24 @@ export function buildStartingEquipmentRecord({ sources, resolution, status = 'pe
  * - Su un nuovo tentativo scala quanto già presente per `shared_item_id` e non riaccredita monete già registrate.
  */
 export async function applyStartingEquipmentOnce(character, record) {
-  if (!record || record.status === 'applied') return record;
+  if (!record) return record;
+  const legacyIncomplete = record.status === 'applied' && Array.isArray(record.warnings) && record.warnings.length > 0;
+  if (record.status === 'applied' && !legacyIncomplete) return record;
   const failures = [];
   const warnings = [];
+  const pendingBundleIds = new Set((record.pending_bundle_ids || []).map(String));
+  if (legacyIncomplete && !pendingBundleIds.size) {
+    try {
+      const contents = await fetchBundleContents((record.items || []).map((entry) => entry.shared_item_id));
+      (record.items || []).forEach((entry) => {
+        const id = String(entry.shared_item_id);
+        if ((contents.get(id) || []).length) pendingBundleIds.add(id);
+      });
+      if (!pendingBundleIds.size) failures.push('dotazioni incomplete non identificabili per la riconciliazione');
+    } catch (error) {
+      failures.push(`dotazioni: ${error?.message || 'errore'}`);
+    }
+  }
   // Le monete non dipendono dagli oggetti: un pacchetto con contenuto mancante non deve bloccarle.
   if (record.coins_cp > 0) {
     try {
@@ -75,9 +90,10 @@ export async function applyStartingEquipmentOnce(character, record) {
     }
   }
   let owned = new Map();
+  let existingInventory = [];
   try {
-    const existing = await fetchItems(character.id);
-    existing.forEach((item) => { if (item.shared_item_id) owned.set(String(item.shared_item_id), (owned.get(String(item.shared_item_id)) || 0) + (Number(item.qty) || 1)); });
+    existingInventory = await fetchItems(character.id);
+    existingInventory.forEach((item) => { if (item.shared_item_id) owned.set(String(item.shared_item_id), (owned.get(String(item.shared_item_id)) || 0) + (Number(item.qty) || 1)); });
   } catch (error) {
     console.error('Inventario non leggibile', error);
     failures.push(`inventario: ${error?.message || 'errore'}`);
@@ -85,7 +101,15 @@ export async function applyStartingEquipmentOnce(character, record) {
   }
   if (owned) {
     const missing = record.items
-      .map((entry) => ({ id: String(entry.shared_item_id), quantity: Math.max(0, entry.quantity - (owned.get(String(entry.shared_item_id)) || 0)) }))
+      .map((entry) => {
+        const id = String(entry.shared_item_id);
+        return {
+          id,
+          quantity: pendingBundleIds.has(id)
+            ? Math.max(1, Number(entry.quantity) || 1)
+            : Math.max(0, entry.quantity - (owned.get(id) || 0))
+        };
+      })
       .filter((entry) => entry.quantity > 0);
     const sharedItems = missing.length ? await getSharedItemsByIds(missing.map((entry) => entry.id)).catch((error) => { failures.push(`oggetti: ${error?.message || 'errore'}`); return []; }) : [];
     const byId = new Map(sharedItems.map((item) => [String(item.id), item]));
@@ -94,7 +118,11 @@ export async function applyStartingEquipmentOnce(character, record) {
       if (!item) { failures.push(`oggetto ${entry.id} non trovato nel catalogo`); continue; }
       try {
         await addSharedItemsToInventory([{ ...item, selected_quantity: entry.quantity }], character, {}, {
-          onMissingContents: (pack, names) => warnings.push(`${pack.name}: contenuti non presenti nel catalogo (${names.join(', ')})`)
+          existingInventory,
+          onMissingContents: (pack, names) => {
+            pendingBundleIds.add(String(pack.id));
+            warnings.push(`${pack.name}: contenuti non presenti nel catalogo (${names.join(', ')})`);
+          }
         });
       } catch (error) {
         console.error('Oggetto iniziale non aggiunto', item.name, error);
@@ -102,9 +130,10 @@ export async function applyStartingEquipmentOnce(character, record) {
       }
     }
   }
-  const next = failures.length
-    ? { ...record, status: 'partial', failures }
-    : { ...record, status: 'applied', applied_at: new Date().toISOString(), failures: [], warnings };
+  const nextPendingBundleIds = warnings.length ? [...pendingBundleIds] : [];
+  const next = failures.length || warnings.length
+    ? { ...record, status: 'partial', applied_at: null, failures, warnings, pending_bundle_ids: nextPendingBundleIds }
+    : { ...record, status: 'applied', applied_at: new Date().toISOString(), failures: [], warnings: [], pending_bundle_ids: [] };
   await updateCharacter(character.id, { data: { ...(character.data || {}), starting_equipment: next } });
   if (failures.length) {
     const error = new Error(failures.slice(0, 3).join('; '));

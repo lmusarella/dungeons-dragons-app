@@ -118,6 +118,26 @@ describe('risoluzione della dotazione', () => {
   });
 });
 
+describe('categorie della dotazione iniziale', () => {
+  it('propone i simboli sacri presenti nel catalogo per la scelta holySymbol', () => {
+    const options = categoryOptions('holySymbol', [
+      { id: 'rope', name: 'Corda', category: 'gear', gear_category: 'Adventuring Gear' },
+      { id: 'amulet', name: 'Amuleto', category: 'gear', gear_category: 'Holy Symbol' }
+    ]);
+    expect(options).toMatchObject({ supported: true, approximate: false, label: 'Simbolo sacro' });
+    expect(options.items.map((item) => item.id)).toEqual(['amulet']);
+  });
+
+  it('considera risolta una voce structured quando possiede già lo UUID associato', () => {
+    const sources = buildSources([
+      row({ source_type: 'background', owner_name: 'Accolito', source_ref: 'vestments', match_status: 'structured', shared_item_id: 'vestments-id' })
+    ]);
+    expect(resolveEquipment(sources, {}).items).toEqual([
+      expect.objectContaining({ sharedItemId: 'vestments-id', quantity: 1 })
+    ]);
+  });
+});
+
 describe('applicazione unica nell’inventario', () => {
   it('riapertura o nuovo tentativo non duplicano oggetti né monete', async () => {
     vi.resetModules();
@@ -149,5 +169,38 @@ describe('applicazione unica nell’inventario', () => {
     await applyStartingEquipmentOnce(character, { ...record, status: 'pending' });
     expect(added).toHaveLength(2);
     expect(transactions).toHaveLength(1);
+  });
+
+  it('mantiene parziale un kit incompleto e lo riconcilia senza ignorarlo perché già presente', async () => {
+    vi.resetModules();
+    const calls = [];
+    let inventory = [];
+    let incomplete = true;
+    vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: {} }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/services/inventory.repository.js', () => ({ fetchItems: async () => inventory }));
+    vi.doMock('../../../../src/app/features/startingEquipment/services/bundle.repository.js', () => ({
+      fetchBundleContents: async () => new Map([['pack', [{ itemId: 'bedroll', linked: true }]]])
+    }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js', () => ({
+      addSharedItemsToInventory: async (items, character, overrides, options) => {
+        calls.push({ items, options });
+        if (!inventory.length) inventory = [{ id: 'pack-row', shared_item_id: 'pack', qty: 1 }];
+        if (incomplete) options.onMissingContents(items[0], ['Giaciglio']);
+      }
+    }));
+    vi.doMock('../../../../src/app/features/library/services/itemLibrary.service.js', () => ({ getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id })) }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/wallet/services/wallet.repository.js', () => ({ fetchTransactions: async () => [], createTransaction: async () => {} }));
+    vi.doMock('../../../../src/app/features/home/services/character.repository.js', () => ({ updateCharacter: async () => ({}) }));
+    const { applyStartingEquipmentOnce } = await import('../../../../src/app/features/startingEquipment/startingEquipment.controller.js');
+    const character = { id: 'c1', data: {} };
+    const record = { version: 1, status: 'pending', items: [{ shared_item_id: 'pack', quantity: 1 }], coins_cp: 0 };
+    const partial = await applyStartingEquipmentOnce(character, record);
+    expect(partial).toMatchObject({ status: 'partial', pending_bundle_ids: ['pack'], applied_at: null });
+    incomplete = false;
+    const legacyPartial = { ...partial, status: 'applied', pending_bundle_ids: undefined };
+    const applied = await applyStartingEquipmentOnce(character, legacyPartial);
+    expect(applied).toMatchObject({ status: 'applied', pending_bundle_ids: [], warnings: [] });
+    expect(calls).toHaveLength(2);
+    expect(calls[1].options.existingInventory).toEqual(inventory);
   });
 });

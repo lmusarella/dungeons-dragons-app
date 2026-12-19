@@ -27,6 +27,15 @@ describe('raggruppamento dei riferimenti', () => {
     expect(groups.find((group) => group.ref === 'backpack')).toMatchObject({ system: 'dnd5eapi', occurrences: 2 });
   });
 
+  it('espone anche le voci strutturate associabili dei background', () => {
+    const groups = groupReferences(referencesFromEquipment([
+      equipmentRow({ source_type: 'background', owner_name: 'Accolito', source_ref: 'sticks of incense', match_status: 'structured' }),
+      equipmentRow({ source_type: 'background', owner_name: 'Accolito', source_ref: 'vestments', match_status: 'structured' })
+    ]), []);
+    expect(groups.map((group) => group.ref)).toEqual(['sticks of incense', 'vestments']);
+    expect(groups.every((group) => group.status === 'missing')).toBe(true);
+  });
+
   it('distingue stato collegato/ambiguo, alias globale e voce specifica', () => {
     const refs = referencesFromEquipment([
       equipmentRow({ source_ref: 'rope', match_status: 'matched', shared_item_id: 'corda', item_name_it: 'Corda' }),

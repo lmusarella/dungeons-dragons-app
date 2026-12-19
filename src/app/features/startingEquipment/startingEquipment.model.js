@@ -21,7 +21,9 @@ const asObject = (value) => {
 export function classifyEntry(entry) {
   if (entry.type === 'currency' || (entry.currencyCp > 0 && !entry.itemId)) return 'currency';
   if (entry.type === 'category' || entry.raw?.equipmentType) return 'category';
-  if (entry.matchStatus === 'matched' && entry.itemId) return 'item';
+  // Lo UUID è la fonte di verità. Alcune voci speciali 5etools restano
+  // etichettate `structured` dalla vista anche dopo un'associazione manuale.
+  if (entry.itemId) return 'item';
   if (entry.matchStatus === 'missing') return 'missing';
   if (entry.matchStatus === 'ambiguous') return 'ambiguous';
   if (entry.matchStatus === 'structured') return 'structured';
@@ -114,6 +116,20 @@ export function categoryFilter(equipmentType) {
   const armor = type.match(/^armor(Light|Medium|Heavy)$/);
   if (armor) return { categories: ['armor'], label: `Armatura ${{ Light: 'leggera', Medium: 'media', Heavy: 'pesante' }[armor[1]]}`, predicate: (item) => item.armor_type === armor[1].toLowerCase() && !item.is_shield };
   if (type === 'shield') return { categories: ['armor'], label: 'Scudo', predicate: (item) => Boolean(item.is_shield) };
+  if (type === 'holySymbol') {
+    const isHolySymbol = (item) => {
+      const details = item?.item_data && typeof item.item_data === 'object' ? item.item_data : {};
+      const searchable = [
+        item?.gear_category, details.gear_category,
+        item?.original_category, details.original_category,
+        item?.source_id, details.source_id,
+        item?.original_name, details.original_name,
+        item?.name, details.name
+      ].filter(Boolean).join(' ');
+      return /holy\s*symbol|simbolo\s*sacro|amulet|amuleto|emblem|emblema|reliquary|reliquiario/i.test(searchable);
+    };
+    return { categories: ['gear'], label: 'Simbolo sacro', predicate: isHolySymbol };
+  }
   if (TOOL_SUB[type]) return { categories: ['tool'], label: { toolArtisan: 'Strumenti da artigiano', instrumentMusical: 'Strumento musicale', setGaming: 'Set da gioco' }[type], predicate: (item) => TOOL_SUB[type].test(String(item.tool_subcategory || '')) };
   return null;
 }

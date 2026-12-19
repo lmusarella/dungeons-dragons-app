@@ -52,4 +52,38 @@ describe('inserimento di una dotazione in inventario', () => {
     expect(children.map((row) => [row.shared_item_id, row.qty])).toEqual([['rope', 1], ['torch', 10]]);
     expect(missing).toHaveLength(1);
   });
+
+  it('durante la riconciliazione riusa il contenitore e aggiunge solo i contenuti mancanti', async () => {
+    vi.resetModules();
+    const created = [];
+    vi.doMock('../../../../src/app/core/database/supabase.js', () => ({ supabase: {} }));
+    vi.doMock('../../../../src/app/features/startingEquipment/services/bundle.repository.js', () => ({
+      fetchBundleContents: async () => new Map([['pack', [
+        { itemId: 'rope', name: 'Corda', quantity: 1, linked: true, sourceRef: '' },
+        { itemId: 'torch', name: 'Torcia', quantity: 10, linked: true, sourceRef: '' }
+      ]]])
+    }));
+    vi.doMock('../../../../src/app/features/library/services/itemLibrary.service.js', () => ({
+      searchSharedItems: async () => ({ items: [], total: 0 }),
+      getSharedItemsByIds: async (ids) => ids.map((id) => ({ id, name: id, category: 'gear' }))
+    }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/services/inventory.repository.js', () => ({
+      createItem: async (payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; },
+      createItems: async (payloads) => payloads.map((payload) => { const row = { id: `row-${created.length}`, ...payload }; created.push(row); return row; })
+    }));
+    vi.doMock('../../../../src/app/features/home/shortcuts/inventory/itemDetail.controller.js', () => ({ openEquipmentItemDetail: () => {} }));
+    const { addSharedItemsToInventory } = await import('../../../../src/app/features/home/shortcuts/inventory/catalogPicker.js');
+    const existingInventory = [
+      { id: 'existing-pack', shared_item_id: 'pack', category: 'container', qty: 1 },
+      { id: 'existing-rope', shared_item_id: 'rope', container_item_id: 'existing-pack', qty: 1 }
+    ];
+    await addSharedItemsToInventory(
+      [{ id: 'pack', name: 'Dotazione da esploratore', category: 'gear' }],
+      { id: 'c1', user_id: 'u1' },
+      {},
+      { existingInventory }
+    );
+    expect(created).toHaveLength(1);
+    expect(created[0]).toMatchObject({ shared_item_id: 'torch', qty: 10, container_item_id: 'existing-pack' });
+  });
 });

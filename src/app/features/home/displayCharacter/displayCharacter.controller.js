@@ -41,6 +41,7 @@ import {
   getAbilityModifier,
   normalizeNumber
 } from '../../../shared/utils/character.js';
+import { applyStartingEquipmentOnce } from '../../startingEquipment/startingEquipment.controller.js';
 
 const homeRenderSequences = new WeakMap();
 // A WeakSet (not a data attribute): route containers are cloned from the outlet and would inherit the flag.
@@ -199,7 +200,23 @@ export async function renderHome(container) {
     }
 
     const resolvedActiveId = normalizeCharacterId(getState().activeCharacterId);
-    const activeCharacter = characters.find((char) => normalizeCharacterId(char.id) === resolvedActiveId);
+    let activeCharacter = characters.find((char) => normalizeCharacterId(char.id) === resolvedActiveId);
+    const startingEquipment = activeCharacter?.data?.starting_equipment;
+    if (!offline && startingEquipment?.status === 'partial') {
+      try {
+        const reconciled = await applyStartingEquipmentOnce(activeCharacter, startingEquipment);
+        activeCharacter = { ...activeCharacter, data: { ...activeCharacter.data, starting_equipment: reconciled } };
+        characters = characters.map((character) => normalizeCharacterId(character.id) === resolvedActiveId ? activeCharacter : character);
+        setState({ characters });
+      } catch (error) {
+        console.warn('Riconciliazione equipaggiamento iniziale non riuscita', error);
+        if (error?.record) {
+          activeCharacter = { ...activeCharacter, data: { ...activeCharacter.data, starting_equipment: error.record } };
+          characters = characters.map((character) => normalizeCharacterId(character.id) === resolvedActiveId ? activeCharacter : character);
+          setState({ characters });
+        }
+      }
+    }
     const canCreateCharacter = Boolean(user) && !offline;
     const canManageResources = Boolean(user) && !offline;
     const canEditCharacter = Boolean(user) && !offline;
