@@ -5,6 +5,7 @@ import {
   dedupeCharacterSpells,
   getCharacterMaxSpellLevel,
   getCharacterRulesVersion,
+  getCharacterSpellLimits,
   inferCharacterCasterClasses
 } from '../../../../src/app/features/home/shortcuts/spells/preparation.js';
 
@@ -126,6 +127,15 @@ describe('spell preparation helpers', () => {
       slots: { 1: 0, 2: 1 },
       slots_max: { 1: 4, 2: 2, 3: 0 }
     } })).toBe(2);
+  });
+
+  it('calcola separatamente i limiti degli incantesimi conosciuti e preparati', () => {
+    expect(getCharacterSpellLimits({ spellcasting: { can_prepare: false, known_limit: 3 }, spells: [
+      { id: 'a', level: 1, prep_state: 'always' }, { id: 'b', level: 2, prep_state: 'prepared' }, { id: 'c', level: 0 }
+    ] })).toMatchObject({ knownLimit: 3, knownCount: 2, knownRemaining: 1 });
+    expect(getCharacterSpellLimits({ spellcasting: { can_prepare: true, prepared_limit: 2 }, spells: [
+      { id: 'a', level: 1, prep_state: 'always' }, { id: 'b', level: 1, prep_state: 'prepared' }
+    ] })).toMatchObject({ preparedLimit: 2, preparedCount: 1, preparedRemaining: 1 });
   });
 
   it('uses the character rules edition before the spellcasting fallback', () => {

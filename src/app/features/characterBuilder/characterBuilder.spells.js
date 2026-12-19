@@ -20,6 +20,12 @@ const progressionAt = (progression, level) => {
   return undefined;
 };
 
+const progressionHasSlots = (progression) => {
+  if (Array.isArray(progression)) return progression.some((row) => progressionHasSlots(row));
+  if (progression && typeof progression === 'object') return Object.values(progression).some((row) => progressionHasSlots(row));
+  return Number(progression) > 0;
+};
+
 function resolveCount(value, { level, modifier }) {
   if (value === undefined || value === null || value === '') return null;
   if (Number.isFinite(Number(value))) return Number(value);
@@ -33,7 +39,9 @@ export function getSpellcastingProfile(classRecord, level, scores = {}) {
   const spellcasting = classRecord?.spellcasting_data || classRecord?.class_data?.spellcasting || {};
   const ability = ABILITY_ALIASES[normalize(spellcasting.spellcasting_ability || spellcasting.spellcastingAbility || spellcasting.ability)] || null;
   const modifier = ability ? abilityModifier(Number(scores[ability]) || 10) : 0;
-  const slotRows = spellcasting.spell_slots || spellcasting.spellSlots || spellcasting.slots || derivedSlotProgression(spellcasting) || null;
+  const explicitSlotRows = spellcasting.spell_slots || spellcasting.spellSlots || spellcasting.slots || null;
+  const derivedSlots = derivedSlotProgression(spellcasting);
+  const slotRows = progressionHasSlots(explicitSlotRows) ? explicitSlotRows : (derivedSlots || explicitSlotRows);
   const rawSlots = progressionAt(slotRows, level);
   const slots = {};
   for (let slot = 1; slot <= 9; slot += 1) {
@@ -49,6 +57,8 @@ export function getSpellcastingProfile(classRecord, level, scores = {}) {
   return {
     isCaster: Boolean(ability || maxLevel || cantrips || prepared || known),
     ability, slots, maxLevel, cantrips, canPrepare,
+    knownLimit: known,
+    preparedLimit: prepared,
     pickCount: canPrepare ? prepared : (known ?? 0),
     casterKey: casterClassKey(classRecord)
   };

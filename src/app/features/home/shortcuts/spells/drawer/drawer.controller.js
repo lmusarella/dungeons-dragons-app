@@ -9,7 +9,7 @@ import { damageTypeList, savingThrowList } from '../../../../../shared/constants
 import {
   assignSharedSpellToCharacter, updateCharacterSpellAssignment
 } from '../../../services/spellbook.repository.js';
-import { normalizeSpellPreparationState } from '../preparation.js';
+import { getCharacterSpellLimits, normalizeSpellPreparationState } from '../preparation.js';
 import {
   activateModalWizardStep, buildModalRow as buildRow,
   validateModalWizardStep
@@ -512,6 +512,18 @@ export function openSpellDrawer(character, onSave, spell = null, options = {}) {
     };
     if (catalogMode) {
       await onSave?.(nextSpell, { isNew: !spell });
+      return;
+    }
+    const limits = getCharacterSpellLimits(character);
+    const becomesLeveledSpell = level > 0 && (!spell || Number(spell.level) <= 0);
+    if (becomesLeveledSpell && Number.isFinite(limits.knownRemaining) && limits.knownRemaining < 1) {
+      createToast(`Hai raggiunto il limite di ${limits.knownLimit} incantesimi conosciuti`, 'error');
+      return;
+    }
+    const becomesPrepared = level > 0 && prepState === 'prepared'
+      && (!spell || normalizeSpellPreparationState(spell.prep_state) !== 'prepared');
+    if (becomesPrepared && Number.isFinite(limits.preparedRemaining) && limits.preparedRemaining < 1) {
+      createToast(`Hai raggiunto il limite di ${limits.preparedLimit} incantesimi preparabili`, 'error');
       return;
     }
     const currentSpells = Array.isArray(character?.data?.spells) ? character.data.spells : [];

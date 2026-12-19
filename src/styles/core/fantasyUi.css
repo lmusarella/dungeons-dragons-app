@@ -110,6 +110,13 @@ body .app-shell > .app-header .menu-button--logout:active { background: color-mi
 .app-footer .app-footer__button--tool[data-tool='manage-maps'] { --btn: #2f7a58; }
 .app-footer .app-footer__button--tool[data-tool='map-edit'] { --btn: #397fa3; }
 .app-footer .app-footer__button--tool[data-tool='delete-session'] { --btn: #a83a44; }
+.app-footer[data-mode='dungeon'] .app-footer__tools { align-items: center; }
+.app-footer[data-mode='dungeon'] .app-footer__button--tool { max-width: 180px; align-self: center; }
+.app-footer[data-mode='dungeon'] .app-footer__button--tool strong {
+  display: flex; height: auto; min-height: 0; align-items: center; justify-content: center;
+  padding: 2px 4px; overflow: visible; font-size: 12px; line-height: 1.15; text-align: center;
+  text-overflow: clip; white-space: normal;
+}
 .app-footer .app-footer__button--tool.is-active { z-index: 1; filter: none; box-shadow: 0 0 0 2px var(--ui-parchment), 0 0 0 4px var(--ui-ink); transform: translateY(-3px); }
 .app-footer .app-footer__button--tool.is-active::after { border: 1px solid var(--ui-ink); background: var(--ui-parchment); color: var(--ui-ink); box-shadow: none; }
 .app-footer .app-footer__button--tool:disabled { transform: none; box-shadow: none; }

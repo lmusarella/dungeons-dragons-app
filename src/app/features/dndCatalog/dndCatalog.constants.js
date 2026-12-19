@@ -100,6 +100,15 @@ export const FULL_CASTER_SLOTS = [
   [4, 3, 3, 3, 3, 2, 1, 1, 1], [4, 3, 3, 3, 3, 2, 2, 1, 1]
 ];
 
+// La Magia del Patto non usa la progressione degli incantatori tradizionali:
+// tutti gli slot disponibili hanno lo stesso livello e si ricaricano al riposo breve.
+export const PACT_CASTER_SLOTS = [
+  [], [1], [2], [0, 2], [0, 2], [0, 0, 2], [0, 0, 2], [0, 0, 0, 2], [0, 0, 0, 2],
+  [0, 0, 0, 0, 2], [0, 0, 0, 0, 2], [0, 0, 0, 0, 3], [0, 0, 0, 0, 3],
+  [0, 0, 0, 0, 3], [0, 0, 0, 0, 3], [0, 0, 0, 0, 3], [0, 0, 0, 0, 3],
+  [0, 0, 0, 0, 4], [0, 0, 0, 0, 4], [0, 0, 0, 0, 4], [0, 0, 0, 0, 4]
+];
+
 export const CLASS_SUMMARY_LABELS = {
   armor: 'Armature', armour: 'Armature', weapons: 'Armi', weapon: 'Armi', tools: 'Strumenti', tool: 'Strumenti',
   skills: 'Abilità', skill: 'Abilità', savingthrows: 'Tiri salvezza', saving_throws: 'Tiri salvezza',

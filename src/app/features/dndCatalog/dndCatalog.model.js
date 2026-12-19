@@ -1,4 +1,4 @@
-import { CATALOGS, FULL_CASTER_SLOTS } from './dndCatalog.constants.js';
+import { CATALOGS, FULL_CASTER_SLOTS, PACT_CASTER_SLOTS } from './dndCatalog.constants.js';
 
 export function getCatalog(key) {
   return CATALOGS.find((catalog) => catalog.key === key) || CATALOGS[0];
@@ -6,7 +6,8 @@ export function getCatalog(key) {
 
 export function derivedSlotProgression(spellcasting = {}) {
   const kind = String(spellcasting.casterProgression || spellcasting.caster_progression || '').trim().toLowerCase();
-  if (!kind || ['none', 'null', 'pact'].includes(kind)) return null;
+  if (!kind || ['none', 'null'].includes(kind)) return null;
+  if (['pact', 'pact_magic', 'pact magic'].includes(kind)) return PACT_CASTER_SLOTS.slice(1);
   const effectiveLevel = (level) => {
     if (['full', '1', '1/1'].includes(kind)) return level;
     if (['half', '1/2'].includes(kind)) return Math.floor(level / 2);
@@ -55,7 +56,13 @@ export function classProgressionTables(item) {
   const spellcasting = item.spellcasting_data || data.spellcasting_data || {};
   const explicitSlots = spellcasting.spell_slots || spellcasting.spellSlots || spellcasting.slots
     || data.spell_slots || data.spellSlots || data.spell_slot_progression || data.spellSlotProgression;
-  const slotProgression = explicitSlots || derivedSlotProgression(spellcasting);
+  const progressionHasSlots = (progression) => {
+    if (Array.isArray(progression)) return progression.some((row) => progressionHasSlots(row));
+    if (progression && typeof progression === 'object') return Object.values(progression).some((row) => progressionHasSlots(row));
+    return Number(progression) > 0;
+  };
+  const derivedSlots = derivedSlotProgression(spellcasting);
+  const slotProgression = progressionHasSlots(explicitSlots) ? explicitSlots : (derivedSlots || explicitSlots);
   const preparedProgression = spellcasting.prepared_spells_progression || spellcasting.preparedSpellsProgression
     || data.prepared_spells_progression || data.preparedSpellsProgression;
   const cantripProgression = spellcasting.cantrip_progression || spellcasting.cantripProgression

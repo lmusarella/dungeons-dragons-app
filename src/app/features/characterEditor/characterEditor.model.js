@@ -56,6 +56,14 @@ export function readCharacterEditorPayload(formData, { name, characterData, char
       ability: formData.get('spellcasting_ability') || null,
       recharge: formData.get('spell_slot_recharge') || 'long_rest',
       can_prepare: canPrepare,
+      known_limit: canPrepare ? null : (() => {
+        const value = toNumberOrNull(formData.get('spell_known_limit'));
+        return value === null ? null : Math.max(0, value);
+      })(),
+      prepared_limit: canPrepare ? (() => {
+        const value = toNumberOrNull(formData.get('spell_prepared_limit'));
+        return value === null ? null : Math.max(0, value);
+      })() : null,
       caster_classes: formData.getAll('spell_caster_classes'),
       rules_version: selectedRulesVersion,
       slots: spellSlotLevels.reduce((acc, level) => {

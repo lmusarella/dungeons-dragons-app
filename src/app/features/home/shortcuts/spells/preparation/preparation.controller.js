@@ -10,7 +10,7 @@ import {
 } from '../../../services/spellbook.repository.js';
 import {
   dedupeCharacterSpells, getCharacterMaxSpellLevel, getCharacterRulesVersion,
-  inferCharacterCasterClasses, mapSharedSpellForPreparation, normalizeSpellPreparationState
+  getCharacterSpellLimits, inferCharacterCasterClasses, mapSharedSpellForPreparation, normalizeSpellPreparationState
 } from '../preparation.js';
 import { escapeHtml } from '../../../../../shared/utils/html.js';
 import { showShortcutLoader } from '../../shared/shortcutUi.js';
@@ -26,6 +26,7 @@ async function openPreparedSpellsModalAsync(character, onSave) {
   if (!character) return;
   const data = character.data || {};
   const spellcasting = data.spellcasting || {};
+  const { preparedLimit } = getCharacterSpellLimits(character);
   if (!data.is_spellcaster && !spellcasting.can_prepare) return;
   if (!spellcasting.can_prepare) {
     createToast('Questo personaggio non usa la preparazione degli incantesimi', 'info');
@@ -206,6 +207,7 @@ async function openPreparedSpellsModalAsync(character, onSave) {
   `;
 
   const syncPreparedState = () => {
+    const limitReached = preparedLimit !== null && preparedIds.size >= preparedLimit;
     content.querySelectorAll('[data-prepared-toggle]').forEach((button) => {
       const spellId = button.dataset.preparedToggle;
       if (!spellId) return;
@@ -213,9 +215,12 @@ async function openPreparedSpellsModalAsync(character, onSave) {
       button.classList.toggle('is-active', isPrepared);
       button.setAttribute('aria-pressed', String(isPrepared));
       const item = button.closest('[data-prepared-item]');
+      const canPrepareEntry = prepareableIds.has(spellId);
+      button.disabled = !canPrepareEntry || (!isPrepared && limitReached);
+      button.classList.toggle('is-limit-locked', canPrepareEntry && !isPrepared && limitReached);
       item?.classList.toggle('is-prepared', isPrepared);
       const spellName = item?.querySelector('.prepared-spells-modal__toggle-name')?.textContent || 'incantesimo';
-      if (!button.disabled) {
+      if (canPrepareEntry) {
         button.setAttribute('aria-label', `${isPrepared ? 'Rimuovi dalla preparazione' : 'Prepara'} ${spellName}`);
         const label = button.querySelector('span:last-child');
         if (label) label.textContent = isPrepared ? 'Preparato' : 'Da preparare';
@@ -244,7 +249,7 @@ async function openPreparedSpellsModalAsync(character, onSave) {
     const pendingTotal = content.querySelector('[data-prepared-pending-total]');
     const visibleCounter = content.querySelector('[data-prepared-visible-count]');
     if (visibleTotal) visibleTotal.textContent = String(visibleCount);
-    if (preparedTotal) preparedTotal.textContent = String(preparedCount);
+    if (preparedTotal) preparedTotal.textContent = preparedLimit === null ? String(preparedCount) : `${preparedCount}/${preparedLimit}`;
     if (pendingTotal) pendingTotal.textContent = String(pendingCount);
     const visibleLabel = content.querySelector('[data-prepared-visible-label]');
     const preparedLabel = content.querySelector('[data-prepared-current-label]');
@@ -276,7 +281,13 @@ async function openPreparedSpellsModalAsync(character, onSave) {
       const spellId = button.dataset.preparedToggle;
       if (!spellId) return;
       if (preparedIds.has(spellId)) preparedIds.delete(spellId);
-      else preparedIds.add(spellId);
+      else {
+        if (preparedLimit !== null && preparedIds.size >= preparedLimit) {
+          createToast(`Hai raggiunto il limite di ${preparedLimit} incantesimi preparabili`, 'error');
+          return;
+        }
+        preparedIds.add(spellId);
+      }
       syncPreparedState();
       applyFilters();
     });
@@ -328,6 +339,10 @@ async function openPreparedSpellsModalAsync(character, onSave) {
   if (submitButton) submitButton.disabled = false;
   void preparationView.then(async (formData) => {
     if (!formData) return;
+    if (preparedLimit !== null && preparedIds.size > preparedLimit) {
+      createToast(`Riduci gli incantesimi preparati a ${preparedLimit} prima di salvare`, 'error');
+      return;
+    }
     let linkedRows = [];
     let associationReadError = null;
     try {

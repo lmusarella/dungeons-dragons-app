@@ -65,6 +65,33 @@ export function getCharacterMaxSpellLevel(character) {
   return maximum;
 }
 
+const normalizedSpellLimit = (value) => {
+  if (value === null || value === undefined || value === '') return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.max(0, Math.floor(parsed)) : null;
+};
+
+export function getCharacterSpellLimits(character) {
+  const data = character?.data || character || {};
+  const spellcasting = data.spellcasting || {};
+  const spells = dedupeCharacterSpells(Array.isArray(data.spells) ? data.spells : []);
+  const leveledSpells = spells.filter((entry) => Number(entry.level) > 0 && !entry.catalog_only);
+  const knownLimit = normalizedSpellLimit(spellcasting.known_limit);
+  const preparedLimit = normalizedSpellLimit(spellcasting.prepared_limit);
+  const knownCount = leveledSpells.filter((entry) => (
+    spellcasting.can_prepare ? normalizeSpellPreparationState(entry.prep_state) !== 'always' : true
+  )).length;
+  const preparedCount = leveledSpells.filter((entry) => normalizeSpellPreparationState(entry.prep_state) === 'prepared').length;
+  return {
+    knownLimit,
+    preparedLimit,
+    knownCount,
+    preparedCount,
+    knownRemaining: knownLimit === null ? Infinity : Math.max(0, knownLimit - knownCount),
+    preparedRemaining: preparedLimit === null ? Infinity : Math.max(0, preparedLimit - preparedCount)
+  };
+}
+
 export function getSpellSignature(spell) {
   const name = normalizeText(spell?.name);
   if (!name) return '';

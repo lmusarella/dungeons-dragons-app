@@ -5,6 +5,7 @@ import { saveCharacterData } from '../../displayCharacter/characterPersistence.c
 import { openSpellDrawer } from './drawer/drawer.controller.js';
 import { openSpellQuickDetailModal } from './quickDetail/quickDetail.controller.js';
 import { openPreparedSpellsModal } from './preparation/preparation.controller.js';
+import { getCharacterSpellLimits } from './preparation.js';
 import { presentSheetDetail } from '../../../../shared/modal/sheetDetail.js';
 import { consumeSpellSlot, restoreSpellSlot } from './data.js';
 import { buildSpellDamageOverlayConfig, chooseSpellSlotLevel, mapSharedSpellToCharacterSpell } from './spells.model.js';
@@ -53,6 +54,17 @@ async function addSpells({ character, button, openPicker, onRefresh }) {
     const spellsToAdd = selected.filter((spell) => !linkedIds.has(String(spell.id)));
     const duplicateCount = selected.length - spellsToAdd.length;
     if (!spellsToAdd.length) return createToast('Gli incantesimi selezionati sono già presenti nella scheda', 'info');
+    const limits = getCharacterSpellLimits(character);
+    const leveledToAdd = spellsToAdd.filter((spell) => Number(spell.level) > 0);
+    if (Number.isFinite(limits.knownRemaining) && leveledToAdd.length > limits.knownRemaining) {
+      createToast(`Limite raggiunto: puoi aggiungere ancora ${limits.knownRemaining} incantesimi conosciuti`, 'error');
+      return;
+    }
+    const preparedToAdd = leveledToAdd.filter((spell) => spell.assignment_prep_state === 'prepared');
+    if (Number.isFinite(limits.preparedRemaining) && preparedToAdd.length > limits.preparedRemaining) {
+      createToast(`Limite raggiunto: puoi preparare ancora ${limits.preparedRemaining} incantesimi`, 'error');
+      return;
+    }
     const mapped = spellsToAdd.map((spell) => mapSharedSpellToCharacterSpell(spell, {
       prepState: spell.assignment_prep_state === 'always' ? 'always' : 'prepared'
     }));

@@ -18,6 +18,21 @@ describe('catalogo D&D condiviso', () => {
     expect(tables.filter((table) => ['Progressione incantesimi', 'Trucchetti conosciuti', 'Incantesimi preparati'].includes(table.title))).toHaveLength(1);
   });
 
+  it('deriva gli slot della Magia del Patto anche se il catalogo Warlock contiene una matrice vuota', () => {
+    const tables = classProgressionTables({
+      spellcasting_data: {
+        casterProgression: 'pact',
+        spell_slots: Array.from({ length: 20 }, () => Array(9).fill(0)),
+        spellsKnownProgression: Array.from({ length: 20 }, (_, index) => Math.min(15, index + 2))
+      }
+    });
+    const slots = tables.find((table) => table.title === 'Progressione incantesimi');
+    expect(slots.rows[0].slice(3, 8)).toEqual([1, 0, 0, 0, 0]);
+    expect(slots.rows[8].slice(3, 8)).toEqual([0, 0, 0, 0, 2]);
+    expect(slots.rows[10].slice(3, 8)).toEqual([0, 0, 0, 0, 3]);
+    expect(slots.rows[16].slice(3, 8)).toEqual([0, 0, 0, 0, 4]);
+  });
+
   it('integra navigazione, cataloghi e modalità amministrativa', () => {
     const source = readFileSync('src/app/features/dndCatalog/dndCatalog.controller.js', 'utf8') + '\n' + readFileSync('src/app/features/dndCatalog/dndCatalog.view.js', 'utf8');
     const config = readFileSync('src/app/features/dndCatalog/dndCatalog.constants.js', 'utf8');

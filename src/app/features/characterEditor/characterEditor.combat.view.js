@@ -1,4 +1,4 @@
-import { buildInput, buildSelect } from '../../shared/ui/components.js';
+import { attachNumberStepper, buildInput, buildSelect } from '../../shared/ui/components.js';
 import { getAbilityModifier, normalizeNumber } from '../../shared/utils/character.js';
 import { inferCharacterCasterClasses, SPELLCASTER_CLASS_OPTIONS } from '../home/shortcuts/spells/preparation.js';
 
@@ -125,6 +125,26 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
     spellAttackInput.disabled = true;
   }
   spellcastingGrid.appendChild(spellAttackField);
+  const knownSpellLimitField = buildInput({
+    label: 'Numero incantesimi conosciuti',
+    name: 'spell_known_limit',
+    type: 'number',
+    value: spellcasting.known_limit ?? ''
+  });
+  const preparedSpellLimitField = buildInput({
+    label: 'Numero incantesimi preparabili',
+    name: 'spell_prepared_limit',
+    type: 'number',
+    value: spellcasting.prepared_limit ?? ''
+  });
+  [knownSpellLimitField, preparedSpellLimitField].forEach((field) => {
+    const input = field.querySelector('input');
+    if (!input) return;
+    input.min = '0';
+    input.step = '1';
+    attachNumberStepper(input);
+    spellcastingGrid.appendChild(field);
+  });
   spellcastingSection.appendChild(spellcastingGrid);
   const spellListConfig = document.createElement('section');
   spellListConfig.className = 'spell-list-config';
@@ -190,6 +210,13 @@ export function buildCharacterCombatFields({ characterData, abilitySection, hasW
   if (canPrepareInput) {
     canPrepareInput.checked = Boolean(spellcasting.can_prepare);
   }
+  const syncSpellLimitFields = () => {
+    const prepares = Boolean(canPrepareInput?.checked);
+    knownSpellLimitField.hidden = prepares;
+    preparedSpellLimitField.hidden = !prepares;
+  };
+  canPrepareInput?.addEventListener('change', syncSpellLimitFields);
+  syncSpellLimitFields();
   const spellcastingOptions = document.createElement('div');
   spellcastingOptions.className = 'spellcasting-options-grid';
   spellcastingOptions.append(slotRechargeField, canPrepareField);

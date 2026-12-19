@@ -535,7 +535,17 @@ export async function renderCharacterBuilder(container) {
     ];
     if (profile.isCaster || spells.length) {
       payload.data.is_spellcaster = true;
-      payload.data.spellcasting = { ability: profile.ability, can_prepare: profile.canPrepare, caster_classes: profile.casterKey ? [profile.casterKey] : [], slots_max: { ...profile.slots }, slots: { ...profile.slots }, rules_version: state.version };
+      payload.data.spellcasting = {
+        ability: profile.ability,
+        can_prepare: profile.canPrepare,
+        known_limit: profile.canPrepare ? null : profile.knownLimit,
+        prepared_limit: profile.canPrepare ? profile.preparedLimit : null,
+        caster_classes: profile.casterKey ? [profile.casterKey] : [],
+        slots_max: { ...profile.slots },
+        slots: { ...profile.slots },
+        recharge: profile.casterKey === 'warlock' ? 'short_rest' : 'long_rest',
+        rules_version: state.version
+      };
       payload.data.spells = spells;
     }
     payload.data.feats = state.feats.map((id) => { const row = state.featOptions.rows.find((entry) => String(entry.id) === String(id)); return { shared_feat_id: id, name: row ? (row.name_it || row.name) : '' }; });
