@@ -45,9 +45,27 @@ describe('game rooms entry point and Supabase integration', () => {
     expect(api).toContain("table: 'game_maps'");
     expect(api).toContain("table: 'game_map_tokens'");
     expect(api).toContain("table: 'game_map_cells'");
+    expect(api).toContain("table: 'game_room_events'");
+    expect(api).toContain("rpc('record_game_room_event'");
     expect(api).toContain('export async function setGameMapCell');
     expect(api).toContain("createSignedUrl(path");
     expect(api).not.toContain("master_user_id: userId");
+  });
+
+  it('renders the realtime log for masters and players and exposes notifications in the header', () => {
+    const view = readFileSync('src/app/features/gameRooms/gameRooms.view.js', 'utf8');
+    const controller = readFileSync('src/app/features/gameRooms/gameRooms.controller.js', 'utf8');
+    const header = readFileSync('src/app/core/shell/header.view.js', 'utf8');
+    const notifications = readFileSync('src/app/core/notifications/notifications.controller.js', 'utf8');
+    expect(view).toContain('game-room-activity-panel');
+    expect(view).toContain('data-room-chat-form');
+    expect(view).toContain('game-room-activity--full');
+    expect(controller).toContain("eventType: 'dice_roll'");
+    expect(controller).toContain("eventType: 'token_move'");
+    expect(controller).toContain("eventType: 'chat'");
+    expect(header).toContain('data-notifications-button');
+    expect(header).toContain('data-notifications-count');
+    expect(notifications).toContain("cardClass: ['modal-card--shortcut-size', 'modal-card--notifications']");
   });
 
   it('starts creation and joining from the rooms page', () => {

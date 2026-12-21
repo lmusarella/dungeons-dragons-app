@@ -1704,7 +1704,7 @@ export function openDiceOverlay({
 
         const subtype = getSelectionLabel();
         const hasDuplicatedContext = normalizeHistoryLabel(subtype) && normalizeHistoryLabel(subtype) === normalizeHistoryLabel(historyLabel);
-        addHistoryEntry({
+        const historyEntry = {
           type: rollType || 'GEN',
           subtype,
           context: hasDuplicatedContext ? null : historyLabel,
@@ -1713,7 +1713,21 @@ export function openDiceOverlay({
           value: summary.value,
           total: summary.total,
           timestamp: new Date().toISOString()
-        });
+        };
+        addHistoryEntry(historyEntry);
+        if (globalThis.window && globalThis.CustomEvent) {
+          window.dispatchEvent(new CustomEvent('dnd:dice-roll', {
+            detail: {
+              clientEventId: globalThis.crypto?.randomUUID?.(),
+              type: historyEntry.type,
+              label: historyEntry.subtype || historyEntry.context || historyEntry.type,
+              value: historyEntry.value,
+              total: historyEntry.total,
+              rollModeLabel: historyEntry.rollModeLabel,
+              timestamp: historyEntry.timestamp
+            }
+          }));
+        }
       }
     }
   };

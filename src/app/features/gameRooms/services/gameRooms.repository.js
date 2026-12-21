@@ -113,7 +113,34 @@ export async function fetchGameRoom(roomId) {
     const lightsResult = await supabase.from('game_map_lights').select('*').eq('room_id', roomId).eq('map_id', activeMap.id);
     if (!lightsResult.error) mapLights = lightsResult.data || [];
   }
-  return { room, members: enrichedMembers, maps, tokens, mapCells, mapLights };
+  const events = await fetchGameRoomEvents(roomId);
+  return { room, members: enrichedMembers, maps, tokens, mapCells, mapLights, events };
+}
+
+export async function fetchGameRoomEvents(roomId, limit = 100) {
+  const result = await supabase
+    .from('game_room_events')
+    .select('id,room_id,map_id,author_user_id,event_type,summary,payload,client_event_id,created_at')
+    .eq('room_id', roomId)
+    .order('created_at', { ascending: false })
+    .limit(Math.max(1, Math.min(200, Number(limit) || 100)));
+  if (result.error) {
+    // Keep existing rooms usable while the additive migration is being deployed.
+    if (['42P01', 'PGRST205'].includes(result.error.code)) return [];
+    throw result.error;
+  }
+  return result.data || [];
+}
+
+export async function recordGameRoomEvent({ roomId, mapId = null, eventType, summary, payload = {}, clientEventId = null }) {
+  return unwrap(await supabase.rpc('record_game_room_event', {
+    p_room_id: roomId,
+    p_map_id: mapId || null,
+    p_event_type: eventType,
+    p_summary: String(summary || '').trim(),
+    p_payload: payload && typeof payload === 'object' ? payload : {},
+    p_client_event_id: clientEventId || globalThis.crypto?.randomUUID?.() || null
+  }));
 }
 
 export async function fetchSharedGameCreatures() {

@@ -5,6 +5,7 @@ import { getState } from '../state/state.js';
 import { buildAppMenu } from './header.controller.js';
 import { buildAppShell } from './shell.view.js';
 import { markForceRefreshPending } from './forceRefresh.js';
+import { openNotificationsShortcut } from '../notifications/notifications.controller.js';
 
 const afterNextPaint = () => new Promise((resolve) => {
   window.requestAnimationFrame(() => window.requestAnimationFrame(resolve));
@@ -15,6 +16,7 @@ export function renderLayout(container) {
   container.querySelectorAll('[data-drawer-close]').forEach(button => button.addEventListener('click', closeDrawer));
   const menuButton = container.querySelector('[data-menu-button]');
   const refreshButton = container.querySelector('[data-force-app-refresh]');
+  container.querySelector('[data-notifications-button]')?.addEventListener('click', () => { void openNotificationsShortcut(); });
   refreshButton?.addEventListener('click', async () => {
     refreshButton.disabled = true;
     refreshButton.setAttribute('aria-busy', 'true');

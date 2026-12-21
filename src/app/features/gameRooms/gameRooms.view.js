@@ -119,6 +119,19 @@ function healthBarMarkup(currentValue, maxValue, className) {
   return `<span class="${className}" style="--hp:${percentage}%;--hp-color:${color}"><i></i><b>${current}/${max} PF</b></span>`;
 }
 
+function roomActivityMarkup(events = [], { fullHeight = false } = {}) {
+  const visibleEvents = [...events].slice(0, 100).reverse();
+  const icons = { dice_roll: '⚄', token_move: '➜', chat: '✦', system: '•' };
+  const rows = visibleEvents.length
+    ? visibleEvents.map((entry) => {
+      const time = entry.created_at ? new Date(entry.created_at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
+      const actor = entry.payload?.actor_name || entry.payload?.actorName || '';
+      return `<article class="game-room-activity__item game-room-activity__item--${escapeHtml(entry.event_type || 'system')}" data-room-event-id="${escapeHtml(entry.id || entry.client_event_id || '')}"><span class="game-room-activity__icon" aria-hidden="true">${icons[entry.event_type] || '•'}</span><div>${actor ? `<small>${escapeHtml(actor)}</small>` : ''}<p>${escapeHtml(entry.summary || '')}</p></div><time datetime="${escapeHtml(entry.created_at || '')}">${escapeHtml(time)}</time></article>`;
+    }).join('')
+    : '<p class="game-room-activity__empty">Nessun evento nella stanza. I tiri, gli spostamenti e i messaggi appariranno qui.</p>';
+  return `<section class="game-room-activity ${fullHeight ? 'game-room-activity--full' : ''}"><header><span><strong>Log e chat</strong><small>Realtime</small></span><b>${visibleEvents.length}</b></header><div class="game-room-activity__list" data-room-activity-list>${rows}</div><form class="game-room-activity__composer" data-room-chat-form><label class="sr-only" for="game-room-chat-message">Scrivi nel registro</label><input id="game-room-chat-message" name="message" type="text" maxlength="500" autocomplete="off" placeholder="Scrivi un messaggio…" required><button type="submit" aria-label="Invia messaggio">Invia</button></form></section>`;
+}
+
 
 export function renderLobby(container, data, userId, onlineUsers = new Set(), masterCharacter = null, tokenSelections = new Map(), options = {}) {
   const { room, members, maps, tokens = [], mapCells = [] } = data;
@@ -161,6 +174,14 @@ export function renderLobby(container, data, userId, onlineUsers = new Set(), ma
   if (isMaster && workspace) {
     workspace.classList.add('has-creature-palette');
     workspace.insertAdjacentHTML('afterbegin', `<aside class="game-room-creature-palette"><header><span><strong>Pedine</strong></span><button class="concept-section-link concept-health-edit" type="button" data-open-token-picker><span>Aggiungi</span><b aria-hidden="true">›</b></button></header><details class="game-room-staged-tokens" ${stagedTokens.length ? 'open' : ''}><summary><strong>Da posizionare</strong><small>${stagedTokens.length}</small></summary><div>${stagedTokens.length ? stagedTokens.map((token) => `<div class="game-room-staged-card"><button class="game-room-creature-card ${String(token.stageId) === String(selectedStagedId) ? 'is-selected' : ''}" type="button" data-staged-id="${escapeHtml(token.stageId)}">${token.imageUrl ? `<img src="${escapeHtml(sanitizeImageUrl(token.imageUrl))}" alt="" draggable="false">` : `<i aria-hidden="true">${token.tokenType === 'character' ? '♙' : '♞'}</i>`}<strong>${escapeHtml(token.name)}</strong></button><button class="icon-button" type="button" data-remove-staged="${escapeHtml(token.stageId)}" aria-label="Rimuovi ${escapeHtml(token.name)}">×</button></div>`).join('') : '<p class="game-room-creature-empty">Nessuna pedina in attesa: usa «Pedine» nel footer, poi trascinale sulla mappa.</p>'}</div></details><section class="game-room-placed-creatures"><header><strong>Già posizionate</strong><small>${placedMapTokens.length}</small></header><div>${placedMapTokens.length ? placedMapTokens.map((token) => { const source = sharedCreatures.find((creature) => String(creature.id) === String(token.shared_creature_id)); const hp = token.token_data?.hp || { current: source?.hpCurrent, max: source?.hpMax }; return `<button type="button" class="game-room-placed-creature ${String(token.id) === String(options.selectedMapTokenId) ? 'is-selected' : ''}" data-placed-token-id="${escapeHtml(token.id)}">${token.image_url ? `<img src="${escapeHtml(sanitizeImageUrl(token.image_url))}" alt="" draggable="false">` : `<i aria-hidden="true">${token.token_type === 'character' ? '♙' : '♞'}</i>`}<span><strong>${escapeHtml(token.name)}</strong>${healthBarMarkup(hp.current, hp.max, 'game-room-creature-hp')}</span></button>`; }).join('') : '<p>Nessuna pedina inserita.</p>'}</div></section></aside>`);
+  }
+  if (workspace) {
+    if (isMaster) {
+      workspace.querySelector('.game-room-creature-palette')?.insertAdjacentHTML('beforeend', roomActivityMarkup(data.events || []));
+    } else {
+      workspace.classList.add('has-activity-log');
+      workspace.insertAdjacentHTML('afterbegin', `<aside class="game-room-activity-panel">${roomActivityMarkup(data.events || [], { fullHeight: true })}</aside>`);
+    }
   }
   const addTokensLabel = container.querySelector('[data-open-token-picker] > span');
   if (addTokensLabel) addTokensLabel.textContent = 'Aggiungi pedine';

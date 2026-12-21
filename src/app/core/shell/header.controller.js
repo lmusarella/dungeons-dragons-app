@@ -1,6 +1,7 @@
 import { getState } from '../state/state.js';
 import { HEADER_MENU_ENTRIES } from './header.constants.js';
 import { buildAppMenuView, renderAvatar } from './header.view.js';
+import { syncNotificationCenter } from '../notifications/notifications.controller.js';
 
 export function updateHeaderInfo() {
   const headerMeta = document.querySelector('[data-header-meta]');
@@ -38,6 +39,7 @@ export function updateHeaderInfo() {
   renderAvatar(headerMeta.querySelector('[data-character-avatar]'), activeCharacter?.name, activeCharacter?.data?.avatar_url);
   headerMeta.hidden = !user || !activeCharacter;
   if (menuButton) menuButton.hidden = !user;
+  void syncNotificationCenter();
 }
 
 export function buildAppMenu() {

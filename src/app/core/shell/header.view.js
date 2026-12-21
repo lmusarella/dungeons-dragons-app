@@ -34,6 +34,7 @@ export function buildAppHeader(baseUrl) {
           </button>
         </div>
         <div class="header-action-wrap">
+          <button class="menu-button menu-button--notifications" type="button" data-notifications-button aria-label="Apri notifiche" title="Notifiche" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span class="header-notification-badge" data-notifications-count hidden>0</span></button>
           <button class="menu-button menu-button--immersive" type="button" data-immersive-toggle aria-pressed="false" aria-label="Modalità immersiva" title="Modalità immersiva" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg></button>
           <button class="menu-button menu-button--logout" type="button" data-logout aria-label="Esci" title="Esci"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></button>
         </div>

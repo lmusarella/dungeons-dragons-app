@@ -30,6 +30,7 @@ import {
   moveGameMapToken,
   placeOwnGameMapToken,
   rotateGameRoomInvite,
+  recordGameRoomEvent,
   setGameMapCell,
   subscribeToGameRoom,
   transferGameMapToken,
@@ -39,6 +40,7 @@ import { bindMapTemplatePicker, buildMapTemplatePicker, createMapsFromTemplate, 
 
 function formatError(error) {
   const message = String(error?.message || error || 'Operazione non riuscita');
+  if (/record_game_room_event|game_room_events/i.test(message)) return 'Il registro realtime non è ancora installato. Applica la migrazione db/add_game_room_events.sql su Supabase.';
   if (/create_game_room/i.test(message)) return 'La funzione sicura di creazione stanza non è ancora installata. Applica la migrazione db/add_create_game_room_rpc.sql su Supabase.';
   if (/background_color|\bvoid\b/i.test(message)) return 'Le mappe vuote non sono ancora installate. Applica la migrazione db/add_game_map_blank_canvas.sql su Supabase.';
   if (/ambient_darkness|game_map_cells_cell_type_check/i.test(message)) return 'La gestione di oscurità e campo visivo non è ancora installata. Applica la migrazione db/add_game_map_darkness_visibility.sql su Supabase.';
@@ -619,7 +621,8 @@ function gameRoomRenderFingerprint(lobby) {
     maps: project(lobby?.maps, ['id', 'updated_at', 'is_active', 'is_player_visible', 'initial_fog_enabled', 'ambient_darkness', 'grid_visible', 'grid_color', 'grid_opacity']),
     tokens: project(lobby?.tokens, ['id', 'map_id', 'grid_x', 'grid_y', 'updated_at', 'token_data']),
     cells: project(lobby?.mapCells, ['id', 'map_id', 'grid_x', 'grid_y', 'cell_type', 'updated_at']),
-    lights: project(lobby?.mapLights, ['id', 'map_id', 'grid_x', 'grid_y', 'radius_m', 'intensity', 'updated_at'])
+    lights: project(lobby?.mapLights, ['id', 'map_id', 'grid_x', 'grid_y', 'radius_m', 'intensity', 'updated_at']),
+    events: project(lobby?.events, ['id', 'event_type', 'summary', 'created_at'])
   });
 }
 
@@ -630,11 +633,13 @@ export async function renderGameRooms(container, options = {}) {
   container.dataset.embeddedLobby = String(embedded);
   let selectedRoomId = null;
   let cleanupRealtime = null;
+  let cleanupDiceRoll = null;
   let realtimeRefreshTimer = null;
   const showList = async () => {
     clearTimeout(realtimeRefreshTimer);
     realtimeRefreshTimer = null;
     cleanupRealtime?.(); cleanupRealtime = null;
+    cleanupDiceRoll?.(); cleanupDiceRoll = null;
     try {
       const rooms = await fetchGameRooms(state.user.id);
       renderRoomList(container, rooms, { selectedId: selectedRoomId, activeId: options.activeRoomId });
@@ -670,13 +675,41 @@ export async function renderGameRooms(container, options = {}) {
       container.querySelector('[data-room-retry]')?.addEventListener('click', () => { void showList(); });
     }
   };
-  const leaveLobby = () => (embedded ? options.onExit?.() : showList());
+  const leaveLobby = () => {
+    cleanupDiceRoll?.(); cleanupDiceRoll = null;
+    return embedded ? options.onExit?.() : showList();
+  };
   const showLobby = async (roomId) => {
     setGlobalLoading(true, { page: true });
     cleanupRealtime?.();
+    cleanupDiceRoll?.();
+    cleanupDiceRoll = null;
     try {
       let lobby = await fetchGameRoom(roomId);
       let realtimeRefreshInFlight = false;
+      const ownRoomMember = lobby.members.find((member) => String(member.user_id) === String(state.user.id));
+      const actorName = ownRoomMember?.display_name || (String(lobby.room.master_user_id) === String(state.user.id) ? 'Dungeon Master' : 'Giocatore');
+      const publishRoomEvent = (event) => recordGameRoomEvent({ ...event, roomId, payload: { actor_name: actorName, ...(event.payload || {}) } })
+        .catch((error) => console.warn('Evento stanza non salvato', error));
+      const publishTokenMovement = (token, mapId, from, to) => publishRoomEvent({
+        mapId,
+        eventType: 'token_move',
+        summary: `${token.name || 'Una pedina'} si è spostata di ${Math.round(Math.hypot(Number(to.gridX) - Number(from.gridX), Number(to.gridY) - Number(from.gridY)) * 15) / 10} m`,
+        payload: { token_id: token.id, token_name: token.name, from, to }
+      });
+      const onDiceRoll = (event) => {
+        const detail = event.detail || {};
+        const activeMap = lobby.maps.find((map) => map.is_active);
+        void publishRoomEvent({
+          mapId: activeMap?.id || null,
+          eventType: 'dice_roll',
+          clientEventId: detail.clientEventId,
+          summary: `${detail.label || detail.type || 'Tiro di dado'}: ${detail.total ?? detail.value ?? '—'}`,
+          payload: detail
+        });
+      };
+      window.addEventListener('dnd:dice-roll', onDiceRoll);
+      cleanupDiceRoll = () => window.removeEventListener('dnd:dice-roll', onDiceRoll);
       options.onLobbyLoaded?.(lobby.room);
       let sharedCreatures = [];
       if (String(lobby.room.master_user_id) === String(state.user.id)) {
@@ -756,6 +789,7 @@ export async function renderGameRooms(container, options = {}) {
           }
           if (participant.stageId) { stagedTokens = stagedTokens.filter((token) => token.stageId !== participant.stageId); selectedStagedId = null; }
           lobby = await fetchGameRoom(roomId);
+          if (previousToken && previousPosition) void publishTokenMovement(previousToken, currentMap.id, previousPosition, { gridX, gridY });
           if (String(lobby.room.master_user_id) === String(state.user.id)) {
             const createdToken = lobby.tokens.find((token) => !tokenIdsBefore.has(String(token.id)));
             if (createdToken) pushHistory({ type: 'place', mapId: currentMap.id, tokenId: createdToken.id, staged: participant.stageId ? participant : null });
@@ -931,6 +965,26 @@ export async function renderGameRooms(container, options = {}) {
         const viewerCharacter = state.characters.find((character) => String(character.id) === String(ownMembership?.character_id || activeCharacter?.id));
         const viewerDarkvisionRangeM = viewerCharacter?.data?.darkvision_enabled ? Number(viewerCharacter.data.darkvision_range_m) || 18 : 0;
         renderLobby(container, lobby, state.user.id, online, masterCharacter, tokenSelections, { creaturePaletteOpen, stagedTokens, selectedStagedId, sharedCreatures, dmCharacters, selectedLobbyUserId, selectedCreatureId, selectedDmCharacterId, selectedMapTokenId: localSelectedTokenId, creatureSearch, tacticalMode, selectedWeaponId, weaponOptions: equippedWeapons, terrainMode, lightMode, mapEditMode, brushSize, historyLength: history.length, viewerCharacterId: viewerCharacter?.id || null, viewerDarkvisionRangeM });
+        const activityList = container.querySelector('[data-room-activity-list]');
+        if (activityList) activityList.scrollTop = activityList.scrollHeight;
+        container.querySelector('[data-room-chat-form]')?.addEventListener('submit', async (event) => {
+          event.preventDefault();
+          const form = event.currentTarget;
+          const input = form.elements.message;
+          const message = String(input?.value || '').trim();
+          if (!message) return;
+          const submit = form.querySelector('[type="submit"]');
+          submit.disabled = true;
+          try {
+            const activeMapForMessage = lobby.maps.find((map) => map.is_active);
+            const saved = await recordGameRoomEvent({ roomId, mapId: activeMapForMessage?.id || null, eventType: 'chat', summary: message, payload: { actor_name: actorName } });
+            lobby.events = [saved, ...(lobby.events || []).filter((entry) => String(entry.id) !== String(saved.id))].slice(0, 100);
+            paint();
+          } catch (error) {
+            submit.disabled = false;
+            createToast(formatError(error), 'error');
+          }
+        });
         const syncMapZoom = () => {
           const canvas = container.querySelector('[data-map-canvas]');
           const viewport = container.querySelector('[data-map-viewport]');
@@ -1041,6 +1095,7 @@ export async function renderGameRooms(container, options = {}) {
                 const from = { gridX: selectedMapToken.grid_x, gridY: selectedMapToken.grid_y };
                 try {
                   await moveGameMapToken(roomId, currentMapForDrag.id, selectedMapToken.id, gridX, gridY);
+                  void publishTokenMovement(selectedMapToken, currentMapForDrag.id, from, { gridX, gridY });
                   selectedMapToken.grid_x = gridX;
                   selectedMapToken.grid_y = gridY;
                   if (String(lobby.room.master_user_id) === String(state.user.id)) pushHistory({ type: 'move', mapId: currentMapForDrag.id, tokenId: selectedMapToken.id, from });
@@ -1231,6 +1286,7 @@ export async function renderGameRooms(container, options = {}) {
             const transferOrigin = { mapId: token.map_id, gridX: token.grid_x, gridY: token.grid_y };
             try {
               await transferGameMapToken(roomId, token.id, targetMapId);
+              void publishRoomEvent({ mapId: targetMapId, eventType: 'token_move', summary: `${token.name || 'Una pedina'} è passata a un'altra mappa`, payload: { token_id: token.id, token_name: token.name, from_map_id: transferOrigin.mapId, to_map_id: targetMapId } });
               await activateGameMap(roomId, targetMapId);
               pushHistory({ type: 'transfer', tokenId: token.id, fromMapId: transferOrigin.mapId, toMapId: targetMapId, from: { gridX: transferOrigin.gridX, gridY: transferOrigin.gridY } });
               lobby = await fetchGameRoom(roomId);
@@ -1310,6 +1366,7 @@ export async function renderGameRooms(container, options = {}) {
               token.grid_y = dragPosition.gridY;
               try {
                 await moveGameMapToken(roomId, currentMapForDrag.id, token.id, dragPosition.gridX, dragPosition.gridY);
+                void publishTokenMovement(token, currentMapForDrag.id, previous, { gridX: dragPosition.gridX, gridY: dragPosition.gridY });
                 if (String(lobby.room.master_user_id) === String(state.user.id)) { pushHistory({ type: 'move', mapId: currentMapForDrag.id, tokenId: token.id, from: previous }); publishFooterTools(); }
               } catch (error) {
                 token.grid_x = previous.gridX;
@@ -1587,8 +1644,7 @@ export async function renderGameRooms(container, options = {}) {
         });
       };
       paint();
-      const ownRoomMember = lobby.members.find((member) => String(member.user_id) === String(state.user.id));
-      const presenceDisplayName = ownRoomMember?.display_name || (String(lobby.room.master_user_id) === String(state.user.id) ? 'Dungeon Master' : 'Giocatore');
+      const presenceDisplayName = actorName;
       cleanupRealtime = subscribeToGameRoom(roomId, {
         userId: state.user.id,
         displayName: presenceDisplayName,
@@ -1637,6 +1693,8 @@ export async function renderGameRooms(container, options = {}) {
     clearTimeout(realtimeRefreshTimer);
     cleanupRealtime?.();
     cleanupRealtime = null;
+    cleanupDiceRoll?.();
+    cleanupDiceRoll = null;
   };
   if (!embedded) window.addEventListener('hashchange', dispose, { once: true });
   return dispose;

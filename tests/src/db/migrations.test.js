@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 describe('database migrations', () => {
+  it('adds an idempotent realtime room event log protected by participant RLS', () => {
+    const migration = readFileSync('db/add_game_room_events.sql', 'utf8');
+    expect(migration).toContain('CREATE TABLE IF NOT EXISTS public.game_room_events');
+    expect(migration).toContain('UNIQUE (room_id, client_event_id)');
+    expect(migration).toContain('dnd_game_private.is_game_participant(room_id)');
+    expect(migration).toContain('FUNCTION public.record_game_room_event');
+    expect(migration).toContain('ON CONFLICT (room_id, client_event_id) DO UPDATE');
+    expect(migration).toContain('ALTER PUBLICATION supabase_realtime ADD TABLE public.game_room_events');
+  });
   it('adds the legacy alternate weapon attack modifier and reloads the Supabase schema cache', () => {
     const patchMigration = readFileSync('db/add_alternate_attack_modifier.sql', 'utf8');
     const fullMigration = readFileSync('db/items_ammunition_weapon_modes.sql', 'utf8');
