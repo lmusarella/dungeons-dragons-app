@@ -10,6 +10,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { initImmersiveMode } from './app/core/shell/immersive.js';
 import { openConfirmModal } from './app/shared/ui/components.js';
 import { clearForceRefreshPending, isForceRefreshPending } from './app/core/shell/forceRefresh.js';
+import { bootCatalogEngine } from './app/core/catalogCache/catalogBootEngine.js';
 
 const forceRefreshPending = isForceRefreshPending();
 if (forceRefreshPending) document.documentElement.classList.add('app-is-force-refreshing');
@@ -116,6 +117,7 @@ const bootstrapApp = async () => {
   const { user } = getState();
   if (user) {
     await ensureProfile(user);
+    await bootCatalogEngine();
   }
   updateHeaderInfo();
   updateFooter();

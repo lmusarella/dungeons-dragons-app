@@ -1,4 +1,5 @@
 import { supabase } from '../../../core/database/supabase.js';
+import { queryCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 import { crOf } from '../../home/displayCharacter/wildShapePicker.js';
 
 const signedMapUrlCache = new Map();
@@ -144,7 +145,8 @@ export async function recordGameRoomEvent({ roomId, mapId = null, eventType, sum
 }
 
 export async function fetchSharedGameCreatures() {
-  const rows = unwrap(await supabase.from('shared_creatures').select('*').limit(1000)) || [];
+  const cached = queryCatalogRows('shared_creatures', { orderBy: 'name' });
+  const rows = cached?.rows || unwrap(await supabase.from('shared_creatures').select('*').limit(1000)) || [];
   return rows.map((row) => {
     const data = row.stat_block_it || row.data || row.creature_data || row.stat_block || {};
     const hpSource = data.hp ?? data.hit_points ?? data.hitPoints ?? row.hit_points ?? row.hp ?? {};

@@ -1,8 +1,13 @@
 import { supabase } from '../../../core/database/supabase.js';
+import { queryCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 
 export function createSpellAliasesRepository(client = supabase, { pageSize = 1000, maxPages = 30 } = {}) {
   return {
     async fetchAll(table) {
+      if (client === supabase) {
+        const local = queryCatalogRows(table, { orderBy: 'id' });
+        if (local) return local.rows;
+      }
       const rows = [];
       for (let page = 0; page < maxPages; page += 1) {
         const from = page * pageSize;
@@ -20,6 +25,10 @@ export function createSpellAliasesRepository(client = supabase, { pageSize = 100
       return data;
     },
     async fetchSharedSpellsByIds(ids) {
+      if (client === supabase) {
+        const local = queryCatalogRows('shared_spells', { includes: { id: ids } });
+        if (local) return local.rows;
+      }
       const { data, error } = await client.from('shared_spells').select('*').in('id', ids);
       if (error) throw error;
       return data || [];

@@ -1,5 +1,6 @@
 import { PAGE_SIZE_LIMIT, MISSING_COLUMN, CATEGORY_COLUMNS } from '../dndCatalog.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
+import { queryCatalogRows, removeCatalogRows, upsertCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 
 function unwrap(result) {
   if (result.error) throw result.error;
@@ -16,6 +17,8 @@ export function normalizeCatalogError(error) {
 let featureCategoryColumn = 'category';
 
 async function selectColumnValues(table, column, ids, values) {
+  const local = queryCatalogRows(table, { includes: { [column]: ids } });
+  if (local) { values.push(...local.rows); return; }
   const result = await supabase.from(table).select('*').in(column, ids);
   if (result.error) {
     if (MISSING_COLUMN.includes(result.error.code) || /column .* does not exist|could not find/i.test(result.error.message || '')) return;
@@ -52,6 +55,11 @@ async function searchFeaturesByOrigin(catalog, filters) {
   const chunks = [];
   for (let index = 0; index < ids.length; index += 80) chunks.push(ids.slice(index, index + 80));
   const rows = (await Promise.all(chunks.map(async (chunk) => {
+    const local = queryCatalogRows(catalog.table, {
+      query, queryFields: ['name', 'name_it'], includes: { id: chunk },
+      equals: { rules_version: rulesVersion, [featureCategoryColumn]: featureCategory, activation_type: activationType }
+    });
+    if (local) return local.rows;
     let request = supabase.from(catalog.table).select('*').in('id', chunk);
     if (query.trim()) {
       const safeQuery = query.trim().replace(/[,%()]/g, ' ');
@@ -77,6 +85,18 @@ export async function searchCatalog(catalog, {
     return searchFeaturesByOrigin(catalog, { query, rulesVersion, featureCategory, activationType, classId, subclassId, classSubclassIds, page: safePage, pageSize: safePageSize });
   }
   const from = (safePage - 1) * safePageSize;
+  const local = queryCatalogRows(catalog.table, {
+    query, queryFields: ['name', 'name_it'],
+    equals: {
+      rules_version: rulesVersion,
+      creature_type: catalog.key === 'creatures' ? creatureType.trim() : '',
+      challenge_rating: catalog.key === 'creatures' ? challengeRating.trim() : '',
+      [featureCategoryColumn]: catalog.key === 'features' ? featureCategory : '',
+      activation_type: catalog.key === 'features' ? activationType : ''
+    },
+    orderBy: 'name_it', from, to: from + safePageSize - 1
+  });
+  if (local) return { items: local.rows, total: local.total, page: safePage, pageSize: safePageSize };
   let request = supabase
     .from(catalog.table)
     .select('*', { count: 'exact' })
@@ -98,6 +118,8 @@ export async function searchCatalog(catalog, {
 }
 
 async function distinctColumnValues(column) {
+  const local = queryCatalogRows('shared_features');
+  if (local) return [...new Set(local.rows.map((row) => row[column]).filter(Boolean).map(String))].sort();
   const values = new Set();
   for (let page = 0; page < 10; page += 1) {
     const result = await supabase.from('shared_features').select(column).range(page * 1000, page * 1000 + 999);
@@ -133,6 +155,9 @@ let originOptionsPromise = null;
 /** Classi e sottoclassi per i filtri dei privilegi. */
 export function getFeatureOriginOptions() {
   if (!originOptionsPromise) {
+    const localClasses = queryCatalogRows('shared_classes', { orderBy: 'name' });
+    const localSubclasses = queryCatalogRows('shared_subclasses', { orderBy: 'name' });
+    if (localClasses && localSubclasses) return Promise.resolve({ classes: localClasses.rows, subclasses: localSubclasses.rows });
     originOptionsPromise = Promise.all([
       supabase.from('shared_classes').select('id,name,name_it,rules_version').order('name', { ascending: true }),
       supabase.from('shared_subclasses').select('id,name,name_it,rules_version,shared_class_id').order('name', { ascending: true })
@@ -143,6 +168,8 @@ export function getFeatureOriginOptions() {
 }
 
 export async function getCatalogRecord(catalog, id) {
+  const local = queryCatalogRows(catalog.table, { equals: { id } });
+  if (local) return local.rows[0] || null;
   return unwrap(await supabase.from(catalog.table).select('*').eq('id', id).single());
 }
 
@@ -153,15 +180,20 @@ async function withCurrentUser(payload) {
 
 export async function createCatalogRecord(catalog, payload) {
   const row = await withCurrentUser(payload);
-  return unwrap(await supabase.from(catalog.table).insert(row).select('*').single());
+  const saved = unwrap(await supabase.from(catalog.table).insert(row).select('*').single());
+  await upsertCatalogRows(catalog.table, saved);
+  return saved;
 }
 
 export async function updateCatalogRecord(catalog, id, payload) {
   const row = { ...payload, updated_at: new Date().toISOString() };
   delete row.created_by;
-  return unwrap(await supabase.from(catalog.table).update(row).eq('id', id).select('*').single());
+  const saved = unwrap(await supabase.from(catalog.table).update(row).eq('id', id).select('*').single());
+  await upsertCatalogRows(catalog.table, saved);
+  return saved;
 }
 
 export async function deleteCatalogRecord(catalog, id) {
   unwrap(await supabase.from(catalog.table).delete().eq('id', id));
+  await removeCatalogRows(catalog.table, id);
 }

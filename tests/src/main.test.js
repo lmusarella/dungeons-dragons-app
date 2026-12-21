@@ -19,5 +19,16 @@ describe('main bootstrap flow', () => {
     expect(source).toContain("window.addEventListener('app:route-ready', completeForceRefresh");
     expect(source).toContain("document.documentElement.classList.remove('app-is-force-refreshing')");
     expect(source).toContain('bootstrapApp()');
+    expect(source).toContain("import { bootCatalogEngine }");
+    expect(source).toContain('await bootCatalogEngine()');
+  });
+
+  it('boots versioned static catalogs from IndexedDB before querying Supabase', () => {
+    const engine = readFileSync('src/app/core/catalogCache/catalogBootEngine.js', 'utf8');
+    expect(engine).toContain("const DB_NAME = 'dnd-static-catalogs'");
+    expect(engine).toContain("from('catalog_revisions')");
+    expect(engine).toContain('String(local.revision) !== String(revisions.get(table))');
+    expect(engine).toContain('queryCatalogRows');
+    expect(engine).toContain("'shared_spells', 'shared_items', 'shared_creatures'");
   });
 });

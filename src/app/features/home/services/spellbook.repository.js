@@ -1,5 +1,6 @@
 import { SHARED_SPELLS_TABLE, CHARACTER_SPELLS_TABLE } from '../home.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
+import { queryCatalogRows, removeCatalogRows, upsertCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 
 
 export async function searchSharedSpells({
@@ -19,6 +20,25 @@ export async function searchSharedSpells({
   const safePageSize = Math.min(50, Math.max(1, Number(pageSize) || 20));
   const from = (safePage - 1) * safePageSize;
   const to = from + safePageSize - 1;
+  const normalizedSources = Array.isArray(sources)
+    ? [...new Set(sources.map((entry) => String(entry).trim()).filter(Boolean))]
+    : [];
+  const normalizedClasses = Array.isArray(casterClasses)
+    ? casterClasses.map((entry) => String(entry).trim().toLowerCase()).filter(Boolean)
+    : [];
+  const local = queryCatalogRows(SHARED_SPELLS_TABLE, {
+    query, queryFields: ['name', 'name_it'],
+    equals: {
+      rules_version: rulesVersion,
+      level: level !== null && level !== '' ? Number(level) : '',
+      source: normalizedSources.length ? '' : source?.trim(),
+      concentration: concentration !== null && concentration !== '' ? concentration === true || concentration === 'true' : '',
+      ritual: ritual !== null && ritual !== '' ? ritual === true || ritual === 'true' : ''
+    },
+    contains: { school: school?.trim() }, includes: { source: normalizedSources }, overlaps: { caster_classes: normalizedClasses },
+    orderBy: 'name', from, to
+  });
+  if (local) return { items: local.rows, total: local.total, page: safePage, pageSize: safePageSize };
   let request = supabase
     .from(SHARED_SPELLS_TABLE)
     .select('*', { count: 'exact' })
@@ -38,9 +58,6 @@ export async function searchSharedSpells({
   if (school?.trim()) {
     request = request.ilike('school', `%${school.trim()}%`);
   }
-  const normalizedSources = Array.isArray(sources)
-    ? [...new Set(sources.map((entry) => String(entry).trim()).filter(Boolean))]
-    : [];
   if (normalizedSources.length) {
     request = request.in('source', normalizedSources);
   } else if (source?.trim()) {
@@ -52,9 +69,6 @@ export async function searchSharedSpells({
   if (ritual !== null && ritual !== '') {
     request = request.eq('ritual', ritual === true || ritual === 'true');
   }
-  const normalizedClasses = Array.isArray(casterClasses)
-    ? casterClasses.map((entry) => String(entry).trim().toLowerCase()).filter(Boolean)
-    : [];
   if (normalizedClasses.length) {
     request = request.overlaps('caster_classes', normalizedClasses);
   }
@@ -70,6 +84,8 @@ export async function searchSharedSpells({
 }
 
 export async function fetchSharedSpellSources({ rulesVersion = null } = {}) {
+  const local = queryCatalogRows(SHARED_SPELLS_TABLE, { equals: { rules_version: rulesVersion } });
+  if (local) return [...new Set(local.rows.map((row) => String(row.source || '').trim()).filter(Boolean))].sort();
   let request = supabase
     .from(SHARED_SPELLS_TABLE)
     .select('source')
@@ -89,6 +105,7 @@ export async function createSharedSpell(payload) {
     .select('*')
     .single();
   if (error) throw error;
+  await upsertCatalogRows(SHARED_SPELLS_TABLE, data);
   return data;
 }
 
@@ -99,6 +116,7 @@ export async function createSharedSpells(payloads = []) {
     .insert(payloads)
     .select('*');
   if (error) throw error;
+  await upsertCatalogRows(SHARED_SPELLS_TABLE, data ?? []);
   return data ?? [];
 }
 
@@ -110,6 +128,7 @@ export async function updateSharedSpell(id, payload) {
     .select('*')
     .single();
   if (error) throw error;
+  await upsertCatalogRows(SHARED_SPELLS_TABLE, data);
   return data;
 }
 
@@ -175,4 +194,5 @@ export async function removeSharedSpellAndAssignments(sharedSpellId) {
     .delete()
     .eq('id', sharedSpellId);
   if (error) throw error;
+  await removeCatalogRows(SHARED_SPELLS_TABLE, sharedSpellId);
 }

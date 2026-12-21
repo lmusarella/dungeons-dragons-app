@@ -1,6 +1,7 @@
 import { BASE_COLUMNS, LIST_COLUMNS, MISSING_COLUMN, SOURCE_TABLES } from '../characterBuilder.constants.js';
 import { supabase } from '../../../core/database/supabase.js';
 import { catalogName } from '../../../shared/domain/catalog.js';
+import { queryCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 
 function missingColumnName(error) {
   const text = String(error?.message || '');
@@ -12,6 +13,10 @@ function missingColumnName(error) {
  * e la richiesta ripetuta: così le altre (source, size, ...) restano disponibili per card e filtri.
  */
 async function listTable(table, version, client = supabase) {
+  if (client === supabase) {
+    const local = queryCatalogRows(table, { equals: { rules_version: version }, orderBy: 'name' });
+    if (local) return local.rows.sort((x, y) => catalogName(x).localeCompare(catalogName(y), 'it'));
+  }
   let columns = (LIST_COLUMNS[table] || BASE_COLUMNS).split(',');
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const result = await client.from(table).select(columns.join(',')).eq('rules_version', version).order('name', { ascending: true });
@@ -27,6 +32,13 @@ async function listTable(table, version, client = supabase) {
 /** Conta, per manuale, le righe di una tabella (paginato): serve a mostrare numeri reali nel filtro dei manuali. */
 async function countBySource(table, version, client = supabase) {
   const counts = new Map();
+  if (client === supabase) {
+    const local = queryCatalogRows(table, { equals: { rules_version: version } });
+    if (local) {
+      local.rows.forEach((row) => { if (row.source) counts.set(String(row.source), (counts.get(String(row.source)) || 0) + 1); });
+      return counts;
+    }
+  }
   for (let page = 0; page < 20; page += 1) {
     const { data, error } = await client.from(table).select('source').eq('rules_version', version).order('id', { ascending: true }).range(page * 1000, page * 1000 + 999);
     if (error) throw error;
@@ -73,6 +85,10 @@ export function loadBuilderOptions(version, client = supabase) {
 }
 
 export async function loadBackgroundRecord(id, version, client = supabase) {
+  if (client === supabase) {
+    const local = queryCatalogRows('shared_backgrounds', { equals: { id, rules_version: version } });
+    if (local) return local.rows[0] || null;
+  }
   const { data, error } = await client.from('shared_backgrounds').select('*').eq('id', id).eq('rules_version', version).limit(1);
   if (error) throw error;
   return data?.[0] || null;
@@ -80,6 +96,10 @@ export async function loadBackgroundRecord(id, version, client = supabase) {
 
 /** Feats available for a rules version (compact list for the wizard selector). */
 export async function loadFeats(version, client = supabase) {
+  if (client === supabase) {
+    const local = queryCatalogRows('shared_feats', { equals: { rules_version: version }, orderBy: 'name' });
+    if (local) return local.rows.sort((x, y) => catalogName(x).localeCompare(catalogName(y), 'it'));
+  }
   let columns = ['id', 'name', 'name_it', 'category', 'prerequisites', 'source', 'rules_version'];
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const { data, error } = await client.from('shared_feats').select(columns.join(',')).eq('rules_version', version).order('name', { ascending: true });

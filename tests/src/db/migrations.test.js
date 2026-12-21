@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
 describe('database migrations', () => {
+  it('tracks catalog revisions without transferring whole catalogs at boot', () => {
+    const migration = readFileSync('db/add_catalog_revisions.sql', 'utf8');
+    expect(migration).toContain('CREATE TABLE IF NOT EXISTS public.catalog_revisions');
+    expect(migration).toContain('CREATE OR REPLACE FUNCTION public.bump_catalog_revision()');
+    expect(migration).toContain('AFTER INSERT OR UPDATE OR DELETE OR TRUNCATE');
+    expect(migration).toContain("'shared_spells','shared_items','shared_creatures'");
+    expect(migration).toContain('revision = public.catalog_revisions.revision + 1');
+  });
   it('adds an idempotent realtime room event log protected by participant RLS', () => {
     const migration = readFileSync('db/add_game_room_events.sql', 'utf8');
     expect(migration).toContain('CREATE TABLE IF NOT EXISTS public.game_room_events');

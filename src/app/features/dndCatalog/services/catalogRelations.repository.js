@@ -2,6 +2,7 @@ import { MISSING_COLUMN, SOURCE_FIELDS, TARGETS, OPTION_TARGETS, ORIGINS } from 
 import { supabase } from '../../../core/database/supabase.js';
 import { catalogName } from '../../../shared/domain/catalog.js';
 import { getCopyReference, sourceCode } from '../../characterBuilder/characterBuilder.model.js';
+import { queryCatalogRows } from '../../../core/catalogCache/catalogBootEngine.js';
 
 const cache = new Map();
 
@@ -36,6 +37,8 @@ const missingColumns = new Set();
 async function queryCompatibleColumns(table, columns, id) {
   const rows = [];
   for (const column of columns) {
+    const local = queryCatalogRows(table, { equals: { [column]: id } });
+    if (local) { rows.push(...local.rows); continue; }
     if (missingColumns.has(`${table}.${column}`)) continue;
     const result = await supabase.from(table).select('*').eq(column, id);
     if (result.error) {
@@ -50,6 +53,8 @@ async function queryCompatibleColumns(table, columns, id) {
 async function queryCompatibleColumnValues(table, columns, ids) {
   const rows = [];
   for (const column of columns) {
+    const local = queryCatalogRows(table, { includes: { [column]: ids } });
+    if (local) { rows.push(...local.rows); continue; }
     if (missingColumns.has(`${table}.${column}`)) continue;
     const result = await supabase.from(table).select('*').in(column, ids);
     if (result.error) {
@@ -86,7 +91,8 @@ async function resolveTargets(rows, targets, rulesVersion) {
   const lookups = await Promise.all(targets.map(async ([columns, table]) => {
     const ids = [...new Set(rows.map((row) => firstValue(row, columns)?.value).filter(Boolean))];
     if (!ids.length) return [];
-    return unwrap(await supabase.from(table).select('*').in('id', ids));
+    const local = queryCatalogRows(table, { includes: { id: ids } });
+    return local ? local.rows : unwrap(await supabase.from(table).select('*').in('id', ids));
   }));
   const byId = new Map(lookups.flat().map((row) => [row.id, row]));
   return rows.map((row) => {
@@ -105,9 +111,10 @@ export function clearCatalogRelationsCache() {
 export async function getCharacterCatalogOptions(rulesVersion) {
   const version = String(rulesVersion || '2014');
   const tables = ['shared_classes', 'shared_species', 'shared_backgrounds'];
-  const results = await Promise.allSettled(tables.map(async (table) => unwrap(
-    await supabase.from(table).select('id,name,name_it,rules_version').eq('rules_version', version).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true })
-  )));
+  const results = await Promise.allSettled(tables.map(async (table) => {
+    const local = queryCatalogRows(table, { equals: { rules_version: version }, orderBy: 'name' });
+    return local ? local.rows : unwrap(await supabase.from(table).select('id,name,name_it,rules_version').eq('rules_version', version).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true }));
+  }));
   const [classes, species, backgrounds] = results.map((result) => result.status === 'fulfilled' ? result.value : []);
   const errors = results.flatMap((result, index) => result.status === 'rejected' ? [{ table: tables[index], error: result.reason }] : []);
   return {
@@ -121,9 +128,11 @@ export async function getCharacterCatalogOptions(rulesVersion) {
 export async function getClassDetails(classId, rulesVersion) {
   if (!classId) return null;
   return cached(`class:${classId}:${rulesVersion}`, async () => {
-    const classRecord = unwrap(await supabase.from('shared_classes').select('*').eq('id', classId).eq('rules_version', rulesVersion).limit(1))[0] || null;
+    const localClass = queryCatalogRows('shared_classes', { equals: { id: classId, rules_version: rulesVersion } });
+    const classRecord = localClass ? localClass.rows[0] || null : unwrap(await supabase.from('shared_classes').select('*').eq('id', classId).eq('rules_version', rulesVersion).limit(1))[0] || null;
     if (!classRecord) return null;
-    const subclasses = unwrap(await supabase.from('shared_subclasses').select('*').eq('shared_class_id', classId).eq('rules_version', rulesVersion).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true }));
+    const localSubclasses = queryCatalogRows('shared_subclasses', { equals: { shared_class_id: classId, rules_version: rulesVersion }, orderBy: 'name' });
+    const subclasses = localSubclasses ? localSubclasses.rows : unwrap(await supabase.from('shared_subclasses').select('*').eq('shared_class_id', classId).eq('rules_version', rulesVersion).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true }));
     return { ...classRecord, subclasses, subclass_selection_level: Number(classRecord.subclass_selection_level ?? classRecord.data?.subclass_selection_level ?? 1) || 1 };
   });
 }
@@ -152,7 +161,8 @@ export async function getResolvedFeatureOrigins(featureId, rulesVersion) {
   const lookupRows = await Promise.all(ORIGINS.map(async ([columns, table]) => {
     const ids = [...new Set(grants.map((grant) => firstValue(grant, columns)?.value).filter(Boolean))];
     if (!ids.length) return [];
-    return unwrap(await supabase.from(table).select('id,name,name_it,rules_version').in('id', ids));
+    const local = queryCatalogRows(table, { includes: { id: ids } });
+    return local ? local.rows : unwrap(await supabase.from(table).select('id,name,name_it,rules_version').in('id', ids));
   }));
   const byId = new Map(lookupRows.flat().map((row) => [row.id, row]));
   return grants.map((grant) => {
@@ -167,9 +177,11 @@ export async function getResolvedFeatureOrigins(featureId, rulesVersion) {
 export async function getSpeciesDetails(speciesId, variantId, rulesVersion) {
   if (!speciesId) return null;
   return cached(`species:${speciesId}:${variantId || ''}:${rulesVersion}`, async () => {
-    const species = unwrap(await supabase.from('shared_species').select('*').eq('id', speciesId).eq('rules_version', rulesVersion).limit(1))[0] || null;
+    const localSpecies = queryCatalogRows('shared_species', { equals: { id: speciesId, rules_version: rulesVersion } });
+    const species = localSpecies ? localSpecies.rows[0] || null : unwrap(await supabase.from('shared_species').select('*').eq('id', speciesId).eq('rules_version', rulesVersion).limit(1))[0] || null;
     if (!species) return null;
-    const variants = unwrap(await supabase.from('shared_species_variants').select('*').eq('shared_species_id', speciesId).eq('rules_version', rulesVersion).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true }));
+    const localVariants = queryCatalogRows('shared_species_variants', { equals: { shared_species_id: speciesId, rules_version: rulesVersion }, orderBy: 'name' });
+    const variants = localVariants ? localVariants.rows : unwrap(await supabase.from('shared_species_variants').select('*').eq('shared_species_id', speciesId).eq('rules_version', rulesVersion).order('name_it', { ascending: true, nullsFirst: false }).order('name', { ascending: true }));
     const variant = variants.find((entry) => String(entry.id) === String(variantId)) || null;
     return { ...species, variants, variant };
   });
@@ -184,7 +196,8 @@ export async function getCatalogParent(catalogKey, item) {
   if (!relation || !item?.[relation[0]]) return null;
   const [column, table, type] = relation;
   return cached(`parent:${table}:${item[column]}`, async () => {
-    const row = unwrap(await supabase.from(table).select('*').eq('id', item[column]).limit(1))[0] || null;
+    const local = queryCatalogRows(table, { equals: { id: item[column] } });
+    const row = local ? local.rows[0] || null : unwrap(await supabase.from(table).select('*').eq('id', item[column]).limit(1))[0] || null;
     return row ? { ...row, relation_type: type } : null;
   });
 }
@@ -207,7 +220,8 @@ export async function getAutomaticGrants(context = {}) {
 
 export async function getAvailableChoiceOptions(groupId, context = {}) {
   if (!groupId) return [];
-  const rows = unwrap(await supabase.from('shared_choice_options').select('*').eq('choice_group_id', groupId).order('sort_order', { ascending: true }));
+  const local = queryCatalogRows('shared_choice_options', { equals: { choice_group_id: groupId }, orderBy: 'sort_order' });
+  const rows = local ? local.rows : unwrap(await supabase.from('shared_choice_options').select('*').eq('choice_group_id', groupId).order('sort_order', { ascending: true }));
   const normalized = rows.map((option) => ({ ...option, minimum_level: option.required_level ?? option.minimum_level }));
   return resolveTargets(normalized.filter((option) => isUnlocked(option, context)), OPTION_TARGETS, context.rulesVersion);
 }
@@ -222,7 +236,8 @@ export async function getAvailableChoiceGroups(context = {}) {
     }));
   if (!groups.length) return [];
   const ids = groups.map((group) => group.id);
-  const progression = unwrap(await supabase.from('shared_choice_progression').select('*').in('choice_group_id', ids))
+  const localProgression = queryCatalogRows('shared_choice_progression', { includes: { choice_group_id: ids } });
+  const progression = (localProgression ? localProgression.rows : unwrap(await supabase.from('shared_choice_progression').select('*').in('choice_group_id', ids)))
     .map((row) => ({
       ...row,
       level: row.unlock_level ?? row.required_level ?? row.level,
@@ -265,7 +280,8 @@ export async function getSpeciesAsiSources(speciesId, variantId, rulesVersion) {
   const visited = new Set([String(details.id)]);
   let reference = getCopyReference(details);
   while (reference && copyChain.length < 5) {
-    const candidates = unwrap(await supabase.from('shared_species').select('*').eq('rules_version', rulesVersion).eq('name', reference.name));
+    const local = queryCatalogRows('shared_species', { equals: { rules_version: rulesVersion, name: reference.name } });
+    const candidates = local ? local.rows : unwrap(await supabase.from('shared_species').select('*').eq('rules_version', rulesVersion).eq('name', reference.name));
     const normalized = String(reference.source || '').toUpperCase();
     const original = candidates.find((row) => !normalized || sourceCode(row) === normalized.replace(/[\s_-]+/g, '')) || null;
     if (!original || visited.has(String(original.id))) break;

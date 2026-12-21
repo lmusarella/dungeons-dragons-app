@@ -4,6 +4,7 @@ import { getState } from '../../../../core/state/state.js';
 import { getCharacterProgression } from '../../../dndCatalog/services/catalogRelations.repository.js';
 import { createResource, fetchResources, updateResource } from '../../services/character.repository.js';
 import { planCatalogResources } from './characterResourceResolver.js';
+import { queryCatalogRows } from '../../../../core/catalogCache/catalogBootEngine.js';
 
 
 function unwrap(result, { optional = false } = {}) {
@@ -43,20 +44,24 @@ export function collectOwnedFeatures(progression, selectedOptionIds = []) {
  * Le relazioni sono sempre UUID: mai il nome tradotto.
  */
 export async function loadResourceDefinitions({ featureIds, optionIds, rulesVersion }) {
+  const cachedProviders = queryCatalogRows('shared_resource_providers', { includes: { shared_feature_id: featureIds } });
+  const cachedFeatureActions = queryCatalogRows('shared_resource_actions', { includes: { shared_feature_id: featureIds } });
   const byFeature = featureIds.length
-    ? await Promise.all([
+    ? (cachedProviders && cachedFeatureActions ? [cachedProviders.rows, cachedFeatureActions.rows] : await Promise.all([
       supabase.from('shared_resource_providers').select('*').in('shared_feature_id', featureIds),
       supabase.from('shared_resource_actions').select('*').in('shared_feature_id', featureIds)
-    ]).then(([providers, actions]) => [unwrap(providers, { optional: true }), unwrap(actions, { optional: true })])
+    ]).then(([providers, actions]) => [unwrap(providers, { optional: true }), unwrap(actions, { optional: true })]))
     : [[], []];
+  const cachedOptionActions = queryCatalogRows('shared_resource_actions', { includes: { shared_choice_option_id: optionIds } });
   const optionActions = optionIds.length
-    ? unwrap(await supabase.from('shared_resource_actions').select('*').in('shared_choice_option_id', optionIds), { optional: true })
+    ? (cachedOptionActions ? cachedOptionActions.rows : unwrap(await supabase.from('shared_resource_actions').select('*').in('shared_choice_option_id', optionIds), { optional: true }))
     : [];
   const providers = byFeature[0];
   const actions = [...new Map([...byFeature[1], ...optionActions].map((action) => [`${action.pool_id}:${action.shared_feature_id || ''}:${action.shared_choice_option_id || ''}:${action.variant_key || ''}:${action.operation || ''}`, action])).values()];
   const poolIds = [...new Set([...providers, ...actions].map((row) => row.pool_id).filter(Boolean))];
+  const cachedPools = queryCatalogRows('shared_resource_pools', { includes: { id: poolIds }, equals: { rules_version: rulesVersion } });
   const pools = poolIds.length
-    ? unwrap(await supabase.from('shared_resource_pools').select('*').in('id', poolIds).eq('rules_version', rulesVersion), { optional: true })
+    ? (cachedPools ? cachedPools.rows : unwrap(await supabase.from('shared_resource_pools').select('*').in('id', poolIds).eq('rules_version', rulesVersion), { optional: true }))
     : [];
   return { pools: new Map(pools.map((pool) => [String(pool.id), pool])), providers, actions };
 }
